@@ -9,9 +9,9 @@ Kit должен обслуживать небольшие сайты и сло�
 
 ## Decision
 
-pnpm workspace, TypeScript strict, ESM, Vue 3.5+ как peer. Основание: отдельные tokens, vue и tailwind (пресет Tailwind 4 на токенах, единственная система утилит; свой пакет `utilities` удалён 2026-09-28); добавлять самостоятельные поведенческие/вычислительные пакеты по мере реализации. Не создавать фиктивные API тяжёлых модулей. CSS подключается явно и объявляется side effect. Tokens — plain CSS (`theme.css`, `base.css`, `accents.css`, `prose.css`), Tailwind 4 opt-in через `@numior/tailwind`. Публичные entry points закрыты exports; импорты чужих src запрещены.
+pnpm workspace, TypeScript strict, ESM, Vue 3.5+ как peer. Основание: отдельные tokens, vue и tailwind (тема Tailwind 4, единственная система утилит; свой пакет `utilities` удалён 2026-09-28); добавлять самостоятельные поведенческие/вычислительные пакеты по мере реализации. Не создавать фиктивные API тяжёлых модулей. CSS подключается явно и объявляется side effect. С 2026-11-12 `theme.css` — тема Tailwind 4, `@numior/tailwind` — точка входа темы, и стили кита собираются только во входе Tailwind приложения (`tailwind-first.adr.md`). Публичные entry points закрыты exports; импорты чужих src запрещены.
 
-В репозитории packages для библиотек, apps/docs для VitePress RU/EN, apps/playground для исполняемых примеров, tests для межпакетных/browser сценариев. Все пакеты private до полного 1.0, scope @numior — рабочий. Закреплять инструменты и lockfile. Использовать стабильный Node 24.15+; точная версия 24.21.0 закреплена в .node-version и CI. TypeScript 5.9.3 закреплён workspace override: автоматический optional peer TypeScript 7 не предоставляет ts.sys, нужный SFC-компилятору Vue. Это подтверждено ошибкой сборки и её устранением при единообразной версии TypeScript.
+В репозитории packages для библиотек, apps/docs для VitePress RU/EN, apps/playground для исполняемых примеров, tests для межпакетных/browser сценариев. С 2026-11-23 пакеты публичны и выходят в npm как `1.0.0-alpha.N` (`semantic-release.adr.md`); private остаются только приложения docs и playground. Закреплять инструменты и lockfile. Использовать стабильный Node 24.15+; точная версия 24.21.0 закреплена в .node-version и CI. TypeScript 5.9.3 закреплён workspace override: автоматический optional peer TypeScript 7 не предоставляет ts.sys, нужный SFC-компилятору Vue. Это подтверждено ошибкой сборки и её устранением при единообразной версии TypeScript.
 
 Тулчейн — Vite+ (2026-10-16): `vite-plus` с точной версией через catalog в
 `pnpm-workspace.yaml`, `vite` — алиас `@voidzero-dev/vite-plus-core`, `vp build` собирает пакеты в
@@ -41,7 +41,7 @@ vue-tsc их не читает, `lint` зависит от `typecheck`. Это �
 
 ## Consequences
 
-Кнопка и токены доступны без Tailwind и тяжёлых зависимостей. Сборка и проверки воспроизводимы; готовность bootstrap не означает готовность kit 1.0. Собственные ядра требуют отдельных прототипов, корпусных тестов и бюджета поддержки. Fallow findings требуют проверки; никакого автоматического удаления кода в CI.
+Кнопка и токены не тянут тяжёлые движки; стили собирает Tailwind 4 приложения. Сборка и проверки воспроизводимы; готовность bootstrap не означает готовность kit 1.0. Собственные ядра требуют отдельных прототипов, корпусных тестов и бюджета поддержки. Fallow findings требуют проверки; никакого автоматического удаления кода в CI.
 
 Релизная автоматизация реализована по @.archcore/semantic-release.adr.md: единая версия библиотек через semantic-release, до полного 1.0 выходят только `1.0.0-alpha.N` по кнопке.
 
