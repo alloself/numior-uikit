@@ -44,6 +44,10 @@ A block with a `language` colors its syntax on its own. Shiki loads on the first
 the grammar of a language loads when that language first appears on the page. Until then, and
 during server rendering, the code shows in one color.
 
+The theme sets the color of every fragment type: `--color-syntax-keyword`, `--color-syntax-string`,
+`--color-syntax-comment` and the other [keys of the Code row](/en/guide/theming#tokens). Change them
+in your theme, and every code block follows.
+
 Pass `highlighter` to give one block its own highlighter, or `:highlighter="false"` to turn
 highlighting off. The plugin does the same for the whole app:
 
@@ -59,8 +63,9 @@ Your own highlighter is an object of the `NuiHighlighter` type.
 
 ## Ready-made tokens
 
-Pass highlighting made at build time in `tokens`, and the block needs no highlighter. Every line
-is a list of text fragments with a `scope`, such as `keyword`, `string` or `comment`.
+Pass highlighting made at build time in `tokens`, and the block needs no highlighter, while server
+rendering already shows the code in color. Every line is a list of text fragments with a `scope`,
+such as `keyword`, `string` or `comment`. Their colors come from the theme here too.
 
 ## Accessibility
 
