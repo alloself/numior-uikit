@@ -14,12 +14,12 @@
 import { NuiTable, type NuiTableColumn } from '@numior/kit/table';
 
 interface Reading {
-  readonly id: number;
+  readonly id: number | null;
   readonly sensor: string;
   readonly zone: string;
   readonly value: number;
   readonly humidity: number;
-  readonly at: number;
+  readonly at: number | null;
 }
 
 const ZONES = ['Warehouse', 'Workshop', 'Office', 'Server room'];
@@ -35,7 +35,9 @@ const readings: Reading[] = Array.from({ length: 10_000 }, (_, index) => ({
   at: START + index * MINUTE,
 }));
 
-const pinned = readings.slice(0, 1);
+const pinned: Reading[] = [
+  { id: null, sensor: 'Target', zone: 'All zones', value: 22, humidity: 45, at: null },
+];
 
 const when = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -77,5 +79,5 @@ const columns: NuiTableColumn<Reading>[] = [
   },
 ];
 
-const keyOf = (reading: Reading): number => reading.id;
+const keyOf = (reading: Reading): number | string => reading.id ?? 'norm';
 </script>
