@@ -86,7 +86,7 @@ tree.
 
 <Example name="table/Detail" />
 
-## Ten thousand rows
+## Virtualization
 
 With `height` the table scrolls inside itself and renders only the visible rows of `rowHeight`
 height and the visible columns.
