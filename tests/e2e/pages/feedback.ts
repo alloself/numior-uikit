@@ -189,6 +189,10 @@ export class FeedbackSection {
     });
   }
 
+  mirrorOf(bar: Locator): Promise<string> {
+    return bar.evaluate((element) => getComputedStyle(element).scale);
+  }
+
   shimmerOf(line: Locator): Promise<Shimmer> {
     return line.evaluate((element) => {
       const style = getComputedStyle(element, '::after');
