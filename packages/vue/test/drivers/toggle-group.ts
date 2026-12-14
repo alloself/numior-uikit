@@ -14,6 +14,8 @@ export interface ToggleGroupMountOptions {
   readonly modelValue?: SelectionValue;
   readonly dir?: 'ltr' | 'rtl';
   readonly observed?: boolean;
+  readonly slotted?: boolean;
+  readonly loading?: string;
 }
 
 const THEME_ITEMS: readonly NuiToggleItem[] = [
@@ -43,6 +45,8 @@ export class ToggleGroupDriver extends EdgeScrollDriver {
     modelValue,
     dir,
     observed = false,
+    slotted = false,
+    loading,
   }: ToggleGroupMountOptions = {}) {
     const stubs = new TopLayerStubs();
     const observers = observed ? new ResizeObservers() : undefined;
@@ -50,7 +54,7 @@ export class ToggleGroupDriver extends EdgeScrollDriver {
 
     return new ToggleGroupDriver(
       mount(ToggleGroupScene, {
-        props: { props, items, selection, dir },
+        props: { props, items, selection, dir, slotted, loading },
         attachTo: document.body,
       }),
       selection,

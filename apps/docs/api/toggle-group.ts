@@ -9,8 +9,8 @@ const docs: DocsMap = {
     },
     props: {
       items: {
-        ru: 'Кнопки группы с полями `value`, `label`, а также `icon` и `disabled`.',
-        en: 'Buttons of the group with `value` and `label`, plus optional `icon` and `disabled`.',
+        ru: 'Кнопки группы с полями `value`, `label`, а также `icon` и `disabled`. Вместо них можно положить `NuiButton` в слот.',
+        en: 'Buttons of the group with `value` and `label`, plus optional `icon` and `disabled`. `NuiButton` children in the slot can replace them.',
       },
       multiple: {
         ru: 'Разрешает нажать несколько кнопок. Значения передаются в `v-model:values`.',
@@ -60,6 +60,10 @@ const docs: DocsMap = {
       },
     },
     slots: {
+      default: {
+        ru: 'Кнопки `NuiButton` со свойством `value` вместо `items`. Вид и нажатое состояние им задаёт группа.',
+        en: '`NuiButton` children with a `value` instead of `items`. The group sets their look and pressed state.',
+      },
       item: {
         ru: 'Своё содержимое кнопки. Получает `item` и `selected`.',
         en: 'Custom button content. Receives `item` and `selected`.',

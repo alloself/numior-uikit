@@ -130,6 +130,62 @@ describe('NuiToggleGroup', () => {
     expect(group.tabIndexes).toEqual([-1, 0, -1, -1]);
   });
 
+  it('takes NuiButton children as its toggles with the roles, selection and arrows of items', async () => {
+    const group = ToggleGroupDriver.mount({
+      slotted: true,
+      modelValue: 'dark',
+      props: { label: 'Theme' },
+    });
+
+    await group.ready();
+    expect(group.labels).toEqual(['Light', 'Dark', 'System', 'Auto']);
+    expect(group.roles).toEqual(['radio', 'radio', 'radio', 'radio']);
+    expect(group.checkedStates).toEqual(['false', 'true', 'false', 'false']);
+    expect(group.tabIndexes).toEqual([-1, 0, -1, -1]);
+
+    await group.click('Light');
+    expect(group.selected).toBe('light');
+    expect(group.selectedLabels).toEqual(['Light']);
+
+    await group.focus('Light');
+    await group.press('ArrowRight');
+    expect(group.focusedLabel).toBe('Dark');
+    expect(group.selected).toBe('light');
+
+    const many = ToggleGroupDriver.mount({ slotted: true, props: { multiple: true } });
+
+    await many.click('Light');
+    await many.click('Auto');
+    expect(many.selected).toEqual(['light', 'auto']);
+    expect(many.pressedStates).toEqual(['true', 'false', 'false', 'true']);
+
+    group.unmount();
+    many.unmount();
+  });
+
+  it('keeps one tab stop from the first render, on the chosen button even when it comes last', () => {
+    for (const slotted of [false, true]) {
+      const chosen = ToggleGroupDriver.mount({ slotted, modelValue: 'auto' });
+      const empty = ToggleGroupDriver.mount({ slotted });
+
+      expect(chosen.tabIndexes).toEqual([-1, -1, -1, 0]);
+      expect(empty.tabIndexes).toEqual([0, -1, -1, -1]);
+
+      chosen.unmount();
+      empty.unmount();
+    }
+  });
+
+  it('does not toggle a button while it loads', async () => {
+    const group = ToggleGroupDriver.mount({ slotted: true, modelValue: 'dark', loading: 'Auto' });
+
+    await group.click('Auto');
+    expect(group.selected).toBe('dark');
+    expect(group.item('Auto').attributes('aria-busy')).toBe('true');
+
+    group.unmount();
+  });
+
   it('shows icons only with accessible names, respects disabled and the segmented look', () => {
     const icons = ToggleGroupDriver.mount({
       props: { iconOnly: true, variant: 'segmented', orientation: 'vertical', size: 'sm' },

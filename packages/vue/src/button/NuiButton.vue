@@ -1,20 +1,9 @@
 <template>
   <component
     :is="tag"
-    class="nui-button"
-    :class="[
-      `nui-button--variant-${variant}`,
-      `nui-button--tone-${tone}`,
-      `nui-button--size-${size}`,
-      {
-        'nui-button--loading': loading,
-        'nui-button--disabled': disabled,
-        'nui-button--icon-only': squared(),
-        'nui-button--round': round,
-        'nui-button--grip': grip,
-      },
-    ]"
-    v-bind="controlAttrs"
+    :ref="member?.ref.value"
+    :class="classes"
+    v-bind="{ ...controlAttrs, ...member?.attrs.value }"
     @click="onClick"
   >
     <span class="nui-button__content">
@@ -31,6 +20,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
 import NuiIcon from '../icon/NuiIcon.vue';
+import { useButtonGroup } from '../shared/control-group/button-group-context';
 import { destinationAttrs, useLinkTag } from '../shared/destination';
 import { NuiTone } from '../shared/scale.types';
 import {
@@ -56,11 +46,13 @@ const {
   as,
   href,
   to,
+  value,
 } = defineProps<NuiButtonProps>();
 
 defineSlots<{ default?(): unknown }>();
 
 const slots = useSlots();
+const member = useButtonGroup()?.join({ value: () => value, disabled: () => disabled }) ?? null;
 
 const squared = (): boolean => {
   const content = slotContent(slots.default);
@@ -71,6 +63,35 @@ const squared = (): boolean => {
       (content === SlotContent.Icons || (content === SlotContent.Empty && icon !== undefined)))
   );
 };
+
+const ownClasses = computed(() => [
+  'nui-button',
+  `nui-button--variant-${variant}`,
+  `nui-button--tone-${tone}`,
+  `nui-button--size-${size}`,
+  {
+    'nui-button--loading': loading,
+    'nui-button--disabled': disabled,
+    'nui-button--icon-only': squared(),
+    'nui-button--round': round,
+    'nui-button--grip': grip,
+  },
+]);
+
+const classes = computed(() => {
+  if (member === null) {
+    return ownClasses.value;
+  }
+  if (member.dressed) {
+    return [...member.classes.value, { 'nui-button--loading': loading }];
+  }
+
+  return [...ownClasses.value, ...member.classes.value];
+});
+
+const nativeValue = computed(() =>
+  typeof value === 'string' || typeof value === 'number' ? value : undefined,
+);
 
 const isLink = computed(() => href !== undefined || to !== undefined);
 const linkTag = useLinkTag(() => ({ as, to }));
@@ -87,13 +108,21 @@ const controlAttrs = computed(() => {
       'aria-busy': busy,
     };
   }
-  return { type, disabled, 'aria-disabled': loading ? 'true' : undefined, 'aria-busy': busy };
+  return {
+    type,
+    disabled,
+    value: nativeValue.value,
+    'aria-disabled': loading ? 'true' : undefined,
+    'aria-busy': busy,
+  };
 });
 
 const onClick = (event: MouseEvent): void => {
   const blocked = loading || (disabled && isLink.value);
 
   if (!blocked) {
+    member?.press();
+
     return;
   }
 

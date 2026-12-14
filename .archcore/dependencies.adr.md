@@ -55,7 +55,10 @@ Kit писался с нуля: `engineering-quality.rule.md` требовал �
   `Math.min(...values)`, который падает на 130 000 значений; правило `numior/spread-arguments`).
   В `@numior/primitives` единственное такое место (`number-step.ts`, три аргумента) записано
   через `reduce`. С 2026-11-11 `lodash-es` — зависимость и `@numior/primitives`: `foldText`
-  (`intl/fold-text.ts`) снимает акценты латиницы через `deburr`.
+  (`intl/fold-text.ts`) снимает акценты латиницы через `deburr`. С 2026-12-14 `lodash-es` — зависимость и
+  `@numior/vue`: общий `useControlGroup` сверяет порядок элементов с DOM через `sortBy`, а
+  `NuiButtonGroup` отдаёт кнопкам `noop` вместо своего нажатия. Сборку одной `NuiButton` это не
+  затрагивает: кнопка читает группу из файла контекста без lodash и VueUse.
 
 ## Alternatives Considered
 

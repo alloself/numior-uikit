@@ -24,6 +24,7 @@ export interface NuiButtonProps {
   as?: string | Component | undefined;
   href?: string | undefined;
   to?: NuiRouteLocation | undefined;
+  value?: unknown;
 }
 
 export const NuiButtonVariant = {

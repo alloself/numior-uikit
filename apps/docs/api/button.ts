@@ -59,6 +59,10 @@ const docs: DocsMap = {
         ru: 'Маршрут для `RouterLink`, `NuxtLink` или компонента `link` из `createNuiConfig`. Без роутера строка становится `href`. Тип уточняет `NuiRouteRegister`.',
         en: 'Route for `RouterLink`, `NuxtLink` or the `link` component from `createNuiConfig`. Without a router a string becomes `href`. `NuiRouteRegister` narrows the type.',
       },
+      value: {
+        ru: 'Значение кнопки внутри `NuiToggleGroup`: с ним кнопка становится переключателем группы. Строку или число кнопка передаёт и в атрибут `value`.',
+        en: 'Value of the button inside `NuiToggleGroup`, which turns it into a toggle of the group. A string or a number also goes to the `value` attribute.',
+      },
     },
     slots: {
       default: { ru: 'Текст и иконки кнопки.', en: 'Button text and icons.' },

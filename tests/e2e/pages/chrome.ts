@@ -6,6 +6,11 @@ import { beforeBoxOf, boxOf, type PseudoBox } from '../helpers/geometry';
 
 type EdgeSide = 'start' | 'end';
 
+export interface JoinedCorners {
+  readonly startRadius: string;
+  readonly endRadius: string;
+}
+
 const TOC_SCROLL_MS = 300;
 const PERIOD_PAGES = 6;
 
@@ -37,6 +42,9 @@ export class ChromeSection {
   readonly toggleOutput: Locator;
   readonly periodToggle: Locator;
   readonly periodTrack: Locator;
+  readonly deliveryToggle: Locator;
+  readonly buttonGroup: Locator;
+  readonly buttonGroupOutput: Locator;
   readonly collapsible: Locator;
   readonly accordion: Locator;
   readonly commandOpen: Locator;
@@ -67,6 +75,9 @@ export class ChromeSection {
     this.toggleOutput = page.getByTestId('toggle-output');
     this.periodToggle = page.getByTestId('toggle-overflow');
     this.periodTrack = this.periodToggle.locator('.nui-toggle-group__track');
+    this.deliveryToggle = page.getByTestId('toggle-delivery');
+    this.buttonGroup = page.getByTestId('button-group');
+    this.buttonGroupOutput = page.getByTestId('button-group-output');
     this.collapsible = page.getByTestId('collapsible');
     this.accordion = page.getByTestId('accordion');
     this.commandOpen = page.getByTestId('command-open');
@@ -203,6 +214,30 @@ export class ChromeSection {
     return group
       .locator('.nui-toggle-group__item', { hasText: label })
       .or(group.locator(`.nui-toggle-group__item[aria-label="${label}"]`));
+  }
+
+  groupButton(label: string): Locator {
+    return this.buttonGroup.getByRole('button', { name: label });
+  }
+
+  cornersOf(button: Locator): Promise<JoinedCorners> {
+    return button.evaluate((element) => {
+      const style = getComputedStyle(element);
+
+      return { startRadius: style.borderStartStartRadius, endRadius: style.borderStartEndRadius };
+    });
+  }
+
+  async focusNextGroupButton(): Promise<void> {
+    await this.page.keyboard.press('ArrowRight');
+  }
+
+  async activateFocusedButton(): Promise<void> {
+    await this.page.keyboard.press('Enter');
+  }
+
+  async tabOut(): Promise<void> {
+    await this.page.keyboard.press('Tab');
   }
 
   periodEdge(side: EdgeSide): Locator {

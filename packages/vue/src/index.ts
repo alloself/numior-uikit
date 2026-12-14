@@ -1,6 +1,11 @@
 export { default as NuiButton } from './button/NuiButton.vue';
 export type { NuiButtonProps } from './button/button.types';
 export { NuiButtonSize, NuiButtonType, NuiButtonVariant } from './button/button.types';
+export { default as NuiButtonGroup } from './button-group/NuiButtonGroup.vue';
+export {
+  NuiButtonGroupOrientation,
+  type NuiButtonGroupProps,
+} from './button-group/button-group.types';
 export { default as NuiLink } from './link/NuiLink.vue';
 export { default as NuiSeparator } from './separator/NuiSeparator.vue';
 export { NuiSeparatorOrientation, type NuiSeparatorProps } from './separator/separator.types';

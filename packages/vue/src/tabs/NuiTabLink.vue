@@ -1,7 +1,7 @@
 <template>
   <component
     :is="disabled ? 'a' : tag"
-    :ref="list.tabs.ref(linkKey)"
+    :ref="list.group.items.ref(linkKey)"
     class="nui-tab"
     :class="{ 'nui-tab--selected': selected, 'nui-tab--disabled': disabled }"
     :aria-current="selected ? 'page' : undefined"
@@ -27,6 +27,8 @@ const { link, linkKey, as } = defineProps<NuiTabLinkProps>();
 const tabs = useTabs();
 const list = useTabList();
 const tag = useLinkTag(() => ({ as, to: link.to }));
+
+list.group.join({ key: () => linkKey, disabled: () => false });
 
 const disabled = computed(() => link.disabled === true);
 const selected = computed(() => tabs.modelValue.value === linkKey);
