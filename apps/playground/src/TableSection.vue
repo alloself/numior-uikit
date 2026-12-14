@@ -420,11 +420,11 @@ const OPERATIONS: readonly Unit[] = [
 ];
 
 const UNIT_COLUMNS: NuiTableColumnDef<Unit>[] = [
-  { key: 'name', label: 'Подразделение', type: 'text', width: 220, value: (row) => row.name },
-  { key: 'head', label: 'Руководитель', type: 'text', width: 180, value: (row) => row.head },
-  { key: 'people', label: 'Сотрудники', type: 'number', width: 130, value: (row) => row.people },
-  { key: 'budget', label: 'Бюджет', type: 'number', width: 130, value: (row) => row.budget },
-  { key: 'note', label: 'Задачи', type: 'text', width: 300, wrap: true, value: (row) => row.note },
+  { key: 'name', label: 'Подразделение', type: 'text', width: 220, value: 'name' },
+  { key: 'head', label: 'Руководитель', type: 'text', width: 180, value: 'head' },
+  { key: 'people', label: 'Сотрудники', type: 'number', width: 130, value: 'people' },
+  { key: 'budget', label: 'Бюджет', type: 'number', width: 130, value: 'budget' },
+  { key: 'note', label: 'Задачи', type: 'text', width: 300, wrap: true, value: 'note' },
 ];
 
 const PAGINATION: NuiTablePagination = { pageSizes: [25, 50, 100], showRange: true };
@@ -491,7 +491,7 @@ const columns: NuiTableColumnDef<Order>[] = [
     pin: 'start',
     hideable: false,
     width: 116,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -513,7 +513,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         width: 200,
         editable: true,
         rules: [required()],
-        value: (row) => row.customer,
+        value: 'customer',
       },
       {
         key: 'email',
@@ -523,7 +523,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         filter: 'set',
         editable: true,
         rules: [email()],
-        value: (row) => row.email,
+        value: 'email',
       },
     ],
   },
@@ -538,7 +538,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         width: 140,
         filter: 'set',
         editable: true,
-        value: (row) => row.city,
+        value: 'city',
       },
       {
         key: 'country',
@@ -548,7 +548,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         filter: 'set',
         editable: true,
         editor: tableEditor(NuiSelect, isText, { props: { options: COUNTRY_OPTIONS } }),
-        value: (row) => row.country,
+        value: 'country',
       },
     ],
   },
@@ -564,7 +564,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         aggregate: 'sum',
         editable: true,
         rules: [min(0)],
-        value: (row) => row.amount,
+        value: 'amount',
       },
       {
         key: 'created',
@@ -572,7 +572,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         type: 'date',
         width: 150,
         editable: true,
-        value: (row) => row.created,
+        value: 'created',
       },
       {
         key: 'manager',
@@ -582,7 +582,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         filter: 'set',
         editable: true,
         editor: { control: 'select', props: { options: MANAGER_OPTIONS } },
-        value: (row) => row.manager,
+        value: 'manager',
       },
       {
         key: 'note',
@@ -590,7 +590,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         type: 'text',
         width: 260,
         editable: true,
-        value: (row) => row.note,
+        value: 'note',
       },
     ],
   },
@@ -603,7 +603,7 @@ const columns: NuiTableColumnDef<Order>[] = [
     sortable: false,
     reorderable: false,
     editable: true,
-    value: (row) => row.vip,
+    value: 'vip',
   },
 ];
 
@@ -691,7 +691,7 @@ const REMOTE_COLUMNS: NuiTableColumn<RemoteOrder>[] = [
     type: 'number',
     width: 96,
     filter: false,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -701,7 +701,7 @@ const REMOTE_COLUMNS: NuiTableColumn<RemoteOrder>[] = [
     width: 200,
     flex: 1,
     filter: false,
-    value: (row) => row.customer,
+    value: 'customer',
   },
   {
     key: 'city',
@@ -709,7 +709,7 @@ const REMOTE_COLUMNS: NuiTableColumn<RemoteOrder>[] = [
     type: 'text',
     width: 140,
     filter: false,
-    value: (row) => row.city,
+    value: 'city',
   },
   {
     key: 'amount',
@@ -718,7 +718,7 @@ const REMOTE_COLUMNS: NuiTableColumn<RemoteOrder>[] = [
     width: 130,
     filter: false,
     aggregate: 'sum',
-    value: (row) => row.amount,
+    value: 'amount',
   },
 ];
 

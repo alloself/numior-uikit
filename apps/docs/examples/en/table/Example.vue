@@ -14,7 +14,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: '#',
     type: 'number',
     width: 96,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -23,7 +23,7 @@ const columns: NuiTableColumn<Order>[] = [
     type: 'text',
     width: 160,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
   {
     key: 'status',
@@ -32,7 +32,7 @@ const columns: NuiTableColumn<Order>[] = [
     width: 120,
     value: (row) => ORDER_STATUSES[row.status],
   },
-  { key: 'total', label: 'Total, $', type: 'number', width: 110, value: (row) => row.total },
+  { key: 'total', label: 'Total, $', type: 'number', width: 110, value: 'total' },
 ];
 
 const keyOf = (order: Order): number => order.id;

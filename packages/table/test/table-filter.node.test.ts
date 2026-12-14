@@ -20,12 +20,12 @@ interface Row {
 }
 
 const COLUMNS: readonly NuiTableColumn<Row>[] = [
-  { key: 'name', label: 'Name', type: 'text', value: (row) => row.name },
-  { key: 'age', label: 'Age', type: 'number', value: (row) => row.age },
-  { key: 'born', label: 'Born', type: 'date', value: (row) => row.born },
-  { key: 'active', label: 'Active', type: 'boolean', value: (row) => row.active },
-  { key: 'tag', label: 'Tag', type: 'text', filter: 'set', value: (row) => row.name },
-  { key: 'note', label: 'Note', type: 'text', filter: false, value: (row) => row.name },
+  { key: 'name', label: 'Name', type: 'text', value: 'name' },
+  { key: 'age', label: 'Age', type: 'number', value: 'age' },
+  { key: 'born', label: 'Born', type: 'date', value: 'born' },
+  { key: 'active', label: 'Active', type: 'boolean', value: 'active' },
+  { key: 'tag', label: 'Tag', type: 'text', filter: 'set', value: 'name' },
+  { key: 'note', label: 'Note', type: 'text', filter: false, value: 'name' },
 ];
 
 describe('grid filters', () => {

@@ -23,7 +23,7 @@ const column = (key: string, width: number, pin?: NuiTablePin): NuiTableColumn<P
   type: 'text',
   width,
   pin,
-  value: (row) => row.name,
+  value: 'name',
 });
 
 const COLUMNS = [

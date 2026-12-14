@@ -38,7 +38,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: 'Order',
     type: 'number',
     width: 120,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -47,16 +47,16 @@ const columns: NuiTableColumn<Order>[] = [
     type: 'text',
     width: 200,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
-  { key: 'city', label: 'City', type: 'text', width: 160, value: (row) => row.city },
-  { key: 'total', label: 'Total', type: 'number', width: 130, value: (row) => row.total },
+  { key: 'city', label: 'City', type: 'text', width: 160, value: 'city' },
+  { key: 'total', label: 'Total', type: 'number', width: 130, value: 'total' },
 ];
 
 const lineColumns: NuiTableColumn<OrderLine>[] = [
-  { key: 'name', label: 'Item', type: 'text', width: 200, flex: 1, value: (line) => line.name },
-  { key: 'quantity', label: 'Qty', type: 'number', width: 100, value: (line) => line.quantity },
-  { key: 'price', label: 'Price', type: 'number', width: 110, value: (line) => line.price },
+  { key: 'name', label: 'Item', type: 'text', width: 200, flex: 1, value: 'name' },
+  { key: 'quantity', label: 'Qty', type: 'number', width: 100, value: 'quantity' },
+  { key: 'price', label: 'Price', type: 'number', width: 110, value: 'price' },
   { key: 'cost', label: 'Cost', type: 'number', width: 120, aggregate: 'sum', value: costOf },
 ];
 

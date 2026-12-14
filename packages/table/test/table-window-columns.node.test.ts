@@ -13,7 +13,7 @@ const column = (key: string, width: number, pin?: 'start' | 'end'): NuiTableColu
   type: 'text',
   width,
   pin,
-  value: (row) => row.name,
+  value: 'name',
 });
 
 const DEFS: readonly NuiTableColumnDef<Place>[] = [

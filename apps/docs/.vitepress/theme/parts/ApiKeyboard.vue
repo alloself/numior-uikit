@@ -37,7 +37,7 @@ const columns: readonly NuiTableColumn<ReferenceKey>[] = [
     filter: false,
     width: 128,
     wrap: true,
-    value: (row) => row.keys,
+    value: 'keys',
   },
   {
     key: 'description',

@@ -20,15 +20,15 @@ export const staff = (count: number): Staff[] =>
   }));
 
 export const STAFF_COLUMNS: readonly NuiTableColumn<Staff>[] = [
-  { key: 'id', label: 'ID', type: 'number', width: 80, value: (row) => row.id },
-  { key: 'name', label: 'Имя', type: 'text', width: 160, value: (row) => row.name },
+  { key: 'id', label: 'ID', type: 'number', width: 80, value: 'id' },
+  { key: 'name', label: 'Имя', type: 'text', width: 160, value: 'name' },
   {
     key: 'city',
     label: 'Город',
     type: 'text',
     width: 140,
     editable: true,
-    value: (row) => row.city,
+    value: 'city',
   },
   {
     key: 'salary',
@@ -37,7 +37,7 @@ export const STAFF_COLUMNS: readonly NuiTableColumn<Staff>[] = [
     width: 120,
     editable: (row) => row.id !== 0,
     aggregate: 'sum',
-    value: (row) => row.salary,
+    value: 'salary',
   },
   {
     key: 'remote',
@@ -45,7 +45,7 @@ export const STAFF_COLUMNS: readonly NuiTableColumn<Staff>[] = [
     type: 'boolean',
     width: 100,
     editable: true,
-    value: (row) => row.remote,
+    value: 'remote',
   },
 ];
 

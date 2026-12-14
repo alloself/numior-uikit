@@ -52,9 +52,9 @@ const SECTIONS: readonly Section[] = categories.map((category) =>
 const LOADED = new Map(categories.map((category) => [category.value, subsectionsOf(category)]));
 
 const columns: NuiTableColumn<Section>[] = [
-  { key: 'name', label: 'Раздел', type: 'text', width: 220, flex: 1, value: (row) => row.name },
-  { key: 'count', label: 'Товаров', type: 'number', width: 120, value: (row) => row.count },
-  { key: 'stock', label: 'На складе', type: 'number', width: 120, value: (row) => row.stock },
+  { key: 'name', label: 'Раздел', type: 'text', width: 220, flex: 1, value: 'name' },
+  { key: 'count', label: 'Товаров', type: 'number', width: 120, value: 'count' },
+  { key: 'stock', label: 'На складе', type: 'number', width: 120, value: 'stock' },
 ];
 
 const keyOf = (section: Section): string => section.id;

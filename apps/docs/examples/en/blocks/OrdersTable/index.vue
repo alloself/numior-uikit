@@ -70,7 +70,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: '#',
     type: 'number',
     width: 96,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -78,7 +78,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: 'Date',
     type: 'text',
     width: 110,
-    value: (row) => row.date,
+    value: 'date',
     format: (value) => day.format(new Date(value)),
   },
   {
@@ -87,9 +87,9 @@ const columns: NuiTableColumn<Order>[] = [
     type: 'text',
     width: 180,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
-  { key: 'city', label: 'City', type: 'text', width: 150, value: (row) => row.city },
+  { key: 'city', label: 'City', type: 'text', width: 150, value: 'city' },
   {
     key: 'status',
     label: 'Status',
@@ -102,7 +102,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: 'Total',
     type: 'number',
     width: 130,
-    value: (row) => row.total,
+    value: 'total',
     format: (value) => money.format(value),
   },
 ];

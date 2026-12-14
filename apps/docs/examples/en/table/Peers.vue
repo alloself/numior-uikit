@@ -68,10 +68,10 @@ const columns: NuiTableColumn<Task>[] = [
     type: 'text',
     width: 200,
     wrap: true,
-    value: (row) => row.title,
+    value: 'title',
   },
-  { key: 'owner', label: 'Owner', type: 'text', width: 140, value: (row) => row.owner },
-  { key: 'hours', label: 'Hours', type: 'number', width: 100, value: (row) => row.hours },
+  { key: 'owner', label: 'Owner', type: 'text', width: 140, value: 'owner' },
+  { key: 'hours', label: 'Hours', type: 'number', width: 100, value: 'hours' },
 ];
 
 const table = useTemplateRef<NuiTableExposed>('tasks-table');

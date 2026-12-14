@@ -43,17 +43,17 @@ const columns: NuiTableColumn<Request>[] = [
     label: '№',
     type: 'number',
     width: 100,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
-  { key: 'author', label: 'Автор', type: 'text', width: 170, value: (row) => row.author },
+  { key: 'author', label: 'Автор', type: 'text', width: 170, value: 'author' },
   {
     key: 'topic',
     label: 'Тема',
     type: 'text',
     width: 120,
     filter: 'set',
-    value: (row) => row.topic,
+    value: 'topic',
   },
   {
     key: 'text',
@@ -62,7 +62,7 @@ const columns: NuiTableColumn<Request>[] = [
     width: 280,
     flex: 1,
     wrap: true,
-    value: (row) => row.text,
+    value: 'text',
   },
 ];
 

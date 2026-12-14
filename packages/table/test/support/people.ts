@@ -38,13 +38,13 @@ const metricColumns: NuiTableColumn<Person>[] = Array.from({ length: METRICS }, 
 }));
 
 export const PEOPLE_COLUMNS: readonly NuiTableColumn<Person>[] = [
-  { key: 'id', label: 'ID', type: 'number', pin: 'start', width: 80, value: (row) => row.id },
-  { key: 'name', label: 'Имя', type: 'text', width: 160, value: (row) => row.name },
-  { key: 'city', label: 'Город', type: 'text', width: 140, value: (row) => row.city },
-  { key: 'salary', label: 'Оклад', type: 'number', width: 120, value: (row) => row.salary },
-  { key: 'hired', label: 'Нанят', type: 'date', width: 140, value: (row) => row.hired },
-  { key: 'remote', label: 'Удалённо', type: 'boolean', width: 100, value: (row) => row.remote },
-  { key: 'note', label: 'Заметка', type: 'text', width: 200, value: (row) => row.note },
+  { key: 'id', label: 'ID', type: 'number', pin: 'start', width: 80, value: 'id' },
+  { key: 'name', label: 'Имя', type: 'text', width: 160, value: 'name' },
+  { key: 'city', label: 'Город', type: 'text', width: 140, value: 'city' },
+  { key: 'salary', label: 'Оклад', type: 'number', width: 120, value: 'salary' },
+  { key: 'hired', label: 'Нанят', type: 'date', width: 140, value: 'hired' },
+  { key: 'remote', label: 'Удалённо', type: 'boolean', width: 100, value: 'remote' },
+  { key: 'note', label: 'Заметка', type: 'text', width: 200, value: 'note' },
   ...metricColumns,
-  { key: 'team', label: 'Команда', type: 'text', pin: 'end', width: 120, value: (row) => row.team },
+  { key: 'team', label: 'Команда', type: 'text', pin: 'end', width: 120, value: 'team' },
 ];

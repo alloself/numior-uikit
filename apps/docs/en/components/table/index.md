@@ -8,6 +8,9 @@ Columns are described in `columns`, rows are passed in `rows`, and `getKey` retu
 row. The column type (`text`, `number`, `date` or `boolean`) defines sorting, the filter and the
 totals.
 
+`value` holds the key of a row field, such as `'customer'`. A function is needed only when the value
+has to be computed. TypeScript accepts only the fields whose type fits the column.
+
 Sorting, filters, groups and selected rows are kept in the `v-model:sort`, `v-model:filters`,
 `v-model:groupBy` and `v-model:selected` models. Without `height` the table grows to fit all rows,
 and with `height` it scrolls and renders only the visible rows and columns.

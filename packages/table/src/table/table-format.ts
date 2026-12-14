@@ -1,10 +1,12 @@
 import { formatNumber } from '@numior/primitives';
+import { isBoolean, isDate, isNumber, isString, memoize, property } from 'lodash-es';
 import { TableAggregateKind, type TableEngineColumn } from '../engine';
 import {
   NuiTableColumnType,
   type NuiTableBooleanColumn,
   type NuiTableCellValue,
   type NuiTableColumn,
+  type NuiTableColumnValue,
   type NuiTableDateColumn,
   type NuiTableNumberColumn,
   type NuiTableTextColumn,
@@ -14,6 +16,32 @@ export interface BooleanTexts {
   readonly yes: string;
   readonly no: string;
 }
+
+const isMoment = (value: unknown): value is Date | number => isDate(value) || isNumber(value);
+
+const accessorOf = memoize((key: string) => property<unknown, unknown>(key));
+
+const checked = <V>(field: unknown, accepts: (field: unknown) => field is V): V | null =>
+  accepts(field) ? field : null;
+
+const readField = <T, V>(
+  value: NuiTableColumnValue<T, V>,
+  row: T,
+  accepts: (field: unknown) => field is V,
+): V | null =>
+  typeof value === 'function' ? (value(row) ?? null) : checked(accessorOf(value)(row), accepts);
+
+const readerOf = <T, V>(
+  value: NuiTableColumnValue<T, V>,
+  accepts: (field: unknown) => field is V,
+): ((row: T) => V | null | undefined) => {
+  if (typeof value === 'function') {
+    return value;
+  }
+  const read = accessorOf(value);
+
+  return (row) => checked(read(row), accepts);
+};
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
@@ -121,10 +149,20 @@ export const cellTextOf = <T>(
   row: T,
   locale: string,
   texts: BooleanTexts,
-): string => valueTextOf(column, column.value(row) ?? null, row, locale, texts);
+): string => valueTextOf(column, cellValueOf(column, row), row, locale, texts);
 
-export const cellValueOf = <T>(column: NuiTableColumn<T>, row: T): NuiTableCellValue =>
-  column.value(row) ?? null;
+export const cellValueOf = <T>(column: NuiTableColumn<T>, row: T): NuiTableCellValue => {
+  switch (column.type) {
+    case NuiTableColumnType.Text:
+      return readField(column.value, row, isString);
+    case NuiTableColumnType.Number:
+      return readField(column.value, row, isNumber);
+    case NuiTableColumnType.Date:
+      return readField(column.value, row, isMoment);
+    case NuiTableColumnType.Boolean:
+      return readField(column.value, row, isBoolean);
+  }
+};
 
 export const cellValueFrom = (value: unknown): NuiTableCellValue =>
   typeof value === 'string' ||
@@ -161,12 +199,12 @@ export const engineColumnOf = <T>(column: NuiTableColumn<T>): TableEngineColumn<
 
   switch (column.type) {
     case NuiTableColumnType.Text:
-      return { ...shared, kind: 'string', value: column.value };
+      return { ...shared, kind: 'string', value: readerOf(column.value, isString) };
     case NuiTableColumnType.Number:
-      return { ...shared, kind: 'number', value: column.value };
+      return { ...shared, kind: 'number', value: readerOf(column.value, isNumber) };
     case NuiTableColumnType.Date:
-      return { ...shared, kind: 'date', value: column.value };
+      return { ...shared, kind: 'date', value: readerOf(column.value, isMoment) };
     case NuiTableColumnType.Boolean:
-      return { ...shared, kind: 'boolean', value: column.value };
+      return { ...shared, kind: 'boolean', value: readerOf(column.value, isBoolean) };
   }
 };

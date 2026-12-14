@@ -49,7 +49,7 @@ const columns: NuiTableColumn<Task>[] = [
     type: 'text',
     width: 200,
     flex: 1,
-    value: (row) => row.title,
+    value: 'title',
   },
   {
     key: 'status',
@@ -58,7 +58,7 @@ const columns: NuiTableColumn<Task>[] = [
     width: 140,
     editable: true,
     editor: tableEditor(NuiSelect, isString, { props: { options: STATUSES } }),
-    value: (row) => row.status,
+    value: 'status',
   },
   {
     key: 'owner',
@@ -67,7 +67,7 @@ const columns: NuiTableColumn<Task>[] = [
     width: 160,
     editable: true,
     editor: { control: 'select', props: { options: OWNERS } },
-    value: (row) => row.owner,
+    value: 'owner',
   },
   {
     key: 'hours',
@@ -76,7 +76,7 @@ const columns: NuiTableColumn<Task>[] = [
     width: 110,
     editable: true,
     editor: { control: 'number', props: { min: 0, step: 1 } },
-    value: (row) => row.hours,
+    value: 'hours',
   },
 ];
 

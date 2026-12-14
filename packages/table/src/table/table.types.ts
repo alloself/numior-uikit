@@ -96,10 +96,16 @@ interface NuiTableColumnEditing<T, V, E = V> {
   readonly editor?: NuiTableColumnEditor<E> | undefined;
 }
 
+export type NuiTableField<T, V> = {
+  [K in keyof T & string]: T[K] extends V | null | undefined ? K : never;
+}[keyof T & string];
+
+export type NuiTableColumnValue<T, V> = NuiTableField<T, V> | ((row: T) => V | null | undefined);
+
 export interface NuiTableTextColumn<T>
   extends NuiTableColumnBase, NuiTableColumnEditing<T, string> {
   readonly type: typeof NuiTableColumnType.Text;
-  readonly value: (row: T) => string | null | undefined;
+  readonly value: NuiTableColumnValue<T, string>;
   readonly format?: ((value: string, row: T | undefined) => string) | undefined;
   readonly aggregate?: 'count' | TableAggregateFn<T> | undefined;
 }
@@ -107,7 +113,7 @@ export interface NuiTableTextColumn<T>
 export interface NuiTableNumberColumn<T>
   extends NuiTableColumnBase, NuiTableColumnEditing<T, number> {
   readonly type: typeof NuiTableColumnType.Number;
-  readonly value: (row: T) => number | null | undefined;
+  readonly value: NuiTableColumnValue<T, number>;
   readonly format?: ((value: number, row: T | undefined) => string) | undefined;
   readonly aggregate?: TableAggregate<T> | undefined;
 }
@@ -115,7 +121,7 @@ export interface NuiTableNumberColumn<T>
 export interface NuiTableDateColumn<T>
   extends NuiTableColumnBase, NuiTableColumnEditing<T, Date | number, string> {
   readonly type: typeof NuiTableColumnType.Date;
-  readonly value: (row: T) => Date | number | null | undefined;
+  readonly value: NuiTableColumnValue<T, Date | number>;
   readonly format?: ((value: Date, row: T | undefined) => string) | undefined;
   readonly aggregate?:
     | typeof TableAggregateKind.Min
@@ -128,7 +134,7 @@ export interface NuiTableDateColumn<T>
 export interface NuiTableBooleanColumn<T>
   extends NuiTableColumnBase, NuiTableColumnEditing<T, boolean> {
   readonly type: typeof NuiTableColumnType.Boolean;
-  readonly value: (row: T) => boolean | null | undefined;
+  readonly value: NuiTableColumnValue<T, boolean>;
   readonly format?: ((value: boolean, row: T | undefined) => string) | undefined;
   readonly aggregate?: 'count' | TableAggregateFn<T> | undefined;
 }

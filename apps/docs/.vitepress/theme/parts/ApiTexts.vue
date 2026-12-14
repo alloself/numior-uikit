@@ -38,7 +38,7 @@ const columns: readonly NuiTableColumn<TextRow>[] = [
     type: 'text',
     filter: false,
     width: 160,
-    value: (row) => row.key,
+    value: 'key',
   },
   {
     key: 'ru',
@@ -48,7 +48,7 @@ const columns: readonly NuiTableColumn<TextRow>[] = [
     width: 200,
     flex: 1,
     wrap: true,
-    value: (row) => row.ru,
+    value: 'ru',
   },
   {
     key: 'en',
@@ -58,7 +58,7 @@ const columns: readonly NuiTableColumn<TextRow>[] = [
     width: 200,
     flex: 1,
     wrap: true,
-    value: (row) => row.en,
+    value: 'en',
   },
 ];
 

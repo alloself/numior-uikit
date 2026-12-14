@@ -50,7 +50,7 @@ const columns: NuiTableColumn<Plan>[] = [
     width: 170,
     sortable: false,
     filter: false,
-    value: (row) => row.name,
+    value: 'name',
   },
   {
     key: 'cores',
@@ -59,7 +59,7 @@ const columns: NuiTableColumn<Plan>[] = [
     width: 90,
     sortable: false,
     filter: false,
-    value: (row) => row.cores,
+    value: 'cores',
   },
   {
     key: 'memory',
@@ -68,7 +68,7 @@ const columns: NuiTableColumn<Plan>[] = [
     width: 120,
     sortable: false,
     filter: false,
-    value: (row) => row.memory,
+    value: 'memory',
   },
   {
     key: 'disk',
@@ -77,7 +77,7 @@ const columns: NuiTableColumn<Plan>[] = [
     width: 110,
     sortable: false,
     filter: false,
-    value: (row) => row.disk,
+    value: 'disk',
   },
   {
     key: 'price',
@@ -87,7 +87,7 @@ const columns: NuiTableColumn<Plan>[] = [
     flex: 1,
     sortable: false,
     filter: false,
-    value: (row) => row.price,
+    value: 'price',
   },
 ];
 
