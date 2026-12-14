@@ -1,18 +1,73 @@
 # Smart form
 
-Форма по описанию полей.
+Форма, которую `NuiSmartForm` собирает из списка полей вместе с подписями, ошибками, сеткой и
+кнопкой отправки.
 
 <Example name="smart-form/Customer" />
-
-Берите её для типовых форм, например карточки клиента, настроек или фильтров, и для форм, которые
-приходят с сервера в JSON. Поля описывает `formConfig<Values>()`, а проверку и отправку ведёт та же
-`useForm`, что и в [обычной форме](/components/form).
 
 ## Установка
 
 ```ts
 import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 ```
+
+## Когда брать
+
+Берите Smart form, когда форма состоит из обычных строк «подпись, поле, ошибка»:
+
+- типовые формы вроде карточки клиента, настроек профиля или фильтров списка;
+- формы, описание которых приходит с сервера в JSON, например анкеты из админки;
+- формы с полями по условию, повторяемыми группами и шагами.
+
+Нестандартную вёрстку, свои блоки между полями и поле, которое не ложится в сетку, собирайте
+[обычной формой](/components/form) из `NuiForm` и `NuiFormField`. Обе формы работают на одной
+`useForm`, поэтому при переходе от одной к другой проверка и отправка не меняются.
+
+## Как устроена
+
+Форма собирается из трёх частей:
+
+- `useForm<Values>()` хранит значения, проверку и отправку;
+- `formConfig<Values>()` выдаёт функции `field`, `section` и `array`, которыми вы описываете поля;
+- `NuiSmartForm` получает форму в `form` и описание в `fields` и выводит их.
+
+```vue
+<template>
+  <NuiSmartForm :form="form" :fields="fields" submit-label="Сохранить" />
+</template>
+
+<script setup lang="ts">
+import { NuiInput } from '@numior/kit';
+import { NuiSmartForm, email, formConfig, required, useForm } from '@numior/kit/forms';
+
+interface Profile {
+  name: string;
+  email: string;
+}
+
+const { field } = formConfig<Profile>();
+
+const fields = [
+  field(NuiInput, (v) => v.name, { label: 'Имя', rules: [required()] }),
+  field(NuiInput, (v) => v.email, { label: 'Почта', rules: [required(), email()] }),
+];
+
+const form = useForm<Profile>({
+  initialValues: { name: '', email: '' },
+  onSubmit: (values) => saveProfile(values),
+});
+</script>
+```
+
+## Связь с useForm
+
+`NuiSmartForm` только выводит форму, а живёт она в `useForm`. Значения, ошибки, отправка и сброс
+работают так же, как в [обычной форме](/components/form#отправка). `onSubmit` получает значения
+без скрытых полей, а `form.submit()` отправляет форму из кода.
+
+Схема Zod, Valibot или ArkType и правила `useForm({ rules })` проверяют поля вместе с `rules` из
+описания поля. Ошибки сервера, переданные в `setErrors` из `onSubmit`, встают под своими полями, а
+ошибки без поля — в блок над формой.
 
 ## Примеры
 
@@ -26,7 +81,7 @@ import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 пройденным шагам можно вернуться кликом по степперу. Открытый шаг хранится в `v-model:step`.
 
 Кнопка последнего шага отправляет форму. Если при отправке ошибка нашлась на другом шаге, форма
-откроет этот шаг.
+откроет этот шаг. Экранный диктор объявляет каждый новый шаг, например «Шаг 2 из 3: Доставка».
 
 ### Фильтры в строку
 
@@ -40,16 +95,21 @@ import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 ## Конфигурация
 
 Поле описывает `field(Component, (v) => v.email, options)`: компонент, функция, которая указывает
-на значение в форме, и настройки. В настройках задаются `label`, `description`, `required`,
-`rules`, `props` компонента, `when` и `area`.
+на значение в форме, и настройки. Настройки повторяют свойства `NuiFormField`, такие как `label`,
+`description`, `required` и `rules`, и добавляют `props`, `when`, `area` и `model`.
 
-`props` бывает и функцией от значений формы, когда свойства контрола зависят от других полей.
-TypeScript выводит тип значения из функции выбора и сверяет его с моделью компонента. Если
-компонент хранит значение не в `v-model`, а в именованной модели, укажите её: `model: 'values'`.
+`props` уходят в компонент и бывают объектом или функцией от значений формы, когда свойства
+контрола зависят от других полей. TypeScript выводит тип значения из функции выбора и сверяет его
+с моделью компонента. Если компонент хранит значение не в `v-model`, а в именованной модели,
+укажите её: `model: 'values'`.
 
-`section({ title, layout, fields })` выводит группу полей под общим заголовком.
-`array((v) => v.contacts, { newRow, fields })` выводит повторяемую группу, как контакты в примере,
-а поля одной строки описывает отдельный `formConfig<Row>()`.
+Для набора контролов, например радиокнопок, задайте `group: true`, и подпись станет заголовком
+группы.
+
+`section({ title, layout, fields })` выводит группу полей под общим заголовком, а `description`
+добавляет под ним пояснение. `array((v) => v.contacts, { newRow, fields })` выводит повторяемую
+группу, как контакты в примере, с `min`, `max` и `reorderable` из `NuiFieldArray`. Поля одной
+строки описывает отдельный `formConfig<Row>()`.
 
 ## Условия и раскладка
 
@@ -67,7 +127,23 @@ TypeScript выводит тип значения из функции выбор
 ## Из JSON
 
 `parseFormConfig(json, { controls })` собирает конфигурацию из JSON. В `controls` передайте набор
-контролов, например `kitControls` из `@numior/kit/controls`.
+контролов, например `kitControls` из `@numior/kit/controls`: он сопоставляет строковый `type`
+поля с компонентом.
+
+```ts
+import { kitControls } from '@numior/kit/controls';
+import { FormConfigResultKind, parseFormConfig } from '@numior/kit/forms';
+
+const parsed = parseFormConfig(await response.json(), { controls: kitControls });
+
+if (parsed.kind === FormConfigResultKind.Ok) {
+  fields.value = parsed.fields;
+} else {
+  report(parsed.issues);
+}
+```
+
+Описание, которое прислал сервер, выглядит так:
 
 ```json
 [
@@ -112,6 +188,8 @@ TypeScript выводит тип значения из функции выбор
 
 Слот с именем `путь:after`, например `email:after`, выводит своё содержимое под полем и тоже
 получает `row`.
+
+Слот `form-errors` заменяет блок ошибок над полями и получает `errors`.
 
 Слот `actions` заменяет кнопки формы. В него приходят `submit`, `reset`, `pending` и `dirty`, а
 в пошаговой форме ещё `step`, `first`, `last` и `back`.

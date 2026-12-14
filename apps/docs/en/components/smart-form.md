@@ -1,18 +1,73 @@
 # Smart form
 
-A form built from a description of its fields.
+A form that `NuiSmartForm` builds from a list of fields together with labels, errors, a grid and
+a submit button.
 
 <Example name="smart-form/Customer" />
-
-Use it for routine forms, such as a customer card, settings or filters, and for forms that come
-from the server as JSON. `formConfig<Values>()` describes the fields, and the same `useForm` as
-in the [plain form](/en/components/form) validates and submits them.
 
 ## Installation
 
 ```ts
 import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 ```
+
+## When to use it
+
+Use Smart form when the form is made of plain "label, control, error" rows:
+
+- routine forms, such as a customer card, profile settings or list filters;
+- forms whose description comes from the server as JSON, such as questionnaires from an admin;
+- forms with conditional fields, repeatable groups and steps.
+
+For a custom layout or your own blocks between fields, build a
+[plain form](/en/components/form) from `NuiForm` and `NuiFormField`. Both run on the same
+`useForm`, so validation and submission stay the same when a form moves from one to the other.
+
+## How it works
+
+The form has three parts:
+
+- `useForm<Values>()` keeps the values, the validation and the submission;
+- `formConfig<Values>()` gives the `field`, `section` and `array` functions that describe the fields;
+- `NuiSmartForm` takes the form in `form` and the description in `fields` and renders them.
+
+```vue
+<template>
+  <NuiSmartForm :form="form" :fields="fields" submit-label="Save" />
+</template>
+
+<script setup lang="ts">
+import { NuiInput } from '@numior/kit';
+import { NuiSmartForm, email, formConfig, required, useForm } from '@numior/kit/forms';
+
+interface Profile {
+  name: string;
+  email: string;
+}
+
+const { field } = formConfig<Profile>();
+
+const fields = [
+  field(NuiInput, (v) => v.name, { label: 'Name', rules: [required()] }),
+  field(NuiInput, (v) => v.email, { label: 'Email', rules: [required(), email()] }),
+];
+
+const form = useForm<Profile>({
+  initialValues: { name: '', email: '' },
+  onSubmit: (values) => saveProfile(values),
+});
+</script>
+```
+
+## Working with useForm
+
+`NuiSmartForm` only renders the form, which lives in `useForm`. Values, errors, submission and
+reset work as in the [plain form](/en/components/form#submission). `onSubmit` gets the values
+without the hidden fields, and `form.submit()` submits the form from code.
+
+A Zod, Valibot or ArkType schema and the `useForm({ rules })` rules check the fields together
+with the `rules` of each field. Server errors passed to `setErrors` from `onSubmit` show under
+their fields, and errors without a field go to the block above the form.
 
 ## Examples
 
@@ -74,7 +129,22 @@ dialog and a phone.
 ## From JSON
 
 `parseFormConfig(json, { controls })` builds the configuration from JSON, with the components
-from a control set. Each entry has a `kind` of `field`, `section` or `array`. A field names its
+from a control set, such as `kitControls` from `@numior/kit/controls`.
+
+```ts
+import { kitControls } from '@numior/kit/controls';
+import { FormConfigResultKind, parseFormConfig } from '@numior/kit/forms';
+
+const parsed = parseFormConfig(await response.json(), { controls: kitControls });
+
+if (parsed.kind === FormConfigResultKind.Ok) {
+  fields.value = parsed.fields;
+} else {
+  report(parsed.issues);
+}
+```
+
+Each entry has a `kind` of `field`, `section` or `array`. A field names its
 component with a string `type` from the set and its value with a `name` path, such as
 `address.city`.
 
