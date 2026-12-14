@@ -743,20 +743,11 @@
     @apply border-bs border-bs-(--_line);
     border-block-end-width: 0;
   }
-  .nui-table__row--foot .nui-table__content {
-    @apply @container;
+  .nui-table__total {
+    @apply flex flex-wrap items-center min-inline-0 block-[1lh] overflow-hidden;
   }
-  .nui-table__row--foot .nui-table__text:has(+ .nui-table__count) {
-    @apply flex-none;
-  }
-  .nui-table__row--foot .nui-table__count {
+  .nui-table__total > .nui-table__count {
     @apply ms-2;
-  }
-  @container (inline-size < 12rem) {
-    .nui-table__row--foot .nui-table__count {
-      @apply absolute inline-px block-px overflow-hidden whitespace-nowrap;
-      clip-path: inset(50%);
-    }
   }
   .nui-table__row--group {
     --_row-bg: color-mix(in oklab, var(--color-surface), var(--_head-bg) 60%);

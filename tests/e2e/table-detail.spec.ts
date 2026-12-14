@@ -3,6 +3,8 @@ import { boxOf } from './helpers/geometry';
 
 const ITEM_KINDS = 6;
 
+const ROOMY_TOTAL_WIDTH = 150;
+
 test.describe('table detail rows', () => {
   test('opens a detail with a nested table from the chevron and keeps its clicks to itself', async ({
     tableDetail: detail,
@@ -35,6 +37,31 @@ test.describe('table detail rows', () => {
     await detail.toggle(1).click();
     await expect(detail.panel(2)).toHaveCount(0);
     await expect(detail.cell(2, 1)).toHaveText('Зелёный дом');
+  });
+
+  test('shows the row count beside the totals label while it fits and hides only the count when it does not', async ({
+    tableDetail: detail,
+    playground,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'mouse scenario');
+    await playground.open();
+    await detail.root.scrollIntoViewIfNeeded();
+
+    await detail.toggle(1).click();
+    await expect(detail.panel(2)).toBeVisible();
+
+    await detail.resizeNestedColumn(2, 0, ROOMY_TOTAL_WIDTH);
+
+    await expect
+      .poll(() => detail.footerTotal(2))
+      .toEqual({ label: 'Итого', labelWhole: true, countShown: true });
+
+    await detail.resizeNestedColumn(2, 0, 0);
+
+    await expect
+      .poll(() => detail.footerTotal(2))
+      .toEqual({ label: 'Итого', labelWhole: true, countShown: false });
   });
 
   test('counts the measured detail in the scroll height of the row window', async ({

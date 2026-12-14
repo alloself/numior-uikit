@@ -8,6 +8,7 @@ import {
   type Guarded,
 } from '../../../packages/primitives/test/support/guards';
 import { sectionScope } from '../helpers/axe';
+import { boxOf } from '../helpers/geometry';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
 
 export type TableDetailOutput = Guarded<typeof isDetailOutput>;
@@ -15,6 +16,12 @@ export type TableDetailOutput = Guarded<typeof isDetailOutput>;
 export interface TableDetailTopRow {
   readonly text: string;
   readonly gap: number;
+}
+
+export interface TableFooterTotal {
+  readonly label: string;
+  readonly labelWhole: boolean;
+  readonly countShown: boolean;
 }
 
 export interface TableDetailEdges {
@@ -85,6 +92,51 @@ export class TableDetailSection {
     return this.nestedGrid(id).locator(
       `${BODY_ROWS}[aria-rowindex="${position + HEAD_ROWS + 1}"] > [aria-colindex="${col + 1}"]`,
     );
+  }
+
+  nestedHeader(id: number, col: number): Locator {
+    return this.panel(id).locator(`[role="columnheader"][aria-colindex="${col + 1}"]`);
+  }
+
+  async resizeNestedColumn(id: number, col: number, width: number): Promise<void> {
+    const header = this.nestedHeader(id, col);
+
+    await header.hover();
+
+    const own = await boxOf(header);
+    const resizer = await boxOf(header.locator('.nui-table__resizer'));
+    const x = resizer.x + resizer.width / 2;
+    const y = resizer.y + resizer.height / 2;
+
+    await this.page.mouse.move(x, y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(x + width - own.width, y, { steps: 8 });
+    await this.page.mouse.up();
+  }
+
+  footerTotal(id: number): Promise<TableFooterTotal> {
+    return this.panel(id)
+      .locator('.nui-table__total')
+      .evaluate((total) => {
+        const frame = total.getBoundingClientRect();
+        const label = total.querySelector('.nui-table__text');
+        const count = total.querySelector('.nui-table__count');
+        const box = count?.getBoundingClientRect();
+
+        const countShown =
+          box !== undefined &&
+          box.width > 1 &&
+          box.top >= frame.top - 0.5 &&
+          box.bottom <= frame.bottom + 0.5 &&
+          box.left >= frame.left - 0.5 &&
+          box.right <= frame.right + 0.5;
+
+        return {
+          label: label?.textContent ?? '',
+          labelWhole: label !== null && label.scrollWidth <= label.clientWidth,
+          countShown,
+        };
+      });
   }
 
   openButton(id: number): Locator {
