@@ -78,7 +78,6 @@ export { default as NuiTimeField } from './time-field/NuiTimeField.vue';
 export { default as NuiOtpField } from './otp-field/NuiOtpField.vue';
 export type { NuiOtpFieldProps } from './otp-field/otp-field.types';
 export { default as NuiUpload } from './upload/NuiUpload.vue';
-export { default as NuiAvatarUpload } from './upload/NuiAvatarUpload.vue';
 export { default as NuiLayout } from './layout/NuiLayout.vue';
 export { default as NuiAppBar } from './layout/NuiAppBar.vue';
 export { default as NuiSidebar } from './sidebar/NuiSidebar.vue';
@@ -118,7 +117,7 @@ export {
 } from './calendar/calendar.types';
 export type { NuiTimeFieldProps } from './time-field/time-field.types';
 export {
-  type NuiAvatarUploadProps,
+  type NuiUploadActivatorSlot,
   type NuiUploadAdapter,
   type NuiUploadError,
   type NuiUploadItem,

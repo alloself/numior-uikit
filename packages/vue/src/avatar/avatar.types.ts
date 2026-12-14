@@ -13,6 +13,7 @@ export interface NuiAvatarProps {
   status?: NuiAvatarStatus | undefined;
   statusLabel?: string | undefined;
   icon?: IconSource | undefined;
+  badge?: number | undefined;
 }
 
 export interface NuiAvatarItem {

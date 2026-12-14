@@ -1,11 +1,7 @@
 <template>
-  <NuiAvatar name="Мария Ким" size="lg">
-    <template #badge>
-      <NuiBadge tone="error" :count="3" size="sm" />
-    </template>
-  </NuiAvatar>
+  <NuiAvatar name="Мария Ким" size="lg" :badge="3" />
 </template>
 
 <script setup lang="ts">
-import { NuiAvatar, NuiBadge } from '@numior/kit';
+import { NuiAvatar } from '@numior/kit';
 </script>

@@ -32,10 +32,17 @@ const docs: DocsMap = {
         ru: 'Иконка, когда нет ни картинки, ни имени.',
         en: 'Icon to display when there is neither an image nor a name.',
       },
+      badge: {
+        ru: 'Число в бейдже в углу аватара, больше 99 — «99+». Ноль бейдж скрывает.',
+        en: 'Number in the badge in the corner of the avatar, with "99+" above 99. Zero hides the badge.',
+      },
     },
     slots: {
       default: { ru: 'Содержимое вместо инициалов.', en: 'Content instead of the initials.' },
-      badge: { ru: 'Бейдж в углу аватара.', en: 'Badge in the corner of the avatar.' },
+      badge: {
+        ru: 'Свой бейдж в углу аватара вместо числа из `badge`.',
+        en: 'Your own badge in the corner of the avatar instead of the `badge` number.',
+      },
     },
     configurator: {
       props: ['size', 'shape', 'status', 'name'],

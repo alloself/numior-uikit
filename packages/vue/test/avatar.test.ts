@@ -48,6 +48,20 @@ describe('NuiAvatar', () => {
     expect(avatar.image.attributes('src')).toBe('/alice.png');
   });
 
+  it('shows a count badge from the badge prop, hides zero and lets the slot replace it', () => {
+    const counted = AvatarDriver.mount({ props: { name: 'Alice', badge: 3 } });
+    expect(counted.badgeText).toBe('3');
+
+    const many = AvatarDriver.mount({ props: { name: 'Alice', badge: 120 } });
+    expect(many.badgeText).toBe('99+');
+
+    const zero = AvatarDriver.mount({ props: { name: 'Alice', badge: 0 } });
+    expect(zero.hasBadge).toBe(false);
+
+    const custom = AvatarDriver.mount({ props: { name: 'Alice', badge: 3 }, badge: 'VIP' });
+    expect(custom.badgeText).toBe('VIP');
+  });
+
   it('exposes status with a spoken label, shape and size modifiers and a badge slot', () => {
     const avatar = AvatarDriver.mount({
       props: { name: 'Alice', status: 'online', shape: 'square', size: 'xl' },

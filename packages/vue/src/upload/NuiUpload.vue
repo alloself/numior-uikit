@@ -28,8 +28,23 @@
         @click.stop
         @change="onChange"
       />
+      <div v-if="$slots.activator" class="nui-upload__activator" v-bind="drop.attrs">
+        <slot
+          name="activator"
+          :open="open"
+          :dragging="drop.dragging.value"
+          :preview="preview"
+          :attrs="{
+            id: controlAttrs.id,
+            'aria-describedby': controlAttrs['aria-describedby'],
+            'aria-invalid': controlAttrs['aria-invalid'],
+            disabled: isInert,
+            ...split.controlAttrs(),
+          }"
+        />
+      </div>
       <NuiButton
-        v-if="variant === NuiUploadVariant.Button"
+        v-else-if="variant === NuiUploadVariant.Button"
         :id="controlAttrs.id"
         variant="outline"
         tone="neutral"
@@ -238,7 +253,9 @@ const receive = (files: File[]): void => {
     .map((file): UploadEntry => ({ file, error: reasons.get(file) }))
     .filter((entry) => rejected === NuiUploadRejected.List || entry.error === undefined);
 
-  if (!multiple && entries.length > 0) {
+  const replaces = !multiple && entries.some((entry) => entry.error === undefined);
+
+  if (replaces) {
     for (const item of model.value) {
       forget(item.id);
       queue.remove(item.id);
@@ -260,6 +277,12 @@ const { open, onChange } = useUploadPicker({
   input: inputElement,
   inert: isInert,
   onFiles: receive,
+});
+
+const preview = computed(() => {
+  const last = model.value.findLast((item) => item.status !== UploadStatus.Error);
+
+  return last === undefined ? undefined : previewOf(last);
 });
 
 const onZoneClick = (event: MouseEvent): void => {

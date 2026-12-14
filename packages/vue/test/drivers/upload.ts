@@ -20,16 +20,17 @@ export interface UploadMountOptions {
   readonly modelValue?: NuiUploadItem<string>[];
   readonly field?: NuiFieldProps;
   readonly config?: NuiConfigOptions;
+  readonly activator?: boolean;
 }
 
-export interface AdapterCall {
+interface AdapterCall {
   readonly file: File;
   readonly context: UploadContext;
   resolve(result: string): void;
   reject(error: unknown): void;
 }
 
-export interface UrlLog {
+interface UrlLog {
   readonly created: string[];
   readonly revoked: string[];
 }
@@ -37,7 +38,7 @@ export interface UrlLog {
 export const fileOf = (name: string, size = 3, type = 'text/plain'): File =>
   new File([new Uint8Array(size)], name, { type });
 
-export const stubObjectUrls = (log: UrlLog): (() => void) => {
+const stubObjectUrls = (log: UrlLog): (() => void) => {
   const create = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
   const revoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
 
@@ -71,7 +72,7 @@ export const stubObjectUrls = (log: UrlLog): (() => void) => {
   };
 };
 
-export const transferEvent = (type: string, files: File[]): Event => {
+const transferEvent = (type: string, files: File[]): Event => {
   const event = new Event(type, { bubbles: true, cancelable: true });
 
   Object.defineProperty(event, 'dataTransfer', {
@@ -84,7 +85,13 @@ export const transferEvent = (type: string, files: File[]): Event => {
 export class UploadDriver extends ComponentDriver {
   protected readonly block = 'nui-upload';
 
-  static mount({ props, modelValue, field, config }: UploadMountOptions = {}): UploadDriver {
+  static mount({
+    props,
+    modelValue,
+    field,
+    config,
+    activator,
+  }: UploadMountOptions = {}): UploadDriver {
     const calls: AdapterCall[] = [];
     const urls: UrlLog = { created: [], revoked: [] };
     const restoreUrls = stubObjectUrls(urls);
@@ -94,6 +101,7 @@ export class UploadDriver extends ComponentDriver {
         props,
         initialItems: modelValue,
         field,
+        activator,
         adapter: (file, context) =>
           new Promise<string>((resolve, reject) => {
             calls.push({ file, context, resolve, reject });
@@ -142,6 +150,20 @@ export class UploadDriver extends ComponentDriver {
 
   get zone(): DOMWrapper<Element> {
     return this.wrapper.find('.nui-upload__zone');
+  }
+
+  get activator(): DOMWrapper<Element> {
+    return this.wrapper.find('.nui-upload__activator');
+  }
+
+  get pick(): DOMWrapper<HTMLButtonElement> {
+    return this.wrapper.find<HTMLButtonElement>('.nui-upload__activator .pick');
+  }
+
+  get photo(): string | undefined {
+    const image = this.wrapper.find('.nui-upload__activator .nui-avatar__image');
+
+    return image.exists() ? image.attributes('src') : undefined;
   }
 
   get browse(): DOMWrapper<Element> {
@@ -227,6 +249,16 @@ export class UploadDriver extends ComponentDriver {
 
   async dropFiles(...files: File[]): Promise<void> {
     this.zone.element.dispatchEvent(transferEvent('drop', files));
+    await nextTick();
+  }
+
+  async dropOnActivator(...files: File[]): Promise<void> {
+    this.activator.element.dispatchEvent(transferEvent('drop', files));
+    await nextTick();
+  }
+
+  async dragOverActivator(): Promise<void> {
+    this.activator.element.dispatchEvent(transferEvent('dragenter', []));
     await nextTick();
   }
 
