@@ -18,7 +18,7 @@ Switch on line numbers, wrapping and collapsing for a list of orders.
 
 ## Examples
 
-### Collapse a long listing
+### Long listing
 
 Set `maxLines` to the number of lines that stay visible.
 
@@ -26,13 +26,13 @@ Set `maxLines` to the number of lines that stay visible.
 
 Add `wrap`, and long lines wrap, so the code does not scroll sideways.
 
-### Highlight lines
+### Highlighted lines
 
 List the line numbers in `highlight`.
 
 <Example name="code/Highlight" />
 
-### Name the file
+### File name
 
 Pass the file name to `title`.
 

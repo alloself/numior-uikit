@@ -21,7 +21,7 @@ import { NuiStepper, NuiStepperStep } from '@numior/kit';
 
 ## Примеры
 
-### Показать статусы шагов в колонке
+### Статусы шагов в колонке
 
 Добавьте шагам `status` и `description`.
 
@@ -29,7 +29,7 @@ import { NuiStepper, NuiStepperStep } from '@numior/kit';
 
 Без `status` шаги до текущего считаются выполненными, а после — предстоящими.
 
-### Показать инструкцию
+### Инструкция
 
 Передайте шаги детьми `NuiStepperStep` и включите `readonly`.
 

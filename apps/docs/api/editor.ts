@@ -62,7 +62,7 @@ const docs: DocsMap = {
         en: 'People search for mentions: `(query, { signal }) => Promise<{ id, label, description?, avatar? }[]>`. With it, @ opens a list at the caret. Without it, @ is plain text.',
       },
       plugins: {
-        ru: 'Дополнительные плагины ядра, читается при монтировании. Через него подключается совместная работа.',
+        ru: 'Дополнительные плагины ядра, читаются при монтировании. Через них подключается совместная работа.',
         en: 'Extra core plugins, read on mount. Collaboration connects through it.',
       },
       ids: {
@@ -70,11 +70,11 @@ const docs: DocsMap = {
         en: 'The source of ids for new nodes. Each client has its own in collaboration.',
       },
       highlighter: {
-        ru: 'Подсветка блоков кода вместо заданной в `createNuiConfig` или встроенного Shiki. `false` выводит код одним цветом.',
+        ru: 'Подсветчик блоков кода вместо заданного в `createNuiConfig` или встроенного Shiki. `false` выводит код одним цветом.',
         en: 'Highlighter for code blocks instead of the one set in `createNuiConfig` or the built-in Shiki. `false` renders code in one color.',
       },
       blocks: {
-        ru: 'Свои блоки из `defineBlock`: компонент, клавиши, пункты меню «/» и меню блока; читаются один раз при монтировании. Контекст блока сообщает место внутри него через `setSpot(part)` и `leaveSpot()`, а `peers()` отдаёт места участников. Так таблица документа показывает ячейки соавторов.',
+        ru: 'Свои блоки из `defineBlock`: компонент, клавиши, пункты меню «/» и меню блока; читаются один раз при монтировании. Контекст блока сообщает место внутри него через `setSpot(part)` и `leaveSpot()`, а `peers()` возвращает места участников. Так таблица документа показывает ячейки соавторов.',
         en: 'Custom blocks from `defineBlock`, read once on mount: a component, keys, slash menu items and block menu items. The block context reports a place inside the block with `setSpot(part)` and `leaveSpot()`, and `peers()` returns where others are. This is how the document table shows the cells of co-authors.',
       },
       blockHandles: {

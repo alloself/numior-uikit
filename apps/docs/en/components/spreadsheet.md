@@ -16,7 +16,7 @@ the sheet is shown. Otherwise the component creates its own.
 import { NuiSpreadsheet } from '@numior/kit/spreadsheet';
 ```
 
-The book model and formulas live in `@numior/kit/spreadsheet/core`. That entry works without Vue,
+The book model and formulas are in `@numior/kit/spreadsheet/core`. That entry works without Vue,
 including on a server.
 
 ## Examples
@@ -37,7 +37,7 @@ Show the file bar with `fileBar`.
 <Example name="spreadsheet/File" />
 
 The bar holds the file name and Open and Save buttons. Once a file is read, the `open` event hands
-over the new book: put it in `book`.
+over the new book: pass it to `book`.
 
 Without `saveFile` the browser downloads the file. Pass `saveFile` to send it to a server.
 
@@ -95,9 +95,9 @@ const { document, ready, readOnly, peers, failure, sync, sharePlace, rejoin } = 
 </script>
 ```
 
-`sync` from `change` sends your edits. Edits by other people appear on their own and do not fire
-`change`. `ready` turns on once the book has loaded from the server, and `sharePlace` shows the
-others the cell you are in.
+`sync` in the `change` handler sends your edits. Edits by other people appear on their own and do
+not fire `change`. `ready` turns on once the book has loaded from the server, and `sharePlace`
+shows the others the cell you are in.
 
 When someone else inserts or removes rows and columns, the active cell and the selection stay on
 their data. An open cell moves with its row: the typed text, the focus and the caret are kept. If
@@ -146,8 +146,8 @@ References combine with the operators of Excel. A colon spans two references (`A
 and a space intersects them (`A1:C3 B2:D4`). A list in parentheses joins several areas
 (`SUM((A1,C1:C3))`).
 
-Areas go to the functions Excel gives them to — `SUM`, `COUNT`, `INDEX`, `AREAS` and others; the
-rest return `#VALUE!`.
+Areas can be passed to the same functions as in Excel — `SUM`, `COUNT`, `INDEX`, `AREAS` and
+others; the rest return `#VALUE!`.
 
 A large book recalculates in parts. Values still being computed are marked, and the bottom of the
 sheet shows the progress with a stop button.
@@ -173,8 +173,8 @@ percentage, date, time, scientific and text. The popover shows the look of the a
 each change applies to the whole selection at once.
 
 Each change is one book step: `Ctrl+Z` undoes it, XLSX files keep it and co-authors see it. Whole
-rows and columns get a line style, so formatting a column down to the end of the sheet stays one
-step. In a read-only book the keys change nothing and the menu item is not there.
+rows and columns get a style of their own, so formatting a column down to the end of the sheet
+stays one step. In a read-only book the keys change nothing and the menu item is not there.
 
 Your own toolbar runs the same actions with the `openCellFormat()` and `formatCells()` methods.
 
@@ -212,9 +212,9 @@ it. The book step is written once, at the end of the gesture.
 When several whole rows or columns are selected, the edge of one of them sizes all of them. A
 double click fits the width of every selected column.
 
-With the whole sheet selected the default size changes and the sizes of single lines are dropped.
-The sheet does not size more than 20,000 rows in one gesture and answers with the `lines-too-many`
-reason.
+With the whole sheet selected the default size changes and the sizes of single rows and columns
+are dropped. The sheet does not size more than 20,000 rows in one gesture and refuses with the
+`lines-too-many` reason.
 
 In a read-only book the size changes on screen only, while this sheet is shown.
 
@@ -229,8 +229,8 @@ no picture menu.
 
 ### Refused actions
 
-An action the sheet did not apply is explained by a note in the bottom corner of the sheet. The
-sheet answers this way to a fill across merged cells and to a merge of table cells. An edit of a
+An action the sheet did not apply is explained by a note in the bottom corner of the sheet. This
+is how the sheet handles a fill across merged cells and a merge of table cells. An edit of a
 pivot table cell and a row inserted past the limit get the same note.
 
 A note with the `cell-gone` reason also reports an edit whose cell was removed by someone else.

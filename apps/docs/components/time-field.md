@@ -21,13 +21,13 @@ import { NuiTimeField } from '@numior/kit';
 
 ## Примеры
 
-### Показать время на другом языке
+### Время на другом языке
 
 Задайте `locale`.
 
 <Example name="time-field/Locales" />
 
-### Добавить секунды
+### Секунды
 
 Добавьте `seconds`.
 

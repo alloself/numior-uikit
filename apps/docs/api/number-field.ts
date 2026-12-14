@@ -18,7 +18,7 @@ const docs: DocsMap = {
         en: 'Amount the arrow keys and plus and minus buttons change the number by. The value rounds to steps from `min`.',
       },
       formatOptions: {
-        ru: 'Формат числа в опциях `Intl.NumberFormat`: валюта, проценты, число знаков после запятой.',
+        ru: 'Опции `Intl.NumberFormat` для формата числа: валюта, проценты, число знаков после запятой.',
         en: 'Number format as `Intl.NumberFormat` options: currency, percent, fraction digits.',
       },
       locale: {
@@ -31,7 +31,7 @@ const docs: DocsMap = {
       },
       steppers: { ru: 'Показывает кнопки плюс и минус.', en: 'Shows the plus and minus buttons.' },
       name: {
-        ru: 'Имя, с которым число уходит в форму.',
+        ru: 'Имя, под которым число отправляется с формой.',
         en: 'Name the number is submitted with in a form.',
       },
       incrementLabel: {

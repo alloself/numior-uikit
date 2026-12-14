@@ -7,7 +7,7 @@ Add Numior UI to a Vue 3.5+ app built with Vite. Nuxt takes different steps, cov
 
 :::: steps
 
-### Install the package
+### Package
 
 ::: code-group
 
@@ -35,7 +35,7 @@ the bundle only when the app imports it.
 Until 1.0 the packages ship as alphas numbered `1.0.0-alpha.N`, and the API still changes
 between them.
 
-### Add the Vite plugin
+### Vite plugin
 
 The plugin brings in Tailwind 4 and keeps in the CSS only the styles of the components your code
 uses:
@@ -50,7 +50,7 @@ export default defineConfig({
 });
 ```
 
-### Import the styles
+### Styles
 
 Add Tailwind and Numior UI to the CSS file of the app, for example `src/style.css`:
 
@@ -60,7 +60,7 @@ Add Tailwind and Numior UI to the CSS file of the app, for example `src/style.cs
 @import '@numior/kit/styles.css';
 ```
 
-### Import the CSS and the Vue plugin
+### Vue plugin
 
 The `createNuiConfig` plugin sets the language of built-in labels, and
 [Configuration](/en/guide/configuration) covers the rest of its options:
@@ -76,7 +76,7 @@ createApp(App)
   .mount('#app');
 ```
 
-### Use the components
+### First component
 
 Import components from `@numior/kit` and use them in a template:
 

@@ -20,19 +20,19 @@ Change the size, the shape and the status.
 
 ## Examples
 
-### Show a team
+### Team
 
 Pass the people in `items` and cap how many show with `max`.
 
 <Example name="avatar/Group" />
 
-### Show a status
+### Status
 
 Set `status` to tell whether the person is online, busy or away.
 
 <Example name="avatar/Status" />
 
-### Add a counter to the corner
+### Counter in the corner
 
 Put a [Badge](/en/components/badge) into the `badge` slot.
 

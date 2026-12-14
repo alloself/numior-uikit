@@ -16,19 +16,19 @@ import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 
 ## Examples
 
-### Split the form into steps
+### Form in steps
 
 Pass `steps` instead of `fields`.
 
 <Example name="smart-form/Wizard" />
 
-The Next button checks the fields of the open step and moves on only when they pass. The stepper
-goes back to finished steps, and `v-model:step` holds the open step.
+The Next button checks the fields of the open step and moves on only when they pass. A click on
+the stepper returns to a finished step, and `v-model:step` holds the open step.
 
 The button on the last step submits the whole form, and when a field on another step fails, that
 step opens. A screen reader announces each new step, such as "Step 2 of 3: Delivery".
 
-### Line up filters in a row
+### Filters in a row
 
 Add `inline`.
 

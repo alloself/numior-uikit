@@ -224,7 +224,7 @@ const docs: DocsMap = {
       {
         keys: 'Ctrl+K',
         description: {
-          ru: 'Открывает диалог. На Mac — ⌘K. Сочетание меняет `hotkey`.',
+          ru: 'Открывает диалог. На Mac — ⌘K. Сочетание задаётся в `hotkey`.',
           en: 'Opens the dialog. ⌘K on Mac. Change it with `hotkey`.',
         },
       },

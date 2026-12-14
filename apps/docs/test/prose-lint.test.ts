@@ -65,6 +65,33 @@ describe('prose lint', () => {
     ).toEqual(['kit']);
   });
 
+  it('reports headings that instruct instead of naming the section', () => {
+    const page = `## Храните версии
+
+### Показать загрузку
+
+### Не рвать линию на пустых днях
+
+### Хранение версий
+
+### Доступность
+
+### Часть списка
+
+## Есть ли тёмная тема?
+`;
+
+    expect(lintProse(page, 'ru')).toEqual([
+      { line: 1, rule: 'heading', text: 'Храните версии' },
+      { line: 3, rule: 'heading', text: 'Показать загрузку' },
+      { line: 5, rule: 'heading', text: 'Не рвать линию на пустых днях' },
+    ]);
+
+    expect(
+      lintProse('## Store versions\n\n### Storing versions\n\n## Do the components render?', 'en'),
+    ).toEqual([{ line: 1, rule: 'heading', text: 'Store versions' }]);
+  });
+
   it('reports long sentences, long paragraphs, banned phrases and internals in prose', () => {
     const page = `# Кнопка
 

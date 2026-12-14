@@ -1,7 +1,7 @@
 import type { DocsMap } from '../.vitepress/reference/reference.types';
 
 const labels = {
-  ru: 'Свои тексты вместо встроенных из `collabMessages`, по одному ключу.',
+  ru: 'Свои тексты вместо встроенных из `collabMessages`: любой ключ можно заменить отдельно.',
   en: 'Your own texts in place of the built-in ones from `collabMessages`, one key at a time.',
 };
 
@@ -14,7 +14,7 @@ const docs: DocsMap = {
   NuiCollabCarets: {
     props: {
       peers: {
-        ru: 'Соавторы из `useCollabEditor`: у каждого, кто работает в тексте, курсор с флажком имени.',
+        ru: 'Соавторы из `useCollabEditor`: у каждого, кто работает в тексте, курсор с плашкой имени.',
         en: 'Co-authors from `useCollabEditor`: everyone working in the text gets a caret with a name flag.',
       },
       editor: {
@@ -26,8 +26,8 @@ const docs: DocsMap = {
   NuiCollabPresence: {
     props: {
       peers: {
-        ru: 'Соавторы из `useCollabEditor`. Две вкладки одного человека дают один аватар.',
-        en: 'Co-authors from `useCollabEditor`. Two tabs of one person show one avatar.',
+        ru: 'Соавторы из `useCollabEditor`. Человек с двумя открытыми вкладками показан одним аватаром.',
+        en: 'Co-authors from `useCollabEditor`. A person with two open tabs shows as one avatar.',
       },
       max: {
         ru: 'Сколько аватаров показать до счётчика «+N». По умолчанию 5.',
@@ -49,8 +49,8 @@ const docs: DocsMap = {
     },
     events: {
       rejoin: {
-        ru: 'Нажата кнопка повторного входа. Кнопки нет, если схема документа не совпала с сервером.',
-        en: 'The rejoin button was pressed. There is no button when the document schema differs from the server.',
+        ru: 'Нажата кнопка повторного входа. Кнопки нет, если схема документа не совпала со схемой на сервере.',
+        en: 'The rejoin button was pressed. There is no button when the document schema differs from the one on the server.',
       },
     },
     slots: {
@@ -73,7 +73,7 @@ const docs: DocsMap = {
     props: {
       comments,
       editor: {
-        ru: 'API редактора: поповер встаёт у выделения или у отмеченного текста.',
+        ru: 'API редактора: поповер появляется у выделения или у отмеченного текста.',
         en: 'Editor API: the popover sits at the selection or at the marked text.',
       },
       labels,

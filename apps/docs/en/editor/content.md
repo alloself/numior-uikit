@@ -14,7 +14,7 @@ import { NuiContent } from '@numior/kit/content';
 import { fromHTML } from '@numior/kit/editor-core';
 ```
 
-## Show tables, code and media
+## Tables, code and media
 
 Pass components for the blocks that need them in `views`:
 

@@ -20,13 +20,13 @@ Show several months side by side, turn on week numbers and change the cell size.
 
 ## Examples
 
-### Pick several dates
+### Several dates
 
 Set `mode="multiple"`.
 
 <Example name="calendar/Multiple" />
 
-### Pick a period
+### Period
 
 Set `mode="range"` and add ready-made periods in `presets`.
 

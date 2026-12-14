@@ -30,7 +30,7 @@ Add a few photos, then change the look of the field and the layout of the files.
 
 ## Examples
 
-### Show thumbnails
+### Thumbnails
 
 Set `layout="grid"`.
 
@@ -39,7 +39,7 @@ Set `layout="grid"`.
 An image shows as a thumbnail as soon as it is picked, before the upload ends. Files that are
 already on the server take the thumbnail from their `url`.
 
-### Upload on a button press
+### Upload by button
 
 Turn off `auto` and start the upload yourself.
 
@@ -47,7 +47,7 @@ Turn off `auto` and start the upload yourself.
 
 Picked files wait in the `queued` status until you call `start()` on the component ref.
 
-### Keep only a button
+### Button only
 
 Set `variant="button"`.
 
@@ -55,7 +55,7 @@ Set `variant="button"`.
 
 Such a field takes no dropped files, and the file list stays below the button.
 
-### Upload an avatar
+### Avatar
 
 Use `NuiAvatarUpload`.
 

@@ -18,7 +18,7 @@ Change the look and open one section at a time or several at once.
 
 ## Examples
 
-### Open several sections
+### Several open sections
 
 Add `multiple` and keep the open sections in `v-model:values`.
 

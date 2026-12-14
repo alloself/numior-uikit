@@ -21,7 +21,7 @@ Lay the radios out in a row and change the size and the states of the group.
 
 ## Examples
 
-### Keep an object in the model
+### Object in the model
 
 Pass an object to `value`.
 

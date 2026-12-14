@@ -11,7 +11,7 @@ While a client is offline, its edits wait in a queue. Once it reconnects, the cl
 with the log, rebases the queue and sends it. Without a saved copy, the queue lives only in the
 memory of the tab.
 
-## Keep edits in the browser
+## Storing edits in the browser
 
 Create a copy with `offlinePersistence` and pass it to `useCollabEditor` as `persistence`:
 

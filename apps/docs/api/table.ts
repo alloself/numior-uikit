@@ -26,7 +26,7 @@ const docs: DocsMap = {
         en: 'Rows of the table. The table neither copies nor changes them. Not needed with `source`.',
       },
       source: {
-        ru: 'Загружает строки с сервера. `fetch` отвечает `{ rows, total }` или `{ rows, hasMore }`, а необязательные `values`, `totals` и `children` отдают значения фильтра-списка, итоги и детей строки. Таблица запрашивает строки блоками по мере прокрутки, а без `height` — по страницам.',
+        ru: 'Загружает строки с сервера. `fetch` возвращает `{ rows, total }` или `{ rows, hasMore }`, а необязательные `values`, `totals` и `children` — значения фильтра-списка, итоги и детей строки. Таблица запрашивает строки блоками по мере прокрутки, а без `height` — по страницам.',
         en: 'Loads rows from a server. `fetch` returns `{ rows, total }` or `{ rows, hasMore }`, and the optional `values`, `totals` and `children` return set filter values, totals and row children. The table requests rows in blocks as you scroll, or page by page without `height`.',
       },
       blockSize: {
@@ -70,7 +70,7 @@ const docs: DocsMap = {
         en: 'Returns the child rows and turns the table into a tree. `groupBy` has no effect then.',
       },
       hasChildren: {
-        ru: 'Отмечает строки, чьи дети ещё не загружены: их можно раскрыть, и таблица отправит событие `load`. С `source` отмечает строки, детей которых загружает `source.children`, и `load` не приходит.',
+        ru: 'Отмечает строки, чьи дети ещё не загружены: их можно раскрыть, и таблица отправит событие `load`. С `source` отмечает строки, детей которых загружает `source.children`, и `load` не срабатывает.',
         en: 'Marks rows whose children are not loaded yet: they can expand, and the table emits `load`. With `source` it marks the rows whose children `source.children` loads, and `load` does not fire.',
       },
       hasDetail: {
@@ -134,7 +134,7 @@ const docs: DocsMap = {
         en: 'Splits the rows into pages: `true` or `NuiPagination` options without `total` and `size`. Pages count after sorting and filters, and the page switcher sits below the table. Needs the `NuiPagination` and `NuiSelect` styles.',
       },
       remote: {
-        ru: 'Отдаёт сортировку, фильтры и группировку серверу. Таблица только сообщает об изменении моделей и показывает `rows` как готовую страницу.',
+        ru: 'Сортировку, фильтры и группировку выполняет сервер. Таблица только сообщает об изменении моделей и показывает `rows` как готовую страницу.',
         en: 'Leaves sorting, filters and grouping to the server. The table only reports model changes and shows `rows` as a ready page.',
       },
       total: {
@@ -146,11 +146,11 @@ const docs: DocsMap = {
         en: 'Rows pinned under the header. They skip sorting, filters and pages but can be selected and fire `rowClick`. Their cell slots receive `pinned: true`.',
       },
       nextEdge: {
-        ru: 'Задаёт, куда ведёт Ctrl со стрелкой: `(from, direction) → позиция`, где `direction` — `up`, `down`, `previous` или `next`. Без функции курсор идёт к краю таблицы. Позиция за пределами таблицы прижимается к краю.',
+        ru: 'Задаёт, куда ведёт Ctrl со стрелкой: `(from, direction) → позиция`, где `direction` — `up`, `down`, `previous` или `next`. Без функции курсор идёт к краю таблицы. Позиция за пределами таблицы ограничивается её краем.',
         en: 'Sets where Ctrl with an arrow goes: `(from, direction) → position`, where `direction` is `up`, `down`, `previous` or `next`. Without it the cursor goes to the edge of the table. A position outside the table is clamped to its edge.',
       },
       lastCell: {
-        ru: 'Задаёт, куда ведёт Ctrl+End и Ctrl+Shift+End: `() → позиция` в координатах данных, например последняя занятая ячейка листа. Без функции или с ответом `undefined` курсор идёт в последнюю ячейку таблицы. Позиция за пределами таблицы прижимается к краю.',
+        ru: 'Задаёт, куда ведёт Ctrl+End и Ctrl+Shift+End: `() → позиция` в координатах данных, например последняя занятая ячейка листа. Если функции нет или она вернула `undefined`, курсор идёт в последнюю ячейку таблицы. Позиция за пределами таблицы ограничивается её краем.',
         en: 'Sets where Ctrl+End and Ctrl+Shift+End go: `() → position` in data coordinates, such as the last used cell of a sheet. Without it, or when it answers `undefined`, the cursor goes to the last cell of the table. A position outside the table is clamped to its edge.',
       },
       keepEditing: {
@@ -158,7 +158,7 @@ const docs: DocsMap = {
         en: 'Marks elements outside the table, such as a formula bar, whose focus keeps a cell edit open: `(target) → true`. A click on them keeps the cell selection. When focus leaves such an element, end the edit with `commitEdit` or `cancelEdit`.',
       },
       growEditor: {
-        ru: 'Кладёт текстовый редактор точно по границам ячейки с рамкой выделения. Длинный текст растит редактор поверх соседних ячеек целыми колонками, как в Excel: у ячеек с выравниванием по концу влево, у остальных вправо. Дальше края видимой области редактор не растёт, и текст прокручивается внутри поля.',
+        ru: 'Размещает текстовый редактор точно по границам ячейки с рамкой выделения. С длинным текстом редактор расширяется поверх соседних ячеек целыми колонками, как в Excel: у ячеек с выравниванием по концу влево, у остальных вправо. Дальше края видимой области редактор не растёт, и текст прокручивается внутри поля.',
         en: 'Puts the text editor exactly on the bounds of its cell with the selection frame. Long text grows it over the neighboring cells by whole columns, as in Excel, toward the start in end-aligned cells. It stops at the edge of the visible area, where the text starts to scroll inside the field.',
       },
       picking: {
@@ -170,7 +170,7 @@ const docs: DocsMap = {
         en: 'Number of first rows that stay under the header while scrolling. Selection, editing and copying treat them like other rows. Needs `height`; does not work with groups, a tree, details or `source`.',
       },
       rowDrag: {
-        ru: 'Добавляет ручку перетаскивания в начало каждой строки: строку ставят перед другой, после неё или вкладывают, задержав над серединой. Новый порядок приходит в событии `reorder`, а переставляет строки приложение. Ручки не работают с `source` и `remote`, при загрузке, сортировке, фильтрах, поиске и группировке.',
+        ru: 'Добавляет ручку перетаскивания в начало каждой строки: строку ставят перед другой, после неё или вкладывают, задержав над серединой. Новый порядок передаётся в событии `reorder`, а переставляет строки приложение. Ручки не работают с `source` и `remote`, при загрузке, сортировке, фильтрах, поиске и группировке.',
         en: 'Adds a drag grip at the start of every row: a row drops before another, after it, or inside it when held over the middle. The new order arrives in the `reorder` event, and the app moves the rows. The grips are off with `source` or `remote` and while the table loads, sorts, filters, searches or groups.',
       },
       nestDelay: {
@@ -182,7 +182,7 @@ const docs: DocsMap = {
         en: 'Returns the row grip label for screen readers. Defaults to "Drag row" with the row label from the dictionary.',
       },
       rowLabel: {
-        ru: 'Возвращает подпись строки для перетаскиваемой копии и объявлений дикторов. По умолчанию — текст первой текстовой колонки, а без неё — первой колонки.',
+        ru: 'Возвращает подпись строки для перетаскиваемой копии и сообщений экранного диктора. По умолчанию — текст первой текстовой колонки, а без неё — первой колонки.',
         en: 'Returns the row label for the drag preview and screen reader announcements. Defaults to the first text column, or the first column without one.',
       },
       cellSelection: {
@@ -190,7 +190,7 @@ const docs: DocsMap = {
         en: 'Enables selecting cells with the mouse and the keyboard, and the cell menu. Without it the table keeps plain text selection; with it the text of a cell can be selected after a double click on it. Editing `editable` columns works without it.',
       },
       contextMenu: {
-        ru: 'Добавляет свои пункты в меню ячейки. Функция получает строку, колонку, значение, текст и выделение, её пункты идут после копирования. `false` оставляет меню браузера; без свойства меню есть только с `cellSelection`.',
+        ru: 'Добавляет свои пункты в меню ячейки. Функция получает строку, колонку, значение, текст и выделение, её пункты добавляются после пунктов копирования. `false` оставляет меню браузера; без свойства меню есть только с `cellSelection`.',
         en: 'Adds custom items to the cell menu. The function receives the row, column, value, text and ranges, and its items follow the copy items. `false` keeps the browser menu; without the prop the menu shows only with `cellSelection`.',
       },
       copyLimit: {
@@ -198,7 +198,7 @@ const docs: DocsMap = {
         en: 'Maximum number of cells in one copy. 200,000 by default. Rows past the limit are dropped, and screen readers announce it.',
       },
       clipboard: {
-        ru: 'Задаёт свой формат буфера обмена. `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` заменяет копирование и вырезание. `parse(data, target)` получает текст и HTML вставки и возвращает блок строк, а ответ `undefined` оставляет разбор таблице.',
+        ru: 'Задаёт свой формат буфера обмена. `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` заменяет копирование и вырезание. `parse(data, target)` получает текст и HTML вставки и возвращает блок строк, а при `undefined` текст разбирает таблица.',
         en: 'Sets a custom clipboard format. `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` replaces copy and cut. `parse(data, target)` receives the pasted text and HTML and returns a block of strings, and `undefined` leaves parsing to the table.',
       },
       commands: {
@@ -236,7 +236,7 @@ const docs: DocsMap = {
         en: 'Ids of expanded groups, tree rows and details. Everything starts collapsed.',
       },
       'v-model:pins': {
-        ru: 'Закрепление колонок из меню: ключ колонки → `start`, `end` или `null`. Значение модели сильнее `pin` колонки, а без ключа действует `pin`. Если закреплённым колонкам не хватает места, прокручиваются все колонки, а модель не меняется.',
+        ru: 'Закрепление колонок из меню: ключ колонки → `start`, `end` или `null`. Значение модели имеет приоритет над `pin` колонки, а без ключа действует `pin`. Если закреплённым колонкам не хватает места, прокручиваются все колонки, а модель не меняется.',
         en: 'Column pinning from the menu: column key → `start`, `end` or `null`. The model wins over the column `pin`, and a missing key keeps `pin`. When pinned columns leave no room, every column scrolls and the model stays as it is.',
       },
       'v-model:page': {
@@ -294,7 +294,7 @@ const docs: DocsMap = {
         en: 'Sorting or filtering finished. Carries the row count.',
       },
       load: {
-        ru: 'Раскрыта строка, чьи дети ещё не загружены. Строка ждёт их, пока не обновятся `rows`.',
+        ru: 'Раскрыта строка, чьи дети ещё не загружены. Строка остаётся в состоянии загрузки, пока не обновятся `rows`.',
         en: 'A row with unloaded children expanded. The row waits for them until `rows` update.',
       },
       rowClick: {
@@ -310,8 +310,8 @@ const docs: DocsMap = {
         en: 'A column width changed: a drag ended, a keyboard step was made or the width was reset. Carries a list of `{ key, width }`; `width: undefined` means a reset. During a drag only `v-model:widths` changes.',
       },
       columnFit: {
-        ru: 'Двойной клик по краю заголовка колонки, до сброса ширины. Передаёт `{ key, preventDefault }`: после `preventDefault()` таблица не сбрасывает ширину и не объявляет сброс — ширину ставит владелец.',
-        en: 'A double click on the edge of a column header, before the width is reset. Carries `{ key, preventDefault }`: after `preventDefault()` the table neither resets the width nor announces a reset, and the owner sets the width.',
+        ru: 'Двойной клик по краю заголовка колонки, до сброса ширины. Передаёт `{ key, preventDefault }`: после `preventDefault()` таблица не сбрасывает ширину и не объявляет сброс — ширину задаёт приложение.',
+        en: 'A double click on the edge of a column header, before the width is reset. Carries `{ key, preventDefault }`: after `preventDefault()` the table neither resets the width nor announces a reset, and the app sets the width.',
       },
       rowResize: {
         ru: 'Высоту строки поменяли: перетаскивание закончилось, сделан шаг с клавиатуры или высота сброшена. Передаёт список `{ key, height }`, где `key` — ключ строки строкой; `height: undefined` значит сброс. Во время перетаскивания меняется только `v-model:rowHeights`.',
@@ -322,7 +322,7 @@ const docs: DocsMap = {
         en: 'A cell editor did not open or closed without saving; it carries `row`, `key` and `reason`. `control` means the registry lacks the control, `props` that the props fail the check, `value` that the value does not fit. `row-gone` means the new `rows` no longer hold the row of the open editor.',
       },
       pick: {
-        ru: 'Выбрана ссылка для формулы, пока `picking` отвечает `true`. Передаёт диапазон, расширенный до объединённых ячеек; вставляет его в черновик приложение.',
+        ru: 'Выбрана ссылка для формулы, пока `picking` возвращает `true`. Передаёт диапазон, расширенный до объединённых ячеек; вставляет его в черновик приложение.',
         en: 'A formula reference was picked while `picking` returns `true`. Carries the range grown to merged cells; the app inserts it into the draft.',
       },
       window: {
@@ -476,8 +476,8 @@ const docs: DocsMap = {
       {
         keys: 'Arrow / Shift+Arrow',
         description: {
-          ru: 'В редакторе, пока `picking` отвечает `true`, выбирают ссылку на ячейку, а с Shift растягивают её.',
-          en: 'In the editor, while `picking` returns `true`, pick a cell reference; with Shift they stretch it.',
+          ru: 'В редакторе, пока `picking` возвращает `true`, выбирает ссылку на ячейку, а с Shift расширяет её.',
+          en: 'In the editor, while `picking` returns `true`, picks a cell reference; with Shift, stretches it.',
         },
       },
       {
@@ -567,7 +567,7 @@ const docs: DocsMap = {
       {
         keys: 'Ctrl+Home / Ctrl+End',
         description: {
-          ru: 'Переходит на первую ячейку данных или на последнюю ячейку, включая строку итогов. С `lastCell` Ctrl+End ведёт в ячейку, которую назвала функция.',
+          ru: 'Переходит на первую ячейку данных или на последнюю ячейку, включая строку итогов. С `lastCell` Ctrl+End ведёт в ячейку, которую вернула функция.',
           en: 'Moves to the first data cell or to the last cell, the totals row included. With `lastCell`, Ctrl+End goes to the cell the function names.',
         },
       },

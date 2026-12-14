@@ -20,7 +20,7 @@ prop sets it as a share of the height, `0.2` by default, one fifth from the top.
 scrolls inside its own block, pass that block to `root`.
 
 After a click on a link the highlight moves to it at once and stays there until the scroll ends.
-The `select` event receives the `id` of the chosen heading.
+The `select` event passes the `id` of the chosen heading.
 
 ## Accessibility
 

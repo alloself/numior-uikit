@@ -13,7 +13,7 @@ const docs: DocsMap = {
       },
       name: {
         ru: 'Имя человека. Из него берутся инициалы и подпись для дикторов.',
-        en: 'Name of the person. It gives the initials and the screen reader label.',
+        en: 'Name of the person. The initials and the screen reader label come from it.',
       },
       size: { ru: 'Размер: `sm`, `md`, `lg` или `xl`.', en: 'Size: `sm`, `md`, `lg` or `xl`.' },
       shape: {

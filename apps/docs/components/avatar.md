@@ -20,19 +20,19 @@ import { NuiAvatar, NuiAvatarGroup } from '@numior/kit';
 
 ## Примеры
 
-### Показать команду
+### Команда
 
 Передайте людей в `items` и ограничьте число в `max`.
 
 <Example name="avatar/Group" />
 
-### Показать статус
+### Статус
 
 Задайте `status`.
 
 <Example name="avatar/Status" />
 
-### Добавить счётчик в угол
+### Счётчик в углу
 
 Положите [Badge](/components/badge) в слот `badge`.
 

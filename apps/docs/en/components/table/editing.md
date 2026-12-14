@@ -132,22 +132,22 @@ The table does not scroll and does not take the focus from a field outside it. T
 `false` when the position is outside the table or its cell cannot be edited: the editor then stays
 where it was.
 
-To keep the same data on the screen, take `scrollAnchor()` before the shift. It answers with the
-row and column at the top and start edges of the window and how far they went past the edge. After
+To keep the same data on the screen, take `scrollAnchor()` before the shift. It returns the row
+and column at the top and start edges of the window and how far they went past the edge. After
 the shift, pass the new positions of the same row and column to
 `scrollToAnchor({ row, rowOffset, col, colOffset })`.
 
-A table without a row window (`height: 'auto'`) answers `undefined` and does not scroll.
+A table without a row window (`height: 'auto'`) returns `undefined` and does not scroll.
 
-`fitWidth(text, style)` answers with the column width in pixels at which a cell shows this text on
-one line. It counts the font of the cell style, the cell paddings, the grid line and the room of an
+`fitWidth(text, style)` returns the column width in pixels at which a cell shows this text on one
+line. It counts the font of the cell style, the cell paddings, the grid line and the room for an
 icon. The method returns `undefined` until the table is mounted.
 
 List in `keepEditing` the elements that can take the focus without ending the edit. Ctrl+Enter in
 the editor writes the value to every selected cell in columns of the same type.
 
-With `growEditor` the editor sits exactly on the bounds of its cell and wears the selection
-frame. It keeps the fill and text color of the cell.
+With `growEditor` the editor sits exactly on the bounds of its cell and is outlined by the
+selection frame. It keeps the fill and text color of the cell.
 
 Once the text stops fitting, the editor grows over the neighboring cells by whole columns, as in
 Excel. End-aligned cells grow toward the start, the rest toward the end. The editor stops at
@@ -161,7 +161,7 @@ The `picking(draft)` function tells whether the draft is waiting for a cell refe
 example when it ends with `=`, a bracket or an operator. Clicks and drags over cells, taps on a
 phone and arrows in the editor then pick cells instead of ending the edit.
 
-Every pick arrives as the `pick` event with a range, and the application inserts the reference
+The `pick` event reports every pick with its range, and the application inserts the reference
 into the draft. The `cellName` and `rangeName` helpers turn a range into an address such as `B2`
 or `B2:C4`.
 

@@ -18,7 +18,7 @@ import { NuiAccordion, NuiAccordionItem } from '@numior/kit';
 
 ## Примеры
 
-### Открыть несколько секций
+### Несколько открытых секций
 
 Добавьте `multiple`, и открытые секции будут храниться в `v-model:values`.
 

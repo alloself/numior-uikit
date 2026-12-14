@@ -23,7 +23,7 @@ import { NuiToaster, useToast } from '@numior/kit';
 
 ## Примеры
 
-### Обновить уведомление на месте
+### Обновление на месте
 
 Вызовите `show` с тем же `id`.
 
@@ -31,7 +31,7 @@ import { NuiToaster, useToast } from '@numior/kit';
 
 Уведомление меняет текст без повторного появления, и отсчёт времени начинается заново.
 
-### Дать отменить действие
+### Отмена действия
 
 Передайте кнопку в `action`.
 
@@ -41,7 +41,7 @@ import { NuiToaster, useToast } from '@numior/kit';
 
 ## Поведение
 
-### Выберите тон
+### Тон
 
 Вызовите метод с именем тона: `success`, `error`, `warning` или `info`.
 
@@ -54,7 +54,7 @@ toast.error('Оплата не прошла', { description: 'Банк откл�
 Метод `show` принимает тон в опции `tone`, а без неё показывает нейтральное уведомление. Все опции
 перечислены на странице [useToast](/composables/toast).
 
-### Настройте место и число уведомлений
+### Место и число уведомлений
 
 Передайте `placement` и `expand` в `<NuiToaster>`, а `duration`, `exitDuration` и `limit` — в
 опцию `toasts` плагина `createNuiConfig`:

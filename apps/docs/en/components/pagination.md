@@ -21,7 +21,7 @@ Change the number of neighbor pages, the edge buttons and the size.
 
 ## Examples
 
-### Make pages links
+### Pages as links
 
 Pass an `href(page)` function.
 
@@ -30,7 +30,7 @@ Pass an `href(page)` function.
 The pages become links that users open in a new tab and search engines follow. Pass `RouterLink`
 or another link component in `as`.
 
-### Fit a narrow container
+### Narrow container
 
 <Example name="pagination/Compact" />
 

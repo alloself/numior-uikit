@@ -21,7 +21,7 @@ icons.
 
 ## Examples
 
-### Press several buttons
+### Several pressed buttons
 
 Add `multiple`.
 

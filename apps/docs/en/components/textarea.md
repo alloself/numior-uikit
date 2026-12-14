@@ -20,7 +20,7 @@ Change the number of rows and the states of the field.
 
 ## Examples
 
-### Let the user resize the field
+### Resizable field
 
 Pick the direction in `resize`.
 
@@ -28,7 +28,7 @@ Pick the direction in `resize`.
 
 By default only the height changes, and `none` fixes the size.
 
-### Update the model after typing
+### Model after typing
 
 Add the `.lazy` modifier.
 

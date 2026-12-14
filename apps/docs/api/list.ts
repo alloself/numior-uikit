@@ -49,7 +49,7 @@ const docs: DocsMap = {
         en: 'Turns on item selection: `single` for one item, `multiple` for several.',
       },
       getKey: {
-        ru: 'Функция, которая даёт ключ значению-объекту. Без неё ключом служит JSON значения.',
+        ru: 'Функция, которая возвращает ключ для значения-объекта. Без неё ключом служит JSON значения.',
         en: 'Function that returns a key for an object value. Without it, the JSON of the value is used.',
       },
       loop: {
@@ -61,11 +61,11 @@ const docs: DocsMap = {
         en: 'Moves focus to an item when the user types its first letters.',
       },
       keyboard: {
-        ru: 'Список сам обрабатывает стрелки. Выключите, если клавиатурой управляет поле снаружи, как в селекте.',
+        ru: 'Список сам обрабатывает стрелки. Выключите, если клавиатурой управляет внешнее поле, как в селекте.',
         en: 'The list handles arrow keys itself. Turn it off when an outer field, such as a select, drives the keyboard.',
       },
       activeId: {
-        ru: '`id` подсвеченного пункта, когда клавиатурой управляет поле снаружи. Его даёт `optionElementId(listId, index)`; обратно номер пункта возвращает `optionIndexOf(element)`.',
+        ru: '`id` подсвеченного пункта, когда клавиатурой управляет внешнее поле. Его возвращает `optionElementId(listId, index)`, а номер пункта по элементу — `optionIndexOf(element)`.',
         en: '`id` of the highlighted item while an outer field drives the keyboard. `optionElementId(listId, index)` builds it; `optionIndexOf(element)` gives the index back.',
       },
       loading: {

@@ -26,7 +26,7 @@ Collapse a long path to the number of steps you need and pick the icon between t
 
 ## Examples
 
-### Collapse a long path
+### Collapsed long path
 
 Set `maxItems`.
 
@@ -35,7 +35,7 @@ Set `maxItems`.
 The first and the last steps stay in view, and the middle ones move into a “…” menu with the same
 links.
 
-### Replace the markup of a step
+### Custom step markup
 
 Describe the step in the `item` slot.
 

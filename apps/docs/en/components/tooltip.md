@@ -20,13 +20,13 @@ Hover over the button and change the side of the tooltip, its offset and its del
 
 ## Examples
 
-### Label an icon button
+### Icon button label
 
 Keep `aria-label` on the button: the tooltip becomes its description, not its name.
 
 <Example name="tooltip/IconButton" />
 
-### Show a keyboard shortcut
+### Keyboard shortcut
 
 Set `shortcut`.
 
@@ -36,7 +36,7 @@ A combination uses the notation of [Kbd](/en/components/kbd): `mod+shift+c` read
 and Ctrl Shift C on Windows. For a tooltip with targets in `anchor`, pass a function: it receives
 the element under the pointer and returns its combination.
 
-### Reveal clipped text
+### Clipped text in full
 
 Add a `when` function to `anchor`: the tooltip opens only over the targets it returns `true` for.
 

@@ -21,7 +21,7 @@ Change the value, the thickness and the tone of the bar.
 
 ## Examples
 
-### Update the value as the work goes
+### Value as the work goes
 
 Change `value` after each step, and the bar slides to the new length.
 

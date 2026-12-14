@@ -17,7 +17,7 @@ const docs: DocsMap = {
         en: 'Lays out the steps in a row or a column. A row by default, a column with `readonly`.',
       },
       linear: {
-        ru: 'Пускает только на пройденные шаги. Выключите, чтобы переходить на любой шаг.',
+        ru: 'Разрешает переходить только на пройденные шаги. Выключите, чтобы переходить на любой шаг.',
         en: 'Lets the user go back only to passed steps. Turn it off to allow any step.',
       },
       readonly: {

@@ -8,7 +8,7 @@ const docs: DocsMap = {
         en: 'Chart model: the kind, the categories, and the series of values.',
       },
       label: {
-        ru: 'Имя фигуры для экранного диктора и подпись таблицы данных.',
+        ru: 'Имя графика для экранного диктора и подпись таблицы данных.',
         en: 'Accessible name of the figure and the caption of the data table.',
       },
       height: {
@@ -16,7 +16,7 @@ const docs: DocsMap = {
         en: 'Scene height in pixels, or `fill` to take the height of the container.',
       },
       focusable: {
-        ru: 'Делает фигуру остановкой Tab, с которой стрелки ходят по значениям.',
+        ru: 'График получает фокус по Tab, а стрелки переходят по его значениям.',
         en: 'Makes the figure a Tab stop where the arrow keys walk the values.',
       },
       locale: {
@@ -38,13 +38,13 @@ const docs: DocsMap = {
     },
     models: {
       'v-model:selected': {
-        ru: 'Выбранная цель: индекс категории, у секторов и точек ещё и серия. `null` — ничего не выбрано.',
+        ru: 'Выбранный элемент: индекс категории, у секторов и точек ещё и серия. `null` — ничего не выбрано.',
         en: 'Selected target: the category index, plus the series for slices and points. `null` when nothing is selected.',
       },
     },
     slots: {
       tooltip: {
-        ru: 'Содержимое подсказки. Получает цель `hit` и готовый `content` с заголовком и строками серий.',
+        ru: 'Содержимое подсказки. Получает элемент `hit` и готовый `content` с заголовком и строками серий.',
         en: 'Tooltip content. Receives the `hit` target and the ready `content` with a title and series rows.',
       },
     },

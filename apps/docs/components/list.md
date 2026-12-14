@@ -21,7 +21,7 @@ import { NuiList, NuiListItem } from '@numior/kit';
 
 ## Примеры
 
-### Выбрать одно или несколько значений
+### Одно или несколько значений
 
 Задайте `selectable`.
 
@@ -29,7 +29,7 @@ import { NuiList, NuiListItem } from '@numior/kit';
 
 С `single` выбранное значение приходит в `v-model`, с `multiple` — в `v-model:values`.
 
-### Собрать меню разделов
+### Меню разделов
 
 Задайте `variant="nav"` и отметьте раздел `current`.
 
@@ -37,7 +37,7 @@ import { NuiList, NuiListItem } from '@numior/kit';
 
 Из таких строк собрано боковое меню [Sidebar](/components/sidebar).
 
-### Разбить на группы
+### Группы
 
 Передайте группы `{ label, items }` в `items`.
 

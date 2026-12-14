@@ -22,7 +22,7 @@ Change the underline and the states of the link.
 
 ## Examples
 
-### Open in a new tab
+### New tab
 
 Add `external`.
 
@@ -31,7 +31,7 @@ Add `external`.
 The link gets `rel="noopener noreferrer"`, so the opened page has no access to your tab and does
 not learn where the visit came from.
 
-### Tell a link from a button
+### Link or button
 
 Use Link inside a paragraph and Button with `variant="link"` for an action in a row of buttons.
 

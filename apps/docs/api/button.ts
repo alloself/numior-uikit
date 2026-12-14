@@ -36,7 +36,7 @@ const docs: DocsMap = {
         en: 'Shows a loading indicator and blocks presses. The width and the focus stay the same.',
       },
       iconOnly: {
-        ru: 'Делает кнопку квадратной. Если внутри только иконка, включается сам.',
+        ru: 'Делает кнопку квадратной. Включается автоматически, если внутри только иконка.',
         en: 'Makes the button square. Turns on by itself when the button holds only an icon.',
       },
       icon: {
@@ -48,7 +48,7 @@ const docs: DocsMap = {
         en: 'Icon after the text, muted and a bit smaller, such as a dropdown arrow. The button does not turn square with it.',
       },
       as: {
-        ru: 'Тег или компонент ссылки, когда задан `href` или `to`. Без него `to` открывает роутер приложения.',
+        ru: 'Тег или компонент ссылки, когда задан `href` или `to`. Без него `to` передаётся роутеру приложения.',
         en: 'Tag or component of the link when `href` or `to` is set. Without it the app router handles `to`.',
       },
       href: {

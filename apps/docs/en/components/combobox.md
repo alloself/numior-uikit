@@ -24,7 +24,7 @@ own function in `filter` gets the text in lower case only and compares on its ow
 
 ## Examples
 
-### Pick several values
+### Several values
 
 Add `multiple`.
 
@@ -33,7 +33,7 @@ Add `multiple`.
 The picked values show as chips in the field. Pass `customValue` to turn typed text into a new
 value when the user presses Enter and no option is highlighted.
 
-### Search on the server
+### Server search
 
 Turn off the filter and handle the `search` event.
 
@@ -41,7 +41,7 @@ Turn off the filter and handle the `search` event.
 
 Keep `loading` on while the request runs, and ignore answers that arrive for an older query.
 
-### Show more data in an option
+### More data in an option
 
 Describe the row in the `option` slot.
 

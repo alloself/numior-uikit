@@ -6,7 +6,7 @@ changes. You can also put a theme together in the [builder](/en/theme/).
 
 :::: steps
 
-### Add the theme block
+### The theme block
 
 The `@theme` block goes into the CSS file that loads Tailwind, after the Numior UI theme:
 
@@ -22,7 +22,7 @@ The `@theme` block goes into the CSS file that loads Tailwind, after the Numior 
 While the block is empty, components look like the base theme. The keys from the next steps reach
 both the components and Tailwind classes such as `bg-primary`.
 
-### Set the accent
+### Accent
 
 A role color is a pair: `--color-primary` for the fill and `--color-primary-foreground` for the
 text on it. Each value goes into `light-dark()`: the first for the light scheme, the second for the
@@ -39,7 +39,7 @@ dark one.
 Hover, press, focus and the soft fill follow from the pair on their own. When a computed shade
 does not fit, set its key: that is how the site theme darkens the text on the soft fill.
 
-### Set surfaces and text
+### Surfaces and text
 
 The page, card and field backgrounds, the text colors and the borders are pairs for both schemes
 too:
@@ -58,7 +58,7 @@ too:
 The remaining keys for surfaces, text and secondary roles are in the
 [theme file of this site](#the-theme-file-of-this-site).
 
-### Set the radius and the font
+### Radius and font
 
 All radii follow one key, and another key names the font:
 
@@ -74,7 +74,7 @@ The other radii follow `--radius-base`: `sm` is half of it, `lg` one and a half 
 as large. The theme only names the family, and the font files come from a package such as
 `@fontsource-variable/manrope`.
 
-### Tune the details
+### Details
 
 Group captions in lists, the list marker in text and the focus ring of fields are theme keys too:
 
@@ -94,7 +94,7 @@ outside. Every key is listed in the [token reference](/en/theme/tokens).
 
 ::::
 
-## Compare with the base theme
+## Comparison with the base theme
 
 <ThemeCompare name="GuideTheme" />
 

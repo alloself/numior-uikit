@@ -20,7 +20,7 @@ Change the look and the heading, or turn the section off.
 
 ## Examples
 
-### Change the heading label
+### Custom heading label
 
 Describe the heading in the `trigger` slot.
 

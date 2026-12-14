@@ -18,7 +18,7 @@ Change the shape of the placeholder, the number of lines and the shimmer.
 
 ## Examples
 
-### Show a loading card
+### Loading card
 
 Set `loading` on the card to put placeholders where the image, the title and the text go.
 

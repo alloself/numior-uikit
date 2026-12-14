@@ -21,7 +21,7 @@ Change the size and the states of the checkbox.
 
 ## Examples
 
-### Pick several options
+### Several options
 
 Pass the options to the group in `options`.
 
@@ -30,13 +30,13 @@ Pass the options to the group in `options`.
 The checked values come to `v-model:values` as an array. An option with `disabled: true` cannot be
 changed, and a checked one stays in the array.
 
-### Line the checkboxes up in a row
+### Checkboxes in a row
 
 Set `orientation="horizontal"`.
 
 <Example name="checkbox/Horizontal" />
 
-### Check part of a list
+### Partial selection
 
 Turn on `indeterminate` when only some items are checked.
 

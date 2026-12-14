@@ -20,7 +20,7 @@ const docs: DocsMap = {
     props: {
       ...fieldControl,
       name: {
-        ru: 'Имя, с которым выбранное значение уходит в форму.',
+        ru: 'Имя, под которым выбранное значение отправляется с формой.',
         en: 'Name the selected value is submitted with in a form.',
       },
       orientation: {

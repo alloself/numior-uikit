@@ -16,7 +16,7 @@ The `@numior/kit/collaboration` styles draw the carets, avatars and panels of co
 
 ## Connecting
 
-### Open a transport
+### Transport
 
 Create a transport to your server with `webSocketTransport`:
 
@@ -32,7 +32,7 @@ server speaks.
 
 <SignatureReference name="webSocketTransport" />
 
-### Connect the document
+### Connecting the document
 
 Call `useCollabEditor` with the document name, the user and the transport:
 
@@ -59,7 +59,7 @@ const { ready, document, plugins, ids, peers, readOnly } = useCollabEditor({
 connects when the component mounts and returns the document, the editor plugins and the
 co-authors.
 
-### Show the editor once the document is ready
+### The editor after the document loads
 
 Mount the editor when `ready` turns true, and pass it what the composable returned:
 
@@ -82,7 +82,7 @@ The document arrives with the first reply of the server, and the editor reads `p
 `ids` only when it mounts. `ids` gives every client its own node ids, so the blocks two authors
 add at once never clash.
 
-### Show who is here
+### Participants
 
 Put the carets in the `overlay` slot of the editor and the avatars anywhere next to it:
 

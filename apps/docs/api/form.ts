@@ -70,11 +70,11 @@ const docs: DocsMap = {
         en: 'Adds an asterisk to the label. `rules` set the check.',
       },
       disabled: {
-        ru: 'Отключает контрол. Значение уходит с формой, но не проверяется.',
+        ru: 'Отключает контрол. Значение отправляется с формой, но не проверяется.',
         en: 'Disables the control. The value is still submitted but not validated.',
       },
       readonly: {
-        ru: 'Запрещает менять значение. Оно уходит с формой, но не проверяется. По умолчанию берётся у формы.',
+        ru: 'Запрещает менять значение. Оно отправляется с формой, но не проверяется. По умолчанию берётся у формы.',
         en: 'Blocks changes to the value. It is still submitted but not validated. Inherited from the form.',
       },
       group: {
@@ -164,15 +164,15 @@ const docs: DocsMap = {
         en: 'Text when there are no rows. Defaults to "No rows yet" from the dictionary.',
       },
       rowLabel: {
-        ru: 'Функция имени строки по её номеру: его слышит экранный диктор при входе в строку. По умолчанию — «Строка 2».',
+        ru: 'Функция, которая возвращает имя строки по её номеру. Его зачитывает экранный диктор при входе в строку. По умолчанию — «Строка 2».',
         en: 'Function for the name of a row by its number, read by a screen reader on entering the row. Defaults to "Row 2".',
       },
       removeLabel: {
-        ru: 'Функция подписи кнопки удаления по номеру строки. По умолчанию — «Удалить строку 2».',
+        ru: 'Функция, которая возвращает подпись кнопки удаления по номеру строки. По умолчанию — «Удалить строку 2».',
         en: 'Function for the remove button label by row number. Defaults to "Remove row 2".',
       },
       moveLabel: {
-        ru: 'Функция подписи ручки перетаскивания по номеру строки. По умолчанию — «Переместить строку 2».',
+        ru: 'Функция, которая возвращает подпись ручки перетаскивания по номеру строки. По умолчанию — «Переместить строку 2».',
         en: 'Function for the drag handle label by row number. Defaults to "Move row 2".',
       },
     },

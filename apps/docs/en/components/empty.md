@@ -20,7 +20,7 @@ Change the size or hide the icon.
 
 ## Examples
 
-### Fit into a narrow space
+### In a narrow space
 
 Set `size="sm"`.
 
