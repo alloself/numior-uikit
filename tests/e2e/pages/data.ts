@@ -14,6 +14,11 @@ import { sectionScope } from '../helpers/axe';
 
 export type DataOutput = Guarded<typeof isDataOutput>;
 
+export interface GroupSeam {
+  readonly lead: number;
+  readonly seam: number;
+}
+
 export interface CardTextBoxes {
   readonly title: number;
   readonly description: number;
@@ -95,6 +100,20 @@ export class DataSection {
 
   action(list: Locator, name: string): Locator {
     return list.locator('.nui-list-item__action').filter({ hasText: name });
+  }
+
+  async groupSeamOf(list: Locator): Promise<GroupSeam> {
+    const labels = list.locator('.nui-list__group-label');
+    const lastRow = list.locator('.nui-list__group').first().locator('.nui-list-item').last();
+
+    const [top, first, previous, next] = await Promise.all([
+      boxOf(list),
+      boxOf(labels.first()),
+      boxOf(lastRow),
+      boxOf(labels.nth(1)),
+    ]);
+
+    return { lead: first.y - top.y, seam: next.y - (previous.y + previous.height) };
   }
 
   async clickSurface(target: Locator): Promise<void> {

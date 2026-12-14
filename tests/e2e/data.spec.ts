@@ -192,6 +192,19 @@ test.describe('data display', () => {
     expect(insets.bottom).toBeCloseTo(0, 1);
   });
 
+  test('a list group starts right under the previous one, as the first starts under the top', async ({
+    playground,
+    data,
+  }) => {
+    await playground.open();
+    await data.list.scrollIntoViewIfNeeded();
+
+    const { lead, seam } = await data.groupSeamOf(data.list);
+
+    expect(seam - lead).toBeGreaterThanOrEqual(0);
+    expect(seam - lead).toBeLessThanOrEqual(1);
+  });
+
   test('a selected option changes its label, icon and description at once', async ({
     playground,
     data,

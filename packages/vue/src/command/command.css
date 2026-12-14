@@ -30,6 +30,7 @@
   }
   .nui-command .nui-command__list {
     --_indent: 0px;
+    --_group-gap: var(--spacing);
   }
   .nui-command__list .nui-list-item {
     @apply rounded-sm;
