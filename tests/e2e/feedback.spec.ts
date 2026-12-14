@@ -263,6 +263,18 @@ test.describe('feedback', () => {
       .toEqual({ name: 'nui-skeleton-shimmer', state: 'running' });
   });
 
+  test('an endless progress bar runs from the start of the line in both directions', async ({
+    playground,
+    feedback,
+  }) => {
+    await playground.open();
+    await expect(feedback.progressIndeterminate).toBeAttached();
+    expect(await feedback.mirrorOf(feedback.progressIndeterminate)).toBe('none');
+
+    await playground.setDirection('rtl');
+    expect(await feedback.mirrorOf(feedback.progressIndeterminate)).toBe('-1 1');
+  });
+
   test('a skeleton and an endless progress bar animate without waking the main thread', async ({
     playground,
     feedback,
