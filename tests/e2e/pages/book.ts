@@ -503,6 +503,24 @@ export class BookSection extends SheetKeys {
     return this.sheet.locator('.nui-spreadsheet__lit');
   }
 
+  get cellFormat(): Locator {
+    return this.sheet.getByRole('dialog', { name: 'Формат ячеек' });
+  }
+
+  formatButton(name: string): Locator {
+    return this.cellFormat.locator(`.nui-toggle-group__item[aria-label="${name}"]`);
+  }
+
+  async openCellFormat(rowLabel: string, column: number): Promise<void> {
+    await this.openCellMenu(rowLabel, column);
+    await this.page.getByRole('menuitem', { name: /^Формат ячеек…/u }).click();
+  }
+
+  async chooseNumberFormat(name: string): Promise<void> {
+    await this.cellFormat.getByRole('combobox', { name: 'Формат числа' }).click();
+    await this.page.getByRole('option', { name, exact: true }).click();
+  }
+
   async openRules(rowLabel: string, column: number): Promise<void> {
     await this.cellMenu(rowLabel, column, 'Условное форматирование…');
   }

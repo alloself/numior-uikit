@@ -121,6 +121,14 @@ const docs: DocsMap = {
         ru: 'Открывает поповер правил условного форматирования у активной ячейки.',
         en: 'Opens the conditional formatting rules popover at the active cell.',
       },
+      openCellFormat: {
+        ru: 'Открывает поповер «Формат ячеек» у активной ячейки. В книге только для чтения ничего не делает.',
+        en: 'Opens the "Format cells" popover at the active cell. Does nothing in a read-only book.',
+      },
+      formatCells: {
+        ru: 'Меняет начертание, цвет, заливку, выравнивание или формат числа выделения одним шагом с отменой. Принимает `StyleChange`. Возвращает `false` в книге только для чтения или если у выделения уже такой вид.',
+        en: 'Changes the font style, color, fill, alignment or number format of the selection as one undoable step. Takes a `StyleChange`. Returns `false` in a read-only book or when the selection already looks so.',
+      },
       save: {
         ru: 'Сохраняет книгу в XLSX. Возвращает `true`, если файл записан.',
         en: 'Saves the book as XLSX. Returns `true` when the file is written.',
@@ -185,6 +193,20 @@ const docs: DocsMap = {
         description: {
           ru: 'Заполняет выделение вниз или вправо из первой строки или колонки.',
           en: 'Fills the selection down or right from its first row or column.',
+        },
+      },
+      {
+        keys: 'Ctrl+B / Ctrl+I / Ctrl+U / Ctrl+5',
+        description: {
+          ru: 'Включает и выключает у выделения полужирный, курсив, подчёркивание и зачёркивание. Состояние берётся у активной ячейки.',
+          en: 'Turns bold, italic, underline and strikethrough on and off for the selection. The state follows the active cell.',
+        },
+      },
+      {
+        keys: 'Ctrl+1',
+        description: {
+          ru: 'Открывает поповер «Формат ячеек».',
+          en: 'Opens the "Format cells" popover.',
         },
       },
       {

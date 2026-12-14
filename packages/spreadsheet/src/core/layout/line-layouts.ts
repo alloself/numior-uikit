@@ -4,6 +4,7 @@ import type { LineChange } from '../formula/rewrite';
 import type {
   LineLayout,
   LineLayouts,
+  LineStyle,
   SheetDefaults,
   SheetLayout,
   SheetView,
@@ -156,32 +157,48 @@ const isBlank = (layout: LineLayout): boolean =>
   layout.style === undefined &&
   layout.extra.length === 0;
 
-export const withLineSizes = (
+const withLineChanges = <T>(
   lines: LineLayouts,
-  sizes: ReadonlyMap<number, number | undefined>,
+  changes: ReadonlyMap<number, T>,
+  change: (layout: LineLayout, value: T) => LineLayout,
 ): LineLayouts => {
   const entries: [number, LineLayout][] = [];
 
   lines.forEach((line, layout) => {
-    if (sizes.has(line)) {
+    if (changes.has(line)) {
       return;
     }
 
     entries.push([line, layout]);
   });
 
-  sizes.forEach((size, line) => {
-    const sized = { ...(lines.get(line) ?? BLANK_LINE), size, custom: size !== undefined };
+  changes.forEach((value, line) => {
+    const changed = change(lines.get(line) ?? BLANK_LINE, value);
 
-    if (isBlank(sized)) {
+    if (isBlank(changed)) {
       return;
     }
 
-    entries.push([line, sized]);
+    entries.push([line, changed]);
   });
 
   return lineLayoutsOf(entries);
 };
+
+export const withLineSizes = (
+  lines: LineLayouts,
+  sizes: ReadonlyMap<number, number | undefined>,
+): LineLayouts =>
+  withLineChanges(lines, sizes, (layout, size) => ({
+    ...layout,
+    size,
+    custom: size !== undefined,
+  }));
+
+export const withLineStyles = (
+  lines: LineLayouts,
+  styles: ReadonlyMap<number, LineStyle | undefined>,
+): LineLayouts => withLineChanges(lines, styles, (layout, style) => ({ ...layout, style }));
 
 const shiftView = (view: SheetView, change: LineChange): SheetView => {
   const frozenRows =

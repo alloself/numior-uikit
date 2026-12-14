@@ -5,6 +5,7 @@ export type {
   NumberFormat,
   NumberLocale,
 } from './format.types';
+export { FormatCode } from './format.types';
 export { builtinFormat } from './builtin-formats';
 export { parseNumberFormat } from './format-code';
 export { formatValue, renderValue } from './format-value';

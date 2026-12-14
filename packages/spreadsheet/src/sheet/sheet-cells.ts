@@ -10,6 +10,8 @@ import {
   MAX_COLS,
   MAX_ROWS,
   columnName,
+  decorationIdAt,
+  formatIdAt,
   formatValue,
   type BookLocale,
   type CellAddress,
@@ -90,28 +92,6 @@ const hiddenLines = (lines: LineLayouts): number[] => {
   });
 
   return hidden;
-};
-
-const decorationAt = (sheet: Sheet, row: number, col: number): number => {
-  const own = sheet.decorations.get(row, col);
-
-  return (
-    (own === 0 ? undefined : own) ??
-    sheet.layout.rows.get(row)?.style?.decoration ??
-    sheet.layout.cols.get(col)?.style?.decoration ??
-    0
-  );
-};
-
-const formatAt = (sheet: Sheet, row: number, col: number): number => {
-  const own = sheet.formats.get(row, col);
-
-  return (
-    (own === 0 ? undefined : own) ??
-    sheet.layout.rows.get(row)?.style?.format ??
-    sheet.layout.cols.get(col)?.style?.format ??
-    0
-  );
 };
 
 const firstShown = (index: LineIndex, from: number, to: number): number | undefined => {
@@ -204,7 +184,7 @@ export const cellText = (
 ): string =>
   formatValue(
     sheet.cells.get(row, col),
-    book.formats.code(formatAt(sheet, row, col)),
+    book.formats.code(formatIdAt(sheet, row, col)),
     locale.numbers,
   ).text;
 
@@ -325,14 +305,14 @@ export const sheetCells = ({
 
   const lookAt = (row: number, col: number): NuiTableSourceCell | undefined => {
     const value = sheet.cells.get(row, col);
-    const decoration = decorationAt(sheet, row, col);
+    const decoration = decorationIdAt(sheet, row, col);
     const look = looks(row, col);
 
     if (value.kind === CellValueKind.Empty && decoration === 0 && look === undefined) {
       return undefined;
     }
 
-    const code = look?.style?.format ?? book.formats.code(formatAt(sheet, row, col));
+    const code = look?.style?.format ?? book.formats.code(formatIdAt(sheet, row, col));
     const shown = formatValue(value, code, locale.numbers);
 
     const style = styles(decoration, SHAPES[value.kind], shown.color, look);
@@ -358,7 +338,7 @@ export const sheetCells = ({
       return '';
     }
 
-    const code = look?.style?.format ?? book.formats.code(formatAt(sheet, row, col));
+    const code = look?.style?.format ?? book.formats.code(formatIdAt(sheet, row, col));
 
     return formatValue(value, code, locale.numbers).text;
   };

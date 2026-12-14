@@ -10,6 +10,7 @@ import {
   type NuiSpreadsheetProps,
   type NuiSpreadsheetSelection,
 } from '../../src';
+import type { StyleChange } from '../../src/core';
 import {
   commitComposed,
   composeInto,
@@ -110,6 +111,16 @@ const tokensIn = (scope: DOMWrapper<Element>): string[] =>
   scope
     .findAll('.nui-spreadsheet__token')
     .map((token) => `${token.text()} ${toneOf(token.classes(), 'nui-spreadsheet__token--tone-')}`);
+
+const FORMAT_ITEM = '.nui-spreadsheet-format .nui-toggle-group__item';
+
+const LINE_LOOKS: Readonly<Record<string, string>> = {
+  underline: 'underline',
+  'line-through': 'strike',
+};
+
+const menuLabel = (item: Element): string =>
+  item.querySelector('.nui-menu-item__label')?.textContent?.trim() ?? '';
 
 const texts = (wrapper: VueWrapper, selector: string): string[] =>
   wrapper.findAll(selector).map((item) => item.text());
@@ -935,6 +946,18 @@ export class SpreadsheetDriver {
     return cell instanceof HTMLTableCellElement ? [cell.rowSpan, cell.colSpan] : [];
   }
 
+  async openCellFormatFromApp(): Promise<void> {
+    this.wrapper.findComponent(NuiSpreadsheet).vm.openCellFormat();
+    await nextTick();
+  }
+
+  async formatCellsFromApp(change: StyleChange): Promise<boolean> {
+    const done = this.wrapper.findComponent(NuiSpreadsheet).vm.formatCells(change);
+
+    await nextTick();
+    return done;
+  }
+
   async mergeCells(): Promise<boolean> {
     const done = this.wrapper.findComponent(NuiSpreadsheet).vm.mergeCells();
 
@@ -950,8 +973,13 @@ export class SpreadsheetDriver {
   }
 
   get cellMenuItems(): string[] {
-    return [...document.querySelectorAll('.nui-table__cell-menu [role="menuitem"]')].map(
-      (item) => item.textContent?.trim() ?? '',
+    return [...document.querySelectorAll('.nui-table__cell-menu [role="menuitem"]')].map(menuLabel);
+  }
+
+  get cellMenuShortcuts(): string[] {
+    return [...document.querySelectorAll('.nui-table__cell-menu .nui-menu-item__shortcut')].map(
+      (item) =>
+        [...item.querySelectorAll('.nui-kbd__key')].map((key) => key.textContent.trim()).join('+'),
     );
   }
 
@@ -965,7 +993,7 @@ export class SpreadsheetDriver {
 
   async chooseCellMenuItem(label: string): Promise<void> {
     [...document.querySelectorAll<HTMLElement>('.nui-table__cell-menu [role="menuitem"]')]
-      .find((item) => item.textContent?.trim() === label)
+      .find((item) => menuLabel(item) === label)
       ?.click();
 
     await nextTick();
@@ -1095,6 +1123,97 @@ export class SpreadsheetDriver {
 
   async pressChartSettings(): Promise<void> {
     this.chartSettings.element.dispatchEvent(pointer('pointerdown'));
+    await nextTick();
+  }
+
+  cellLook(row: number, col: number): string[] {
+    const style = this.cell(row, col)?.style;
+
+    if (style === undefined) {
+      return [];
+    }
+
+    const lines = style.textDecorationLine.split(' ').map((line) => LINE_LOOKS[line] ?? '');
+
+    return [
+      style.fontWeight === '700' ? 'bold' : '',
+      style.fontStyle === 'italic' ? 'italic' : '',
+      ...lines,
+    ].filter((look) => look !== '');
+  }
+
+  get formatOpen(): boolean {
+    return document.querySelector('.nui-spreadsheet-format') !== null;
+  }
+
+  get formatLabel(): string | undefined {
+    const id = document
+      .querySelector('.nui-spreadsheet-format')
+      ?.closest('[role="dialog"]')
+      ?.getAttribute('aria-labelledby');
+
+    return id === null || id === undefined
+      ? undefined
+      : document.getElementById(id)?.textContent?.trim();
+  }
+
+  get formatPressed(): string[] {
+    const pressed = ['[aria-pressed="true"]', '[aria-checked="true"]']
+      .map((state) => `${FORMAT_ITEM}${state}`)
+      .join(', ');
+
+    return [...document.querySelectorAll(pressed)].map(
+      (item) => item.getAttribute('aria-label') ?? '',
+    );
+  }
+
+  get numberFormat(): string {
+    return (
+      document.querySelector('.nui-spreadsheet-format [role="combobox"]')?.textContent?.trim() ?? ''
+    );
+  }
+
+  async openCellFormat(row: number, col: number): Promise<void> {
+    await this.openCellMenu(row, col);
+    await this.chooseCellMenuItem('Format cells…');
+    await nextTick();
+  }
+
+  async pressFormatButton(label: string): Promise<void> {
+    const button = [...document.querySelectorAll<HTMLElement>(FORMAT_ITEM)].find(
+      (item) => item.getAttribute('aria-label') === label,
+    );
+
+    if (button === undefined) {
+      throw new Error(`No format button ${label}`);
+    }
+    button.click();
+    await nextTick();
+  }
+
+  async chooseNumberFormat(option: string): Promise<void> {
+    const select = document.querySelector<HTMLElement>('.nui-spreadsheet-format [role="combobox"]');
+
+    if (select === null) {
+      throw new Error('No number format field');
+    }
+    select.focus();
+    keydown(select, 'ArrowDown', {});
+    await nextTick();
+
+    const entry = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (each) => each.textContent?.trim() === option,
+    );
+
+    if (entry === undefined) {
+      throw new Error(`No number format ${option}`);
+    }
+    entry.click();
+    await nextTick();
+  }
+
+  async closeCellFormat(): Promise<void> {
+    document.querySelector<HTMLElement>('.nui-spreadsheet-format__header button')?.click();
     await nextTick();
   }
 

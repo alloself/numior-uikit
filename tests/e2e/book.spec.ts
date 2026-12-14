@@ -318,6 +318,62 @@ test.describe('book', () => {
     await expect.poll(async () => rgbDelta(await book.fillAt('6', 2), WHITE)).toBeLessThan(8);
   });
 
+  test('makes a cell bold from the keys and formats it in a popover at the cell', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.cell('4', 1).click();
+    await book.toggleBold();
+
+    await expect(book.cell('4', 1)).toHaveCSS('font-weight', '700');
+
+    await book.openCellFormatFromKeyboard();
+
+    await expect(book.cellFormat).toBeVisible();
+
+    const popover = await boxOf(book.cellFormat);
+    const anchor = await boxOf(book.cell('4', 1));
+
+    expect(
+      popover.y >= anchor.y + anchor.height - 1 || popover.y + popover.height <= anchor.y + 1,
+    ).toBe(true);
+
+    await expect(book.formatButton('Полужирный')).toHaveAttribute('aria-pressed', 'true');
+
+    await book.formatButton('Курсив').click();
+
+    await expect(book.cell('4', 1)).toHaveCSS('font-style', 'italic');
+
+    await book.chooseNumberFormat('Процентный');
+
+    await expect(book.cell('4', 1)).toHaveText(/%$/u);
+
+    await book.pressEscape();
+
+    await expect(book.cellFormat).toBeHidden();
+    await expect(book.cell('4', 1)).toBeFocused();
+
+    await book.undo();
+    await book.undo();
+    await book.undo();
+
+    await expect(book.cell('4', 1)).toHaveText('-610');
+    await expect(book.cell('4', 1)).toHaveCSS('font-weight', '400');
+    await expect(book.cell('4', 1)).toHaveCSS('font-style', 'normal');
+  });
+
+  test('opens the format popover from the cell menu', async ({ playground, book }) => {
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.openCellFormat('6', 2);
+
+    await expect(book.cellFormat).toBeVisible();
+    await expect(book.formatButton('Полужирный')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   for (const theme of ['light', 'dark'] satisfies readonly Theme[]) {
     test(`passes axe with the rules panel open in the ${theme} theme`, async ({
       playground,
@@ -334,6 +390,21 @@ test.describe('book', () => {
       await book.editRule(0);
 
       await expect(book.ruleEditor).toBeVisible();
+      expect(await playground.wcagViolations('section[aria-labelledby="book-title"]')).toEqual([]);
+    });
+  }
+
+  for (const theme of ['light', 'dark'] satisfies readonly Theme[]) {
+    test(`passes axe with the cell format popover open in the ${theme} theme`, async ({
+      playground,
+      book,
+    }) => {
+      await playground.open();
+      await playground.setTheme(theme);
+      await book.sheet.scrollIntoViewIfNeeded();
+      await book.openCellFormat('4', 1);
+
+      await expect(book.cellFormat).toBeVisible();
       expect(await playground.wcagViolations('section[aria-labelledby="book-title"]')).toEqual([]);
     });
   }

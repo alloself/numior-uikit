@@ -221,6 +221,13 @@
         @hover="lightUp"
       />
     </NuiPopover>
+    <NuiSpreadsheetCellFormatPopover
+      ref="formatPanel"
+      :popover="formatPopover"
+      :format="cellFormat"
+      :theme="book.decorations.theme"
+      :locale="bookLocale"
+    />
     <NuiSpreadsheetPivotPopover ref="pivotPanel" :pivots="pivots" :readonly="locked" />
     <NuiSpreadsheetChartPopover ref="chartPanel" :settings="chartSettings" :texts="messages" />
     <NuiMenu
@@ -344,6 +351,8 @@ import { useSheetDrawingMenu } from './drawings/use-sheet-drawing-menu';
 import { useSheetDrawings } from './drawings/use-sheet-drawings';
 import { useSheetPictureInsert } from './drawings/use-sheet-picture-insert';
 import NuiSpreadsheetFile from './file/NuiSpreadsheetFile.vue';
+import NuiSpreadsheetCellFormatPopover from './format/NuiSpreadsheetCellFormatPopover.vue';
+import { useSheetCellFormat } from './format/use-sheet-cell-format';
 import type {
   NuiSpreadsheetFile as OpenedFile,
   NuiSpreadsheetSaved,
@@ -771,7 +780,7 @@ const lines = useSheetLines({
   messages,
   readonly: () => locked.value,
   extra: () => contextMenu,
-  cells: merges.tools,
+  cells: () => [...cellFormat.tools(), ...merges.tools()],
   tools: () => [
     {
       key: 'rules',
@@ -1119,15 +1128,15 @@ const litFrames = computed((): readonly SheetClipFrame[] => {
       }));
 });
 
-const rulesRect = (rectOf: NuiTableOverlaySlot['rectOf']): NuiTableRect | undefined => {
-  const cell = rulesCell.value;
-
-  return cell === undefined ? undefined : rectOf({ from: cell, to: cell });
-};
+const cellRect = (
+  rectOf: NuiTableOverlaySlot['rectOf'],
+  cell: NuiTableCellPosition | undefined,
+): NuiTableRect | undefined => (cell === undefined ? undefined : rectOf({ from: cell, to: cell }));
 
 const anchorsOf = (rectOf: NuiTableOverlaySlot['rectOf']): SheetAnchor[] =>
   [
-    { key: 'rules', rect: rulesRect(rectOf), hold: rules.holdAnchor },
+    { key: 'rules', rect: cellRect(rectOf, rulesCell.value), hold: rules.holdAnchor },
+    { key: 'format', rect: cellRect(rectOf, formatCell.value), hold: formatPopover.holdAnchor },
     { key: 'pivot', rect: pivots.rect(rectOf), hold: pivots.popover.holdAnchor },
   ].reduce<SheetAnchor[]>(
     (shown, anchor) =>
@@ -1139,6 +1148,37 @@ const openRules = (): void => {
   rulesCell.value = formula.active.value ?? { row: 0, col: 0 };
   rules.show();
 };
+
+const formatCell = shallowRef<NuiTableCellPosition>();
+
+const formatPanel = useTemplateRef<{ focusStart(): void }>('formatPanel');
+
+const formatPopover = useSheetPopover({
+  focusStart: () => formatPanel.value?.focusStart(),
+  closed: () => undefined,
+  back: () => formula.backToGrid(),
+});
+
+const openCellFormat = (): void => {
+  if (locked.value) {
+    return;
+  }
+
+  formatCell.value = formula.active.value ?? { row: 0, col: 0 };
+  formatPopover.show();
+};
+
+const cellFormat = useSheetCellFormat({
+  book: () => book,
+  sheet: () => shownSheet.value,
+  locale: () => bookLocale.value,
+  selection,
+  editing,
+  readonly: () => locked.value,
+  announce,
+  open: openCellFormat,
+  root,
+});
 
 const lightUp = (ranges: readonly CellRange[] | undefined): void => {
   lit.value = ranges;
@@ -1203,6 +1243,8 @@ defineExpose<NuiSpreadsheetExposed>({
   mergeCells: merges.merge,
   unmergeCells: merges.unmerge,
   openRules,
+  openCellFormat,
+  formatCells: cellFormat.apply,
   save: file.save,
   open: file.open,
 });
