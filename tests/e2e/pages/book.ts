@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { copiedTexts, stubClipboard } from '../helpers/clipboard';
 import { paintedRgbAt, rgbDelta, tintedPixels, type Rgb } from '../helpers/color';
 import { coverAfterJump, type ColumnCover } from '../helpers/column-window';
+import { stuckRowsAfterJump, windowGridStickyAxes, type StuckRows } from '../helpers/row-window';
 import {
   boxOf,
   dragAcross,
@@ -78,6 +79,14 @@ export class BookSection extends SheetKeys {
 
   coverAfterJump(left: number): Promise<ColumnCover> {
     return coverAfterJump(this.sheet.locator('.nui-table__viewport').first(), left);
+  }
+
+  stuckAfterJump(top: number): Promise<StuckRows> {
+    return stuckRowsAfterJump(this.sheet.locator('.nui-table__viewport').first(), top);
+  }
+
+  windowStickyAxes(): Promise<string[]> {
+    return windowGridStickyAxes(this.sheet.locator('.nui-table__viewport').first());
   }
 
   get grid(): Locator {

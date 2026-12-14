@@ -53,6 +53,25 @@ test.describe('book', () => {
     expect(await book.gridlines()).toBe(true);
   });
 
+  test('keeps the column letters and the frozen rows in place before the scroll event catches up', async ({
+    playground,
+    book,
+  }) => {
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await expect(book.columnHeader('A')).toBeVisible();
+    expect(await book.windowStickyAxes()).toEqual(['block', 'inline']);
+
+    const ahead = await book.stuckAfterJump(40_000);
+
+    expect(ahead.rows).toBe(3);
+    expect(ahead.drift).toBeLessThan(1);
+
+    const back = await book.stuckAfterJump(0);
+
+    expect(back.drift).toBeLessThan(1);
+  });
+
   test('keeps the columns of the sheet on screen before the scroll event catches up', async ({
     playground,
     book,

@@ -201,6 +201,8 @@
 
     position: sticky;
     inset-inline: var(--_window-inline-clamp-start) var(--_window-inline-clamp-end);
+
+    @apply inset-bs-0;
   }
   .nui-table:not(.nui-table--auto)
     > .nui-table__frame
