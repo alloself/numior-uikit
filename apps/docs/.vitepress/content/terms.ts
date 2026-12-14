@@ -101,4 +101,8 @@ export const NAME: PatternList = {
   en: [/(?<![\p{L}])[A-Z][a-z]+ [A-Z][a-z]+(?![\p{L}])/gu],
 };
 
-export const NOT_NAMES: ReadonlySet<string> = new Set(['Нижний Новгород', 'New York']);
+export const NOT_NAMES: ReadonlySet<string> = new Set([
+  'Нижний Новгород',
+  'New York',
+  'Beacon Street',
+]);

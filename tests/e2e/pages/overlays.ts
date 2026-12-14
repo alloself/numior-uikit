@@ -48,6 +48,8 @@ export class OverlaysSection {
   readonly drawer: Locator;
   readonly drawerInput: Locator;
   readonly drawerSide: Locator;
+  readonly nestedDrawerOpen: Locator;
+  readonly nestedDrawer: Locator;
   readonly nestedDialogOpen: Locator;
   readonly nestedDialog: Locator;
   readonly popoverTrigger: Locator;
@@ -77,6 +79,8 @@ export class OverlaysSection {
     this.drawer = page.getByTestId('drawer');
     this.drawerInput = page.getByTestId('drawer-input');
     this.drawerSide = page.getByTestId('drawer-side');
+    this.nestedDrawerOpen = page.getByTestId('drawer-nested-open');
+    this.nestedDrawer = page.getByTestId('drawer-nested');
     this.nestedDialogOpen = page.getByTestId('nested-dialog-open');
     this.nestedDialog = page.getByTestId('nested-dialog');
     this.popoverTrigger = page.getByTestId('popover-trigger');
@@ -211,6 +215,10 @@ export class OverlaysSection {
   async edges(surface: Locator): Promise<{ readonly right: number; readonly top: number }> {
     const box = await boxOf(surface);
     return { right: Math.round(box.x + box.width), top: Math.round(box.y) };
+  }
+
+  async leftEdge(surface: Locator): Promise<number> {
+    return Math.round((await boxOf(surface)).x);
   }
 
   footerLift(surface: Locator): Promise<number> {

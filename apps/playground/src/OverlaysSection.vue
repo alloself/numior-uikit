@@ -96,10 +96,27 @@
       <NuiField label="Поиск">
         <NuiInput placeholder="Название" data-testid="drawer-input" />
       </NuiField>
+      <NuiButton
+        variant="outline"
+        size="sm"
+        data-testid="drawer-nested-open"
+        @click="nestedDrawerOpen = true"
+        >Подробнее</NuiButton
+      >
       <template #footer>
         <NuiButton variant="ghost" tone="neutral" @click="drawerOpen = false">Сбросить</NuiButton>
         <NuiButton @click="drawerOpen = false">Применить</NuiButton>
       </template>
+    </NuiDrawer>
+    <NuiDrawer
+      v-model:open="nestedDrawerOpen"
+      :side="side"
+      size="sm"
+      title="Подробности"
+      description="Вторая панель поверх первой"
+      data-testid="drawer-nested"
+    >
+      <p>Esc закрывает только эту панель и возвращает фокус в первую.</p>
     </NuiDrawer>
     <div class="flex flex-wrap items-center gap-2 tones">
       <NuiPopover
@@ -170,6 +187,7 @@ const dialogResult = ref('');
 const persistentOpen = ref(false);
 const stackedOpen = ref(false);
 const drawerOpen = ref(false);
+const nestedDrawerOpen = ref(false);
 const side = ref<NuiDrawerSide>('end');
 const popoverOpen = ref(false);
 const popoverArrow = ref(true);
