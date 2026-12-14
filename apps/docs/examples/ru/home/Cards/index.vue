@@ -11,7 +11,7 @@
       </div>
       <div class="hidden flex-col gap-6 @3xl:flex">
         <Revenue />
-        <RecentOrders />
+        <RecentFiles />
         <Catalog />
         <Notifications />
       </div>
@@ -40,7 +40,7 @@ import Notifications from './Notifications.vue';
 import OrdersByStatus from './OrdersByStatus.vue';
 import OrderStatus from './OrderStatus.vue';
 import Photos from './Photos.vue';
-import RecentOrders from './RecentOrders.vue';
+import RecentFiles from './RecentFiles.vue';
 import Revenue from './Revenue.vue';
 import SignInCode from './SignInCode.vue';
 import Team from './Team.vue';

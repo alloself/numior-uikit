@@ -21,32 +21,32 @@ const last = ref('');
 
 const commands: NuiCommandSource = [
   {
-    label: 'Orders',
+    label: 'File',
     items: [
-      { value: 'order', label: 'New order', icon: 'plus', shortcut: 'mod+shift+o' },
+      { value: 'document', label: 'New file', icon: 'plus', shortcut: 'mod+shift+o' },
       {
         value: 'export',
-        label: 'Export orders',
+        label: 'Export to PDF',
         icon: Download,
-        description: 'Excel file for the chosen period',
+        description: 'The whole current document',
       },
     ],
   },
   {
-    label: 'Customers',
+    label: 'Edit',
     items: [
-      { value: 'customer', label: 'Find a customer', icon: 'search', keywords: ['client'] },
+      { value: 'find', label: 'Find in document', icon: 'search', keywords: ['search'] },
       {
         value: 'import',
-        label: 'Import customers',
+        label: 'Insert from a file',
         icon: 'upload',
-        description: 'Needs admin rights',
+        description: 'Needs write access',
         disabled: true,
       },
     ],
   },
   {
-    label: 'Store',
+    label: 'View',
     items: [
       { value: 'settings', label: 'Settings', icon: Settings, shortcut: 'mod+shift+s' },
       { value: 'theme', label: 'Dark theme', icon: 'moon', shortcut: 'mod+shift+t' },

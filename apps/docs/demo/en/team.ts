@@ -6,9 +6,9 @@ export interface Employee {
 }
 
 export const team: readonly [Employee, Employee, Employee, Employee, Employee] = [
-  { id: 'anna', name: 'Anna Turner', role: 'Order manager', email: 'anna@example.com' },
-  { id: 'igor', name: 'Ian Bell', role: 'Warehouse', email: 'igor@example.com' },
+  { id: 'anna', name: 'Anna Turner', role: 'Project lead', email: 'anna@example.com' },
+  { id: 'igor', name: 'Ian Bell', role: 'Developer', email: 'igor@example.com' },
   { id: 'maria', name: 'Maria Kim', role: 'Support', email: 'maria@example.com' },
-  { id: 'oleg', name: 'Owen Smith', role: 'Purchasing', email: 'oleg@example.com' },
+  { id: 'oleg', name: 'Owen Smith', role: 'Analyst', email: 'oleg@example.com' },
   { id: 'dina', name: 'Dina Ahmed', role: 'Marketing', email: 'dina@example.com' },
 ];

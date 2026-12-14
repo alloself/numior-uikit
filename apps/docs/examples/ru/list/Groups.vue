@@ -1,10 +1,10 @@
 <template>
   <NuiList
-    v-model="category"
+    v-model="section"
     :items="groups"
     selectable="single"
     variant="outline"
-    label="Категория товара"
+    label="Раздел настроек"
     class="w-full max-w-sm"
   />
 </template>
@@ -12,12 +12,30 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { NuiList, type NuiOptionSource } from '@numior/kit';
-import { categories } from '#demo/products';
 
-const groups: NuiOptionSource = categories.map((category) => ({
-  label: category.label,
-  items: (category.children ?? []).map(({ value, label }) => ({ value, label })),
-}));
+const groups: NuiOptionSource = [
+  {
+    label: 'Аккаунт',
+    items: [
+      { value: 'profile', label: 'Профиль' },
+      { value: 'security', label: 'Безопасность' },
+    ],
+  },
+  {
+    label: 'Рабочее пространство',
+    items: [
+      { value: 'members', label: 'Участники' },
+      { value: 'billing', label: 'Оплата' },
+    ],
+  },
+  {
+    label: 'Уведомления',
+    items: [
+      { value: 'email', label: 'Почта' },
+      { value: 'push', label: 'На телефоне' },
+    ],
+  },
+];
 
-const category = ref<string | null>('tables');
+const section = ref<string | null>('security');
 </script>

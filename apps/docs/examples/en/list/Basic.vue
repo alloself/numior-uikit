@@ -1,26 +1,23 @@
 <template>
-  <NuiList variant="outline" label="Latest orders" class="w-full max-w-sm">
+  <NuiList variant="outline" label="Recent files" class="w-full max-w-sm">
     <NuiListItem
-      v-for="order in latest"
-      :key="order.id"
-      :icon="Package"
-      :label="`Order ${order.id}`"
-      :description="`${order.customer}, ${money.format(order.total)}`"
-      :href="`#order-${order.id}`"
+      v-for="file in files"
+      :key="file.anchor"
+      :icon="FileText"
+      :label="file.name"
+      :description="file.note"
+      :href="`#${file.anchor}`"
     />
   </NuiList>
 </template>
 
 <script setup lang="ts">
-import { Package } from '@lucide/vue';
+import { FileText } from '@lucide/vue';
 import { NuiList, NuiListItem } from '@numior/kit';
-import { orders } from '#demo/orders';
 
-const money = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-
-const latest = orders.slice(-3).toReversed();
+const files = [
+  { anchor: 'report', name: 'Quarterly report.pdf', note: 'Modified today, 2.4 MB' },
+  { anchor: 'plan', name: 'Work plan.xlsx', note: 'Modified yesterday, 860 KB' },
+  { anchor: 'minutes', name: 'Meeting notes.docx', note: 'Modified on December 12, 48 KB' },
+];
 </script>

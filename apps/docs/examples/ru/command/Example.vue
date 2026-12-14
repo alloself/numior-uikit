@@ -7,17 +7,17 @@ import { NuiCommand, type NuiCommandSource } from '@numior/kit';
 
 const commands: NuiCommandSource = [
   {
-    label: 'Заказы',
+    label: 'Файл',
     items: [
-      { value: 'order', label: 'Создать заказ', icon: 'plus' },
-      { value: 'refund', label: 'Оформить возврат', icon: 'refresh' },
+      { value: 'document', label: 'Создать документ', icon: 'plus' },
+      { value: 'folder', label: 'Открыть папку', icon: 'folder-open' },
     ],
   },
   {
-    label: 'Каталог',
+    label: 'Вид',
     items: [
-      { value: 'product', label: 'Добавить товар', icon: 'plus' },
-      { value: 'prices', label: 'Загрузить цены', icon: 'upload' },
+      { value: 'theme', label: 'Тёмная тема', icon: 'moon' },
+      { value: 'fullscreen', label: 'Во весь экран', icon: 'maximize' },
     ],
   },
 ];

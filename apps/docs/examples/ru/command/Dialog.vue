@@ -23,32 +23,32 @@ const last = ref('');
 
 const commands: NuiCommandSource = [
   {
-    label: 'Заказы',
+    label: 'Файл',
     items: [
-      { value: 'order', label: 'Новый заказ', icon: 'plus', shortcut: 'mod+shift+o' },
+      { value: 'document', label: 'Новый файл', icon: 'plus', shortcut: 'mod+shift+o' },
       {
         value: 'export',
-        label: 'Экспорт заказов',
+        label: 'Экспорт в PDF',
         icon: Download,
-        description: 'Файл Excel за выбранный период',
+        description: 'Текущий документ целиком',
       },
     ],
   },
   {
-    label: 'Покупатели',
+    label: 'Правка',
     items: [
-      { value: 'customer', label: 'Найти покупателя', icon: 'search', keywords: ['клиент'] },
+      { value: 'find', label: 'Найти в документе', icon: 'search', keywords: ['поиск'] },
       {
         value: 'import',
-        label: 'Загрузить покупателей',
+        label: 'Вставить из файла',
         icon: 'upload',
-        description: 'Нужны права администратора',
+        description: 'Нужны права на запись',
         disabled: true,
       },
     ],
   },
   {
-    label: 'Кабинет',
+    label: 'Вид',
     items: [
       { value: 'settings', label: 'Настройки', icon: Settings, shortcut: 'mod+shift+s' },
       { value: 'theme', label: 'Тёмная тема', icon: 'moon', shortcut: 'mod+shift+t' },

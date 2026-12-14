@@ -1,10 +1,10 @@
 <template>
   <NuiList
-    v-model="delivery"
-    :items="methods"
+    v-model="frequency"
+    :items="options"
     selectable="single"
     variant="outline"
-    label="Delivery method"
+    label="Notification frequency"
     class="w-full max-w-sm"
   />
 </template>
@@ -12,13 +12,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { NuiList, type NuiOption } from '@numior/kit';
-import { DELIVERIES, type Delivery } from '#demo/orders';
 
-const methods: NuiOption<Delivery>[] = [
-  { value: 'courier', label: DELIVERIES.courier, description: 'Arrives tomorrow, 10 am to 6 pm' },
-  { value: 'pickup', label: DELIVERIES.pickup, description: 'Ready for pickup today' },
-  { value: 'post', label: DELIVERIES.post, description: 'Does not take furniture', disabled: true },
+const options: NuiOption<string>[] = [
+  { value: 'instant', label: 'Right away', description: 'Every event in its own email' },
+  { value: 'daily', label: 'Once a day', description: 'One summary in the morning' },
+  {
+    value: 'weekly',
+    label: 'Once a week',
+    description: 'Available on a paid plan',
+    disabled: true,
+  },
 ];
 
-const delivery = ref<Delivery | null>('courier');
+const frequency = ref<string | null>('daily');
 </script>
