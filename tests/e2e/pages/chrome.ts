@@ -183,6 +183,12 @@ export class ChromeSection {
     }, id);
   }
 
+  scrollArticleToEnd(): Promise<void> {
+    return this.tocArticle.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+  }
+
   commandOptions(): Locator {
     return this.commandDialog.getByRole('option');
   }

@@ -19,6 +19,9 @@ The highlighted item is the last heading that has scrolled above the reading lin
 prop sets it as a share of the height, `0.2` by default, one fifth from the top. When the article
 scrolls inside its own block, pass that block to `root`.
 
+A short last section may never reach the line, so the last item is highlighted once the scroll
+reaches the end.
+
 After a click on a link the highlight moves to it at once and stays there until the scroll ends.
 The `select` event passes the `id` of the chosen heading.
 

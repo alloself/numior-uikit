@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
 import { useScrollSpy } from '../src';
 import { captureSetup } from './harness/capture';
-import { placeHeadings } from './support/headings';
+import { placeHeadings, placeScroll } from './support/headings';
 
 const headings = (ids: readonly string[]): void => {
   document.body.innerHTML = ids.map((id) => `<h2 id="${id}">${id}</h2>`).join('');
@@ -63,6 +63,40 @@ describe('useScrollSpy', () => {
     placeHeadings(root, { a: 505, b: 620 });
     root.dispatchEvent(new Event('scroll'));
     expect(spy.activeId.value).toBe('a');
+  });
+
+  it('marks the last heading once the container scrolls to its end, short of the line', () => {
+    headings(['intro', 'usage', 'faq']);
+    const root = document.createElement('div');
+    root.append(...document.querySelectorAll('h2'));
+    document.body.append(root);
+
+    Object.defineProperty(root, 'getBoundingClientRect', {
+      value: () => ({ top: 0, height: 300, bottom: 300, left: 0, right: 0, width: 0 }),
+    });
+
+    placeScroll(root, { top: 0, client: 300, height: 300 });
+    placeHeadings(root, { intro: 0, usage: 120, faq: 240 });
+    const spy = captureSetup(() => useScrollSpy(['intro', 'usage', 'faq'], { root })).value;
+    expect(spy.activeId.value).toBe('intro');
+
+    placeScroll(root, { top: 400, client: 300, height: 800 });
+    placeHeadings(root, { intro: -400, usage: 40, faq: 200 });
+    root.dispatchEvent(new Event('scroll'));
+    expect(spy.activeId.value).toBe('usage');
+
+    placeScroll(root, { top: 499.5, client: 300, height: 800 });
+    placeHeadings(root, { intro: -499, usage: -59, faq: 101 });
+    root.dispatchEvent(new Event('scroll'));
+    expect(spy.activeId.value).toBe('faq');
+
+    spy.activate('usage');
+    root.dispatchEvent(new Event('scroll'));
+    expect(spy.activeId.value).toBe('usage');
+
+    root.dispatchEvent(new Event('scrollend'));
+    root.dispatchEvent(new Event('scroll'));
+    expect(spy.activeId.value).toBe('faq');
   });
 
   it('keeps an activated heading until the scroll it caused has settled', () => {
