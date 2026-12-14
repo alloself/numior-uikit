@@ -21,13 +21,16 @@
       </slot>
     </span>
     <span v-if="status" class="nui-avatar__status" role="img" :aria-label="statusText" />
-    <span v-if="$slots.badge" class="nui-avatar__badge"><slot name="badge" /></span>
+    <span v-if="$slots.badge || hasBadge" class="nui-avatar__badge">
+      <slot name="badge"><NuiBadge tone="error" size="sm" :count="badge" /></slot>
+    </span>
   </span>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useMessages } from '@numior/primitives';
+import NuiBadge from '../badge/NuiBadge.vue';
 import NuiIcon from '../icon/NuiIcon.vue';
 import { useAvatarGroup } from './avatar-context';
 import { avatarMessages } from './avatar.messages';
@@ -43,6 +46,7 @@ const {
   status,
   statusLabel,
   icon = 'user',
+  badge,
 } = defineProps<NuiAvatarProps>();
 
 const group = useAvatarGroup();
@@ -61,6 +65,7 @@ const resolvedShape = computed(() => shape ?? group?.shape.value ?? 'circle');
 const label = computed(() => alt ?? name ?? '');
 const showImage = computed(() => src !== undefined && src !== '' && !failed.value);
 const initials = computed(() => (name === undefined ? '' : initialsOf(name)));
+const hasBadge = computed(() => badge !== undefined && badge > 0);
 
 const statusText = computed(() =>
   status === undefined ? undefined : (statusLabel ?? messages.value[status]),

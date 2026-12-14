@@ -120,7 +120,6 @@ await importBuild('primitives', [
 ]);
 
 const code = await importBuild('vue', [
-  'NuiAvatarUpload',
   'NuiButton',
   'NuiButtonGroup',
   'NuiLink',

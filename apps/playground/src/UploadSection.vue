@@ -42,13 +42,21 @@
         />
       </NuiField>
       <NuiField label="Аватар" description="Одно изображение до 2 МБ">
-        <NuiAvatarUpload
+        <NuiUpload
           v-model="avatar"
           :upload="fakeUpload"
-          name="Анна Смирнова"
+          :multiple="false"
+          accept="image/*"
           :max-size="2 * 1024 * 1024"
           data-testid="upload-avatar"
-        />
+        >
+          <template #activator="{ open, attrs, preview }">
+            <NuiAvatar :src="preview" name="Анна Смирнова" size="xl" />
+            <NuiButton variant="outline" tone="neutral" size="sm" v-bind="attrs" @click="open">
+              {{ preview ? 'Сменить фото' : 'Выбрать фото' }}
+            </NuiButton>
+          </template>
+        </NuiUpload>
       </NuiField>
       <div class="upload-controls">
         <label class="loading-toggle"
@@ -68,7 +76,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
-  NuiAvatarUpload,
+  NuiAvatar,
+  NuiButton,
   NuiField,
   NuiUpload,
   type NuiUploadAdapter,
@@ -91,7 +100,7 @@ const documents = ref<NuiUploadItem<string>[]>([
 
 const images = ref<NuiUploadItem<string>[]>([]);
 const report = ref<NuiUploadItem<string>[]>([]);
-const avatar = ref<NuiUploadItem<string> | null>(null);
+const avatar = ref<NuiUploadItem<string>[]>([]);
 const failNext = ref(false);
 const dropRejected = ref(false);
 const rejections = ref<string[]>([]);
@@ -157,7 +166,7 @@ const output = computed(() =>
       })),
       images: images.value.map((item) => ({ name: item.name, status: item.status })),
       report: report.value.map((item) => ({ name: item.name, status: item.status })),
-      avatar: avatar.value ? { name: avatar.value.name, status: avatar.value.status } : null,
+      avatar: avatar.value.map((item) => ({ name: item.name, status: item.status })),
       rejections: rejections.value,
     },
     null,

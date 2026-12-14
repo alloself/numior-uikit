@@ -56,6 +56,14 @@
   .nui-upload--disabled .nui-upload__zone {
     @apply opacity-disabled cursor-not-allowed pointer-events-none;
   }
+  .nui-upload__activator {
+    @apply flex flex-wrap items-center gap-3 rounded;
+    @apply outline-2 outline-transparent outline-dashed outline-offset-4;
+    @apply transition-[outline-color] duration-fast ease-nui;
+  }
+  .nui-upload--dragging .nui-upload__activator {
+    @apply outline-primary;
+  }
   .nui-upload__input {
     @apply absolute inline-px block-px -m-px opacity-0 pointer-events-none;
   }
@@ -152,122 +160,5 @@
       opacity: 0;
       translate: 0 --spacing(-1);
     }
-  }
-  .nui-avatar-upload {
-    --_badge: 1.125rem;
-    --_badge-offset: -0.0625rem;
-    --_glyph: 0.75rem;
-    --_ring: 3px;
-    --_ring-gap: 2px;
-
-    @apply box-border relative flex items-center gap-3 text-foreground font-sans;
-    @apply text-(length:--text-sm) leading-normal;
-  }
-  .nui-avatar-upload--size-sm {
-    --_badge: 0.75rem;
-    --_badge-offset: -0.125rem;
-    --_glyph: 0.5rem;
-    --_ring: 2px;
-  }
-  .nui-avatar-upload--size-md {
-    --_badge: 0.875rem;
-    --_badge-offset: -0.125rem;
-    --_glyph: 0.625rem;
-  }
-  .nui-avatar-upload--size-lg {
-    --_badge: 1rem;
-    --_badge-offset: -0.125rem;
-    --_glyph: 0.625rem;
-  }
-  .nui-avatar-upload--shape-square {
-    --_badge-offset: -0.125rem;
-  }
-  .nui-avatar-upload__input {
-    @apply absolute inline-px block-px -m-px opacity-0 pointer-events-none;
-  }
-  .nui-avatar-upload__trigger {
-    --_radius: var(--radius-full);
-
-    @apply relative inline-grid flex-none m-0 p-0 rounded-(--_radius) text-inherit cursor-pointer;
-    @apply border-0 border-none bg-transparent bg-none transition-[opacity,outline-color];
-    @apply duration-fast ease-nui;
-  }
-  .nui-avatar-upload--shape-square .nui-avatar-upload__trigger {
-    --_radius: --theme(--radius-md inline);
-  }
-  .nui-avatar-upload__trigger:hover .nui-avatar-upload__avatar {
-    @apply opacity-85;
-  }
-  .nui-avatar-upload__trigger:focus-visible {
-    @apply outline-(length:--focus-ring-width) outline-solid outline-ring;
-    @apply outline-offset-[calc(var(--focus-ring-offset)_+_var(--_ring)_+_var(--_ring-gap))];
-  }
-  .nui-avatar-upload__avatar {
-    @apply transition-opacity duration-fast ease-nui;
-  }
-  .nui-avatar-upload__ring {
-    @apply absolute p-(--_ring) pointer-events-none;
-    @apply inset-[calc(-1_*_(var(--_ring)_+_var(--_ring-gap)))];
-    @apply rounded-[calc(var(--_radius)_+_var(--_ring)_+_var(--_ring-gap))] bg-transparent;
-    @apply bg-[conic-gradient(_var(--color-primary)_calc(var(--_progress,0)_*_1turn),var(--color-border)_0_)];
-    @apply animate-[nui-avatar-upload-ring_var(--transition-duration-normal)_var(--ease-nui)];
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    @apply mask-exclude;
-  }
-  @keyframes nui-avatar-upload-ring {
-    from {
-      opacity: 0;
-      scale: 0.92;
-    }
-  }
-  .nui-avatar-upload__badge {
-    @apply box-border absolute inset-be-(--_badge-offset) inset-e-(--_badge-offset) grid;
-    @apply place-items-center inline-(--_badge) block-(--_badge) rounded-full;
-    @apply text-primary-foreground bg-primary bg-none shadow-[0_0_0_2px_var(--color-surface-ring)];
-    @apply transition-[background-color,color,opacity] duration-fast ease-nui;
-  }
-  .nui-avatar-upload__badge > .nui-icon {
-    @apply inline-(--_glyph) block-(--_glyph);
-  }
-  .nui-avatar-upload__badge .nui-icon__glyph {
-    @apply stroke-[length:2.5];
-  }
-  .nui-avatar-upload--busy .nui-avatar-upload__badge {
-    @apply opacity-0;
-  }
-  .nui-avatar-upload--dragging .nui-avatar-upload__trigger {
-    @apply outline-(length:--focus-ring-width) outline-solid outline-primary;
-    @apply outline-offset-[calc(var(--focus-ring-offset)_+_var(--_ring)_+_var(--_ring-gap))];
-  }
-  .nui-avatar-upload--invalid .nui-avatar-upload__badge {
-    @apply text-error-foreground bg-error bg-none;
-  }
-  .nui-avatar-upload--disabled .nui-avatar-upload__trigger {
-    @apply opacity-disabled cursor-not-allowed;
-  }
-  .nui-avatar-upload--readonly .nui-avatar-upload__trigger {
-    @apply cursor-default;
-  }
-  .nui-avatar-upload--readonly .nui-avatar-upload__badge,
-  .nui-avatar-upload--readonly .nui-avatar-upload__actions {
-    @apply hidden;
-  }
-  .nui-avatar-upload__aside {
-    @apply flex flex-col items-start gap-1 min-inline-0;
-  }
-  .nui-avatar-upload__actions {
-    @apply inline-flex gap-1;
-  }
-  .nui-avatar-upload__progress,
-  .nui-avatar-upload__status {
-    @apply absolute inline-px block-px overflow-hidden whitespace-nowrap;
-    clip-path: inset(50%);
-  }
-  .nui-avatar-upload__status--failure {
-    @apply static inline-auto block-auto overflow-visible text-error text-(length:--text-xs);
-    @apply whitespace-normal;
-    clip-path: none;
   }
 }

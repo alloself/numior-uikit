@@ -1,6 +1,13 @@
 <template>
   <OptionalField :field="field">
-    <NuiUpload ref="upload" v-bind="props" v-model="model" :upload="adapter" v-on="listeners" />
+    <NuiUpload ref="upload" v-bind="props" v-model="model" :upload="adapter" v-on="listeners">
+      <template v-if="activator" #activator="slot">
+        <NuiAvatar :src="slot.preview" name="Ann Smith" />
+        <button type="button" class="pick" v-bind="slot.attrs" @click="slot.open">
+          {{ slot.dragging ? 'Drop the photo' : 'Choose a photo' }}
+        </button>
+      </template>
+    </NuiUpload>
   </OptionalField>
 </template>
 
@@ -8,6 +15,7 @@
 import type { FileRejection } from '@numior/primitives';
 import { ref, useTemplateRef } from 'vue';
 import {
+  NuiAvatar,
   NuiUpload,
   type NuiFieldProps,
   type NuiUploadAdapter,
@@ -20,11 +28,13 @@ const {
   props = {},
   initialItems = [],
   field = undefined,
+  activator = false,
   adapter,
 } = defineProps<{
   props?: Omit<NuiUploadProps<string>, 'upload'> | undefined;
   initialItems?: NuiUploadItem<string>[] | undefined;
   field?: NuiFieldProps | undefined;
+  activator?: boolean | undefined;
   adapter: NuiUploadAdapter<string>;
 }>();
 

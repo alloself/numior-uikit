@@ -57,12 +57,13 @@ Such a field takes no dropped files, and the file list stays below the button.
 
 ### Avatar
 
-Use `NuiAvatarUpload`.
+Put an avatar and a button into the `activator` slot.
 
 <Example name="upload/Avatar" />
 
-Click the avatar or drop an image on it to replace the photo. A file that fails the checks shows
-the reason and leaves the current photo in place.
+The slot replaces the zone: `preview` brings the preview of the last file, and `attrs` tie the
+field label and hint to the button. An image can be dropped on the avatar, and the file row under
+it shows the upload and removes the photo.
 
 ## Behavior
 
@@ -89,5 +90,3 @@ fails. The cancel, retry and remove buttons have names for screen readers.
 ## API
 
 <ApiReference name="NuiUpload" />
-
-<ApiReference name="NuiAvatarUpload" />

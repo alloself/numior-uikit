@@ -34,7 +34,7 @@ import { NuiAvatar, NuiAvatarGroup } from '@numior/kit';
 
 ### Счётчик в углу
 
-Положите [Badge](/components/badge) в слот `badge`.
+Передайте число в `badge`.
 
 <Example name="avatar/Badge" />
 

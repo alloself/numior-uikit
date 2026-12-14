@@ -63,6 +63,10 @@ export class AvatarDriver extends ComponentDriver {
     return this.wrapper.find('.nui-avatar__badge').exists();
   }
 
+  get badgeText(): string {
+    return this.wrapper.find('.nui-avatar__badge').text();
+  }
+
   async failImage(): Promise<void> {
     await this.image.trigger('error');
   }

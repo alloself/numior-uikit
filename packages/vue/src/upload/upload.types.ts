@@ -1,5 +1,4 @@
 import type { UploadAdapter, UploadError, UploadItem } from '@numior/primitives';
-import type { NuiAvatarShape, NuiAvatarSize } from '../avatar/avatar.types';
 import type { NuiFieldControlProps } from '../shared/field-control.types';
 
 export type NuiUploadItem<R = unknown> = UploadItem<R>;
@@ -53,30 +52,15 @@ export interface NuiUploadZoneSlot {
   dragging: boolean;
 }
 
-export interface NuiAvatarUploadProps<R = unknown> extends Omit<NuiFieldControlProps, 'size'> {
-  upload: NuiUploadAdapter<R>;
-  accept?: string | undefined;
-  maxSize?: number | undefined;
-  validate?: ((file: File) => string | undefined) | undefined;
-  name?: string | undefined;
-  shape?: NuiAvatarShape | undefined;
-  size?: NuiAvatarSize | undefined;
-  chooseLabel?: string | undefined;
-  changeLabel?: string | undefined;
-  retryLabel?: string | undefined;
-  removeLabel?: string | undefined;
-  errorLabel?: ((error: NuiUploadError, item: NuiUploadItem<R>) => string) | undefined;
+export interface NuiUploadActivatorSlot {
+  open: () => void;
+  dragging: boolean;
+  preview: string | undefined;
+  attrs: Record<string, unknown>;
 }
-
-export type AvatarNotice =
-  | { readonly kind: typeof AvatarNoticeKind.Silent }
-  | { readonly kind: typeof AvatarNoticeKind.Done; readonly text: string }
-  | { readonly kind: typeof AvatarNoticeKind.Failure; readonly text: string };
 
 export const NuiUploadLayout = { List: 'list', Grid: 'grid' } as const;
 
 export const NuiUploadRejected = { List: 'list', Drop: 'drop' } as const;
 
 export const NuiUploadVariant = { Zone: 'zone', Button: 'button' } as const;
-
-export const AvatarNoticeKind = { Silent: 'silent', Done: 'done', Failure: 'failure' } as const;

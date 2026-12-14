@@ -34,7 +34,7 @@ Set `status` to tell whether the person is online, busy or away.
 
 ### Counter in the corner
 
-Put a [Badge](/en/components/badge) into the `badge` slot.
+Pass the number to `badge`.
 
 <Example name="avatar/Badge" />
 

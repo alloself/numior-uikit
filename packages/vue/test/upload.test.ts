@@ -252,6 +252,19 @@ describe('NuiUpload', () => {
 
     single.unmount();
 
+    const listed = UploadDriver.mount({
+      modelValue: [{ id: 'one', name: 'old.txt', type: 'text/plain', size: 10, status: 'done' }],
+      props: { multiple: false, accept: '.txt', auto: false },
+    });
+
+    await listed.addFiles(fileOf('bad.exe', 3, 'application/octet-stream'));
+    expect(listed.names).toEqual(['old.txt', 'bad.exe']);
+
+    await listed.addFiles(fileOf('new.txt'));
+    expect(listed.names).toEqual(['new.txt']);
+
+    listed.unmount();
+
     const off = UploadDriver.mount({
       modelValue: [{ id: 'one', name: 'old.txt', type: 'text/plain', size: 10, status: 'done' }],
       props: { disabled: true },
@@ -279,6 +292,48 @@ describe('NuiUpload', () => {
     expect(upload.names).toEqual([]);
 
     upload.unmount();
+  });
+
+  it('hands a custom activator the field wiring, the picker, the drop target and the last preview', async () => {
+    const upload = UploadDriver.mount({
+      activator: true,
+      props: { multiple: false, accept: 'image/*' },
+      field: { label: 'Photo', description: 'PNG up to 2 MB' },
+    });
+
+    expect(upload.zone.exists()).toBe(false);
+    expect(upload.pick.attributes('id')).toBe(upload.wrapper.find('label').attributes('for'));
+    expect(upload.pick.attributes('aria-describedby')).toBeTruthy();
+    expect(upload.photo).toBeUndefined();
+
+    await upload.pick.trigger('click');
+    expect(upload.openCount).toBe(1);
+
+    await upload.dragOverActivator();
+    expect(upload.hasModifier('dragging')).toBe(true);
+    expect(upload.pick.text()).toBe('Drop the photo');
+
+    await upload.dropOnActivator(fileOf('me.png', 10, 'image/png'));
+    expect(upload.photo).toBe('blob:mock-1');
+    expect(upload.names).toEqual(['me.png']);
+
+    await upload.addFiles(fileOf('new.png', 10, 'image/png'));
+    expect(upload.photo).toBe('blob:mock-2');
+    expect(upload.names).toEqual(['new.png']);
+
+    await upload.addFiles(fileOf('notes.txt'));
+    expect(upload.names).toEqual(['new.png', 'notes.txt']);
+    expect(upload.photo).toBe('blob:mock-2');
+
+    upload.unmount();
+
+    const disabled = UploadDriver.mount({ activator: true, props: { disabled: true } });
+    expect(disabled.pick.attributes('disabled')).toBeDefined();
+
+    await disabled.dropOnActivator(fileOf('me.png', 10, 'image/png'));
+    expect(disabled.names).toEqual([]);
+
+    disabled.unmount();
   });
 
   it('renders the button variant without a zone and still lists the chosen files', async () => {

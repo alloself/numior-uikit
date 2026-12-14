@@ -1,5 +1,4 @@
 import { expect, test } from './fixtures';
-import { boxOf } from './helpers/geometry';
 
 const PDF = { name: 'contract.pdf', mimeType: 'application/pdf', size: 2048 };
 const TEXT = { name: 'notes.txt', mimeType: 'text/plain', size: 512 };
@@ -131,20 +130,23 @@ test.describe('upload', () => {
       .toEqual([{ name: 'sales.csv', status: 'done' }]);
   });
 
-  test('the avatar upload previews the chosen image, replaces it and removes it', async ({
+  test('an avatar on the upload activator previews the image, keeps it on a rejected file and removes it', async ({
     playground,
     upload,
   }) => {
     await playground.emulate({ reducedMotion: 'reduce' });
     await playground.open();
-    await upload.avatar.scrollIntoViewIfNeeded();
+    await upload.avatarButton.scrollIntoViewIfNeeded();
     await expect(upload.avatarInitials).toHaveText('АС');
-    await expect(upload.avatarTrigger).toHaveAccessibleName('Выбрать изображение');
+    await expect(upload.avatarButton).toHaveText('Выбрать фото');
 
     await upload.choose(upload.avatar, { name: 'me.png', mimeType: 'image/png', image: true });
     await expect(upload.avatarImage).toBeVisible();
-    await expect(upload.avatarTrigger).toHaveAccessibleName('Сменить изображение');
-    await expect.poll(async () => (await upload.readOutput()).avatar?.status).toBe('done');
+    await expect(upload.avatarButton).toHaveText('Сменить фото');
+
+    await expect
+      .poll(async () => (await upload.readOutput()).avatar)
+      .toEqual([{ name: 'me.png', status: 'done' }]);
 
     await upload.choose(upload.avatar, {
       name: 'huge.png',
@@ -152,33 +154,13 @@ test.describe('upload', () => {
       size: 3 * 1024 * 1024,
     });
 
-    await expect(upload.avatar.getByRole('status')).toContainText('Файл больше');
-    expect((await upload.readOutput()).avatar?.name).toBe('me.png');
+    await expect(upload.description(upload.avatar, 'huge.png')).toContainText('Файл больше');
+    await expect(upload.avatarImage).toBeVisible();
 
-    await upload.avatarRemove.click();
+    await upload.action(upload.avatar, 'huge.png', 'Удалить').click();
+    await upload.action(upload.avatar, 'me.png', 'Удалить').click();
     await expect(upload.avatarInitials).toHaveText('АС');
-    expect((await upload.readOutput()).avatar).toBeNull();
-  });
-
-  test('the avatar badge sits on the rim of the avatar and mirrors in RTL', async ({
-    playground,
-    upload,
-  }) => {
-    await playground.emulate({ reducedMotion: 'reduce' });
-    await playground.open();
-    await upload.avatar.scrollIntoViewIfNeeded();
-    const reach = await upload.badgeReach();
-
-    expect(Math.hypot(reach.x, reach.y)).toBeCloseTo(reach.radius, 0);
-    expect(reach.x).toBeGreaterThan(0);
-    expect(reach.y).toBeGreaterThan(0);
-    expect((await boxOf(upload.avatarGlyph)).width).toBe(12);
-
-    await playground.setDirection('rtl');
-    const mirrored = await upload.badgeReach();
-
-    expect(mirrored.x).toBe(-reach.x);
-    expect(mirrored.y).toBe(reach.y);
+    expect((await upload.readOutput()).avatar).toEqual([]);
   });
 
   test('upload has no automatically detectable WCAG AA violations', async ({

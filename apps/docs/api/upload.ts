@@ -118,6 +118,10 @@ const docs: DocsMap = {
         ru: 'Своё содержимое области. Получает `open` и `dragging`.',
         en: 'Custom zone content. Receives `open` and `dragging`.',
       },
+      activator: {
+        ru: 'Свой элемент выбора вместо зоны и кнопки, например аватар с кнопкой. Получает `open`, `dragging`, превью последнего файла `preview` и `attrs` — привяжите их к своей кнопке, чтобы подпись и подсказка поля вели на неё. Файлы можно перетащить на весь элемент.',
+        en: 'Your own picker instead of the zone and the button, such as an avatar with a button. Receives `open`, `dragging`, the `preview` of the last file and `attrs`: bind them to your button so the field label and hint point at it. Files can be dropped anywhere on it.',
+      },
       item: {
         ru: 'Своя разметка строки файла. Получает `item`, `preview` и действия `cancel`, `retry`, `remove`.',
         en: 'Custom file row markup. Receives `item`, `preview` and the `cancel`, `retry` and `remove` actions.',
@@ -140,99 +144,6 @@ const docs: DocsMap = {
         description: {
           ru: 'На кнопке выбора открывает окно выбора файлов.',
           en: 'On the browse button, opens the file picker.',
-        },
-      },
-    ],
-  },
-  NuiAvatarUpload: {
-    props: {
-      ...fieldControl,
-      upload: {
-        ru: 'Функция, которая отправляет файл на сервер. Получает `File`, `onProgress` и `signal`, возвращает промис с ответом.',
-        en: 'Function that sends the file to the server. Receives the `File`, `onProgress` and `signal`, returns a promise with the response.',
-      },
-      accept: {
-        ru: 'Какие изображения принимать. По умолчанию `image/*`.',
-        en: 'Image types to accept. Defaults to `image/*`.',
-      },
-      maxSize: {
-        ru: 'Наибольший размер файла в байтах, например `5_000_000`.',
-        en: 'Largest file size in bytes, such as `5_000_000`.',
-      },
-      validate: {
-        ru: 'Своя проверка файла. Возвращает текст ошибки или `undefined`, если файл подходит.',
-        en: 'Custom file check. Returns an error text, or `undefined` when the file is fine.',
-      },
-      name: {
-        ru: 'Имя человека. Пока изображения нет, на аватаре видны его инициалы.',
-        en: 'Name of the person. Its initials show until an image is set.',
-      },
-      shape: {
-        ru: 'Форма аватара: `circle` или `square`.',
-        en: 'Shape of the avatar: `circle` or `square`.',
-      },
-      size: {
-        ru: 'Размер аватара: `sm`, `md`, `lg` или `xl`.',
-        en: 'Size of the avatar: `sm`, `md`, `lg` or `xl`.',
-      },
-      chooseLabel: {
-        ru: 'Подпись кнопки, пока изображения нет. По умолчанию — «Выбрать изображение».',
-        en: 'Button label while there is no image. Defaults to "Choose an image".',
-      },
-      changeLabel: {
-        ru: 'Подпись кнопки, когда изображение есть. По умолчанию — «Сменить изображение».',
-        en: 'Button label when an image is set. Defaults to "Change the image".',
-      },
-      retryLabel: {
-        ru: 'Подпись кнопки повтора для экранных дикторов. По умолчанию — «Повторить» из словаря.',
-        en: 'Retry button label for screen readers. Defaults to "Retry" from the dictionary.',
-      },
-      removeLabel: {
-        ru: 'Подпись кнопки удаления для экранных дикторов. По умолчанию — «Удалить изображение».',
-        en: 'Remove button label for screen readers. Defaults to "Remove the image".',
-      },
-      errorLabel: {
-        ru: 'Функция, которая строит текст ошибки из её причины и файла.',
-        en: 'Function that builds the error text from the reason and the file.',
-      },
-    },
-    models: {
-      'v-model': {
-        ru: 'Изображение со статусом загрузки или `null`.',
-        en: 'The image with its upload status, or `null`.',
-      },
-    },
-    events: {
-      done: {
-        ru: 'Срабатывает, когда изображение загружено.',
-        en: 'Fires when the image is uploaded.',
-      },
-      error: {
-        ru: 'Срабатывает, когда загрузка изображения не удалась.',
-        en: 'Fires when the image upload fails.',
-      },
-      reject: {
-        ru: 'Срабатывает, когда файл не прошёл проверку. Передаёт причину.',
-        en: 'Fires when the file fails a check, with the reason.',
-      },
-      remove: {
-        ru: 'Срабатывает, когда изображение удаляют.',
-        en: 'Fires when the image is removed.',
-      },
-    },
-    keyboard: [
-      {
-        keys: 'Enter',
-        description: {
-          ru: 'На аватаре открывает окно выбора файла.',
-          en: 'On the avatar, opens the file picker.',
-        },
-      },
-      {
-        keys: 'Space',
-        description: {
-          ru: 'На аватаре открывает окно выбора файла.',
-          en: 'On the avatar, opens the file picker.',
         },
       },
     ],
