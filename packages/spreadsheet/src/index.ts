@@ -21,6 +21,10 @@ export {
   spreadsheetPivotMessages,
   type NuiSpreadsheetPivotMessages,
 } from './sheet/pivot/pivot-panel.messages';
+export {
+  spreadsheetCellFormatMessages,
+  type NuiSpreadsheetCellFormatMessages,
+} from './sheet/format/cell-format.messages';
 
 export type { NuiSpreadsheetPackageMessages } from './messages.types';
 export type {

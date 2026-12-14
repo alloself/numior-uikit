@@ -31,6 +31,7 @@ import type {
   ReferenceSpan,
   SignaturePart,
   Sheet,
+  StyleChange,
   ThemePalette,
   WorkbookPeer,
   WorkbookPlace,
@@ -272,6 +273,8 @@ export interface NuiSpreadsheetExposed {
   mergeCells(): boolean;
   unmergeCells(): boolean;
   openRules(): void;
+  openCellFormat(): void;
+  formatCells(change: StyleChange): boolean;
   save(): Promise<boolean>;
   open(file: File): Promise<boolean>;
 }

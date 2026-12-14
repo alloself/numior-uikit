@@ -1,0 +1,21 @@
+@layer components {
+  .nui-spreadsheet-format {
+    @apply box-border flex flex-col gap-3 p-3 text-foreground text-(length:--text-sm);
+    @apply inline-[min(20rem,calc(100vw_-_--spacing(8)))];
+  }
+  .nui-spreadsheet-format__header {
+    @apply flex items-center justify-between gap-2;
+  }
+  .nui-spreadsheet-format__title {
+    @apply m-0 text-(length:--text-sm) leading-control font-semibold;
+  }
+  .nui-spreadsheet-format__row {
+    @apply flex items-center justify-between gap-3;
+  }
+  .nui-spreadsheet-format__label {
+    @apply text-muted-foreground;
+  }
+  .nui-spreadsheet-format__colors {
+    @apply flex flex-wrap items-center gap-2;
+  }
+}

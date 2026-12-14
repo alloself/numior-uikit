@@ -31,7 +31,7 @@ export {
 } from './values';
 export { createWorkbook, validDefinedName, validSheetName, validTableName } from './workbook';
 export { OFFICE_THEME, colorHex, tinted, type ThemePalette } from './theme';
-export { lineLayoutsOf, withLineSizes } from './layout/line-layouts';
+export { lineLayoutsOf, withLineSizes, withLineStyles } from './layout/line-layouts';
 export { layoutDelta } from './layout/merge-layout';
 export { createConditionalPainter, type ConditionalPainter } from './conditional/looks';
 export {
@@ -223,6 +223,7 @@ export type {
 export {
   EN_NUMBERS,
   FORMAT_PALETTE,
+  FormatCode,
   RU_NUMBERS,
   builtinFormat,
   currencyFormat,
@@ -251,6 +252,20 @@ export {
   unmergeCells,
   type CellsMerge,
 } from './steps/merge-cells';
+export { cellLookAt, decorationIdAt, formatIdAt, restyleSteps, restyled } from './steps/restyle';
+export {
+  HorizontalAlign,
+  StyleChangeKind,
+  TextMark,
+  type AlignChange,
+  type CellLook,
+  type ColorChange,
+  type DecorationChange,
+  type FillChange,
+  type FormatChange,
+  type MarkChange,
+  type StyleChange,
+} from './steps/restyle.types';
 export { createWorkbookHistory } from './steps/history';
 export type { HistoryOptions, WorkbookHistory } from './steps/history';
 export { mapCell, mapCellNear, mapRange } from './steps/mapping';

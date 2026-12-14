@@ -2,7 +2,10 @@
 import { renderToString } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { NuiSpreadsheet } from '../src';
+import NuiSpreadsheetCellFormat from '../src/sheet/format/NuiSpreadsheetCellFormat.vue';
 import {
+  EN_LOCALE,
+  cellLookAt,
   createCalculator,
   createWorkbook,
   createWorkbookDocument,
@@ -23,6 +26,28 @@ describe('NuiSpreadsheet on the server', () => {
     expect(first).toContain('Item');
     expect(first).toContain('>A<');
     expect(second).toBe(first);
+  });
+
+  it('renders the cell format panel with the look of the cell', async () => {
+    const sheet = book.sheets[0];
+
+    if (sheet === undefined) {
+      throw new Error('No sheet');
+    }
+
+    const html = await renderToString(NuiSpreadsheetCellFormat, {
+      props: {
+        look: { ...cellLookAt(book, sheet, { row: 0, col: 0 }), bold: true },
+        theme: book.decorations.theme,
+        locale: EN_LOCALE,
+        titleId: 'format-title',
+      },
+    });
+
+    expect(html).toContain('id="format-title"');
+    expect(html).toMatch(/aria-pressed="true" aria-label="Bold"/u);
+    expect(html).toMatch(/aria-pressed="false" aria-label="Italic"/u);
+    expect(html).toContain('General');
   });
 
   it('draws where other people stand', async () => {

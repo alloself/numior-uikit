@@ -157,8 +157,26 @@ sheet shows the progress with a stop button.
 The handle in the corner of a selection continues a number series or copies formulas with shifted
 references. Dragging the handle back clears cells.
 
-The cell menu holds inserting and deleting rows and columns, merging cells, conditional formatting,
-pivot tables, charts and pictures. Sheets are added, renamed and deleted on their tabs.
+The cell menu holds cell format, inserting and deleting rows and columns, merging cells,
+conditional formatting, pivot tables, charts and pictures. Sheets are added, renamed and deleted on
+their tabs.
+
+### Cell format
+
+`Ctrl+B`, `Ctrl+I`, `Ctrl+U` and `Ctrl+5` turn bold, italic, underline and strikethrough on for the
+selection. When the active cell already has the style, the key takes it off. The sheet announces the
+result in a live region.
+
+"Format cells…" in the cell menu and `Ctrl+1` open a popover at the active cell. It holds the font
+style, text color, fill, horizontal alignment and number format: general, number, currency,
+percentage, date, time, scientific and text. The popover shows the look of the active cell, and
+each change applies to the whole selection at once.
+
+Each change is one book step: `Ctrl+Z` undoes it, XLSX files keep it and co-authors see it. Whole
+rows and columns get a line style, so formatting a column down to the end of the sheet stays one
+step. In a read-only book the keys change nothing and the menu item is not there.
+
+Your own toolbar runs the same actions with the `openCellFormat()` and `formatCells()` methods.
 
 ### Merging cells
 

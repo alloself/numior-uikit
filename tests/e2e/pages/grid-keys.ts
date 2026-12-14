@@ -57,4 +57,12 @@ export class SheetKeys extends GridKeys {
   async redo(): Promise<void> {
     await this.page.keyboard.press('Control+y');
   }
+
+  async toggleBold(): Promise<void> {
+    await this.page.keyboard.press('Control+b');
+  }
+
+  async openCellFormatFromKeyboard(): Promise<void> {
+    await this.page.keyboard.press('Control+1');
+  }
 }
