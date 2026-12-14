@@ -12,7 +12,7 @@ const docs: DocsMap = {
       props: ['placeholder', 'label', 'embedded', 'loading', 'loop'],
       values: {
         placeholder: { ru: 'Найти команду', en: 'Search commands' },
-        label: { ru: 'Команды магазина', en: 'Store commands' },
+        label: { ru: 'Команды', en: 'Commands' },
       },
     },
     props: {

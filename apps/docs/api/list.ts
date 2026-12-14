@@ -21,7 +21,7 @@ const docs: DocsMap = {
       scene: 'list/Example',
       props: ['variant', 'size', 'selectable', 'loading', 'loop', 'label'],
       choices: { variant: ['plain', 'divided', 'outline'] },
-      values: { variant: 'outline', label: { ru: 'Команда магазина', en: 'Store team' } },
+      values: { variant: 'outline', label: { ru: 'Команда', en: 'Team' } },
     },
     props: {
       id: {

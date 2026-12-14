@@ -37,7 +37,7 @@ test('the command dialog example opens on Ctrl+J and Ctrl+K opens the docs searc
 
   await docs.open('/components/command');
   await docs.openExamplePalette();
-  await expect(palette.getByRole('option', { name: 'Новый заказ' })).toBeVisible();
+  await expect(palette.getByRole('option', { name: 'Новый файл' })).toBeVisible();
 
   await docs.pressEscape();
   await expect(palette).toBeHidden();

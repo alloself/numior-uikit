@@ -72,7 +72,7 @@ test('the home page shows the table and the tree among the components', async ({
   await docs.open('/');
   const home = docs.home();
 
-  await expect(home.screen.getByRole('grid', { name: 'Последние заказы' })).toBeVisible();
+  await expect(home.screen.getByRole('grid', { name: 'Недавние файлы' })).toBeVisible();
   await expect(home.screen.getByRole('tree', { name: 'Разделы каталога' })).toBeVisible();
 });
 

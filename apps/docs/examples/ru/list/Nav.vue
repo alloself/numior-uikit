@@ -1,42 +1,42 @@
 <template>
-  <NuiList variant="nav" label="Разделы кабинета" class="w-full max-w-60">
+  <NuiList variant="nav" label="Разделы" class="w-full max-w-60">
     <NuiListItem
-      :icon="ShoppingCart"
-      label="Заказы"
+      :icon="Inbox"
+      label="Входящие"
       :badge="2"
-      :current="section === 'orders'"
+      :current="section === 'inbox'"
       interactive
-      @click="section = 'orders'"
+      @click="section = 'inbox'"
     />
     <NuiListItem
-      :icon="Package"
-      label="Товары"
-      :current="section === 'products'"
+      :icon="FileText"
+      label="Документы"
+      :current="section === 'documents'"
       interactive
-      @click="section = 'products'"
+      @click="section = 'documents'"
     />
     <NuiListItem
       :icon="Users"
-      label="Клиенты"
-      :current="section === 'customers'"
+      label="Команда"
+      :current="section === 'team'"
       interactive
-      @click="section = 'customers'"
+      @click="section = 'team'"
     />
     <NuiListItem
-      :icon="Warehouse"
-      label="Склад"
+      :icon="Settings"
+      label="Настройки"
       shortcut="mod+shift+s"
-      :current="section === 'stock'"
+      :current="section === 'settings'"
       interactive
-      @click="section = 'stock'"
+      @click="section = 'settings'"
     />
   </NuiList>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Package, ShoppingCart, Users, Warehouse } from '@lucide/vue';
+import { FileText, Inbox, Settings, Users } from '@lucide/vue';
 import { NuiList, NuiListItem } from '@numior/kit';
 
-const section = ref('orders');
+const section = ref('inbox');
 </script>
