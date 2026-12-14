@@ -6,6 +6,7 @@
     --_padding-block: --spacing(3);
     --_gap: --spacing(3);
     --_indent: --spacing(4);
+    --_group-gap: 0px;
 
     @apply box-border text-foreground font-sans text-sm/label outline-none;
   }
@@ -33,6 +34,7 @@
     --_row-padding: var(--spacing);
     --_gap: --spacing(2);
     --_indent: --spacing(3);
+    --_group-gap: var(--spacing);
 
     @apply fixed inset-auto flex-col m-0 p-0 overflow-hidden border border-border border-solid;
     @apply rounded bg-surface-overlay opacity-0 shadow-md;
@@ -56,6 +58,7 @@
     --_row-padding: var(--spacing);
     --_gap: --spacing(2);
     --_indent: 0px;
+    --_group-gap: var(--spacing);
   }
   .nui-list--variant-nav .nui-list__items,
   .nui-list--variant-nav .nui-list__group-items {
@@ -74,7 +77,7 @@
     @apply box-border flex-auto min-block-0 p-layout-layer-inset overflow-y-auto scrollbar-thin;
   }
   .nui-list__group + .nui-list__group {
-    @apply mbs-(--_padding-block) pbs-(--_padding-block) border-bs border-bs-(--_divider);
+    @apply mbs-(--_group-gap) pbs-(--_group-gap) border-bs border-bs-(--_divider);
   }
   .nui-list--variant-floating .nui-list__group + .nui-list__group {
     @apply border-bs-border;
