@@ -15,16 +15,18 @@
       :anchor="{ within: bar, selector: '.act', when: speaks }"
       :open-delay="300"
       :close-delay="100"
-      :shortcut="keysOf"
     >
-      <template #default="{ target }">{{ target?.getAttribute('aria-label') }}</template>
+      <template #default="{ target }">
+        <span class="label">{{ target?.getAttribute('aria-label') }}</span>
+        <NuiKbd v-if="keysOf(target) !== undefined" :keys="keysOf(target)" size="sm" />
+      </template>
     </NuiTooltip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
-import { NuiTooltip } from '../../src';
+import { NuiKbd, NuiTooltip } from '../../src';
 
 const bar = useTemplateRef<HTMLDivElement>('bar');
 const open = ref(false);

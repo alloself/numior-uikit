@@ -181,10 +181,10 @@ export {
   type NuiPopoverTriggerSlot,
 } from './popover/popover.types';
 export { default as NuiTooltip } from './tooltip/NuiTooltip.vue';
+export { vNuiTooltip } from './tooltip/tooltip-directive';
 export type {
-  NuiTooltipKeys,
+  NuiTooltipDirective,
   NuiTooltipProps,
-  NuiTooltipShortcut,
   NuiTooltipTargets,
   NuiTooltipContentSlot,
   NuiTooltipTargetsAttrs,

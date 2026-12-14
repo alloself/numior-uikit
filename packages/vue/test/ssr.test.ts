@@ -56,6 +56,7 @@ import MenuScene from './fixtures/ssr/MenuScene.vue';
 import PopoverScene from './fixtures/ssr/PopoverScene.vue';
 import SplitterScene from './fixtures/ssr/SplitterScene.vue';
 import TabsScene from './fixtures/ssr/TabsScene.vue';
+import TooltipDirectiveScene from './fixtures/ssr/TooltipDirectiveScene.vue';
 import TooltipScene from './fixtures/ssr/TooltipScene.vue';
 import NestedConfig from './fixtures/NestedConfig.vue';
 import StepperStepsScene from './fixtures/StepperStepsScene.vue';
@@ -506,6 +507,7 @@ const scenarios: Scenario[] = [
       }),
   },
   { name: 'NuiTooltip', render: () => renderToString(TooltipScene) },
+  { name: 'vNuiTooltip', render: () => renderToString(TooltipDirectiveScene) },
   { name: 'NuiButtonGroup', render: () => renderToString(ControlGroupsScene) },
 ];
 
@@ -607,6 +609,14 @@ describe('server rendering', () => {
     expect(tooltip).toContain('aria-describedby="hint"');
     expect(tooltip).toContain('role="tooltip"');
     expect(tooltip).toContain('popover="manual"');
+  });
+
+  it('renders an element with the tooltip directive bare on the server', async () => {
+    const html = await renderToString(TooltipDirectiveScene);
+
+    expect(html).toContain('aria-label="Delete"');
+    expect(html).not.toContain('nui-tooltip');
+    expect(html).not.toContain('aria-describedby');
   });
 
   it('renders a menu with its parts closed and without a live tab stop', async () => {

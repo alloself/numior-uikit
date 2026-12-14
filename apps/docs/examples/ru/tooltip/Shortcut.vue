@@ -1,5 +1,5 @@
 <template>
-  <NuiTooltip shortcut="mod+shift+c" placement="bottom">
+  <NuiTooltip placement="bottom">
     <template #trigger="{ attrs }">
       <NuiButton
         v-bind="attrs"
@@ -10,9 +10,10 @@
       />
     </template>
     Скопировать ссылку
+    <NuiKbd keys="mod+shift+c" size="sm" variant="soft" />
   </NuiTooltip>
 </template>
 
 <script setup lang="ts">
-import { NuiButton, NuiTooltip } from '@numior/kit';
+import { NuiButton, NuiKbd, NuiTooltip } from '@numior/kit';
 </script>

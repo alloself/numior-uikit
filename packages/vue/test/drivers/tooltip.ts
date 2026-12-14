@@ -2,6 +2,7 @@ import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils';
 import { vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 import type { NuiTooltipProps } from '../../src';
+import TooltipDirectiveScene from '../fixtures/TooltipDirectiveScene.vue';
 import TooltipTargetsScene from '../fixtures/TooltipTargetsScene.vue';
 import TooltipScene from '../fixtures/TooltipScene.vue';
 import { TopLayerStubs } from '../support/top-layer';
@@ -10,6 +11,12 @@ import { ComponentDriver } from './component';
 export interface TooltipMountOptions {
   readonly props?: NuiTooltipProps;
   readonly anchored?: boolean;
+}
+
+export interface TooltipDirectiveProps {
+  readonly text?: string | undefined;
+  readonly shown?: boolean | undefined;
+  readonly items?: readonly string[] | undefined;
 }
 
 type TooltipSceneWrapper = VueWrapper<InstanceType<typeof TooltipScene>>;
@@ -46,14 +53,6 @@ export class TooltipDriver extends ComponentDriver {
 
   get content(): DOMWrapper<HTMLElement> {
     return this.wrapper.find<HTMLElement>('.nui-tooltip');
-  }
-
-  get label(): string {
-    return this.content.find('.nui-tooltip__text').text();
-  }
-
-  get keys(): string[] {
-    return this.content.findAll('.nui-kbd__key').map((key) => key.text());
   }
 
   get modelOpen(): boolean {
@@ -159,9 +158,7 @@ export class TooltipTargetsDriver extends ComponentDriver {
   }
 
   get text(): string {
-    const label = this.wrapper.find('.nui-tooltip__text');
-
-    return (label.exists() ? label : this.wrapper.find('.nui-tooltip')).text();
+    return this.wrapper.find('.nui-tooltip .label').text();
   }
 
   get keys(): string[] {
@@ -222,6 +219,94 @@ export class TooltipTargetsDriver extends ComponentDriver {
     );
 
     await nextTick();
+  }
+
+  async advance(ms: number): Promise<void> {
+    vi.advanceTimersByTime(ms);
+    await nextTick();
+  }
+
+  override unmount(): void {
+    this.stubs.restore();
+    super.unmount();
+  }
+}
+
+export class TooltipDirectiveDriver extends ComponentDriver {
+  protected readonly block = 'nui-tooltip';
+
+  static mount(props: TooltipDirectiveProps = {}): TooltipDirectiveDriver {
+    return new TooltipDirectiveDriver(
+      mount(TooltipDirectiveScene, { props, attachTo: document.body }),
+      new TopLayerStubs(),
+    );
+  }
+
+  private constructor(
+    wrapper: VueWrapper,
+    private readonly stubs: TopLayerStubs,
+  ) {
+    super(wrapper);
+  }
+
+  private get trigger(): DOMWrapper<HTMLButtonElement> {
+    return this.wrapper.find<HTMLButtonElement>('.act');
+  }
+
+  get content(): DOMWrapper<HTMLElement> {
+    return this.wrapper.find<HTMLElement>('.nui-tooltip');
+  }
+
+  get exists(): boolean {
+    return this.wrapper.find('.nui-tooltip').exists();
+  }
+
+  get open(): boolean {
+    return this.content.exists() && this.stubs.shown.has(this.content.element);
+  }
+
+  get text(): string {
+    return this.content.text();
+  }
+
+  get describedBy(): string[] {
+    return (this.trigger.attributes('aria-describedby') ?? '').split(' ').filter(Boolean);
+  }
+
+  get listTips(): string[] {
+    return this.wrapper.findAll<HTMLElement>('.item').map((item) => {
+      const id = item.attributes('aria-describedby') ?? '';
+
+      return document.getElementById(id)?.textContent ?? '';
+    });
+  }
+
+  get listHosts(): number {
+    return this.wrapper.findAll('.list > .nui-tooltip-host').length;
+  }
+
+  get rowOrder(): string[] {
+    return this.wrapper.findAll('.row > *').map((node) => node.classes()[0] ?? '');
+  }
+
+  async ready(): Promise<void> {
+    await nextTick();
+  }
+
+  async set(props: TooltipDirectiveProps): Promise<void> {
+    await this.wrapper.setProps(props);
+  }
+
+  async hover(): Promise<void> {
+    await this.trigger.trigger('pointerenter', { pointerType: 'mouse' });
+  }
+
+  async focus(): Promise<void> {
+    await this.trigger.trigger('focus');
+  }
+
+  async pressEscapeOutside(): Promise<void> {
+    await this.wrapper.find<HTMLInputElement>('.outside').trigger('keydown', { key: 'Escape' });
   }
 
   async advance(ms: number): Promise<void> {

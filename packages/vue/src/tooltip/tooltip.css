@@ -1,4 +1,7 @@
 @layer components {
+  .nui-tooltip-host {
+    @apply contents;
+  }
   .nui-tooltip {
     --_side-x: 0;
     --_side-y: -1;
@@ -16,14 +19,14 @@
   .nui-tooltip:popover-open {
     @apply opacity-100 translate-0;
   }
+  .nui-tooltip:popover-open:has(> .nui-kbd) {
+    @apply flex items-center gap-2;
+  }
   @starting-style {
     .nui-tooltip:popover-open {
       @apply opacity-0;
       @apply translate-x-(--_shift-x) translate-y-(--_shift-y);
     }
-  }
-  .nui-tooltip__keyed {
-    @apply flex items-center gap-2;
   }
   .nui-tooltip__arrow {
     @apply absolute -z-1 inline-(--_arrow) block-(--_arrow) bg-inherit rotate-45;

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { boxOf, gapBetween, textBoxOf } from '../helpers/geometry';
+import { boxOf, gapBetween } from '../helpers/geometry';
 import {
   isBoolean,
   isString,
@@ -60,6 +60,8 @@ export class OverlaysSection {
   readonly tooltip: Locator;
   readonly keysTooltipTrigger: Locator;
   readonly keysTooltip: Locator;
+  readonly directiveTrigger: Locator;
+  readonly directiveTooltip: Locator;
   readonly output: Locator;
 
   constructor(private readonly page: Page) {
@@ -91,6 +93,12 @@ export class OverlaysSection {
     this.tooltip = page.getByTestId('tooltip');
     this.keysTooltipTrigger = page.getByTestId('tooltip-keys-trigger');
     this.keysTooltip = page.getByTestId('tooltip-keys');
+    this.directiveTrigger = page.getByTestId('tooltip-directive-trigger');
+
+    this.directiveTooltip = this.directiveTrigger.locator(
+      'xpath=following-sibling::*[contains(@class, "nui-tooltip-host")][1]//*[@role="tooltip"]',
+    );
+
     this.output = page.getByTestId('overlays-output');
   }
 
@@ -116,7 +124,19 @@ export class OverlaysSection {
 
   async tooltipKeysSkew(): Promise<number> {
     const [text, key] = await Promise.all([
-      textBoxOf(this.keysTooltip.locator('.nui-tooltip__text')),
+      this.keysTooltip.evaluate((element) => {
+        const label = [...element.childNodes].find(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== '',
+        );
+
+        const range = document.createRange();
+
+        range.selectNodeContents(label ?? element);
+
+        const { x, y, width, height } = range.getBoundingClientRect();
+
+        return { x, y, width, height };
+      }),
       boxOf(this.keysTooltip.locator('.nui-kbd__key').first()),
     ]);
 

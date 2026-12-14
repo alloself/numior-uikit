@@ -1,11 +1,37 @@
 import type { FloatingPlacement } from '@numior/primitives';
+import type { App, Directive } from 'vue';
 import type { NuiTriggerRef } from '../shared/trigger-ref';
 
-export type NuiTooltipKeys = string | readonly string[];
+export type NuiTooltipDirective = Directive<
+  HTMLElement,
+  string | undefined,
+  string,
+  FloatingPlacement
+>;
 
-export type NuiTooltipShortcut =
-  | NuiTooltipKeys
-  | ((target: HTMLElement | null) => NuiTooltipKeys | undefined);
+export interface TooltipDirectiveView {
+  readonly id: string;
+  readonly host: HTMLElement;
+  readonly anchor: HTMLElement;
+  text: string;
+  placement: FloatingPlacement | undefined;
+}
+
+export interface TooltipLayer {
+  readonly key: object;
+  readonly app: App;
+  readonly root: HTMLElement;
+  readonly views: TooltipDirectiveView[];
+}
+
+export interface TooltipDirectiveState {
+  readonly layer: TooltipLayer;
+  readonly view: TooltipDirectiveView;
+}
+
+export interface NuiTooltipLayerProps {
+  views: readonly TooltipDirectiveView[];
+}
 
 export interface NuiTooltipProps {
   id?: string | undefined;
@@ -15,7 +41,6 @@ export interface NuiTooltipProps {
   closeDelay?: number | undefined;
   disabled?: boolean | undefined;
   anchor?: HTMLElement | NuiTooltipTargets | null | undefined;
-  shortcut?: NuiTooltipShortcut | undefined;
 }
 
 export interface NuiTooltipTargets {

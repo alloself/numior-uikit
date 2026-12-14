@@ -354,6 +354,38 @@ test.describe('layers', () => {
     await expect(overlays.tooltipTrigger).toBeFocused();
   });
 
+  test('the tooltip directive gives a button its text below it and goes quiet without text', async ({
+    playground,
+    overlays,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'tooltips stay hidden on touch');
+
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await overlays.directiveTrigger.hover();
+    await expect(overlays.directiveTooltip).toBeVisible();
+    await expect(overlays.directiveTooltip).toHaveText('Удалить черновик');
+    await expect(overlays.directiveTrigger).toHaveAccessibleDescription('Удалить черновик');
+
+    const [trigger, tooltip] = await Promise.all([
+      boxOf(overlays.directiveTrigger),
+      boxOf(overlays.directiveTooltip),
+    ]);
+
+    expect(tooltip.y).toBeGreaterThan(trigger.y + trigger.height);
+
+    await overlays.pressEscape();
+    await expect(overlays.directiveTooltip).toBeHidden();
+
+    await overlays.directiveTrigger.click();
+    await overlays.movePointerAway();
+    await overlays.directiveTrigger.hover();
+    await overlays.outwaitTooltipDelay();
+    await expect(overlays.directiveTooltip).toBeHidden();
+    await expect(overlays.directiveTrigger).not.toHaveAttribute('aria-describedby');
+  });
+
   test('open layers have no automatically detectable WCAG AA violations', async ({
     playground,
     overlays,
