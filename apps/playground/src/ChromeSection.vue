@@ -135,6 +135,8 @@
           <p>Методы и поля доступны через ссылку на компонент.</p>
           <p>Токены читаются из темы и меняются через акценты.</p>
           <p>Проверки доступности выполняются в браузере.</p>
+          <h2 id="toc-changes">Изменения</h2>
+          <p>Список версий ведётся в журнале.</p>
         </div>
         <div class="flex flex-col gap-3">
           <NuiSwitch v-model="squareMarker" label="Квадратный маркер" />
@@ -218,6 +220,7 @@ const tocItems: readonly NuiTocItem[] = [
     ],
   },
   { id: 'toc-api', label: 'API' },
+  { id: 'toc-changes', label: 'Изменения' },
 ];
 
 const palette = ref(false);

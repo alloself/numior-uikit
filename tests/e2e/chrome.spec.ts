@@ -342,7 +342,7 @@ test('the table of contents follows the section in view and links to headings', 
   await playground.open();
   await expect(chrome.toc).toHaveRole('navigation');
   await expect(chrome.toc).toHaveAccessibleName('На странице');
-  await expect(chrome.tocLinks()).toHaveCount(5);
+  await expect(chrome.tocLinks()).toHaveCount(6);
   await expect(chrome.tocLinks().nth(2)).toHaveAttribute('href', '#toc-basic');
 
   await chrome.tocArticle.scrollIntoViewIfNeeded();
@@ -359,6 +359,19 @@ test('the table of contents follows the section in view and links to headings', 
 
   await chrome.outwaitTocScroll();
   await expect(chrome.currentTocLink()).toHaveText('Базовый пример');
+});
+
+test('the table of contents marks a short last section once the article ends', async ({
+  playground,
+  chrome,
+}) => {
+  await playground.open();
+  await chrome.tocArticle.scrollIntoViewIfNeeded();
+  await chrome.scrollArticleTo('toc-api');
+  await expect(chrome.currentTocLink()).toHaveText('API');
+
+  await chrome.scrollArticleToEnd();
+  await expect(chrome.currentTocLink()).toHaveText('Изменения');
 });
 
 test('the table of contents marks the current section with a square on request', async ({

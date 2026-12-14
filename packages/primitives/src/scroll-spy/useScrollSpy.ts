@@ -26,6 +26,10 @@ const elementsIn = (scope: ParentNode, order: readonly string[]): HTMLElement[] 
 
 const pageWindow = (): Window | undefined => (typeof window === 'undefined' ? undefined : window);
 
+const scrolledToEnd = (scroller: Element): boolean =>
+  scroller.scrollHeight > scroller.clientHeight &&
+  scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - TOLERANCE;
+
 const lineOf = (root: HTMLElement | null, fraction: number): number => {
   if (root === null) {
     return window.innerHeight * fraction;
@@ -58,7 +62,13 @@ export const useScrollSpy = (
     if (locked || typeof window === 'undefined') {
       return;
     }
-    const line = lineOf(rootOf(), toValue(options.line) ?? DEFAULT_LINE) + TOLERANCE;
+    const root = rootOf();
+
+    if (scrolledToEnd(root ?? document.documentElement)) {
+      activeId.value = targets.value.at(-1)?.id;
+      return;
+    }
+    const line = lineOf(root, toValue(options.line) ?? DEFAULT_LINE) + TOLERANCE;
 
     activeId.value = targets.value.findLast(
       (element) => element.getBoundingClientRect().top <= line,
