@@ -33,6 +33,15 @@ Add `multiple`.
 The picked values show as chips in the field. Pass `customValue` to turn typed text into a new
 value when the user presses Enter and no option is highlighted.
 
+### A count instead of chips
+
+Set `selection-view="count"` to show how many values are picked instead of chips, so the field
+does not grow with a long pick.
+
+<Example name="combobox/Count" />
+
+A single value shows by its label, and Backspace in this view only erases the typed text.
+
 ### Server search
 
 Turn off the filter and handle the `search` event.

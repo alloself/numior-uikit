@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { NuiSelectionView } from '../src';
 import { SelectDriver } from './drivers/select';
 import { fieldTextsOf } from './support/field-texts';
 import { CATEGORIES } from './support/options';
@@ -258,6 +259,39 @@ describe('NuiSelect', () => {
     });
 
     expect(counted.valueText).toBe('2 фрукта');
+
+    counted.unmount();
+  });
+
+  it('shows a multiple selection as chips inside the trigger when selectionView is chips', async () => {
+    const select = SelectDriver.mount({
+      props: { multiple: true, clearable: true, selectionView: NuiSelectionView.Chips },
+      modelValue: ['apple', 'banana'],
+    });
+
+    expect(select.chips).toEqual(['Apple', 'Banana']);
+    expect(select.hasModifier('chips')).toBe(true);
+    expect(select.buttonsInTrigger).toBe(0);
+
+    await select.clickOption('Lemon');
+    expect(select.chips).toEqual(['Apple', 'Banana', 'Lemon']);
+
+    await select.clickOption('Apple');
+    expect(select.chips).toEqual(['Banana', 'Lemon']);
+
+    await select.clickClear();
+    expect(select.chips).toEqual([]);
+    expect(select.hasModifier('chips')).toBe(false);
+
+    select.unmount();
+
+    const counted = SelectDriver.mount({
+      props: { multiple: true },
+      modelValue: ['apple', 'banana'],
+    });
+
+    expect(counted.chips).toEqual([]);
+    expect(counted.valueText).toBe('2 selected');
 
     counted.unmount();
   });

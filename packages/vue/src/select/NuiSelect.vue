@@ -7,6 +7,7 @@
         {
           'nui-select--open': open,
           'nui-select--empty': selectedOptions.length === 0,
+          'nui-select--chips': showChips,
           'nui-select--clearable': showClear,
           'nui-select--invalid': isInvalid,
           'nui-select--disabled': isDisabled,
@@ -32,7 +33,19 @@
         @keydown="onTriggerKeydown"
       >
         <span class="nui-select__value">
-          <slot name="value" :selected="selectedOptions">{{ displayLabel }}</slot>
+          <slot name="value" :selected="selectedOptions">
+            <template v-if="showChips">
+              <NuiChip
+                v-for="option in selectedOptions"
+                :key="keyOf(option.value)"
+                size="sm"
+                class="nui-select__chip"
+              >
+                {{ option.label }}
+              </NuiChip>
+            </template>
+            <template v-else>{{ displayLabel }}</template>
+          </slot>
         </span>
       </button>
       <NuiButton
@@ -141,11 +154,13 @@ import {
 } from '@numior/primitives';
 import NuiFieldFrame from '../field/NuiFieldFrame.vue';
 import NuiButton from '../button/NuiButton.vue';
+import NuiChip from '../chip/NuiChip.vue';
 import NuiIcon from '../icon/NuiIcon.vue';
 import NuiList from '../list/NuiList.vue';
 import { listMessages } from '../list/list.messages';
 import NuiTree from '../tree/NuiTree.vue';
 import { isListGroup, optionIndexOf, type NuiListGroup, type NuiOption } from '../shared/options';
+import { NuiSelectionView } from '../shared/selection-view.types';
 import { useListboxSurface } from '../shared/use-listbox-surface';
 import { useOptionSelection } from '../shared/use-option-selection';
 import { takeFocus, useShownPopover } from '../shared/use-shown-popover';
@@ -172,6 +187,7 @@ const {
   reserveError = false,
   options,
   multiple = false,
+  selectionView = NuiSelectionView.Count,
   clearable = false,
   placeholder,
   name,
@@ -255,6 +271,10 @@ const displayLabel = computed(() => {
   }
   return countLabel ? countLabel(labels.length) : messages.value.count({ count: labels.length });
 });
+
+const showChips = computed(
+  () => multiple && selectionView === NuiSelectionView.Chips && selectedOptions.value.length > 0,
+);
 
 const emptyText = computed(() => emptyLabel ?? messages.value.empty);
 const loadingText = computed(() => loadingLabel ?? listTexts.value.loading);

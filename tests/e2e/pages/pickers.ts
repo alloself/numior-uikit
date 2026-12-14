@@ -38,6 +38,8 @@ export class PickersSection {
   readonly countryTrigger: Locator;
   readonly longTrigger: Locator;
   readonly tagsTrigger: Locator;
+  readonly chipsTrigger: Locator;
+  readonly countInput: Locator;
   readonly treeTrigger: Locator;
   readonly cityInput: Locator;
   readonly keywordsInput: Locator;
@@ -49,6 +51,8 @@ export class PickersSection {
     this.countryTrigger = page.getByTestId('pick-select');
     this.longTrigger = page.getByTestId('pick-long');
     this.tagsTrigger = page.getByTestId('pick-multi');
+    this.chipsTrigger = page.getByTestId('pick-chips');
+    this.countInput = page.getByTestId('pick-count');
     this.treeTrigger = page.getByTestId('pick-tree');
     this.cityInput = page.getByTestId('pick-combobox');
     this.keywordsInput = page.getByTestId('pick-keywords');
@@ -114,6 +118,10 @@ export class PickersSection {
 
   chips(input: Locator): Locator {
     return input.locator(ROOT).locator('.nui-chip__label');
+  }
+
+  summaryOf(input: Locator): Locator {
+    return input.locator(ROOT).locator('.nui-combobox__summary');
   }
 
   get loadingStatus(): Locator {

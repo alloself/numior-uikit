@@ -256,6 +256,7 @@ export {
   type NuiStepperStepProps,
 } from './stepper/stepper.types';
 export { default as NuiSelect } from './select/NuiSelect.vue';
+export { NuiSelectionView } from './shared/selection-view.types';
 export type { NuiSelectProps, NuiSelectValueSlot } from './select/select.types';
 export { default as NuiBadge } from './badge/NuiBadge.vue';
 export { type NuiBadgeProps, NuiBadgeSize, NuiBadgeVariant } from './badge/badge.types';

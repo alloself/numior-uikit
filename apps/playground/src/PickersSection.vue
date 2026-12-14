@@ -32,6 +32,27 @@
           data-testid="pick-multi"
         />
       </NuiField>
+      <NuiField label="Теги чипами" description="Те же теги, вид chips">
+        <NuiSelect
+          v-model:values="tags"
+          :options="tagOptions"
+          multiple
+          selection-view="chips"
+          clearable
+          placeholder="Выберите теги"
+          data-testid="pick-chips"
+        />
+      </NuiField>
+      <NuiField label="Теги счётчиком" description="Те же теги с поиском, вид count">
+        <NuiCombobox
+          v-model:values="tags"
+          :options="tagOptions"
+          multiple
+          selection-view="count"
+          placeholder="Найти тег"
+          data-testid="pick-count"
+        />
+      </NuiField>
       <NuiField label="Категория" description="Выбор по дереву">
         <NuiSelect
           v-model="category"

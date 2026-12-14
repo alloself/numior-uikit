@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { paintedRgb, rgbDelta } from './helpers/color';
+import { boxOf } from './helpers/geometry';
 
 test.describe('pickers', () => {
   test('select opens a listbox as wide as its trigger, picks by keyboard and clears', async ({
@@ -108,6 +109,27 @@ test.describe('pickers', () => {
 
     await pickers.closeList();
     await expect(pickers.listbox).toBeHidden();
+  });
+
+  test('the same tags show as chips in a select and as a count in a combobox', async ({
+    playground,
+    pickers,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await expect(pickers.chips(pickers.chipsTrigger)).toHaveText(['Фронтенд']);
+    await expect(pickers.summaryOf(pickers.countInput)).toHaveText('Фронтенд');
+
+    expect((await boxOf(pickers.chipsTrigger)).height).toBe(
+      (await boxOf(pickers.countryTrigger)).height,
+    );
+
+    await pickers.tagsTrigger.click();
+    await pickers.option('Дизайн').click();
+    await pickers.closeList();
+    await expect(pickers.chips(pickers.chipsTrigger)).toHaveText(['Фронтенд', 'Дизайн']);
+    await expect(pickers.summaryOf(pickers.countInput)).toHaveText('Выбрано: 2');
+    await expect(pickers.chips(pickers.countInput)).toHaveCount(0);
   });
 
   test('select shows a tree for nested options, reveals the selected node and picks by keyboard', async ({

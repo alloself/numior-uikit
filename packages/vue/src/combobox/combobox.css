@@ -60,6 +60,9 @@
   .nui-combobox__chip {
     @apply flex-none;
   }
+  .nui-combobox__summary {
+    @apply flex-none max-inline-full overflow-hidden text-ellipsis whitespace-nowrap;
+  }
   .nui-combobox__clear,
   .nui-combobox__toggle {
     @apply flex-none ms-auto;

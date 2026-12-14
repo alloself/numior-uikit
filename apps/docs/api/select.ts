@@ -30,6 +30,10 @@ const docs: DocsMap = {
         ru: 'Включает выбор нескольких значений. Список не закрывается после выбора.',
         en: 'Lets the user pick several values. The list stays open after each pick.',
       },
+      selectionView: {
+        ru: 'Вид выбора при `multiple`: `count` — одно значение подписью, несколько — числом; `chips` — каждое значение чипом. По умолчанию `count`.',
+        en: 'How `multiple` shows the pick: `count` shows one value by its label and several as a number; `chips` shows every value as a chip. Defaults to `count`.',
+      },
       clearable: {
         ru: 'Показывает кнопку, которая очищает значение.',
         en: 'Shows a button that clears the value.',
@@ -79,8 +83,8 @@ const docs: DocsMap = {
         en: 'Toggle button label for screen readers. Defaults to "Show options" from the dictionary.',
       },
       countLabel: {
-        ru: 'Функция текста в поле, когда выбрано несколько значений. По умолчанию — «Выбрано: 3».',
-        en: 'Function for the field text when several values are picked. Defaults to "3 selected".',
+        ru: 'Функция текста в поле, когда выбрано несколько значений и `selectionView` равен `count`. По умолчанию — «Выбрано: 3».',
+        en: 'Function for the field text when several values are picked and `selectionView` is `count`. Defaults to "3 selected".',
       },
       id: {
         ru: 'Идентификатор поля. По умолчанию берётся из `NuiField` или создаётся автоматически.',

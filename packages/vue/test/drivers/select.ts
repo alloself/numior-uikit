@@ -104,6 +104,14 @@ export class SelectDriver extends ComponentDriver {
     return this.trigger.attributes('aria-expanded') === 'true';
   }
 
+  get chips(): string[] {
+    return this.wrapper.findAll('.nui-select__chip .nui-chip__label').map((chip) => chip.text());
+  }
+
+  get buttonsInTrigger(): number {
+    return this.trigger.findAll('button').length;
+  }
+
   get valueText(): string {
     return this.wrapper.find('.nui-select__value').text();
   }

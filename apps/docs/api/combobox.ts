@@ -27,8 +27,12 @@ const docs: DocsMap = {
         en: 'List options, optionally in groups.',
       },
       multiple: {
-        ru: 'Разрешает выбрать несколько значений. Они показываются чипами, а список не закрывается после выбора.',
-        en: 'Lets the user pick several values. They show as chips, and the list stays open after each pick.',
+        ru: 'Разрешает выбрать несколько значений. Список не закрывается после выбора.',
+        en: 'Lets the user pick several values. The list stays open after each pick.',
+      },
+      selectionView: {
+        ru: 'Вид выбора при `multiple`: `chips` — каждое значение чипом; `count` — одно значение подписью, несколько — числом. По умолчанию `chips`.',
+        en: 'How `multiple` shows the pick: `chips` shows every value as a chip; `count` shows one value by its label and several as a number. Defaults to `chips`.',
       },
       clearable: {
         ru: 'Показывает в поле кнопку, которая сбрасывает выбор.',
@@ -86,6 +90,10 @@ const docs: DocsMap = {
       toggleLabel: {
         ru: 'Подпись кнопки открытия списка для экранных дикторов. По умолчанию — «Показать варианты» из словаря.',
         en: 'List button label for screen readers. Defaults to "Show options" from the dictionary.',
+      },
+      countLabel: {
+        ru: 'Функция текста в поле, когда выбрано несколько значений и `selectionView` равен `count`. По умолчанию — «Выбрано: 3».',
+        en: 'Function for the field text when several values are picked and `selectionView` is `count`. Defaults to "3 selected".',
       },
     },
     models: {
@@ -149,8 +157,8 @@ const docs: DocsMap = {
       {
         keys: 'Backspace',
         description: {
-          ru: 'В пустом поле с `multiple` удаляет последний чип.',
-          en: 'In an empty field with `multiple`, removes the last chip.',
+          ru: 'В пустом поле с `multiple` и чипами удаляет последний чип.',
+          en: 'In an empty field with `multiple` and chips, removes the last chip.',
         },
       },
     ],
