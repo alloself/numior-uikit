@@ -216,6 +216,18 @@ export class ChromeSection {
       .or(group.locator(`.nui-toggle-group__item[aria-label="${label}"]`));
   }
 
+  transitionedOf(item: Locator): Promise<string[]> {
+    return item.evaluate((element) =>
+      getComputedStyle(element)
+        .transitionProperty.split(',')
+        .map((name) => name.trim()),
+    );
+  }
+
+  fillOf(item: Locator): Promise<string> {
+    return item.evaluate((element) => getComputedStyle(element).backgroundColor);
+  }
+
   groupButton(label: string): Locator {
     return this.buttonGroup.getByRole('button', { name: label });
   }

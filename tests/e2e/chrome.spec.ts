@@ -135,6 +135,28 @@ test('a toggle group of NuiButton children looks and picks like one built from i
   await expect(chrome.buttonGroupOutput).toHaveText('pickup ·');
 });
 
+test('a toggle fills on hover through a registered colour, not a background-color transition', async ({
+  playground,
+  chrome,
+  isMobile,
+}) => {
+  await playground.open();
+  const pickup = chrome.toggleItem(chrome.deliveryToggle, 'Самовывоз');
+  const transitioned = await chrome.transitionedOf(pickup);
+
+  expect(transitioned).toContain('--_toggle-fill');
+  expect(transitioned).not.toContain('background-color');
+
+  if (isMobile) {
+    return;
+  }
+
+  const rest = await chrome.fillOf(pickup);
+
+  await pickup.hover();
+  await expect.poll(() => chrome.fillOf(pickup)).not.toBe(rest);
+});
+
 test('a button group joins its buttons and is one tab stop that the arrows rove over', async ({
   playground,
   chrome,
