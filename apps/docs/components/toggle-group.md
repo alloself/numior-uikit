@@ -4,7 +4,7 @@
 
 <Example name="toggle-group/Basic" />
 
-Опишите кнопки в `items`; нажатая приходит в `v-model`.
+Опишите кнопки в `items` или положите в группу `NuiButton`; нажатая приходит в `v-model`.
 
 ## Установка
 
@@ -19,6 +19,15 @@ import { NuiToggleGroup } from '@numior/kit';
 <Configurator name="NuiToggleGroup" />
 
 ## Примеры
+
+### Кнопки в слоте
+
+Положите в группу `NuiButton` со свойством `value`, когда кнопке нужна своя разметка.
+
+<Example name="toggle-group/Buttons" />
+
+Вид, размер и нажатое состояние кнопкам задаёт группа. `NuiButton` без `value` в группу не
+входит.
 
 ### Несколько нажатых кнопок
 

@@ -13,9 +13,7 @@
     :aria-orientation="
       orientation === NuiToggleGroupOrientation.Vertical && !multiple ? 'vertical' : undefined
     "
-    @keydown="navigation.onKeydown"
-    @focusin="navigation.onFocusin"
-    @focusout="onFocusout"
+    v-bind="group.listeners"
   >
     <span
       ref="startEdge"
@@ -30,37 +28,33 @@
         icon="chevron-left"
         class="nui-toggle-group__scroll"
         tabindex="-1"
-        @click="page(-1)"
+        @click="group.page(-1)"
       />
     </span>
     <div ref="track" class="nui-toggle-group__track">
-      <NuiTooltip
-        v-for="item in items"
-        :key="keyOf(item.value)"
-        :disabled="!iconOnly"
-        :placement="tooltipPlacement"
-      >
-        <template #trigger="{ attrs }">
-          <button
-            type="button"
-            class="nui-toggle-group__item"
-            :class="{ 'nui-toggle-group__item--selected': isSelected(item.value) }"
-            v-bind="{
-              ...itemAttrs(item),
-              ...attrs,
-              'aria-describedby': undefined,
-              ref: buttons.ref(keyOf(item.value), attrs.ref),
-            }"
-            @click="toggle(item.value)"
-          >
-            <slot name="item" :item="item" :selected="isSelected(item.value)">
-              <NuiIcon v-if="item.icon" :icon="item.icon" class="nui-toggle-group__icon" />
-              <span v-if="!iconOnly" class="nui-toggle-group__label">{{ item.label }}</span>
-            </slot>
-          </button>
-        </template>
-        {{ item.label }}
-      </NuiTooltip>
+      <slot>
+        <NuiTooltip
+          v-for="item in items"
+          :key="keyOf(item.value)"
+          :disabled="!iconOnly"
+          :placement="tooltipPlacement"
+        >
+          <template #trigger="{ attrs }">
+            <NuiButton
+              :value="item.value"
+              :disabled="item.disabled"
+              :aria-label="iconOnly ? item.label : undefined"
+              v-bind="{ ...attrs, 'aria-describedby': undefined }"
+            >
+              <slot name="item" :item="item" :selected="isSelected(item.value)">
+                <NuiIcon v-if="item.icon" :icon="item.icon" class="nui-toggle-group__icon" />
+                <span v-if="!iconOnly" class="nui-toggle-group__label">{{ item.label }}</span>
+              </slot>
+            </NuiButton>
+          </template>
+          {{ item.label }}
+        </NuiTooltip>
+      </slot>
     </div>
     <span
       ref="endEdge"
@@ -75,38 +69,32 @@
         icon="chevron-right"
         class="nui-toggle-group__scroll"
         tabindex="-1"
-        @click="page(1)"
+        @click="group.page(1)"
       />
     </span>
   </div>
 </template>
 
 <script setup lang="ts" generic="T">
-import { useMounted, useResizeObserver } from '@vueuse/core';
-import { computed, onMounted, onUpdated, shallowRef, useTemplateRef, watch } from 'vue';
-import {
-  createCollection,
-  FloatingPlacement,
-  useDirection,
-  useListNavigation,
-  type AttrRecord,
-} from '@numior/primitives';
+import { useMounted } from '@vueuse/core';
+import { computed, useTemplateRef } from 'vue';
+import { FloatingPlacement } from '@numior/primitives';
 import NuiButton from '../button/NuiButton.vue';
 import NuiIcon from '../icon/NuiIcon.vue';
 import NuiTooltip from '../tooltip/NuiTooltip.vue';
-import { useEdgeScroll } from '../shared/use-edge-scroll';
+import { provideButtonGroup } from '../shared/control-group/button-group-context';
+import { useControlGroup } from '../shared/control-group/use-control-group';
 import { useOptionSelection } from '../shared/use-option-selection';
 import {
   NuiToggleGroupOrientation,
   NuiToggleGroupVariant,
   type NuiToggleGroupProps,
-  type NuiToggleItem,
   type NuiToggleItemSlot,
 } from './toggle-group.types';
 import { NuiSize } from '../shared/scale.types';
 
 const {
-  items,
+  items = [],
   multiple = false,
   required = false,
   variant = NuiToggleGroupVariant.Outline,
@@ -121,13 +109,15 @@ const {
 const model = defineModel<T | null>({ default: null });
 const values = defineModel<T[]>('values', { default: () => [] });
 
-defineSlots<{ item?(props: NuiToggleItemSlot<T>): unknown }>();
+defineSlots<{
+  default?(): unknown;
+  item?(props: NuiToggleItemSlot<T>): unknown;
+}>();
 
 const root = useTemplateRef<HTMLElement>('root');
 const track = useTemplateRef<HTMLElement>('track');
 const startEdge = useTemplateRef<HTMLElement>('startEdge');
 const endEdge = useTemplateRef<HTMLElement>('endEdge');
-const direction = useDirection(root);
 const mounted = useMounted();
 
 const { keyOf, selectedKeys, choose, clear } = useOptionSelection<T>({
@@ -138,68 +128,33 @@ const { keyOf, selectedKeys, choose, clear } = useOptionSelection<T>({
   getKey: () => getKey,
 });
 
-const buttons = createCollection<string>();
-const itemElements = shallowRef<HTMLElement[]>([]);
-let seenItems: readonly HTMLElement[] = [];
+const group = useControlGroup({
+  root,
+  track,
+  orientation: () => orientation,
+  selected: (key) => selectedKeys.value.has(key),
+  chosen: () => selectedKeys.value.size > 0,
+  edges: {
+    block: 'nui-toggle-group',
+    root,
+    startEdge,
+    endEdge,
+    enabled: () => orientation !== NuiToggleGroupOrientation.Vertical,
+  },
+});
 
 const isSelected = (value: T): boolean => selectedKeys.value.has(keyOf(value));
 
-const restingKey = computed(() => {
-  let first: NuiToggleItem<T> | undefined;
-
-  for (const item of items) {
-    if (item.disabled) {
-      continue;
-    }
-    if (isSelected(item.value)) {
-      return keyOf(item.value);
-    }
-    first ??= item;
-  }
-
-  return first === undefined ? undefined : keyOf(first.value);
-});
+const isLastSelected = (value: T): boolean => isSelected(value) && selectedKeys.value.size === 1;
 
 const tooltipPlacement = computed(() => {
   if (orientation !== NuiToggleGroupOrientation.Vertical) {
     return FloatingPlacement.Bottom;
   }
-  return mounted.value && direction.isRtl() ? FloatingPlacement.Left : FloatingPlacement.Right;
+  return mounted.value && group.direction.isRtl()
+    ? FloatingPlacement.Left
+    : FloatingPlacement.Right;
 });
-
-const restingButton = (): HTMLElement | undefined =>
-  restingKey.value === undefined ? undefined : buttons.get(restingKey.value);
-
-const { markOverflow, page, follow, keepFollowed, glide } = useEdgeScroll({
-  block: 'nui-toggle-group',
-  root,
-  track,
-  startEdge,
-  endEdge,
-  direction,
-  enabled: () => orientation !== NuiToggleGroupOrientation.Vertical,
-});
-
-const navigation = useListNavigation(root, {
-  items: buttons.elements,
-  orientation: () => orientation,
-  loop: true,
-  typeahead: false,
-  resting: restingButton,
-});
-
-const itemAttrs = (item: NuiToggleItem<T>): AttrRecord => {
-  const selected = isSelected(item.value) ? 'true' : 'false';
-
-  return {
-    ...(multiple ? { 'aria-pressed': selected } : { role: 'radio', 'aria-checked': selected }),
-    'aria-label': iconOnly ? item.label : undefined,
-    tabindex: restingKey.value === keyOf(item.value) ? 0 : -1,
-    disabled: disabled || item.disabled,
-  };
-};
-
-const isLastSelected = (value: T): boolean => isSelected(value) && selectedKeys.value.size === 1;
 
 const toggle = (value: T): void => {
   if (required && isLastSelected(value)) {
@@ -212,45 +167,49 @@ const toggle = (value: T): void => {
   }
 };
 
-const refit = (): void => {
-  markOverflow();
-  keepFollowed();
-};
+provideButtonGroup<T>({
+  join: (member) => {
+    if (member.value() === undefined) {
+      return null;
+    }
 
-const collect = (): void => {
-  const found = buttons.elements();
+    const key = computed(() => {
+      const value = member.value();
 
-  if (found === seenItems) {
-    return;
-  }
+      return value === undefined ? '' : keyOf(value);
+    });
 
-  seenItems = found;
-  itemElements.value = [...found];
-};
+    const selected = computed(() => selectedKeys.value.has(key.value));
+    const off = (): boolean => disabled || member.disabled();
 
-const onFocusout = (event: FocusEvent): void => {
-  const next = event.relatedTarget;
+    group.join({ key: () => key.value, disabled: off });
 
-  if (next instanceof Node && root.value?.contains(next)) {
-    return;
-  }
+    return {
+      ref: computed(() => group.items.ref(key.value)),
+      dressed: true,
+      classes: computed(() => [
+        'nui-toggle-group__item',
+        { 'nui-toggle-group__item--selected': selected.value },
+      ]),
+      attrs: computed(() => {
+        const pressed = selected.value ? 'true' : 'false';
 
-  navigation.reset();
-};
+        return {
+          ...(multiple ? { 'aria-pressed': pressed } : { role: 'radio', 'aria-checked': pressed }),
+          tabindex: group.tabindexOf(key.value),
+          disabled: off(),
+        };
+      }),
+      press: () => {
+        const value = member.value();
 
-onMounted(() => {
-  navigation.reset();
-  collect();
-  follow(restingButton, 'instant');
-  markOverflow();
+        if (value === undefined) {
+          return;
+        }
 
-  watch(model, () => follow(restingButton, glide()), { flush: 'post' });
-
-  watch(() => orientation, markOverflow, { flush: 'post' });
-
-  useResizeObserver(track, refit);
-  useResizeObserver(itemElements, refit);
+        toggle(value);
+      },
+    };
+  },
 });
-
-onUpdated(collect);
 </script>

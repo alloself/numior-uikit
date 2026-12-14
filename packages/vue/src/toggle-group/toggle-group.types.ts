@@ -16,7 +16,7 @@ export interface NuiToggleItem<T = string> {
 }
 
 export interface NuiToggleGroupProps<T = string> {
-  items: readonly NuiToggleItem<T>[];
+  items?: readonly NuiToggleItem<T>[] | undefined;
   multiple?: boolean | undefined;
   required?: boolean | undefined;
   variant?: NuiToggleGroupVariant | undefined;

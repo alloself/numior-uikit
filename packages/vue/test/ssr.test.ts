@@ -47,6 +47,7 @@ import {
   NuiUpload,
 } from '../src';
 import AccordionScene from './fixtures/ssr/AccordionScene.vue';
+import ControlGroupsScene from './fixtures/ssr/ControlGroupsScene.vue';
 import AvatarGroupScene from './fixtures/ssr/AvatarGroupScene.vue';
 import CardScene from './fixtures/ssr/CardScene.vue';
 import DisabledControlsForm from './fixtures/ssr/DisabledControlsForm.vue';
@@ -499,6 +500,7 @@ const scenarios: Scenario[] = [
       }),
   },
   { name: 'NuiTooltip', render: () => renderToString(TooltipScene) },
+  { name: 'NuiButtonGroup', render: () => renderToString(ControlGroupsScene) },
 ];
 
 const LATE_EVENING_UTC = '2026-10-31T22:30:00Z';
@@ -688,6 +690,17 @@ describe('server rendering', () => {
     expect(html).not.toContain('nui-toggle-group__track--clipped');
     expect(track).toBeGreaterThan(0);
     expect(track).toBeLessThan(html.indexOf('role="radio"'));
+  });
+
+  it('renders button children of a toggle group and a button group with one tab stop each', async () => {
+    const html = await renderToString(ControlGroupsScene);
+    const stops = [...html.matchAll(/<button[^>]*tabindex="0"[^>]*>(?:<[^>]+>)*([A-Za-z]+)/g)];
+
+    expect(html).toMatch(/<div[^>]*role="radiogroup"[^>]*aria-label="Delivery"/);
+    expect(html).toMatch(/<div[^>]*role="toolbar"[^>]*aria-label="Clipboard"/);
+    expect(html.match(/role="radio"/g)).toHaveLength(3);
+    expect(html).toMatch(/<button[^>]*value="post"[^>]*aria-checked="true"/);
+    expect(stops.map((stop) => stop[1])).toEqual(['Post', 'Copy']);
   });
 
   it('renders link tabs as a labelled nav of links with the current page marked', async () => {

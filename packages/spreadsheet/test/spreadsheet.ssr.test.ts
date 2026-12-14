@@ -45,8 +45,8 @@ describe('NuiSpreadsheet on the server', () => {
     });
 
     expect(html).toContain('id="format-title"');
-    expect(html).toMatch(/aria-pressed="true" aria-label="Bold"/u);
-    expect(html).toMatch(/aria-pressed="false" aria-label="Italic"/u);
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*aria-label="Bold"/u);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*aria-label="Italic"/u);
     expect(html).toContain('General');
   });
 

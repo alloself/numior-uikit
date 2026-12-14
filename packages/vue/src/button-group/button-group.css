@@ -1,0 +1,27 @@
+@layer components {
+  .nui-button-group {
+    @apply inline-flex items-stretch isolate max-inline-full;
+  }
+  .nui-button-group--orientation-vertical {
+    @apply flex-col;
+  }
+  .nui-button-group__item:is(:hover, :focus-visible) {
+    @apply z-1;
+  }
+  .nui-button-group--orientation-horizontal
+    > .nui-button-group__item:not(:nth-child(1 of .nui-button-group__item)) {
+    @apply -ms-px rounded-s-none;
+  }
+  .nui-button-group--orientation-horizontal
+    > .nui-button-group__item:not(:nth-last-child(1 of .nui-button-group__item)) {
+    @apply rounded-e-none;
+  }
+  .nui-button-group--orientation-vertical
+    > .nui-button-group__item:not(:nth-child(1 of .nui-button-group__item)) {
+    @apply -mbs-px rounded-ss-none rounded-se-none;
+  }
+  .nui-button-group--orientation-vertical
+    > .nui-button-group__item:not(:nth-last-child(1 of .nui-button-group__item)) {
+    @apply rounded-es-none rounded-ee-none;
+  }
+}

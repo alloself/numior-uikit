@@ -114,6 +114,75 @@ test('toggle groups pick one scheme or several panels and rove focus', async ({
   await expect(chrome.toggleOutput).toHaveText('system · preview, code');
 });
 
+test('a toggle group of NuiButton children looks and picks like one built from items', async ({
+  playground,
+  chrome,
+}) => {
+  await playground.open();
+  const courier = chrome.toggleItem(chrome.deliveryToggle, 'Курьер');
+  const pickup = chrome.toggleItem(chrome.deliveryToggle, 'Самовывоз');
+  const period = chrome.toggleItem(chrome.periodToggle, 'Квартал');
+
+  await expect(courier).toHaveRole('radio');
+  await expect(courier).toHaveAttribute('aria-checked', 'true');
+  await expect(chrome.toggleItem(chrome.deliveryToggle, 'Почта')).toBeDisabled();
+  expect((await boxOf(courier)).height).toBe((await boxOf(period)).height);
+  expect((await boxOf(pickup)).x).toBe((await boxOf(courier)).x + (await boxOf(courier)).width - 1);
+
+  await pickup.click();
+  await expect(pickup).toHaveAttribute('aria-checked', 'true');
+  await expect(courier).toHaveAttribute('aria-checked', 'false');
+  await expect(chrome.buttonGroupOutput).toHaveText('pickup ·');
+});
+
+test('a button group joins its buttons and is one tab stop that the arrows rove over', async ({
+  playground,
+  chrome,
+  isMobile,
+}) => {
+  await playground.open();
+  const copy = chrome.groupButton('Копировать');
+  const cut = chrome.groupButton('Вырезать');
+  const paste = chrome.groupButton('Вставить');
+
+  await expect(chrome.buttonGroup).toHaveRole('toolbar');
+  await expect(cut).toBeDisabled();
+
+  const [first, middle, last] = await Promise.all([boxOf(copy), boxOf(cut), boxOf(paste)]);
+
+  expect(middle.x).toBe(first.x + first.width - 1);
+  expect(last.x).toBe(middle.x + middle.width - 1);
+
+  const outer = (await chrome.cornersOf(copy)).startRadius;
+
+  expect(outer).not.toBe('0px');
+  expect(await chrome.cornersOf(copy)).toEqual({ startRadius: outer, endRadius: '0px' });
+  expect(await chrome.cornersOf(cut)).toEqual({ startRadius: '0px', endRadius: '0px' });
+  expect(await chrome.cornersOf(paste)).toEqual({ startRadius: '0px', endRadius: outer });
+  expect(await playground.wcagViolations(chrome.scope)).toEqual([]);
+
+  await paste.click();
+  await expect(chrome.buttonGroupOutput).toHaveText('courier · paste');
+
+  if (isMobile) {
+    return;
+  }
+
+  await copy.focus();
+  await chrome.focusNextGroupButton();
+  await expect(paste).toBeFocused();
+
+  await chrome.focusNextGroupButton();
+  await expect(copy).toBeFocused();
+
+  await chrome.activateFocusedButton();
+  await expect(chrome.buttonGroupOutput).toHaveText('courier · copy');
+
+  await chrome.tabOut();
+  await expect(copy).not.toBeFocused();
+  await expect(paste).not.toBeFocused();
+});
+
 test('an overflowing toggle group shows the chosen item and scrolls with its edge buttons and the wheel', async ({
   playground,
   chrome,

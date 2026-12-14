@@ -1,5 +1,5 @@
 import { inject, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue';
-import type { ElementCollection } from '@numior/primitives';
+import type { ControlGroup } from '../shared/control-group/control-group.types';
 import type { NuiTabsActivation, NuiTabsOrientation } from './tabs.types';
 
 export interface TabsContext {
@@ -16,8 +16,7 @@ export interface TabsContext {
 }
 
 export interface TabListContext {
-  readonly tabs: ElementCollection<string>;
-  restoreFocus(): void;
+  readonly group: ControlGroup;
 }
 
 const TABS_KEY: InjectionKey<TabsContext> = Symbol('nui:tabs');

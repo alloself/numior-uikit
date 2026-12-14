@@ -105,6 +105,7 @@ const COMPONENTS: readonly NavGroup[] = [
     title: { ru: 'Базовые', en: 'General' },
     pages: [
       { link: '/components/button', title: 'Button' },
+      { link: '/components/button-group', title: 'Button group' },
       { link: '/components/icon', title: 'Icon' },
       { link: '/components/kbd', title: 'Kbd' },
       { link: '/components/separator', title: 'Separator' },

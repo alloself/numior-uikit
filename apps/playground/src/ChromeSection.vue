@@ -3,7 +3,8 @@
     <div class="section-heading">
       <h2 id="chrome-title">Оформление интерфейса</h2>
       <span class="tag"
-        >NuiSeparator · NuiKbd · NuiCode · NuiToggleGroup · NuiAccordion · NuiCommand</span
+        >NuiSeparator · NuiKbd · NuiCode · NuiToggleGroup · NuiButtonGroup · NuiAccordion ·
+        NuiCommand</span
       >
     </div>
     <div class="flex flex-col gap-4">
@@ -59,6 +60,31 @@
         />
         <span class="text-sm text-muted-foreground" data-testid="toggle-output"
           >{{ scheme }} · {{ panels.join(', ') }}</span
+        >
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <NuiToggleGroup v-model="delivery" required label="Доставка" data-testid="toggle-delivery">
+          <NuiButton value="courier">Курьер</NuiButton>
+          <NuiButton value="pickup">Самовывоз</NuiButton>
+          <NuiButton value="post" disabled>Почта</NuiButton>
+        </NuiToggleGroup>
+        <NuiButtonGroup label="Буфер обмена" data-testid="button-group">
+          <NuiButton variant="outline" tone="neutral" icon="copy" @click="clipboard = 'copy'"
+            >Копировать</NuiButton
+          >
+          <NuiButton
+            variant="outline"
+            tone="neutral"
+            icon="scissors"
+            aria-label="Вырезать"
+            disabled
+          />
+          <NuiButton variant="outline" tone="neutral" @click="clipboard = 'paste'"
+            >Вставить</NuiButton
+          >
+        </NuiButtonGroup>
+        <span class="text-sm text-muted-foreground" data-testid="button-group-output"
+          >{{ delivery }} · {{ clipboard }}</span
         >
       </div>
       <div class="max-w-xs">
@@ -159,6 +185,7 @@ import {
   NuiAccordion,
   NuiAccordionItem,
   NuiButton,
+  NuiButtonGroup,
   NuiCode,
   NuiCollapsible,
   NuiCommandDialog,
@@ -224,6 +251,8 @@ const scheme = ref('light');
 const faq = ref<string | null>('ssr');
 const panels = ref(['preview']);
 const period = ref('quarter');
+const delivery = ref('courier');
+const clipboard = ref('');
 
 const schemes: readonly NuiToggleItem[] = [
   { value: 'light', label: 'Светлая', icon: 'sun' },

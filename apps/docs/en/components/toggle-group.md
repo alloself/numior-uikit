@@ -4,7 +4,7 @@ A row of buttons where one or several stay pressed.
 
 <Example name="toggle-group/Basic" />
 
-Describe the buttons in `items`, and `v-model` gets the value of the pressed one.
+Describe the buttons in `items` or put `NuiButton` into the group, and `v-model` gets the value of the pressed one.
 
 ## Installation
 
@@ -20,6 +20,15 @@ icons.
 <Configurator name="NuiToggleGroup" />
 
 ## Examples
+
+### Buttons in the slot
+
+Put `NuiButton` with a `value` into the group when a button needs its own markup.
+
+<Example name="toggle-group/Buttons" />
+
+The group sets the look, the size and the pressed state of its buttons. A `NuiButton` without
+`value` stays out of the group.
 
 ### Several pressed buttons
 

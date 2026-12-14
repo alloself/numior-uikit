@@ -2,7 +2,7 @@
   <span class="nui-tab-item" role="presentation">
     <button
       :id="tabs.tabId(value)"
-      :ref="list.tabs.ref(value)"
+      :ref="list.group.items.ref(value)"
       type="button"
       role="tab"
       class="nui-tab"
@@ -14,7 +14,7 @@
       :aria-selected="selected ? 'true' : 'false'"
       :aria-controls="tabs.panels.value ? tabs.panelId(value) : undefined"
       :aria-disabled="disabled || undefined"
-      :tabindex="selected ? 0 : -1"
+      :tabindex="list.group.tabindexOf(value)"
       @click="activate"
       @focus="onFocus"
       @keydown="onKeydown"
@@ -58,6 +58,8 @@ const emit = defineEmits<{ close: [] }>();
 const tabs = useTabs();
 const list = useTabList();
 const selected = computed(() => tabs.modelValue.value === value);
+
+list.group.join({ key: () => value, disabled: () => false });
 const closes = computed(() => closable && !disabled);
 
 let focusedOnLeave = false;
@@ -116,7 +118,7 @@ const onAuxclick = (event: MouseEvent): void => {
 };
 
 onBeforeUnmount(() => {
-  const element = list.tabs.get(value);
+  const element = list.group.items.get(value);
 
   focusedOnLeave = element !== undefined && document.activeElement === element;
 });
@@ -126,6 +128,6 @@ onUnmounted(() => {
     return;
   }
 
-  list.restoreFocus();
+  list.group.focusResting();
 });
 </script>
