@@ -9,6 +9,11 @@
     inherits: false;
     initial-value: 0px;
   }
+  @property --_toggle-fill {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: transparent;
+  }
 
   .nui-toggle-group {
     --_height: var(--spacing-control-md);
@@ -83,11 +88,12 @@
     --_label: var(--color-foreground);
     --_hover: color-mix(in oklab, var(--_rest), var(--_label) var(--state-hover));
     --_pressed: color-mix(in oklab, var(--_rest), var(--_label) var(--state-pressed));
+    --_toggle-fill: var(--_rest);
 
     @apply box-border relative inline-flex flex-auto items-center justify-center gap-2;
-    @apply min-block-(--_height) px-(--_padding) border border-border rounded-none bg-(--_rest);
+    @apply min-block-(--_height) px-(--_padding) border border-border rounded-none bg-(--_toggle-fill);
     @apply text-muted-foreground whitespace-nowrap cursor-pointer;
-    @apply transition-[background-color,border-color,color,box-shadow] duration-fast ease-nui;
+    @apply transition-[--\_toggle-fill,border-color,color,box-shadow] duration-fast ease-nui;
     font: inherit;
     @apply text-(length:--_font-size) font-medium leading-control;
   }
@@ -117,10 +123,14 @@
     border-color: color-mix(in oklab, var(--color-primary) 50%, var(--color-border));
   }
   .nui-toggle-group__item:hover:not(:disabled) {
-    @apply bg-(--_hover) text-(--_label);
+    --_toggle-fill: var(--_hover);
+
+    @apply text-(--_label);
   }
   .nui-toggle-group__item:active:not(:disabled) {
-    @apply bg-(--_pressed) duration-instant;
+    --_toggle-fill: var(--_pressed);
+
+    @apply duration-instant;
   }
   .nui-toggle-group__item:focus-visible {
     @apply z-2 outline-(length:--focus-ring-width) outline-solid outline-ring;
@@ -140,13 +150,15 @@
   }
   .nui-toggle-group--variant-segmented .nui-toggle-group__item {
     --_rest: var(--color-surface-muted);
+    --_toggle-fill: transparent;
 
-    @apply m-0 border-transparent rounded-sm bg-transparent min-block-[calc(var(--_height)_-_2_*_var(--_inset))];
+    @apply m-0 border-transparent rounded-sm min-block-[calc(var(--_height)_-_2_*_var(--_inset))];
   }
   .nui-toggle-group--variant-segmented .nui-toggle-group__item--selected {
     --_rest: var(--color-surface-elevated);
     --_label: var(--color-foreground);
+    --_toggle-fill: var(--_rest);
 
-    @apply border-transparent bg-(--_rest) shadow-sm;
+    @apply border-transparent shadow-sm;
   }
 }
