@@ -26,7 +26,7 @@ const docs: DocsMap = {
         en: 'Code language, such as `ts` or `vue`. Shown in the header and used for highlighting.',
       },
       highlighter: {
-        ru: 'Подсветка вместо заданной в `createNuiConfig` или встроенного Shiki. `false` выводит код одним цветом.',
+        ru: 'Подсветчик вместо заданного в `createNuiConfig` или встроенного Shiki. `false` выводит код одним цветом.',
         en: 'Highlighter to use instead of the one set in `createNuiConfig` or the built-in Shiki. `false` renders the code in one color.',
       },
       title: {

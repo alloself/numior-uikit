@@ -7,7 +7,7 @@ alphabetically in the current language, and empty `null` values go last. `sortab
 sorting off for a column.
 
 `format(value, row)` turns the value into the cell text. Group labels, totals and the filter list
-have no row, so `undefined` comes in its place.
+have no row, so the function receives `undefined` in its place.
 
 On large data sorting, filters and grouping run in parts and show progress. When the work is
 done, the `settle` event arrives with the row count.
@@ -24,8 +24,8 @@ for `boolean`. The `filter` field picks another filter (`text`, `number`, `date`
 
 The `v-model:quick` model searches all text columns at once.
 
-A long list shows the first hundred values, and the search above the list finds the rest. "Select
-all" with a box unchecked afterwards gives a filter with `exclude: true`: it hides the named
+A long list shows the first hundred values, and the search above the list finds the rest. Checking
+"Select all" and then clearing some boxes gives a filter with `exclude: true`: it hides those
 values, and values that appear later stay visible.
 
 The list is marked busy while its values are gathered. If gathering takes a while, "Loading the
@@ -78,7 +78,7 @@ across the full table width. The keys of expanded rows are kept in `v-model:expa
 `hasDetail` keeps the arrow only on rows that have details.
 
 The arrow keys pass through a details block, and Tab moves the focus inside it. Clicks, keys and
-pastes inside the block go to its content, so a second table can live there.
+pastes inside the block go to its content, so it can hold a second table.
 
 Selection, copying and cell editing skip details blocks, and a page keeps the same number of
 rows. With `height` the table counts the block height in the scroll. Details do not work in a row
@@ -122,7 +122,7 @@ the `search` text and returns `{ values, truncated }`. With
 `truncated: true` the filter says that not every value is listed and offers search.
 
 Without `height` the table shows data page by page, one request per page. The `refresh()` method
-on the table ref clears the cache, and a failed request arrives as the `error` event. CSV export
+on the table ref clears the cache, and the `error` event reports a failed request. CSV export
 fetches the whole result a thousand rows per request.
 
 <Example name="table/Source" />

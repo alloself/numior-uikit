@@ -21,7 +21,7 @@ Change the size and the states of the switch.
 
 ## Examples
 
-### Build a list of settings
+### List of settings
 
 Explain in `description` what the switch changes.
 

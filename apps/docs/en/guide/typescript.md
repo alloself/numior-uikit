@@ -2,7 +2,7 @@
 
 How component types work in templates and what to set in `tsconfig.json`.
 
-## Set up the compiler
+## Compiler setup
 
 Turn on module resolution through the `exports` field:
 
@@ -21,7 +21,7 @@ The `node16` and `nodenext` modes work too.
 The package types are checked with `strict`, `exactOptionalPropertyTypes` and
 `noUncheckedIndexedAccess`. Turn these flags on in your project: the component types hold up.
 
-## Describe the value type
+## Value type
 
 Type the options as `NuiOptionSource<T>`, and `v-model` takes only values of `T`:
 
@@ -31,7 +31,7 @@ A typo in `value` or an extra status now gets underlined in the editor. `NuiComb
 `NuiRadioGroup`, `NuiCheckboxGroup`, `NuiToggleGroup`, `NuiTree` and `NuiList` infer the value
 type the same way.
 
-## Take prop values from constants
+## Prop values from constants
 
 Import the constant named after the prop type to avoid typing strings by hand:
 
@@ -48,7 +48,7 @@ import { NuiButton, NuiButtonSize, NuiButtonVariant } from '@numior/kit';
 The strings `'soft'` and `'sm'` work as well: the prop type is made of the same values. The
 constants help when the value lives in data or comes from a function.
 
-## Keep a set of props in an object
+## A set of props in an object
 
 Type the object as `Nui<Name>Props` and pass it with `v-bind`:
 
@@ -66,7 +66,7 @@ const quiet: NuiButtonProps = { variant: 'ghost', tone: 'neutral', size: 'sm' };
 
 Every component has such a type: `NuiSelectProps`, `NuiDialogProps`, `NuiTableProps`.
 
-## Call a component method
+## Calling a component method
 
 Get a reference to the component with `useTemplateRef` and call its method:
 

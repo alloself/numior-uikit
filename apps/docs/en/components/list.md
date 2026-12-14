@@ -21,7 +21,7 @@ Change the look and the row size, then turn on picking one or several teammates.
 
 ## Examples
 
-### Pick one or several values
+### One or several values
 
 Set `selectable` to `single` or `multiple`.
 
@@ -30,7 +30,7 @@ Set `selectable` to `single` or `multiple`.
 One value comes through `v-model`, several through `v-model:values`. A disabled row stays in view
 but cannot be picked.
 
-### Build a section menu
+### Section menu
 
 Set `variant="nav"` and mark the open section with `current`.
 
@@ -39,7 +39,7 @@ Set `variant="nav"` and mark the open section with `current`.
 The [Sidebar](/en/components/sidebar) menu is made of the same rows. A row shows a counter in
 `badge` and a key combination in `shortcut`.
 
-### Split into groups
+### Groups
 
 Pass groups shaped as `{ label, items }` in `items`.
 

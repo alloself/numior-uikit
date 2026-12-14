@@ -15,7 +15,7 @@ import { NuiSplitter } from '@numior/kit';
 
 ## Примеры
 
-### Поставить панели одну над другой
+### Панели одна над другой
 
 Задайте `orientation="vertical"`.
 

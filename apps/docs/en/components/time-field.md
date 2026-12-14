@@ -21,13 +21,13 @@ Add seconds and change the hour format, the minute step and the states of the fi
 
 ## Examples
 
-### Show the time in another language
+### Time in another language
 
 Set `locale`.
 
 <Example name="time-field/Locales" />
 
-### Add seconds
+### Seconds
 
 Add `seconds`.
 

@@ -21,13 +21,13 @@ Add a hint and an error, or mark the field as required, disabled or read-only.
 
 ## Examples
 
-### Add a link to the label
+### Link in the label
 
 Pass markup into the `label`, `description` and `error` slots.
 
 <Example name="field/Slots" />
 
-### Group several controls
+### Several controls
 
 Add `group` to put the controls under one label.
 
@@ -35,7 +35,7 @@ Add `group` to put the controls under one label.
 
 A screen reader names the group by its label, and `disabled` turns off every control in it.
 
-### Stop an error from shifting the form
+### Error without a layout shift
 
 Turn on `reserveError`.
 

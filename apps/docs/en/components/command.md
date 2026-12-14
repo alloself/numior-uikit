@@ -32,7 +32,7 @@ Type a query and change the frame, the input hint and the loading state of the p
 
 ## Examples
 
-### Open the palette in a dialog
+### Palette in a dialog
 
 Use `NuiCommandDialog` and set the key combination in `hotkey`.
 
@@ -53,7 +53,7 @@ The palette matches the query against:
 The search ignores case and accents, so "resume" finds "Résumé". The dialog opens with an empty
 query unless your app has set a new one while the dialog was closed.
 
-### Search commands on the server
+### Server command search
 
 Pass `:filter="false"` and listen to the `search` event, which receives the query text.
 

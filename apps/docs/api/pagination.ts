@@ -4,7 +4,7 @@ const docs: DocsMap = {
   NuiPagination: {
     props: {
       total: {
-        ru: 'Сколько всего записей; число страниц считается из него и `pageSize`. Пока `total` равен 0, например пока данные грузятся, модель `page` не меняется. Страница из адреса сохраняется и прижимается к числу страниц, когда `total` известен.',
+        ru: 'Сколько всего записей; число страниц вычисляется по нему и `pageSize`. Пока `total` равен 0, например пока данные грузятся, модель `page` не меняется. Страница из адреса сохраняется, а когда `total` известен, ограничивается числом страниц.',
         en: 'Total number of records; the page count follows from it and `pageSize`. While `total` is 0, for example while data loads, the `page` model stays as it is. A page taken from the address is kept and clamped to the page count once `total` is known.',
       },
       siblings: {

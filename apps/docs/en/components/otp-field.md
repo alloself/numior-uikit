@@ -20,9 +20,9 @@ Change the length of the code, the characters it takes and the states of the fie
 
 ## Examples
 
-### Confirm a sign-in by SMS
+### Sign-in by SMS
 
-Send the code for checking in the `complete` handler.
+Send the code for verification in the `complete` handler.
 
 <Example name="otp-field/Sms" />
 
@@ -31,15 +31,15 @@ On a phone the code from the SMS appears above the keyboard, and one tap fills t
 Add `web-otp`, and Chrome on Android fills in the code by itself once the user allows it. The
 last line of the SMS must look like `@example.com #123456`, where `example.com` is your domain.
 
-### Accept a backup code
+### Backup code
 
 Allow letters with `charset`.
 
 <Example name="otp-field/Access" />
 
-The field takes Latin letters and turns them upper case.
+The field takes Latin letters and converts them to upper case.
 
-### Hide a PIN
+### Hidden PIN
 
 Add `secret`.
 
@@ -48,7 +48,7 @@ Add `secret`.
 The character just typed stays visible for a second. Browsers treat the field as a password and
 do not suggest SMS codes for it.
 
-### Check the code in a form
+### Code in a form
 
 Wrap the field in `NuiFormField`.
 

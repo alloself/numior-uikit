@@ -1,6 +1,6 @@
 # Card
 
-Рамка для одного предмета, например заказа или клиента.
+Рамка для одного объекта, например заказа или клиента.
 
 <Example name="card/Basic" />
 
@@ -30,13 +30,13 @@ import { NuiCard, NuiCardContent, NuiCardHeader, NuiCardTitle } from '@numior/ki
 
 ## Примеры
 
-### Добавить картинку
+### Картинка
 
 Положите `NuiCardMedia` первой частью и задайте `aspect`.
 
 <Example name="card/Media" />
 
-### Сделать карточку ссылкой
+### Карточка-ссылка
 
 Передайте `href` или `to`.
 
@@ -44,19 +44,19 @@ import { NuiCard, NuiCardContent, NuiCardHeader, NuiCardTitle } from '@numior/ki
 
 Кнопки внутри карточки нажимаются отдельно и ссылку не открывают.
 
-### Сделать карточку кнопкой
+### Карточка-кнопка
 
 Добавьте `interactive` и слушайте `click`.
 
 <Example name="card/Interactive" />
 
-### Показать загрузку
+### Загрузка
 
 Добавьте `loading`.
 
 <Example name="card/Loading" />
 
-Шапка не меняет высоту, когда приходят данные.
+Шапка не меняет высоту, когда данные загрузятся.
 
 ### Шапка без частей
 

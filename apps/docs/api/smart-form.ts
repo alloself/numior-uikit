@@ -17,7 +17,7 @@ const docs: DocsMap = {
         en: 'Grid of the fields in `grid-template-areas` syntax, such as `"city zip"`.',
       },
       inline: {
-        ru: 'Ставит поля и кнопку в одну строку, поля по содержимому; с `grow` поля растягиваются на всю ширину.',
+        ru: 'Ставит поля и кнопку в одну строку, ширина полей — по содержимому; с `grow` поля растягиваются на всю ширину.',
         en: 'Puts the fields and the button in one row, sizing the fields to their content; `grow` stretches them to the full width.',
       },
       disabled: {

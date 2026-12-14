@@ -25,8 +25,8 @@ const docs: DocsMap = {
         en: 'Style: `line` underlines the selected tab, `soft` gives it a background.',
       },
       size: {
-        ru: 'Размер вкладок: `sm`, `md` или `lg`. Высоту каждого размера сдвигает плотность темы.',
-        en: 'Changes the size of the tabs: `sm`, `md` or `lg`. The theme density shifts the height of each size.',
+        ru: 'Размер вкладок: `sm`, `md` или `lg`. Плотность темы меняет высоту каждого размера.',
+        en: 'Changes the size of the tabs: `sm`, `md` or `lg`. The theme density changes the height of each size.',
       },
       lazy: {
         ru: 'Создаёт содержимое панели, только когда её вкладку открывают впервые.',
@@ -41,12 +41,12 @@ const docs: DocsMap = {
         en: 'Link tabs as an array of `to`, `label`, `icon` and `disabled`. Renders a `nav` of links instead of a tab list.',
       },
       getKey: {
-        ru: 'Ключ вкладки-ссылки по её `to`. По умолчанию строковый адрес служит ключом сам.',
+        ru: 'Ключ вкладки-ссылки по её `to`. По умолчанию ключом служит сам строковый адрес.',
         en: 'Key of a link tab from its `to`. A string address is its own key by default.',
       },
       as: {
-        ru: 'Компонент ссылок для `links` вместо общего помощника кита.',
-        en: 'Link component for `links` instead of the shared kit helper.',
+        ru: 'Компонент ссылок для `links` вместо роутера приложения.',
+        en: 'Link component for `links` in place of the app router.',
       },
       label: {
         ru: 'Подпись списка вкладок или навигации для экранных дикторов.',

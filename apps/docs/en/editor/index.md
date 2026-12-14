@@ -17,7 +17,7 @@ import type { DocJSON } from '@numior/kit/editor-core';
 `@numior/kit/content` describes the blocks and renders a finished document, and `@numior/kit/table` draws
 the tables inside it.
 
-## Save the document
+## Saving the document
 
 Bind the document with `v-model`. By default the model holds an HTML string.
 
@@ -31,7 +31,7 @@ at once when the editor loses focus or its form is submitted.
 The `change` event fires after every edit with the document as JSON, whatever the format of the
 model.
 
-## Choose the toolbar
+## Choosing the toolbar
 
 Pick a mode above the editor to compare the bars:
 
@@ -46,7 +46,7 @@ keyboard while you type.
 
 With `none`, there are no bars: text is styled with shortcuts, Markdown and the slash menu.
 
-## Mention a teammate
+## Mentions
 
 Pass a search function to `mentions`:
 
@@ -90,7 +90,7 @@ loads no editor code.
 During server rendering, the editor outputs the document as plain content. It turns into an
 editor once it mounts in the browser.
 
-## Control the editor from code
+## Control from code
 
 Take the `editor` object from a template ref to call the editor from your code:
 

@@ -15,13 +15,13 @@ import { NuiTree } from '@numior/kit';
 
 ## Usage
 
-Change the look and the row size, or add checkboxes, on a tree of store categories.
+Change the look, the row size and the selection on a tree of store categories.
 
 <Configurator name="NuiTree" />
 
 ## Examples
 
-### Mark rows with labels
+### Row labels
 
 Add `badge`, `shortcut` and `current` to a node.
 
@@ -47,7 +47,7 @@ Mark a node with `lazy` and add its `children` when the tree emits `load`.
 Until the children arrive, the node shows a loading indicator. In a `checkable` tree, the children
 of a checked node arrive checked.
 
-### Handle a load failure
+### Load failure
 
 Remove the node from `v-model:expanded` when its children fail to load.
 
@@ -56,7 +56,7 @@ Remove the node from `v-model:expanded` when its children fail to load.
 The loading indicator goes away, and the next expand emits `load` again. Tell the user what went
 wrong, for example with an [Alert](/en/components/alert).
 
-### Show a large tree
+### Large trees
 
 Add `virtual` and `height`.
 
@@ -65,7 +65,7 @@ Add `virtual` and `height`.
 The row height follows `size`, or `itemHeight` sets it in pixels. Server rendering puts the first
 20 rows into the HTML.
 
-### Show loading and an empty tree
+### Loading and an empty tree
 
 Add `loading` while the nodes are on their way; a tree without nodes shows `emptyLabel`.
 

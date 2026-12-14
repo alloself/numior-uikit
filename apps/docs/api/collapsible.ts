@@ -4,7 +4,7 @@ const docs: DocsMap = {
   NuiCollapsible: {
     props: {
       id: {
-        ru: 'Основа `id` скрываемого блока. Без неё создаётся автоматически.',
+        ru: 'Префикс `id` скрываемого блока. Без него создаётся автоматически.',
         en: 'Base of the collapsible block `id`. Generated when omitted.',
       },
       label: {

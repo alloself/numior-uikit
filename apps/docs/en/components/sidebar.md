@@ -21,7 +21,7 @@ import { NuiSidebar, NuiSidebarContent, NuiSidebarGroup, NuiSidebarItem } from '
 
 ## Examples
 
-### Remove the background
+### No background
 
 Set `variant="plain"`.
 
@@ -29,13 +29,13 @@ Set `variant="plain"`.
 
 The side menu of this documentation is a plain sidebar.
 
-### Put the page on a backdrop
+### On a backdrop
 
 Set `variant="inset"`.
 
 <Example name="sidebar/Inset" />
 
-### Show the sidebar as a separate card
+### Separate card
 
 Set `variant="floating"`.
 

@@ -39,11 +39,11 @@ const docs: DocsMap = {
         en: 'Text in the field while nothing is selected.',
       },
       name: {
-        ru: 'Имя, с которым значения уходят в форму, по одному полю на значение.',
+        ru: 'Имя, под которым значения отправляются с формой, по одному полю на значение.',
         en: 'Name the values are submitted with in a form, one field per value.',
       },
       getKey: {
-        ru: 'Функция, которая даёт ключ значению-объекту. Без неё ключом служит JSON значения.',
+        ru: 'Функция, которая возвращает ключ для значения-объекта. Без неё ключом служит JSON значения.',
         en: 'Function that returns a key for an object value. Without it, the JSON of the value is used.',
       },
       loop: {
@@ -87,8 +87,8 @@ const docs: DocsMap = {
         en: 'Id of the field. Defaults to the one from `NuiField` or is generated automatically.',
       },
       size: {
-        ru: 'Размер поля: `sm`, `md` или `lg`. Высоту каждого размера сдвигает плотность темы.',
-        en: 'Changes the size of the field: `sm`, `md` or `lg`. The theme density shifts the height of each size.',
+        ru: 'Размер поля: `sm`, `md` или `lg`. Плотность темы меняет высоту каждого размера.',
+        en: 'Changes the size of the field: `sm`, `md` or `lg`. The theme density changes the height of each size.',
       },
       disabled: {
         ru: 'Отключает поле. Внутри `NuiField` по умолчанию берётся из поля.',

@@ -18,7 +18,7 @@ const docs: DocsMap = {
         en: 'Tree nodes: list item fields such as `value`, `label` and `icon`, plus nested `children` and `lazy`.',
       },
       getKey: {
-        ru: 'Функция, которая даёт ключ значению-объекту. Без неё ключом служит JSON значения.',
+        ru: 'Функция, которая возвращает ключ для значения-объекта. Без неё ключом служит JSON значения.',
         en: 'Function that returns a key for an object value. Without it, the JSON of the value is used.',
       },
       variant: {
@@ -46,7 +46,7 @@ const docs: DocsMap = {
         en: 'Height of the scrollable tree, such as `20rem`.',
       },
       itemHeight: {
-        ru: 'Высота строки в пикселях. Без неё высота следует из `size`.',
+        ru: 'Высота строки в пикселях. Без неё высоту задаёт `size`.',
         en: 'Row height in pixels. Without it, the height follows `size`.',
       },
       size: {
@@ -96,7 +96,7 @@ const docs: DocsMap = {
         en: 'Fires when a node is selected or its check changes.',
       },
       expand: {
-        ru: 'Срабатывает, когда узел раскрывают. У узла с `lazy` приходит сразу, до загрузки детей.',
+        ru: 'Срабатывает, когда узел раскрывают. Для узла с `lazy` срабатывает сразу, до загрузки детей.',
         en: 'Fires when a node is expanded. For a node with `lazy` it comes at once, before its children load.',
       },
       collapse: {

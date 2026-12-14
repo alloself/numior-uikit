@@ -20,7 +20,7 @@ Change the color, the fill and the size.
 
 ## Examples
 
-### Show a number
+### Number
 
 Pass a number in `count`.
 
@@ -28,13 +28,13 @@ Pass a number in `count`.
 
 A number above `max` shows as the limit with a plus, "99+" by default.
 
-### Mark with a dot
+### Dot
 
 Add `dot` and name the dot in `label`.
 
 <Example name="badge/Dot" />
 
-### Pin to a button
+### Badge on a button
 
 Add `floating` to place the badge in the top corner of its parent.
 

@@ -77,7 +77,7 @@ A click on a number selects the whole row, and a click on the table corner selec
 table. A click on the header of a column with `sortable: false` selects the column.
 
 Shift extends the selection, Ctrl adds a row or a column to it, and dragging over the numbers
-selects several rows in a row. On the keyboard Space and Enter on a row number do the same.
+selects a range of rows. On the keyboard Space and Enter on a row number do the same.
 
 The `resizable` option adds a handle at the bottom edge of a row number to change the row height.
 Heights are kept in `v-model:rowHeights` by row key, and a double click on the handle restores

@@ -21,7 +21,7 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 
 ## Примеры
 
-### Выбрать несколько вариантов
+### Несколько вариантов
 
 Передайте варианты в `options` группы `NuiCheckboxGroup`.
 
@@ -30,7 +30,7 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 В `v-model:values` группы лежит массив выбранных значений. Вариант с `disabled: true` нельзя отметить или
 снять, но если он уже выбран, то остаётся в массиве.
 
-### Поставить флажки в строку
+### Флажки в строку
 
 Задайте `orientation="horizontal"`.
 
@@ -38,7 +38,7 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 
 Флажки, которые не поместились в строку, переносятся на следующую.
 
-### Отметить часть списка
+### Частичный выбор
 
 Включите `indeterminate`, когда выбраны не все.
 
@@ -46,8 +46,8 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 
 ## Доступность
 
-Под оформлением стоит нативный `<input type="checkbox">`, поэтому флажок попадает в порядок
-табуляции и в данные формы. Группа выводится как `<fieldset>`, а её `label` — как `<legend>`.
+Флажок построен на нативном `<input type="checkbox">`, поэтому попадает в порядок табуляции и
+в данные формы. Группа выводится как `<fieldset>`, а её `label` — как `<legend>`.
 
 <KeyboardReference name="NuiCheckbox" />
 

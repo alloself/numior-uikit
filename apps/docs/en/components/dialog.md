@@ -21,7 +21,7 @@ Open the dialog and change its size, placement and the ways to close it.
 
 ## Examples
 
-### Require an answer
+### Required answer
 
 Turn off `closable`.
 
@@ -30,13 +30,13 @@ Turn off `closable`.
 The dialog loses its close button, and neither Esc nor a click on the backdrop closes it until the
 user picks one of your buttons.
 
-### Open a dialog from a dialog
+### Dialog from a dialog
 
 <Example name="dialog/Stacked" />
 
 The page dims only once, under the top dialog, and Esc closes the top dialog first.
 
-### Move a form dialog to the top edge
+### Form dialog at the top edge
 
 Set `placement="top"`.
 
@@ -44,7 +44,7 @@ Set `placement="top"`.
 
 When a field appears in the form, the dialog grows downward and its title stays in place.
 
-### Scroll long text
+### Long text
 
 <Example name="dialog/Long" />
 

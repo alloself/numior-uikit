@@ -9,7 +9,7 @@ const dictionary = (ru: string, en: string, ruDefault: string, enDefault: string
 const calendar = {
   locale: {
     ru: 'Язык, формат даты и первый день недели. По умолчанию — из `createNuiConfig`.',
-    en: 'Language, date format and first day of the week. Defaults to `createNuiConfig`.',
+    en: 'Language, date format and first day of the week. Defaults to the locale from `createNuiConfig`.',
   },
   weekStart: {
     ru: 'Первый день недели: от 1 (понедельник) до 7 (воскресенье). Без него берётся из локали.',
@@ -155,7 +155,7 @@ const docs: DocsMap = {
         en: 'The `name` of a hidden input that sends the date with the form in ISO format.',
       },
       time: {
-        ru: 'Добавляет поле времени под календарём. Значение становится `YYYY-MM-DDTHH:mm`; дата без времени читается как полночь.',
+        ru: 'Добавляет поле времени под календарём. Значение становится `YYYY-MM-DDTHH:mm`; дата без времени считается полуночью.',
         en: 'Adds a time field under the calendar. The value becomes `YYYY-MM-DDTHH:mm`; a date without a time reads as midnight.',
       },
       timeStep: {

@@ -20,7 +20,7 @@ Change the look, size and orientation of the tabs and the way arrow keys open th
 
 ## Examples
 
-### Build tabs from data
+### Tabs from data
 
 Pass a `tabs` array and render the panels in the `panel` slot.
 
@@ -29,7 +29,7 @@ Pass a `tabs` array and render the panels in the `panel` slot.
 Without the slot the tabs only switch: `v-model` gets the chosen tab, and your app decides what
 to show.
 
-### Close tabs
+### Closable tabs
 
 Add `closable` and remove the tab from your list in the `close` handler.
 
@@ -38,7 +38,7 @@ Add `closable` and remove the tab from your list in the `close` handler.
 A tab closes with its button, a middle click or Delete. Tabs from `tabs` take `closable` in their
 descriptor, and `NuiTabs` then fires `close` with the `value` of the tab.
 
-### Link tabs to routes
+### Tabs and routes
 
 Pass `links`.
 

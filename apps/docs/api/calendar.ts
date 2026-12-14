@@ -30,7 +30,7 @@ const docs: DocsMap = {
       },
       locale: {
         ru: 'Язык названий месяцев и дней и первый день недели. По умолчанию — из `createNuiConfig`.',
-        en: 'Language of month and day names and the first day of the week. Defaults to `createNuiConfig`.',
+        en: 'Language of month and day names and the first day of the week. Defaults to the locale from `createNuiConfig`.',
       },
       weekStart: {
         ru: 'Первый день недели: от 1 (понедельник) до 7 (воскресенье). Без него берётся из локали.',
@@ -57,7 +57,7 @@ const docs: DocsMap = {
         en: 'Shows a column with week numbers.',
       },
       fixedWeeks: {
-        ru: 'Всегда показывает шесть недель, чтобы высота календаря не менялась между месяцами.',
+        ru: 'Всегда показывает шесть недель, чтобы высота календаря не менялась при смене месяца.',
         en: 'Always shows six weeks so the calendar height stays the same between months.',
       },
       showOutsideDays: {

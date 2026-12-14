@@ -44,8 +44,8 @@ export const fieldState: DescriptionMap = {
 
 export const sizeProp: DescriptionMap = {
   size: {
-    ru: 'Размер контрола: `sm`, `md` или `lg`. Высоту каждого размера сдвигает плотность темы.',
-    en: 'Changes the size of the control: `sm`, `md` or `lg`. The theme density shifts the height of each size.',
+    ru: 'Размер контрола: `sm`, `md` или `lg`. Плотность темы меняет высоту каждого размера.',
+    en: 'Changes the size of the control: `sm`, `md` or `lg`. The theme density changes the height of each size.',
   },
 };
 

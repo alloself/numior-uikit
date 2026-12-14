@@ -20,7 +20,7 @@ Open the calendar and change the size, the side it opens on and the states of th
 
 ## Examples
 
-### Pick a date and a time
+### Date and time
 
 Add `time`.
 
@@ -29,7 +29,7 @@ Add `time`.
 Picking a day keeps the calendar open, so the time can be set right away. The model then holds a
 string such as `2026-09-29T14:30`.
 
-### Open the calendar on click
+### Calendar on click
 
 Add `openOnClick`.
 

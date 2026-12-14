@@ -28,7 +28,7 @@ downloads it and sets the alternative text that screen readers announce.
 Drag a corner to resize the image, from a fifth of the text width to the full width. The corner
 grip is a slider too: the arrow keys, Page Up, Page Down, Home and End change the width.
 
-## Embed a video
+## Embedded video
 
 List the services you allow in `embeds`:
 

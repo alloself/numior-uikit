@@ -6,7 +6,7 @@ Save versions of a document and go back to any of them.
 
 Pick a version in the list to open it, or press Save version to keep the current text.
 
-## Store versions
+## Storing versions
 
 Versions live in your app. The editor reads them through an adapter with `versions` and `load`,
 and `save` adds a new one.
@@ -16,7 +16,7 @@ app saved itself.
 
 <SignatureReference :names="['HistoryAdapter', 'DocumentVersion']" />
 
-## Connect the panel
+## Connecting the panel
 
 Call `useEditorHistory` with the document name, the user and the adapter, and pass the result to
 the panel:

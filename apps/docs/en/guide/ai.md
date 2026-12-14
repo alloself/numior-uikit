@@ -30,7 +30,7 @@ Cursor and other clients. It gives your assistant the component reference, the d
 the examples, and it checks code for mistakes in how it uses Numior UI. The docs ship inside the
 package, so the server works offline.
 
-### Install the server
+### Installing the server
 
 Add the package to your dev dependencies:
 
@@ -57,7 +57,7 @@ bun add -d @numior/mcp
 The client starts the server with `npx -y @numior/mcp` and talks to it over standard input and
 output. The server has the same version as the other `@numior/*` packages.
 
-### Connect Claude Code
+### Connecting Claude Code
 
 Register the server from the project root:
 
@@ -68,7 +68,7 @@ claude mcp add numior -- npx -y @numior/mcp
 Put `--scope project` before the server name to save the setting in `.mcp.json`. Everyone who
 works on the repository then gets the server.
 
-### Connect Cursor
+### Connecting Cursor
 
 Add the server to `.cursor/mcp.json` in the project root:
 
@@ -100,7 +100,7 @@ Other MCP clients start the server with the same command.
 
 Tools that return text take `locale`: `en` by default, or `ru`.
 
-### Check your code
+### Checking code
 
 Ask your assistant to call `check_usage` on every component it writes. The tool reports unknown
 components, props and events, values outside a prop's list and imports of names a package does

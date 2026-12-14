@@ -26,8 +26,8 @@ const docs: DocsMap = {
         en: 'Link component for `to` instead of the app router.',
       },
       interactive: {
-        ru: 'Делает всю карточку кнопкой. Нажатие приходит в событие `click`.',
-        en: 'Turns the whole card into a button. Presses arrive as the `click` event.',
+        ru: 'Делает всю карточку кнопкой. Нажатие вызывает событие `click`.',
+        en: 'Turns the whole card into a button. A press emits the `click` event.',
       },
       title: {
         ru: 'Заголовок, если карточка собрана без `NuiCardHeader`.',
@@ -44,7 +44,7 @@ const docs: DocsMap = {
     },
     events: {
       click: {
-        ru: 'Клик по карточке-кнопке или карточке-ссылке. Клики по кнопкам и ссылкам внутри карточки сюда не приходят.',
+        ru: 'Клик по карточке-кнопке или карточке-ссылке. Клики по кнопкам и ссылкам внутри карточки это событие не вызывают.',
         en: 'A click on a button card or a link card. Clicks on buttons and links inside the card do not reach it.',
       },
     },

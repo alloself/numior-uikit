@@ -257,7 +257,7 @@ knew a later version then stop with `diverged` and open the document anew with O
 
 <SignatureReference :names="['createRoom', 'Room', 'RoomPeer']" />
 
-### Check the edits
+### Edit checks
 
 The room knows the document only through an authority with `schema`, `snapshot`, `apply` and an
 optional `rebase`. `apply` returns `false` for a step that does not fit, and the batch is rejected
@@ -290,7 +290,7 @@ const room = createRoom(workbookAuthority(bookSteps(book, calculator)));
 `bookSteps` returns the steps that build the saved book from an empty one. The client side of a
 book is on the [Spreadsheet](/en/components/spreadsheet) page.
 
-## Check access
+## Access checks
 
 The protocol carries no tokens and no rights: `hello` names only the document and the client.
 Check the user from the request of the connection, by a cookie or a parameter of the address:

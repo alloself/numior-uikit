@@ -21,7 +21,7 @@ Change the tone, the look and the title of the message.
 
 ## Examples
 
-### Let the user close the message and act on it
+### Closing and an action
 
 Add `closable` and put the buttons into the `actions` slot.
 

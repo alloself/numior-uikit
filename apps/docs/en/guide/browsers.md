@@ -17,7 +17,7 @@ iOS.
 
 ## What the components rely on
 
-Dialogs, popovers and themes are built on browser features, not on replacements of their own:
+Dialogs, popovers and themes are built on browser features:
 
 - `<dialog>` and the Popover API open windows and menus in the top layer of the page.
 - `@starting-style` and `transition-behavior: allow-discrete` animate opening and closing.

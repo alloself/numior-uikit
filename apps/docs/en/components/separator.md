@@ -18,7 +18,7 @@ Change the direction and the label of the line.
 
 ## Examples
 
-### Divide toolbar buttons
+### Toolbar buttons
 
 Set `orientation="vertical"`, and the line takes the height of the row.
 

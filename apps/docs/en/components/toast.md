@@ -23,7 +23,7 @@ import { NuiToaster, useToast } from '@numior/kit';
 
 ## Examples
 
-### Update a toast in place
+### Updating in place
 
 Call `show` with the same `id`.
 
@@ -31,7 +31,7 @@ Call `show` with the same `id`.
 
 The toast keeps its place and takes the new title, tone and action without appearing again.
 
-### Let the user undo an action
+### Undoing an action
 
 Pass a `label` and an `onClick` handler to `action`.
 
@@ -41,7 +41,7 @@ A click on the action runs the handler and closes the toast.
 
 ## Behavior
 
-### Pick a tone
+### Tone
 
 Call the method named after the tone, or pass `tone` to `show`:
 
@@ -55,7 +55,7 @@ toast.show({ title: 'Invoice sent', tone: 'info' });
 Without `tone`, a toast from `show` is neutral and has no icon. All the options are listed on the
 [useToast](/en/composables/toast) page.
 
-### Set where toasts appear and how many
+### Placement and limit
 
 Set `placement` and `expand` on `NuiToaster`, and the other options in `toasts` of the
 `createNuiConfig` plugin:

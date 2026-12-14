@@ -14,7 +14,7 @@ import { NuiChart } from '@numior/kit/charts';
 
 Series colors come from the theme tokens `--color-chart-1`…`--color-chart-8`, so they follow the light and dark theme.
 
-## Describe a chart
+## Chart definition
 
 Describe the chart as a `ChartSpec` object and pass it to `spec`:
 
@@ -32,13 +32,13 @@ A series holds one value per category, in the same order. Put `null` where a val
 
 ## Examples
 
-### Compare series
+### Comparing series
 
 Pass several series to show them side by side.
 
 <Example name="charts/Compare" />
 
-### Stack series
+### Stacked series
 
 Set `stacking` to put the series on top of each other.
 
@@ -46,13 +46,13 @@ Set `stacking` to put the series on top of each other.
 
 With `percent`, every column adds up to 100% and shows the share of each status. Lines and areas stack the same way.
 
-### Turn columns into bars
+### Horizontal bars
 
 Set `kind: 'bar'` when the category names are long.
 
 <Example name="charts/Bars" />
 
-### Show a trend
+### Trend
 
 Pass the dates in `{ kind: 'time' }` categories.
 
@@ -60,7 +60,7 @@ Pass the dates in `{ kind: 'time' }` categories.
 
 The dates are timestamps in milliseconds, and the axis labels them in UTC. Set `kind: 'area'` to fill the space under the line.
 
-### Bridge empty days
+### Line across empty days
 
 Set `gaps: 'connect'` to carry the line over missing values.
 
@@ -68,7 +68,7 @@ Set `gaps: 'connect'` to carry the line over missing values.
 
 By default the line breaks at every `null`. With `connect`, a dashed segment joins the points on both sides of the gap.
 
-### Show shares
+### Shares
 
 Set `kind: 'doughnut'` to show each category as a part of the whole.
 
@@ -76,7 +76,7 @@ Set `kind: 'doughnut'` to show each category as a part of the whole.
 
 The tooltip shows the value together with its share. A pie draws only the first series, and each category gets its own color. A doughnut draws every series as a ring of its own.
 
-### Relate two values
+### Relation of two values
 
 Set `kind: 'scatter'` and pass numbers in `{ kind: 'number' }` categories.
 
@@ -84,7 +84,7 @@ Set `kind: 'scatter'` and pass numbers in `{ kind: 'number' }` categories.
 
 The categories place each point along the horizontal axis, and the series values place it along the vertical one. The axis titles also name the rows of the tooltip.
 
-### Select a value
+### Value selection
 
 Bind `v-model:selected` to show the orders of the month the user picks.
 
@@ -92,7 +92,7 @@ Bind `v-model:selected` to show the orders of the month the user picks.
 
 While a column is selected, the other columns fade. A second click or Enter on the selected column clears the model to `null`.
 
-### Replace the tooltip
+### Custom tooltip
 
 Put your own content in the `tooltip` slot.
 
@@ -100,7 +100,7 @@ Put your own content in the `tooltip` slot.
 
 Screen readers still announce the built-in text with the category and the values of every series.
 
-### Fill a card
+### Chart filling a card
 
 Set `height="fill"` to stretch the chart to the height of its container.
 

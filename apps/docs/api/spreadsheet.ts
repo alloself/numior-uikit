@@ -4,7 +4,7 @@ const docs: DocsMap = {
   NuiSpreadsheet: {
     props: {
       book: {
-        ru: 'Книга из `createWorkbook()` или открытого файла. Компонент меняет её правками.',
+        ru: 'Книга из `createWorkbook()` или открытого файла. Правки меняют этот объект напрямую.',
         en: 'Book from `createWorkbook()` or an opened file. Edits change it in place.',
       },
       calculator: {
@@ -16,7 +16,7 @@ const docs: DocsMap = {
         en: 'Accessible name of the grid.',
       },
       locale: {
-        ru: 'Язык формул и чисел: `RU_LOCALE` или `EN_LOCALE`. По умолчанию следует языку приложения.',
+        ru: 'Язык формул и чисел: `RU_LOCALE` или `EN_LOCALE`. По умолчанию совпадает с языком приложения.',
         en: 'Language of formulas and numbers: `RU_LOCALE` or `EN_LOCALE`. Follows the app language by default.',
       },
       height: {
@@ -80,11 +80,11 @@ const docs: DocsMap = {
     },
     events: {
       presence: {
-        ru: 'Своё место в книге изменилось: `{ sheet, selection }` или `undefined`, пока лист не показан. Передайте в `client.setPresence({ user, place })`.',
-        en: 'Your place in the book changed: `{ sheet, selection }` or `undefined` while no sheet is shown. Pass it to `client.setPresence({ user, place })`.',
+        ru: 'Срабатывает, когда меняется место текущего пользователя в книге: `{ sheet, selection }` или `undefined`, пока лист не показан. Передайте его в `client.setPresence({ user, place })`.',
+        en: 'Fires when your place in the book changes: `{ sheet, selection }`, or `undefined` while no sheet is shown. Pass it to `client.setPresence({ user, place })`.',
       },
       change: {
-        ru: 'Срабатывает после каждой своей правки и отмены. Передаёт `{ steps }`.',
+        ru: 'Срабатывает после каждой локальной правки и отмены. Передаёт `{ steps }`.',
         en: 'Fires after each local edit and undo, with `{ steps }`.',
       },
       refuse: {
@@ -102,11 +102,11 @@ const docs: DocsMap = {
     },
     exposed: {
       refresh: {
-        ru: 'Пересчитывает формулы и перерисовывает ячейки после изменения книги снаружи.',
+        ru: 'Пересчитывает формулы и перерисовывает ячейки после изменения книги извне.',
         en: 'Recalculates formulas and redraws cells after the book changed from outside.',
       },
       apply: {
-        ru: 'Применяет шаги книги как одну правку с отменой. Возвращает `false`, если шаг не применился или список шагов пуст.',
+        ru: 'Применяет шаги книги как одну отменяемую правку. Возвращает `false`, если шаг не применился или список шагов пуст.',
         en: 'Applies workbook steps as one undoable edit. Returns `false` when a step fails or the list is empty.',
       },
       mergeCells: {
@@ -114,7 +114,7 @@ const docs: DocsMap = {
         en: 'Merges each selected range into one cell, as "Merge cells" of the cell menu does. Returns `false` when there is nothing to merge or the sheet refused.',
       },
       unmergeCells: {
-        ru: 'Разбирает объединения, которые задевает выделение. Возвращает `false`, если таких объединений нет.',
+        ru: 'Отменяет объединения, которые пересекает выделение. Возвращает `false`, если таких объединений нет.',
         en: 'Takes apart the merges that the selection meets. Returns `false` when there are none.',
       },
       openRules: {
@@ -126,7 +126,7 @@ const docs: DocsMap = {
         en: 'Opens the "Format cells" popover at the active cell. Does nothing in a read-only book.',
       },
       formatCells: {
-        ru: 'Меняет начертание, цвет, заливку, выравнивание или формат числа выделения одним шагом с отменой. Принимает `StyleChange`. Возвращает `false` в книге только для чтения или если у выделения уже такой вид.',
+        ru: 'Меняет у выделения начертание, цвет, заливку, выравнивание или формат числа одним отменяемым шагом. Принимает `StyleChange`. Возвращает `false` в книге только для чтения или если у выделения уже такой вид.',
         en: 'Changes the font style, color, fill, alignment or number format of the selection as one undoable step. Takes a `StyleChange`. Returns `false` in a read-only book or when the selection already looks so.',
       },
       save: {
@@ -142,7 +142,7 @@ const docs: DocsMap = {
       {
         keys: 'F2',
         description: {
-          ru: 'Открывает правку активной ячейки.',
+          ru: 'Начинает правку активной ячейки.',
           en: 'Starts editing the active cell.',
         },
       },

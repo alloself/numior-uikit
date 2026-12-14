@@ -4,8 +4,8 @@ const docs: DocsMap = {
   NuiLayout: {
     props: {
       id: {
-        ru: 'Основа `id` боковой панели и области содержимого. Без неё создаётся автоматически.',
-        en: 'Base of the sidebar and content area `id`. Generated when omitted.',
+        ru: 'Префикс `id` боковой панели и области содержимого. Без него создаётся автоматически.',
+        en: 'Prefix of the sidebar and content area `id`. Generated when omitted.',
       },
       header: {
         ru: 'Где верхняя панель: `inset` — рядом с боковой, `full` — на всю ширину над ней.',
@@ -32,7 +32,7 @@ const docs: DocsMap = {
         en: 'Turns on Ctrl+B (⌘B on Mac), which collapses and expands the sidebar.',
       },
       sticky: {
-        ru: 'Закрепляет колонки на высоту окна. Каждая прокручивается отдельно.',
+        ru: 'Закрепляет колонки высотой во всё окно. Каждая прокручивается отдельно.',
         en: 'Pins the columns to the window height. Each one scrolls on its own.',
       },
       contentAs: {
@@ -40,7 +40,7 @@ const docs: DocsMap = {
         en: 'Tag of the content area. Defaults to `main`.',
       },
       skipLink: {
-        ru: 'Добавляет первой на странице ссылку «К содержимому» для перехода с клавиатуры.',
+        ru: 'Добавляет в начало страницы ссылку «К содержимому» для перехода с клавиатуры.',
         en: 'Adds a "Skip to content" link first on the page for keyboard users.',
       },
       skipLabel: {

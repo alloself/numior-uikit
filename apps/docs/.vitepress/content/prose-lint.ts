@@ -2,7 +2,7 @@ import type { ExampleLocale } from '../examples/example.types.ts';
 
 export interface ProseProblem {
   readonly line: number;
-  readonly rule: 'sentence' | 'paragraph' | 'phrase' | 'internals';
+  readonly rule: 'sentence' | 'paragraph' | 'phrase' | 'internals' | 'heading';
   readonly text: string;
 }
 
@@ -52,6 +52,122 @@ const BANNED: Readonly<Record<ExampleLocale, readonly string[]>> = {
     'functionality',
   ],
 };
+
+const EN_VERBS = new Set([
+  'Accept',
+  'Add',
+  'Ask',
+  'Bind',
+  'Bring',
+  'Build',
+  'Call',
+  'Check',
+  'Choose',
+  'Close',
+  'Collapse',
+  'Compare',
+  'Configure',
+  'Confirm',
+  'Connect',
+  'Create',
+  'Customize',
+  'Declare',
+  'Define',
+  'Delete',
+  'Describe',
+  'Disable',
+  'Divide',
+  'Embed',
+  'Enable',
+  'Enter',
+  'Extend',
+  'Fetch',
+  'Find',
+  'Fit',
+  'Follow',
+  'Freeze',
+  'Get',
+  'Give',
+  'Handle',
+  'Hide',
+  'Import',
+  'Insert',
+  'Install',
+  'Keep',
+  'Learn',
+  'Leave',
+  'Let',
+  'Limit',
+  'Listen',
+  'Make',
+  'Mark',
+  'Mention',
+  'Merge',
+  'Move',
+  'Open',
+  'Override',
+  'Pass',
+  'Pick',
+  'Pin',
+  'Press',
+  'Provide',
+  'Put',
+  'Register',
+  'Relate',
+  'Remove',
+  'Render',
+  'Repeat',
+  'Replace',
+  'Require',
+  'Reset',
+  'Resize',
+  'Reveal',
+  'Run',
+  'Save',
+  'See',
+  'Send',
+  'Set',
+  'Show',
+  'Start',
+  'Stop',
+  'Store',
+  'Stretch',
+  'Submit',
+  'Take',
+  'Tell',
+  'Try',
+  'Tune',
+  'Turn',
+  'Use',
+  'Validate',
+  'Watch',
+  'Wrap',
+  'Write',
+]);
+
+const RU_NOUNS = new Set([
+  'Власть',
+  'Девять',
+  'Десять',
+  'Дети',
+  'Мать',
+  'Нить',
+  'Память',
+  'Путь',
+  'Пути',
+  'Пять',
+  'Сеть',
+  'Сети',
+  'Суть',
+  'Часть',
+  'Честь',
+  'Шесть',
+]);
+
+const RU_IMPERATIVE_RE = /^[А-ЯЁ][а-яё]+(?:йте|ите|ьте)$/u;
+const RU_INFINITIVE_RE = /^[А-ЯЁа-яё][а-яё]+(?:ть|ться|ти|тись|чь|чься)$/u;
+const RU_NOUN_ENDING_RE = /(?:ость|асть|ости|асти)$/u;
+const HEADING_RE = /^#{2,4}\s+(.+)$/u;
 
 const WORD_CHAR = String.raw`[\p{L}\p{N}-]`;
 
@@ -161,5 +277,50 @@ const paragraphProblems = (paragraph: Paragraph, locale: ExampleLocale): ProsePr
   return problems;
 };
 
-export const lintProse = (markdown: string, locale: ExampleLocale): ProseProblem[] =>
-  paragraphsOf(markdown).flatMap((paragraph) => paragraphProblems(paragraph, locale));
+const isRuInfinitive = (word: string): boolean =>
+  RU_INFINITIVE_RE.test(word) && !RU_NOUN_ENDING_RE.test(word) && !RU_NOUNS.has(word);
+
+const instructs = (title: string, locale: ExampleLocale): boolean => {
+  const [first = '', second = ''] = title.split(/\s+/u);
+
+  if (title.endsWith('?')) {
+    return false;
+  }
+  if (locale === 'en') {
+    return EN_VERBS.has(first);
+  }
+
+  return (
+    RU_IMPERATIVE_RE.test(first) ||
+    isRuInfinitive(first) ||
+    (first === 'Не' && isRuInfinitive(second))
+  );
+};
+
+const headingProblems = (markdown: string, locale: ExampleLocale): ProseProblem[] => {
+  const problems: ProseProblem[] = [];
+  let fenced = false;
+
+  markdown.split('\n').forEach((raw, index) => {
+    const line = raw.trim();
+
+    if (line.startsWith('```')) {
+      fenced = !fenced;
+    }
+
+    const title = fenced ? undefined : HEADING_RE.exec(line)?.[1];
+
+    if (title === undefined || !instructs(title, locale)) {
+      return;
+    }
+
+    problems.push({ line: index + 1, rule: 'heading', text: title });
+  });
+
+  return problems;
+};
+
+export const lintProse = (markdown: string, locale: ExampleLocale): ProseProblem[] => [
+  ...headingProblems(markdown, locale),
+  ...paragraphsOf(markdown).flatMap((paragraph) => paragraphProblems(paragraph, locale)),
+];

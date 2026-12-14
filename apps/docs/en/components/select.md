@@ -22,7 +22,7 @@ To let users search the list, use a [Combobox](/en/components/combobox).
 
 ## Examples
 
-### Split the options into groups
+### Option groups
 
 Pass a `{ label, items }` entry.
 
@@ -30,7 +30,7 @@ Pass a `{ label, items }` entry.
 
 An option with `disabled` stays in the list, but it cannot be picked and the arrow keys skip it.
 
-### Pick several values
+### Several values
 
 Add `multiple`.
 
@@ -38,7 +38,7 @@ Add `multiple`.
 
 The values come to `v-model:values`, and when more than one is picked, the field shows how many.
 
-### Keep an object in the model
+### Object in the model
 
 Pass `getKey`.
 
@@ -47,7 +47,7 @@ Pass `getKey`.
 The field finds the picked option by the key from `getKey`, such as the customer id. Without it the
 key is the JSON of the object, and a copy with one changed field no longer matches its option.
 
-### Pick from a tree
+### Tree selection
 
 Add `children` to the options.
 

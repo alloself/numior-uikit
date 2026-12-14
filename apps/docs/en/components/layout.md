@@ -16,7 +16,7 @@ import { NuiAppBar, NuiLayout } from '@numior/kit';
 
 ## Examples
 
-### Stretch the top bar across the screen
+### Full-width top bar
 
 Set `header="full"`.
 

@@ -21,7 +21,7 @@ Change the combination and the look of the keys.
 
 ## Examples
 
-### Set the platform
+### Platform
 
 Pass `platform` when the server knows the user's system.
 
@@ -29,7 +29,7 @@ Pass `platform` when the server knows the user's system.
 
 Without it, modifiers show as Ctrl, Alt and Shift until the page loads in the browser.
 
-### Show a sequence of keys
+### Key sequence
 
 Pass an array to `keys`.
 

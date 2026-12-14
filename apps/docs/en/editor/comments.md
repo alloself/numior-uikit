@@ -6,7 +6,7 @@ Comments hold on to a piece of text and move with it as the document changes.
 
 Select some text and press Add comment, or open Discussions to read every thread.
 
-## Store comments
+## Storing comments
 
 Comments live in your app. The editor reads and writes them through an adapter with `list`,
 `create`, `reply`, `resolve` and `remove`, each of which returns a promise.
@@ -19,7 +19,7 @@ it came: the adapter does not need to read it.
 
 <SignatureReference :names="['CommentsAdapter', 'CommentThread']" />
 
-## Connect to the editor
+## Connecting to the editor
 
 Call `useEditorComments` with the document name, the user and the adapter:
 

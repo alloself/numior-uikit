@@ -20,7 +20,7 @@ Open the popover and change its side, arrow, padding and the way it opens.
 
 ## Examples
 
-### Open on hover
+### Opening on hover
 
 Set `trigger="hover"`.
 
@@ -41,8 +41,8 @@ through the page.
 The `attrs` give the button `aria-expanded` and `aria-controls`, so a screen reader announces
 whether the panel is open.
 
-The panel stays in the markup next to the button, so it takes the theme and the text direction of
-that place. A parent with `overflow: hidden` does not clip it.
+The panel stays in the markup next to the button, so it inherits the theme and the text direction
+of its surroundings. A parent with `overflow: hidden` does not clip it.
 
 <KeyboardReference name="NuiPopover" />
 

@@ -27,7 +27,7 @@ import { NuiMenu, NuiMenuItem } from '@numior/kit';
 
 ## Примеры
 
-### Описать меню массивом
+### Меню из массива
 
 Передайте пункты в `items`.
 

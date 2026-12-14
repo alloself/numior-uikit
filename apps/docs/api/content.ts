@@ -13,7 +13,7 @@ const docs: DocsMap = {
       },
       size: { ru: 'Размер текста: `sm`, `md` или `lg`.', en: 'Text size: `sm`, `md` or `lg`.' },
       views: {
-        ru: 'Свои компоненты для типов блоков, которые получают свойство `node`. Таблицу с сортировкой и фильтрами даёт `{ table: NuiContentTable }` из `@numior/kit/content/table`, подсветку кода — `{ code_block: NuiContentCode }` из `@numior/kit/content/code`. Картинки с просмотром, файлы и окна встраиваний даёт `contentMediaViews` из `@numior/kit/content/media`: без него встраивание выводится ссылкой.',
+        ru: 'Свои компоненты для типов блоков; каждый получает свойство `node`. Сортировку и фильтры в таблицах добавляет `{ table: NuiContentTable }` из `@numior/kit/content/table`, подсветку кода — `{ code_block: NuiContentCode }` из `@numior/kit/content/code`. Просмотр картинок, файлы и окна встраиваний добавляет `contentMediaViews` из `@numior/kit/content/media`: без него встраивание выводится ссылкой.',
         en: 'Custom components for block types, each receiving the `node` prop. `{ table: NuiContentTable }` from `@numior/kit/content/table` adds sorting and filters, `{ code_block: NuiContentCode }` from `@numior/kit/content/code` highlights code. `contentMediaViews` from `@numior/kit/content/media` adds image previews, files and embed frames: without it an embed renders as a link.',
       },
       embeds: {

@@ -21,7 +21,7 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 
 ## Примеры
 
-### Проверить без схемы
+### Проверка без схемы
 
 Передайте полю `rules`.
 
@@ -31,7 +31,7 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 бросьте из `onSubmit` как `NuiFormError`: она останется под полем, пока значение не изменят.
 Текст из второго аргумента `NuiFormError` появится в блоке над полями.
 
-### Проверить на сервере
+### Проверка на сервере
 
 Добавьте правило `customAsync`.
 
@@ -41,7 +41,7 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 последнего изменения, при отправке запускается сразу, и форма ждёт ответа. Пока ответа нет, слот
 поля получает `pending`.
 
-### Повторить группу полей
+### Повторяемая группа полей
 
 Выведите строки в `NuiFieldArray`.
 

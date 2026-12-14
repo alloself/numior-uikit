@@ -16,7 +16,7 @@ import { NuiCollabPresence } from '@numior/kit/collaboration/vue';
 
 ## Подключение
 
-### Откройте транспорт
+### Транспорт
 
 Создайте транспорт до сервера, который задаёт порядок правок:
 
@@ -32,7 +32,7 @@ const transport = webSocketTransport('wss://shop.example.com/collab');
 
 <SignatureReference name="webSocketTransport" />
 
-### Подключите документ
+### Подключение документа
 
 Передайте в `useCollabEditor` ключ документа, автора, схему, транспорт и редактор:
 
@@ -60,7 +60,7 @@ const { ready, document, plugins, ids, peers, status, readOnly, failure, rejoin 
 подключается при монтировании компонента и отдаёт документ с плагинами для редактора, соавторов и
 состояние связи.
 
-### Покажите редактор, когда документ готов
+### Редактор после загрузки документа
 
 Выводите редактор после `ready` и передайте ему документ, плагины и `ids`:
 
@@ -83,7 +83,7 @@ const { ready, document, plugins, ids, peers, status, readOnly, failure, rejoin 
 новым блокам id с меткой вкладки: блоки двух авторов не получат одинаковых id, и сервер не отвергнет
 правку.
 
-### Покажите участников
+### Участники
 
 Поставьте `NuiCollabCarets` в слот `overlay`, а `NuiCollabPresence` — над редактором:
 

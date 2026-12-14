@@ -30,30 +30,30 @@ Change the look and the padding.
 
 ## Examples
 
-### Add an image
+### Image
 
 Put `NuiCardMedia` first and set its `aspect`.
 
 <Example name="card/Media" />
 
-### Make the card a link
+### Card as a link
 
 Pass `href` or `to`.
 
 <Example name="card/Link" />
 
-Buttons inside a link card press on their own and do not follow the link.
+Buttons inside a link card work on their own and do not follow the link.
 
-### Make the card a button
+### Card as a button
 
 Add `interactive` and listen to `click`.
 
 <Example name="card/Interactive" />
 
-The card emits `click` only for a click on the card itself: buttons and links inside it press on
+The card emits `click` only for a click on the card itself: buttons and links inside it work on
 their own.
 
-### Show a loading state
+### Loading
 
 Add `loading`.
 
@@ -62,7 +62,7 @@ Add `loading`.
 Each placeholder takes the height of a text line, so the header keeps its height when the data
 arrives.
 
-### Fill the header from props
+### Header without parts
 
 Pass `title` and `description`.
 

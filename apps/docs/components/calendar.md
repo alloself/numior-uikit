@@ -20,13 +20,13 @@ import { NuiCalendar } from '@numior/kit';
 
 ## Примеры
 
-### Выбрать несколько дат
+### Несколько дат
 
 Задайте `mode="multiple"`.
 
 <Example name="calendar/Multiple" />
 
-### Выбрать период
+### Период
 
 Задайте `mode="range"` и готовые периоды в `presets`.
 

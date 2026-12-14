@@ -20,7 +20,7 @@ Change the type, the size and the states of the field.
 
 ## Examples
 
-### Add an icon or a unit
+### Icon and unit
 
 Put text or an icon into the `prefix` and `suffix` slots.
 
@@ -28,7 +28,7 @@ Put text or an icon into the `prefix` and `suffix` slots.
 
 The slot content stays out of the model.
 
-### Enter a phone number with a mask
+### Phone number with a mask
 
 Describe the format in `mask`.
 
@@ -46,7 +46,7 @@ The field adds the other mask characters, such as brackets and dashes, as the us
 The mask and the model wait while an input method composes a word, such as CJK input or Android
 keyboard suggestions. They update when the composition ends, like `v-model` on a plain `<input>`.
 
-### Update the model after typing
+### Model after typing
 
 Add the `.lazy` modifier.
 

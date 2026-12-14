@@ -14,7 +14,7 @@ block with the caret.
 Some blocks add their own items to the handle menu: a callout picks its tone, and a toggle can
 stay open by default.
 
-## Keep only the blocks you need
+## Only the blocks you need
 
 Restrict the schema to the blocks and styles the form needs:
 

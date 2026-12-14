@@ -21,23 +21,23 @@ const docs: DocsMap = {
     props: {
       ...fieldTexts,
       id: {
-        ru: 'Атрибут `id` контрола внутри. Без него создаётся автоматически.',
+        ru: 'Атрибут `id` вложенного контрола. Без него создаётся автоматически.',
         en: 'The `id` attribute of the control inside. Generated when omitted.',
       },
       invalid: {
-        ru: 'Помечает контрол внутри как ошибочный без текста ошибки.',
+        ru: 'Помечает вложенный контрол как ошибочный без текста ошибки.',
         en: 'Marks the control inside as invalid without an error text.',
       },
       required: {
-        ru: 'Помечает контрол внутри как обязательный. У подписи появляется звёздочка.',
+        ru: 'Помечает вложенный контрол как обязательный. У подписи появляется звёздочка.',
         en: 'Marks the control inside as required. The label gets an asterisk.',
       },
       disabled: {
-        ru: 'Отключает контрол внутри, а с `group` — все контролы группы.',
+        ru: 'Отключает вложенный контрол, а с `group` — все контролы группы.',
         en: 'Disables the control inside, or every control of the group with `group`.',
       },
       readonly: {
-        ru: 'Показывает значение контрола внутри без возможности его изменить.',
+        ru: 'Показывает значение вложенного контрола без возможности его изменить.',
         en: 'Shows the value of the control inside without letting it change.',
       },
       group: {
@@ -81,7 +81,7 @@ const docs: DocsMap = {
       },
       inline: {
         ru: 'Не выводит подпись: контрол показывает её сам в одной строке, как флажок.',
-        en: 'Skips the label: the control shows it on its own line, like a checkbox.',
+        en: 'Skips the label: the control shows it inline, like a checkbox.',
       },
     },
     slots: {

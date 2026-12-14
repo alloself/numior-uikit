@@ -20,7 +20,7 @@ import { NuiToggleGroup } from '@numior/kit';
 
 ## Примеры
 
-### Нажать несколько кнопок
+### Несколько нажатых кнопок
 
 Добавьте `multiple`.
 

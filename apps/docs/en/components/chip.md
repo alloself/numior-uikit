@@ -20,7 +20,7 @@ Change the tone, the fill and the size of the chip, or add a remove button.
 
 ## Examples
 
-### Remove a filter with a cross
+### Filter with a cross
 
 Add `removable` and take the value out of your list in the `remove` handler.
 

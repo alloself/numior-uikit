@@ -18,7 +18,7 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 
 ## Examples
 
-### Validate without a schema
+### Validation without a schema
 
 Pass `rules` to a field.
 
@@ -32,7 +32,7 @@ Throw `NuiFormError` from `onSubmit` with messages by field path, and each messa
 its field. It stays there until the value changes or the form is submitted again. A message for
 the empty path or the second argument of `NuiFormError` goes to the error block above the fields.
 
-### Check a value on the server
+### Server-side validation
 
 Add the `customAsync` rule.
 
@@ -45,7 +45,7 @@ submit starts at once, and the submit waits for the answer.
 Until the answer arrives, the field slot gets `pending`, so you can show that the check is
 running. The rule also gets a `signal` that aborts when a newer check starts: pass it to `fetch`.
 
-### Repeat a group of fields
+### Repeated group of fields
 
 Render the rows in `NuiFieldArray`.
 

@@ -15,7 +15,7 @@ const docs: DocsMap = {
         en: 'Shows a dash instead of a check: some nested items are selected. A click clears it.',
       },
       value: {
-        ru: 'Значение, которое уходит с формой, когда флажок отмечен.',
+        ru: 'Значение, которое отправляется с формой, когда флажок отмечен.',
         en: 'Value sent with the form when the box is checked.',
       },
     },

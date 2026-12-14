@@ -21,7 +21,7 @@ Line the steps up in a column and let the user open any step of the order.
 
 ## Examples
 
-### Show step statuses in a column
+### Step statuses in a column
 
 Add `status` and `description` to the steps.
 
@@ -30,7 +30,7 @@ Add `status` and `description` to the steps.
 Steps before the current one count as complete and the ones after it as upcoming, until `status`
 sets another state such as `error`.
 
-### Show a guide
+### Guide
 
 Pass the steps as `NuiStepperStep` children and turn on `readonly`.
 

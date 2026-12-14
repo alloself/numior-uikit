@@ -13,7 +13,7 @@ const docs: DocsMap = {
         en: 'Buttons of the group with `value` and `label`, plus optional `icon` and `disabled`.',
       },
       multiple: {
-        ru: 'Разрешает нажать несколько кнопок. Значения приходят в `v-model:values`.',
+        ru: 'Разрешает нажать несколько кнопок. Значения передаются в `v-model:values`.',
         en: 'Lets several buttons be pressed. The values come in `v-model:values`.',
       },
       required: {
@@ -45,7 +45,7 @@ const docs: DocsMap = {
         en: 'Label of the group for screen readers.',
       },
       getKey: {
-        ru: 'Функция, которая даёт ключ значению-объекту. Без неё ключом служит JSON значения.',
+        ru: 'Функция, которая возвращает ключ для значения-объекта. Без неё ключом служит JSON значения.',
         en: 'Function that returns a key for an object value. Without it, the JSON of the value is used.',
       },
     },

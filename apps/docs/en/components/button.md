@@ -18,7 +18,7 @@ Pick the look, the color and the size of the button.
 
 ## Examples
 
-### Show a loading state
+### Loading
 
 Turn on `loading` while a request is running.
 
@@ -26,13 +26,13 @@ Turn on `loading` while a request is running.
 
 The button keeps its width and its focus, and presses do nothing until loading ends.
 
-### Add an icon
+### Icon
 
 Pass an icon name to `icon` or `iconEnd`.
 
 <Example name="button/WithIcon" />
 
-### Leave only the icon
+### Icon only
 
 Name a button that has no text with `aria-label`.
 
@@ -41,13 +41,13 @@ Name a button that has no text with `aria-label`.
 Inside a field, set `variant="plain"`: the button has no background, and its muted icon takes
 the text color on hover.
 
-### Fit a button into text
+### Button in text
 
 Set `size="inline"`, and the button follows the size of the text around it.
 
 <Example name="button/Inline" />
 
-### Turn a button into a link
+### Button as a link
 
 Pass `href` or `to`; for a link inside a sentence use [Link](/en/components/link).
 

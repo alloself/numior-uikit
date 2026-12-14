@@ -52,7 +52,7 @@ const docs: DocsMap = {
         en: 'Delay in milliseconds before the popover closes after the pointer leaves.',
       },
       lazy: {
-        ru: 'Создаёт содержимое при первом открытии и держит его после закрытия. Подходит для панелей, которые открываются редко, но не для содержимого, нужного на сервере.',
+        ru: 'Создаёт содержимое при первом открытии и сохраняет его после закрытия. Подходит для панелей, которые открываются редко, но не для содержимого, нужного на сервере.',
         en: 'Creates the content on the first open and keeps it after closing. Suits rarely opened panels, not content the server must render.',
       },
       fit: {

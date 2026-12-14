@@ -28,7 +28,7 @@ Open the menu and change its side, its distance from the button and closing afte
 
 ## Examples
 
-### Describe a menu with an array
+### Menu from an array
 
 Pass the items in `items`.
 

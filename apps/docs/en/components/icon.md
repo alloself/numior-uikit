@@ -20,7 +20,7 @@ Type an icon name from the [table below](#icon-names).
 
 ## Examples
 
-### Render your own icon
+### Custom icon
 
 Pass the component to `icon`.
 
@@ -28,7 +28,7 @@ Pass the component to `icon`.
 
 An icon from `@lucide/vue` works the same way: import it and pass it directly.
 
-### Replace icons in components
+### Custom icons in components
 
 Pass your icons to `icons` of the `createNuiConfig` plugin:
 

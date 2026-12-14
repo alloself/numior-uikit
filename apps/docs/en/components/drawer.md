@@ -20,7 +20,7 @@ Open the drawer and change its side, size and the ways to close it.
 
 ## Examples
 
-### Build a form in a drawer
+### Form in a drawer
 
 Put the buttons into the `footer` slot.
 

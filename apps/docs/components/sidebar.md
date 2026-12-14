@@ -21,7 +21,7 @@ import { NuiSidebar, NuiSidebarContent, NuiSidebarGroup, NuiSidebarItem } from '
 
 ## Примеры
 
-### Убрать фон
+### Без фона
 
 Задайте `variant="plain"`.
 
@@ -29,13 +29,13 @@ import { NuiSidebar, NuiSidebarContent, NuiSidebarGroup, NuiSidebarItem } from '
 
 Так выглядит панель этой документации.
 
-### Положить на подложку
+### На подложке
 
 Задайте `variant="inset"`.
 
 <Example name="sidebar/Inset" />
 
-### Показать отдельной карточкой
+### Отдельная карточка
 
 Задайте `variant="floating"`.
 

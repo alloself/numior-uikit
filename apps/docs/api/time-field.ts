@@ -11,7 +11,7 @@ const docs: DocsMap = {
     props: {
       ...fieldControl,
       seconds: {
-        ru: 'Добавляет секунды. Значение приходит в формате `HH:mm:ss`.',
+        ru: 'Добавляет секунды. Значение передаётся в формате `HH:mm:ss`.',
         en: 'Adds seconds. The value comes as `HH:mm:ss`.',
       },
       hourCycle: {
@@ -39,7 +39,7 @@ const docs: DocsMap = {
         en: 'Prevents changes to the time. The value stays selectable and copyable.',
       },
       name: {
-        ru: 'Имя, с которым время уходит в форму.',
+        ru: 'Имя, под которым время отправляется с формой.',
         en: 'Name the time is submitted with in a form.',
       },
       placement: {
