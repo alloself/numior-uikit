@@ -93,7 +93,7 @@ const columns: NuiTableColumn<Order>[] = [
     width: 96,
     sortable: false,
     filter: false,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -104,7 +104,7 @@ const columns: NuiTableColumn<Order>[] = [
     flex: 1,
     sortable: false,
     filter: false,
-    value: (row) => row.customer,
+    value: 'customer',
   },
   {
     key: 'city',
@@ -113,7 +113,7 @@ const columns: NuiTableColumn<Order>[] = [
     width: 140,
     sortable: false,
     filter: false,
-    value: (row) => row.city,
+    value: 'city',
   },
   {
     key: 'total',
@@ -123,7 +123,7 @@ const columns: NuiTableColumn<Order>[] = [
     sortable: false,
     filter: false,
     aggregate: 'sum',
-    value: (row) => row.total,
+    value: 'total',
   },
 ];
 

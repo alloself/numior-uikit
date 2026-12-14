@@ -172,7 +172,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: '#',
     type: 'number',
     width: 88,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -181,7 +181,7 @@ const columns: NuiTableColumn<Order>[] = [
     type: 'text',
     width: 170,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
   {
     key: 'status',
@@ -195,7 +195,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: 'Total',
     type: 'number',
     width: 120,
-    value: (row) => row.total,
+    value: 'total',
     format: (value) => money.format(value),
   },
 ];

@@ -54,7 +54,7 @@ const columns: NuiTableColumn<Region>[] = [
     width: 160,
     sortable: false,
     filter: false,
-    value: (row) => row.name,
+    value: 'name',
   },
   ...QUARTERS.map((label, index): NuiTableColumn<Region> => ({
     key: `q${index + 1}`,

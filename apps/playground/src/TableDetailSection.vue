@@ -153,7 +153,7 @@ const SHIPMENT_COLUMNS: NuiTableColumnDef<Shipment>[] = [
     label: '№',
     type: 'number',
     width: 110,
-    value: (row) => row.id,
+    value: 'id',
     format: (value) => String(value),
   },
   {
@@ -162,9 +162,9 @@ const SHIPMENT_COLUMNS: NuiTableColumnDef<Shipment>[] = [
     type: 'text',
     width: 200,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
-  { key: 'city', label: 'Город', type: 'text', width: 160, value: (row) => row.city },
+  { key: 'city', label: 'Город', type: 'text', width: 160, value: 'city' },
   {
     key: 'items',
     label: 'Позиций',
@@ -179,20 +179,20 @@ const SHIPMENT_COLUMNS: NuiTableColumnDef<Shipment>[] = [
     type: 'text',
     width: 220,
     wrap: true,
-    value: (row) => row.note,
+    value: 'note',
   },
 ];
 
 const ITEM_COLUMNS: NuiTableColumnDef<ShipmentItem>[] = [
-  { key: 'name', label: 'Товар', type: 'text', width: 200, flex: 1, value: (item) => item.name },
+  { key: 'name', label: 'Товар', type: 'text', width: 200, flex: 1, value: 'name' },
   {
     key: 'quantity',
     label: 'Количество',
     type: 'number',
     width: 130,
-    value: (item) => item.quantity,
+    value: 'quantity',
   },
-  { key: 'price', label: 'Цена', type: 'number', width: 120, value: (item) => item.price },
+  { key: 'price', label: 'Цена', type: 'number', width: 120, value: 'price' },
   {
     key: 'sum',
     label: 'Сумма',

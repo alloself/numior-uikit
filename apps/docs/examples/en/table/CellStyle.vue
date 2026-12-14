@@ -34,9 +34,9 @@ const lines: Line[] = [
 const deltaOf = (line: Line): number => line.fact - line.plan;
 
 const columns: NuiTableColumn<Line>[] = [
-  { key: 'name', label: 'Line', type: 'text', width: 200, flex: 1, value: (row) => row.name },
-  { key: 'plan', label: 'Plan', type: 'number', width: 120, value: (row) => row.plan },
-  { key: 'fact', label: 'Actual', type: 'number', width: 120, value: (row) => row.fact },
+  { key: 'name', label: 'Line', type: 'text', width: 200, flex: 1, value: 'name' },
+  { key: 'plan', label: 'Plan', type: 'number', width: 120, value: 'plan' },
+  { key: 'fact', label: 'Actual', type: 'number', width: 120, value: 'fact' },
   { key: 'delta', label: 'Variance', type: 'number', width: 140, value: deltaOf },
 ];
 

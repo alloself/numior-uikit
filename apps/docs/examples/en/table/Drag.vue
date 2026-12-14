@@ -42,8 +42,8 @@ const START: readonly Unit[] = [
 ];
 
 const columns: NuiTableColumn<Unit>[] = [
-  { key: 'name', label: 'Department', type: 'text', width: 220, flex: 1, value: (row) => row.name },
-  { key: 'people', label: 'People', type: 'number', width: 120, value: (row) => row.people },
+  { key: 'name', label: 'Department', type: 'text', width: 220, flex: 1, value: 'name' },
+  { key: 'people', label: 'People', type: 'number', width: 120, value: 'people' },
 ];
 
 const keyOf = (unit: Unit): string => unit.id;

@@ -44,7 +44,7 @@ const columns: NuiTableColumn<Slot>[] = [
     width: 96,
     sortable: false,
     filter: false,
-    value: (row) => row.time,
+    value: 'time',
   },
   ...HALLS.map((label, hall): NuiTableColumn<Slot> => ({
     key: `hall${hall}`,

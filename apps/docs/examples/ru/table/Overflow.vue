@@ -41,7 +41,7 @@ const columns: NuiTableColumn<Line>[] = [
     width: 160,
     sortable: false,
     filter: false,
-    value: (row) => row.name,
+    value: 'name',
   },
   {
     key: 'month',
@@ -50,7 +50,7 @@ const columns: NuiTableColumn<Line>[] = [
     width: 140,
     sortable: false,
     filter: false,
-    value: (row) => row.month,
+    value: 'month',
   },
   {
     key: 'year',
@@ -60,7 +60,7 @@ const columns: NuiTableColumn<Line>[] = [
     flex: 1,
     sortable: false,
     filter: false,
-    value: (row) => row.year,
+    value: 'year',
   },
 ];
 

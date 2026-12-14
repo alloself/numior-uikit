@@ -75,7 +75,7 @@ const columns: NuiTableColumn<Order>[] = [
     type: 'text',
     width: 140,
     flex: 1,
-    value: (row) => row.customer,
+    value: 'customer',
   },
   {
     key: 'status',
@@ -89,7 +89,7 @@ const columns: NuiTableColumn<Order>[] = [
     label: 'Total',
     type: 'number',
     width: 104,
-    value: (row) => row.total,
+    value: 'total',
     format: (value) => money.format(value),
   },
 ];

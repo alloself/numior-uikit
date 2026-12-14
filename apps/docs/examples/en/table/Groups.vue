@@ -35,7 +35,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         type: 'number',
         width: 100,
         reorderable: false,
-        value: (row) => row.id,
+        value: 'id',
         format: (value) => String(value),
       },
       {
@@ -57,7 +57,7 @@ const columns: NuiTableColumnDef<Order>[] = [
         type: 'text',
         width: 150,
         flex: 1,
-        value: (row) => row.customer,
+        value: 'customer',
       },
     ],
   },
@@ -67,7 +67,7 @@ const columns: NuiTableColumnDef<Order>[] = [
     type: 'number',
     width: 130,
     aggregate: 'sum',
-    value: (row) => row.total,
+    value: 'total',
     format: (value) => money.format(value),
   },
 ];

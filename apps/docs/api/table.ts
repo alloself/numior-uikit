@@ -18,8 +18,8 @@ const docs: DocsMap = {
     },
     props: {
       columns: {
-        ru: 'Колонки таблицы: у каждой обязательны `key`, `label`, `type` (`text`, `number`, `date`, `boolean`) и функция `value`, которая берёт значение из строки. Необязательные поля — `format`, `width`, `minWidth`, `maxWidth`, `flex`, `resizable`, `reorderable`, `hideable`, `pin`, `align`, `wrap`, `sortable`, `filter`, `aggregate`, `editable`, `parse`, `rules` и `editor`. Группа `{ key, label, children }` ставит общую подпись над заголовками своих колонок.',
-        en: 'Columns of the table: each needs `key`, `label`, `type` (`text`, `number`, `date`, `boolean`) and a `value` function that reads the value from a row. The optional fields are `format`, `width`, `minWidth`, `maxWidth`, `flex`, `resizable`, `reorderable`, `hideable`, `pin`, `align`, `wrap`, `sortable`, `filter`, `aggregate`, `editable`, `parse`, `rules` and `editor`. A group `{ key, label, children }` draws a shared label above the headers of its columns.',
+        ru: 'Колонки таблицы: у каждой обязательны `key`, `label`, `type` (`text`, `number`, `date`, `boolean`) и `value` — ключ поля строки или функция. Необязательные поля — `format`, `width`, `minWidth`, `maxWidth`, `flex`, `resizable`, `reorderable`, `hideable`, `pin`, `align`, `wrap`, `sortable`, `filter`, `aggregate`, `editable`, `parse`, `rules` и `editor`. Группа `{ key, label, children }` ставит общую подпись над заголовками своих колонок.',
+        en: 'Columns of the table: each needs `key`, `label`, `type` (`text`, `number`, `date`, `boolean`) and `value`, the key of a row field or a function. The optional fields are `format`, `width`, `minWidth`, `maxWidth`, `flex`, `resizable`, `reorderable`, `hideable`, `pin`, `align`, `wrap`, `sortable`, `filter`, `aggregate`, `editable`, `parse`, `rules` and `editor`. A group `{ key, label, children }` draws a shared label above the headers of its columns.',
       },
       rows: {
         ru: 'Строки таблицы. Таблица их не копирует и не меняет. С `source` не нужны.',

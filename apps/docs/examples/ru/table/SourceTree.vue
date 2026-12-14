@@ -82,7 +82,7 @@ const columns: NuiTableColumn<Unit>[] = [
     flex: 1,
     sortable: false,
     filter: false,
-    value: (row) => row.name,
+    value: 'name',
   },
   {
     key: 'people',
@@ -91,7 +91,7 @@ const columns: NuiTableColumn<Unit>[] = [
     width: 140,
     sortable: false,
     filter: false,
-    value: (row) => row.people,
+    value: 'people',
   },
 ];
 

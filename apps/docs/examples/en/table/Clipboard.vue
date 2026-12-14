@@ -51,7 +51,7 @@ const items = ref<Item[]>([
 ]);
 
 const columns: NuiTableColumn<Item>[] = [
-  { key: 'sku', label: LABELS.sku, type: 'text', width: 110, value: (row) => row.sku },
+  { key: 'sku', label: LABELS.sku, type: 'text', width: 110, value: 'sku' },
   {
     key: 'name',
     label: LABELS.name,
@@ -59,7 +59,7 @@ const columns: NuiTableColumn<Item>[] = [
     width: 200,
     flex: 1,
     editable: true,
-    value: (row) => row.name,
+    value: 'name',
   },
   {
     key: 'stock',
@@ -67,7 +67,7 @@ const columns: NuiTableColumn<Item>[] = [
     type: 'number',
     width: 110,
     editable: true,
-    value: (row) => row.stock,
+    value: 'stock',
   },
 ];
 

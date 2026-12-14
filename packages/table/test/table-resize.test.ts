@@ -150,14 +150,14 @@ describe('NuiTable column widths', () => {
 });
 
 const TOOL_COLUMNS: readonly NuiTableColumn<Person>[] = [
-  { key: 'name', label: 'Имя', type: 'text', width: 10, value: (row) => row.name },
+  { key: 'name', label: 'Имя', type: 'text', width: 10, value: 'name' },
   {
     key: 'city',
     label: 'Город',
     type: 'text',
     width: 10,
     reorderable: false,
-    value: (row) => row.city,
+    value: 'city',
   },
   {
     key: 'salary',
@@ -165,7 +165,7 @@ const TOOL_COLUMNS: readonly NuiTableColumn<Person>[] = [
     type: 'number',
     width: 10,
     sortable: false,
-    value: (row) => row.salary,
+    value: 'salary',
   },
   {
     key: 'hired',
@@ -174,7 +174,7 @@ const TOOL_COLUMNS: readonly NuiTableColumn<Person>[] = [
     width: 10,
     reorderable: false,
     sortable: false,
-    value: (row) => row.hired,
+    value: 'hired',
   },
   {
     key: 'remote',
@@ -184,7 +184,7 @@ const TOOL_COLUMNS: readonly NuiTableColumn<Person>[] = [
     reorderable: false,
     sortable: false,
     resizable: false,
-    value: (row) => row.remote,
+    value: 'remote',
   },
   {
     key: 'note',
@@ -194,7 +194,7 @@ const TOOL_COLUMNS: readonly NuiTableColumn<Person>[] = [
     reorderable: false,
     sortable: false,
     filter: false,
-    value: (row) => row.note,
+    value: 'note',
   },
 ];
 

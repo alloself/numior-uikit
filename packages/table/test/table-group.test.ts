@@ -289,7 +289,7 @@ describe('NuiTable groups and totals', () => {
             ...column,
             value: (row) => {
               reads += 1;
-              return column.value(row);
+              return row.metrics[0];
             },
           }
         : column,
@@ -314,7 +314,7 @@ describe('NuiTable groups and totals', () => {
             ...column,
             value: (row) => {
               reads += 1;
-              return column.value(row);
+              return row.metrics[0];
             },
           }
         : column,
