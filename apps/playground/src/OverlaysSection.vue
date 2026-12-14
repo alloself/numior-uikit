@@ -143,7 +143,7 @@
         </template>
         Сохраняет документ и историю
       </NuiTooltip>
-      <NuiTooltip shortcut="mod+shift+c" placement="bottom" data-testid="tooltip-keys">
+      <NuiTooltip placement="bottom" data-testid="tooltip-keys">
         <template #trigger="{ attrs }">
           <NuiButton
             v-bind="attrs"
@@ -155,7 +155,17 @@
           />
         </template>
         Скопировать ссылку
+        <NuiKbd keys="mod+shift+c" size="sm" variant="soft" />
       </NuiTooltip>
+      <NuiButton
+        v-nui-tooltip:bottom="directiveHint"
+        variant="ghost"
+        tone="neutral"
+        icon="trash"
+        aria-label="Удалить черновик"
+        data-testid="tooltip-directive-trigger"
+        @click="directiveHint = directiveHint === '' ? 'Удалить черновик' : ''"
+      />
     </div>
     <pre class="output" data-testid="overlays-output">{{ output }}</pre>
   </section>
@@ -169,9 +179,11 @@ import {
   NuiDrawer,
   NuiField,
   NuiInput,
+  NuiKbd,
   NuiPopover,
   NuiSwitch,
   NuiTooltip,
+  vNuiTooltip,
   type NuiDrawerSide,
 } from '@numior/vue';
 
@@ -192,6 +204,7 @@ const side = ref<NuiDrawerSide>('end');
 const popoverOpen = ref(false);
 const popoverArrow = ref(true);
 const tooltipOpen = ref(false);
+const directiveHint = ref('Удалить черновик');
 
 const output = computed(() =>
   JSON.stringify(

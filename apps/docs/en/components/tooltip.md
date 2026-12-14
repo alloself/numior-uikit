@@ -9,7 +9,7 @@ Put the element into the `trigger` slot the same way as in a [Popover](/en/compo
 ## Installation
 
 ```ts
-import { NuiTooltip } from '@numior/kit';
+import { NuiTooltip, vNuiTooltip } from '@numior/kit';
 ```
 
 ## Usage
@@ -20,6 +20,18 @@ Hover over the button and change the side of the tooltip, its offset and its del
 
 ## Examples
 
+### Directive for plain text
+
+Put `v-nui-tooltip` on an element when the tooltip is one line of text.
+
+<Example name="tooltip/Directive" />
+
+The string in the value becomes the tooltip text, and the argument sets the side:
+`v-nui-tooltip:bottom`. An empty string turns the tooltip off, while delays, Esc and
+`aria-describedby` work the same as in the component.
+
+For markup inside the tooltip, keys and selector targets, use `NuiTooltip`.
+
 ### Icon button label
 
 Keep `aria-label` on the button: the tooltip becomes its description, not its name.
@@ -28,13 +40,14 @@ Keep `aria-label` on the button: the tooltip becomes its description, not its na
 
 ### Keyboard shortcut
 
-Set `shortcut`.
+Put a [Kbd](/en/components/kbd) into the slot after the text.
 
 <Example name="tooltip/Shortcut" />
 
-A combination uses the notation of [Kbd](/en/components/kbd): `mod+shift+c` reads ⇧ ⌘ C on a Mac
-and Ctrl Shift C on Windows. For a tooltip with targets in `anchor`, pass a function: it receives
-the element under the pointer and returns its combination.
+The tooltip sets the keys in a row with the text, and the `sm` size and the `soft` variant take its text color. The
+combination `mod+shift+c` reads ⇧ ⌘ C on a Mac and Ctrl Shift C on Windows. In a tooltip with
+targets in `anchor`, the slot receives `target`: pick the combination of the element under the
+pointer by it.
 
 ### Clipped text in full
 

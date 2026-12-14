@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { TooltipTargetsDriver, TooltipDriver } from './drivers/tooltip';
+import TooltipDirectiveSsrScene from './fixtures/ssr/TooltipDirectiveScene.vue';
+import { TooltipDirectiveDriver, TooltipTargetsDriver, TooltipDriver } from './drivers/tooltip';
+import { hydrated } from './support/ssr';
 
 describe('NuiTooltip', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -62,17 +64,6 @@ describe('NuiTooltip', () => {
 
     await tooltip.pressEscapeOutside();
     expect(tooltip.modelOpen).toBe(false);
-
-    tooltip.unmount();
-  });
-
-  it('shows the keys of a shortcut after its text', async () => {
-    const tooltip = TooltipDriver.mount({ props: { shortcut: 'mod+s' } });
-
-    await tooltip.focus();
-
-    expect(tooltip.label).toBe('Saves the document');
-    expect(tooltip.keys).toEqual(['Ctrl', 'S']);
 
     tooltip.unmount();
   });
@@ -192,5 +183,119 @@ describe('NuiTooltip', () => {
     expect(hint.open).toBe(false);
 
     hint.unmount();
+  });
+});
+
+describe('vNuiTooltip', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('gives plain text a tooltip that opens after the hover delay and closes on Escape', async () => {
+    const tip = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+
+    await tip.ready();
+
+    expect(tip.text).toBe('Deletes the draft');
+    expect(tip.content.attributes('role')).toBe('tooltip');
+    expect(tip.describedBy).toEqual(['note', tip.content.attributes('id')]);
+
+    await tip.hover();
+    await tip.advance(299);
+    expect(tip.open).toBe(false);
+
+    await tip.advance(1);
+    expect(tip.open).toBe(true);
+
+    await tip.pressEscapeOutside();
+    expect(tip.open).toBe(false);
+
+    tip.unmount();
+  });
+
+  it('sits right after its element without taking a place in the layout', async () => {
+    const tip = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+
+    await tip.ready();
+
+    expect(tip.rowOrder).toEqual(['act', 'nui-tooltip-host', 'next']);
+
+    tip.unmount();
+  });
+
+  it('follows a new text and goes quiet without one, keeping the other descriptions', async () => {
+    const tip = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+
+    await tip.ready();
+    const id = tip.content.attributes('id');
+
+    await tip.set({ text: 'Moves the draft to the bin' });
+    expect(tip.text).toBe('Moves the draft to the bin');
+
+    await tip.set({ text: '' });
+    expect(tip.describedBy).toEqual(['note']);
+
+    await tip.focus();
+    expect(tip.open).toBe(false);
+
+    await tip.set({ text: 'Deletes the draft' });
+    expect(tip.describedBy).toEqual(['note', id]);
+
+    tip.unmount();
+  });
+
+  it('takes its tooltip away together with the element', async () => {
+    const tip = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+
+    await tip.ready();
+
+    await tip.set({ shown: false });
+
+    expect(tip.exists).toBe(false);
+    expect(tip.rowOrder).toEqual(['next']);
+
+    tip.unmount();
+  });
+
+  it('keeps every item of a keyed list with its own text through moves and removals', async () => {
+    const tip = TooltipDirectiveDriver.mount({ items: ['Copy', 'Move', 'Delete'] });
+
+    await tip.ready();
+
+    expect(tip.listTips).toEqual(['Copy', 'Move', 'Delete']);
+
+    await tip.set({ items: ['Delete', 'Copy', 'Move'] });
+    expect(tip.listTips).toEqual(['Delete', 'Copy', 'Move']);
+
+    await tip.set({ items: ['Copy'] });
+    expect(tip.listTips).toEqual(['Copy']);
+    expect(tip.listHosts).toBe(1);
+
+    tip.unmount();
+  });
+
+  it('hydrates a bare server element into a described one without mismatches', async () => {
+    const page = await hydrated(TooltipDirectiveSsrScene);
+    const button = page.root.querySelector('.nui-button');
+    const tooltip = page.root.querySelector('.nui-tooltip');
+
+    expect(page.html).not.toContain('nui-tooltip');
+    expect(page.warnings).toEqual([]);
+    expect(button?.nextElementSibling?.className).toBe('nui-tooltip-host');
+    expect(button?.getAttribute('aria-describedby')).toBe(tooltip?.id);
+    expect(tooltip?.textContent).toBe('Deletes the draft');
+
+    page.unmount();
+  });
+
+  it('gives each element its own tooltip id', async () => {
+    const first = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+    const second = TooltipDirectiveDriver.mount({ text: 'Deletes the draft' });
+
+    await first.ready();
+
+    expect(first.content.attributes('id')).not.toBe(second.content.attributes('id'));
+
+    first.unmount();
+    second.unmount();
   });
 });
