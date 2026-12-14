@@ -54,7 +54,7 @@ describe('stylesheets of the kit components', { timeout: STYLESHEETS_TIMEOUT_MS 
     expect(sheets.of(fileOf('forms/src/components/form/NuiForm.vue'))).toEqual([
       '@numior/vue/styles/icon.css',
       '@numior/vue/styles/button.css',
-      '@numior/vue/styles/alert.css',
+      '@numior/vue/styles/banner.css',
       '@numior/forms/styles/form.css',
     ]);
   });

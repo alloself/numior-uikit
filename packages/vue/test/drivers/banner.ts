@@ -1,21 +1,21 @@
 import { mount, type DOMWrapper } from '@vue/test-utils';
-import { NuiAlert, type NuiAlertProps, type NuiConfigOptions } from '../../src';
+import { NuiBanner, type NuiBannerProps, type NuiConfigOptions } from '../../src';
 import { configPlugins } from '../support/config';
 import { ComponentDriver } from './component';
 
-export interface AlertMountOptions {
-  readonly props?: NuiAlertProps;
+export interface BannerMountOptions {
+  readonly props?: NuiBannerProps;
   readonly open?: boolean;
   readonly slots?: Record<string, string | (new () => unknown)>;
   readonly config?: NuiConfigOptions;
 }
 
-export class AlertDriver extends ComponentDriver {
-  protected readonly block = 'nui-alert';
+export class BannerDriver extends ComponentDriver {
+  protected readonly block = 'nui-banner';
 
-  static mount({ props = {}, open, slots = {}, config }: AlertMountOptions = {}) {
-    return new AlertDriver(
-      mount(NuiAlert, {
+  static mount({ props = {}, open, slots = {}, config }: BannerMountOptions = {}) {
+    return new BannerDriver(
+      mount(NuiBanner, {
         props: { ...props, ...(open === undefined ? {} : { open }) },
         slots,
         global: { plugins: configPlugins(config) },
@@ -28,23 +28,23 @@ export class AlertDriver extends ComponentDriver {
   }
 
   get titleText(): string {
-    return this.wrapper.find('.nui-alert__title').text();
+    return this.wrapper.find('.nui-banner__title').text();
   }
 
   get bodyText(): string {
-    return this.wrapper.find('.nui-alert__description').text();
+    return this.wrapper.find('.nui-banner__description').text();
   }
 
   get actions(): DOMWrapper<Element> {
-    return this.wrapper.find('.nui-alert__actions');
+    return this.wrapper.find('.nui-banner__actions');
   }
 
   get hasIcon(): boolean {
-    return this.wrapper.find('.nui-alert__icon').exists();
+    return this.wrapper.find('.nui-banner__icon').exists();
   }
 
   get closeButton(): DOMWrapper<Element> {
-    return this.wrapper.find('.nui-alert__close');
+    return this.wrapper.find('.nui-banner__close');
   }
 
   get closeLabel(): string | undefined {

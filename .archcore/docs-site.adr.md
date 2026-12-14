@@ -193,7 +193,7 @@ Markdown-правила (`.vitepress/markdown`): fence → `<NuiCode>` с ток
 (`github-light` только как источник скоупов, цвета — `--color-syntax-*`; `title=`, `{2,4-6}`,
 `:line-numbers`), JSON пропов экранируется в атрибуте целиком (`&`, `'`, `<`, `>`), иначе
 индекс поиска и парсер шаблона видят обрывки; ссылки → `<NuiLink>` (внешние с `external`);
-`::: tip|info|warning|danger` → NuiAlert, `::: details` → NuiCollapsible; якорь заголовка
+`::: tip|info|warning|danger` → NuiBanner, `::: details` → NuiCollapsible; якорь заголовка
 рендерится собственным пермалинком `<a class="nui-prose__anchor">` с подписью на языке
 страницы — простым `<a>`, а не компонентом, потому что индексатор поиска VitePress режет
 страницу на разделы по `<hN>…<a href="#…">`. Часть `nui-prose__anchor` живёт в модуле prose

@@ -212,12 +212,12 @@ describe('docs markdown', () => {
     );
   });
 
-  it('turns containers into alerts and collapsibles with a label in the page language', () => {
+  it('turns containers into banners and collapsibles with a label in the page language', () => {
     expect(md.render('::: tip Совет\nТекст\n:::\n', RU)).toContain(
-      '<NuiAlert tone="success" title="Совет">\n<p>Текст</p>\n</NuiAlert>',
+      '<NuiBanner tone="success" title="Совет">\n<p>Текст</p>\n</NuiBanner>',
     );
 
-    expect(md.render('::: danger\nТекст\n:::\n', RU)).toContain('<NuiAlert tone="error">');
+    expect(md.render('::: danger\nТекст\n:::\n', RU)).toContain('<NuiBanner tone="error">');
 
     expect(md.render('::: details\nТекст\n:::\n', RU)).toContain(
       '<NuiCollapsible variant="card" label="Подробнее">',

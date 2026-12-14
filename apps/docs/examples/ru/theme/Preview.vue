@@ -57,7 +57,7 @@
             />
           </NuiCardContent>
         </NuiCard>
-        <NuiAlert
+        <NuiBanner
           v-if="cancelled"
           tone="warning"
           :title="`Заказ ${cancelled.id} отменён`"
@@ -115,7 +115,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
-  NuiAlert,
+  NuiBanner,
   NuiAvatar,
   NuiBadge,
   NuiButton,

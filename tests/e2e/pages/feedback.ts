@@ -13,6 +13,15 @@ import { sectionScope } from '../helpers/axe';
 
 export type FeedbackOutput = Guarded<typeof isFeedbackOutput>;
 
+export interface EdgeShape {
+  readonly radius: string;
+  readonly sides: readonly string[];
+  readonly bottom: string;
+  readonly bottomColor: string;
+  readonly width: number;
+  readonly containerWidth: number;
+}
+
 export interface Shimmer {
   readonly name: string;
   readonly state: string;
@@ -21,7 +30,7 @@ export interface Shimmer {
 const isFeedbackOutput = shapeOf({
   placement: isString,
   toastCount: isNumber,
-  alertOpen: isBoolean,
+  bannerOpen: isBoolean,
   progress: isNumber,
 });
 
@@ -50,8 +59,9 @@ export class FeedbackSection {
   readonly toastDialog: Locator;
   readonly toastFromDialog: Locator;
   readonly placementSelect: Locator;
-  readonly alert: Locator;
-  readonly alertReset: Locator;
+  readonly banner: Locator;
+  readonly bannerReset: Locator;
+  readonly edgeBanner: Locator;
   readonly progressInput: Locator;
   readonly progressDeterminate: Locator;
   readonly progressIndeterminate: Locator;
@@ -68,8 +78,9 @@ export class FeedbackSection {
     this.toastDialog = page.getByTestId('toast-dialog');
     this.toastFromDialog = page.getByTestId('toast-from-dialog');
     this.placementSelect = page.getByTestId('toast-placement');
-    this.alert = page.getByTestId('alert');
-    this.alertReset = page.getByTestId('alert-reset');
+    this.banner = page.getByTestId('banner');
+    this.bannerReset = page.getByTestId('banner-reset');
+    this.edgeBanner = page.getByTestId('banner-edge');
     this.progressInput = page.getByTestId('progress-input');
     this.progressDeterminate = page.getByTestId('progress-determinate');
     this.progressIndeterminate = page.getByTestId('progress-indeterminate');
@@ -159,6 +170,22 @@ export class FeedbackSection {
     return target.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       return Math.round(rect.width) === Math.round(rect.height);
+    });
+  }
+
+  edgeShape(banner: Locator): Promise<EdgeShape> {
+    return banner.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const container = element.parentElement?.getBoundingClientRect().width ?? Number.NaN;
+
+      return {
+        radius: style.borderTopLeftRadius,
+        sides: [style.borderTopWidth, style.borderLeftWidth, style.borderRightWidth],
+        bottom: style.borderBottomWidth,
+        bottomColor: style.borderBottomColor,
+        width: Math.round(element.getBoundingClientRect().width),
+        containerWidth: Math.round(container),
+      };
     });
   }
 

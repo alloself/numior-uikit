@@ -331,8 +331,8 @@ export {
   type NuiToasterProps,
   type NuiToasterSlot,
 } from './toast/toast.types';
-export { default as NuiAlert } from './alert/NuiAlert.vue';
-export { type NuiAlertProps, NuiAlertVariant } from './alert/alert.types';
+export { default as NuiBanner } from './banner/NuiBanner.vue';
+export { type NuiBannerProps, NuiBannerPlacement, NuiBannerVariant } from './banner/banner.types';
 export { default as NuiProgress } from './progress/NuiProgress.vue';
 export type { NuiProgressProps } from './progress/progress.types';
 export { default as NuiSkeleton } from './skeleton/NuiSkeleton.vue';

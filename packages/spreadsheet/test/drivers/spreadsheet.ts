@@ -1464,13 +1464,13 @@ export class SpreadsheetDriver {
   }
 
   get reportTitle(): string | undefined {
-    const alert = this.wrapper.find('.nui-alert:not(.nui-alert--closed)');
+    const alert = this.wrapper.find('.nui-banner:not(.nui-banner--closed)');
 
-    return alert.exists() ? alert.find('.nui-alert__title').text() : undefined;
+    return alert.exists() ? alert.find('.nui-banner__title').text() : undefined;
   }
 
   get reportTone(): string {
-    return toneOf(this.wrapper.find('.nui-alert').classes(), 'nui-alert--tone-');
+    return toneOf(this.wrapper.find('.nui-banner').classes(), 'nui-banner--tone-');
   }
 
   get reportStale(): string | undefined {
@@ -1522,7 +1522,7 @@ export class SpreadsheetDriver {
   }
 
   get fileFailure(): string | undefined {
-    const alert = this.wrapper.find('.nui-alert--tone-error .nui-alert__title');
+    const alert = this.wrapper.find('.nui-banner--tone-error .nui-banner__title');
 
     return alert.exists() ? alert.text() : undefined;
   }
@@ -1569,7 +1569,7 @@ export class SpreadsheetDriver {
   }
 
   async dismissFileFailure(): Promise<void> {
-    await this.wrapper.find('.nui-alert--tone-error .nui-alert__close').trigger('click');
+    await this.wrapper.find('.nui-banner--tone-error .nui-banner__close').trigger('click');
   }
 
   async pressPrevented(key: string, options: KeyChord): Promise<boolean> {
@@ -1588,11 +1588,11 @@ export class SpreadsheetDriver {
   }
 
   async recalculateFromReport(): Promise<void> {
-    await this.pressFocused('.nui-alert__actions button');
+    await this.pressFocused('.nui-banner__actions button');
   }
 
   async dismissReport(): Promise<void> {
-    await this.wrapper.find('.nui-alert__close').trigger('click');
+    await this.wrapper.find('.nui-banner__close').trigger('click');
   }
 
   get status(): string | undefined {

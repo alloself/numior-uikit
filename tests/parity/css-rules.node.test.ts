@@ -299,14 +299,14 @@ describe('rule comparison of a rewritten stylesheet', () => {
 
   it('folds the color-mix fallback of the compiler back into its rule', () => {
     const compiled = parseRules(`
-      .nui-alert {
+      .nui-banner {
         border-color: var(--_tone);
         @supports (color: color-mix(in lab, red, red)) {
           border-color: color-mix(in oklab, var(--_tone) 50%, var(--color-border));
         }
         color: red;
       }
-      .nui-alert__icon { color: blue; }
+      .nui-banner__icon { color: blue; }
     `);
 
     const { rules, fallbacks } = foldColorMixFallbacks(compiled);
@@ -316,7 +316,7 @@ describe('rule comparison of a rewritten stylesheet', () => {
     expect(rules).toEqual([
       {
         context: '',
-        selector: '.nui-alert',
+        selector: '.nui-banner',
         declarations: [
           {
             property: 'border-color',
@@ -327,7 +327,7 @@ describe('rule comparison of a rewritten stylesheet', () => {
       },
       {
         context: '',
-        selector: '.nui-alert__icon',
+        selector: '.nui-banner__icon',
         declarations: [{ property: 'color', value: 'blue' }],
       },
     ]);

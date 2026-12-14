@@ -2,7 +2,7 @@
 import { config, renderToString } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
 import {
-  NuiAlert,
+  NuiBanner,
   NuiAvatar,
   NuiAvatarGroup,
   NuiBadge,
@@ -475,9 +475,9 @@ const scenarios: Scenario[] = [
     render: () => renderToString(NuiToaster, { props: { label: 'Notifications' } }),
   },
   {
-    name: 'NuiAlert',
+    name: 'NuiBanner',
     render: () =>
-      renderToString(NuiAlert, { props: { tone: 'error', title: 'Failed', closable: true } }),
+      renderToString(NuiBanner, { props: { tone: 'error', title: 'Failed', closable: true } }),
   },
   {
     name: 'NuiProgress determinate',
@@ -987,8 +987,15 @@ describe('server rendering', () => {
   });
 
   it('renders feedback components with their native semantics on the server', async () => {
-    const alert = await renderToString(NuiAlert, { props: { tone: 'error', title: 'Failed' } });
-    expect(alert).toContain('role="alert"');
+    const failure = await renderToString(NuiBanner, { props: { tone: 'error', title: 'Failed' } });
+    expect(failure).toContain('role="alert"');
+
+    const notice = await renderToString(NuiBanner, {
+      props: { placement: 'edge', tone: 'warning', title: 'The plan ends in 3 days' },
+    });
+
+    expect(notice).toContain('role="status"');
+    expect(notice).toContain('nui-banner--placement-edge');
 
     const determinate = await renderToString(NuiProgress, { props: { value: 40 } });
     expect(determinate).toContain('value="40"');

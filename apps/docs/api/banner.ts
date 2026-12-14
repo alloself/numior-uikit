@@ -1,15 +1,19 @@
 import type { DocsMap } from '../.vitepress/reference/reference.types';
 
 const docs: DocsMap = {
-  NuiAlert: {
+  NuiBanner: {
     props: {
       variant: {
         ru: 'Оформление: мягкая заливка (`soft`), контур (`outline`) или сплошная заливка (`solid`).',
         en: 'Style: `soft` fill, `outline` or `solid` fill.',
       },
+      placement: {
+        ru: 'Место на странице: в потоке контента (`inline`) или у края на всю ширину без скругления (`edge`).',
+        en: 'Place on the page: in the content flow (`inline`) or at the edge, full width and without rounding (`edge`).',
+      },
       tone: {
-        ru: 'Цвет и иконка по смыслу: `info`, `success`, `warning`, `error` и другие. Сообщение с `error` диктор зачитывает сразу.',
-        en: 'Color and icon by meaning: `info`, `success`, `warning`, `error` and others. Screen readers announce an `error` alert right away.',
+        ru: 'Цвет и иконка по смыслу: `info`, `success`, `warning`, `error` и другие. Баннер с `error` диктор зачитывает сразу, остальные — после текущей фразы.',
+        en: 'Color and icon by meaning: `info`, `success`, `warning`, `error` and others. Screen readers announce an `error` banner right away and the others after the current phrase.',
       },
       title: {
         ru: 'Заголовок сообщения.',
@@ -22,11 +26,11 @@ const docs: DocsMap = {
       },
       hideIcon: {
         ru: 'Убирает иконку тона и свою из `icon`, текст начинается от края сообщения.',
-        en: 'Removes the tone icon and the one from `icon`, so the text starts at the edge of the alert.',
+        en: 'Removes the tone icon and the one from `icon`, so the text starts at the edge of the banner.',
       },
       closable: {
         ru: 'Показывает кнопку закрытия. Закрытое сообщение скрывается, но остаётся в DOM.',
-        en: 'Shows a close button. A closed alert is hidden but stays in the DOM.',
+        en: 'Shows a close button. A closed banner is hidden but stays in the DOM.',
       },
       closeLabel: {
         ru: 'Подпись кнопки закрытия для экранных дикторов. По умолчанию — «Закрыть» из словаря.',
@@ -34,7 +38,7 @@ const docs: DocsMap = {
       },
     },
     models: {
-      'v-model:open': { ru: 'Показано ли сообщение.', en: 'Whether the alert is shown.' },
+      'v-model:open': { ru: 'Показано ли сообщение.', en: 'Whether the banner is shown.' },
     },
     events: {
       close: {
@@ -51,7 +55,7 @@ const docs: DocsMap = {
       actions: { ru: 'Кнопки под текстом.', en: 'Buttons under the text.' },
     },
     configurator: {
-      props: ['variant', 'tone', 'title', 'closable', 'hideIcon'],
+      props: ['variant', 'placement', 'tone', 'title', 'closable', 'hideIcon'],
       values: { title: { ru: 'Черновик сохранён', en: 'Draft saved' } },
       content: {
         ru: 'Синхронизация с сервером через минуту.',

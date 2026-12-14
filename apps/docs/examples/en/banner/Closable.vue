@@ -1,6 +1,6 @@
 <template>
   <div class="flex w-full flex-col gap-3">
-    <NuiAlert v-model:open="open" tone="warning" title="Loft stool out of stock" closable>
+    <NuiBanner v-model:open="open" tone="warning" title="Loft stool out of stock" closable>
       Customers see it in the catalog but cannot order it.
       <template #actions>
         <NuiButton size="sm" tone="warning" @click="open = false">Order from supplier</NuiButton>
@@ -8,7 +8,7 @@
           Hide from storefront
         </NuiButton>
       </template>
-    </NuiAlert>
+    </NuiBanner>
     <NuiButton
       v-if="!open"
       class="self-start"
@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { NuiAlert, NuiButton } from '@numior/kit';
+import { NuiBanner, NuiButton } from '@numior/kit';
 
 const open = ref(true);
 </script>

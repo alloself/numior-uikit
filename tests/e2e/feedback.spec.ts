@@ -202,20 +202,38 @@ test.describe('feedback', () => {
     expect(Math.round(box.width)).toBe(width - inset * 2);
   });
 
-  test('alert dismisses through its close button and progress exposes native semantics', async ({
+  test('a banner at the edge spans its container without rounding and keeps one line below', async ({
     playground,
     feedback,
   }) => {
     await playground.emulate({ reducedMotion: 'reduce' });
     await playground.open();
-    await expect(feedback.alert).toBeVisible();
+    await expect(feedback.edgeBanner).toBeVisible();
 
-    await feedback.alert.getByRole('button', { name: 'Закрыть' }).click();
-    await expect(feedback.alert).toBeHidden();
-    await expect.poll(async () => (await feedback.readOutput()).alertOpen).toBe(false);
+    const shape = await feedback.edgeShape(feedback.edgeBanner);
 
-    await feedback.alertReset.click();
-    await expect(feedback.alert).toBeVisible();
+    expect(shape.radius).toBe('0px');
+    expect(shape.sides).toEqual(['0px', '0px', '0px']);
+    expect(shape.bottom).not.toBe('0px');
+    expect(shape.bottomColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(shape.width).toBe(shape.containerWidth);
+  });
+
+  test('banner dismisses through its close button and progress exposes native semantics', async ({
+    playground,
+    feedback,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await expect(feedback.banner).toBeVisible();
+    await expect(feedback.banner).toHaveRole('status');
+
+    await feedback.banner.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(feedback.banner).toBeHidden();
+    await expect.poll(async () => (await feedback.readOutput()).bannerOpen).toBe(false);
+
+    await feedback.bannerReset.click();
+    await expect(feedback.banner).toBeVisible();
 
     await feedback.setProgress('65');
     await expect(feedback.progressDeterminate).toHaveAttribute('value', '65');

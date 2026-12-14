@@ -2,7 +2,7 @@
   <section class="nui-collab-comments" :aria-label="text.comments">
     <h2 class="nui-collab-comments__title">{{ text.comments }}</h2>
 
-    <NuiAlert v-if="comments.failed.value" tone="error" :title="text.failed" />
+    <NuiBanner v-if="comments.failed.value" tone="error" :title="text.failed" />
 
     <NuiEmpty v-if="comments.threads.value.length === 0" size="sm" hide-icon :title="text.empty" />
 
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { NuiAlert, NuiEmpty } from '@numior/vue';
+import { NuiBanner, NuiEmpty } from '@numior/vue';
 import { useCollabTexts } from './use-collab-texts';
 import type { NuiEditorCommentsProps } from './collab.types';
 import NuiEditorCommentThread from './NuiEditorCommentThread.vue';

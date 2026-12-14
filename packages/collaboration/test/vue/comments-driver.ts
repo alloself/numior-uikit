@@ -219,7 +219,7 @@ export class CommentsDriver {
   }
 
   get failed(): boolean {
-    return this.wrapper.find('.nui-alert').exists();
+    return this.wrapper.find('.nui-banner').exists();
   }
 
   get addDisabled(): boolean {
