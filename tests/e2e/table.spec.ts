@@ -210,6 +210,42 @@ test.describe('table', () => {
     await table.release();
   });
 
+  test('a carried column header shows only its own grip, not the grip of the column under it', async ({
+    playground,
+    table,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'mouse scenario');
+    await playground.open();
+    await table.root.scrollIntoViewIfNeeded();
+
+    await table.liftHeader(2);
+    await table.carryOver(3);
+
+    expect(await table.gripLook(3)).toEqual({ width: 0, opacity: 0 });
+    expect((await table.gripLook(2)).opacity).toBe(1);
+
+    await table.release();
+  });
+
+  test('a carried tree row shows only its own grip, not the grip of the row under it', async ({
+    playground,
+    table,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'mouse scenario');
+    await playground.open();
+    await table.tree.scrollIntoViewIfNeeded();
+
+    await table.liftTreeRow(1);
+    await table.carryTreeRowOver(0);
+
+    expect(await table.treeGripLook(0)).toEqual({ width: 0, opacity: 0 });
+    expect((await table.treeGripLook(1)).opacity).toBe(1);
+
+    await table.release();
+  });
+
   test('a lifted tree row keeps its grip where it was picked up', async ({
     playground,
     table,

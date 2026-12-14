@@ -952,7 +952,10 @@
   .nui-table--dragging .nui-table__grip {
     @apply cursor-grabbing;
   }
-  .nui-table--dragging .nui-table__grip:not(.nui-table__grip--active) {
+  .nui-table--dragging
+    .nui-table__cell
+    > .nui-table__content
+    > .nui-table__grip:not(.nui-table__grip--active) {
     @apply inline-0 ms-0 -me-1 opacity-0;
   }
   .nui-table__cell--dragging > .nui-table__content {
@@ -993,6 +996,13 @@
   }
   .nui-table--dragging .nui-table__row-grip {
     @apply cursor-grabbing;
+  }
+  .nui-table--dragging
+    .nui-table__row
+    > .nui-table__cell
+    > .nui-table__content
+    > .nui-table__row-grip:not(.nui-table__row-grip--active, :focus-visible) {
+    @apply m-0 opacity-0 inline-0;
   }
   .nui-table__row--dragging {
     --_row-bg: var(--_stripe);
