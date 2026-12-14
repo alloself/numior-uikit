@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { NuiMessageCatalog } from '@numior/primitives';
 import type { NuiVueMessages } from '../src';
-import { alertMessages } from '../src/alert/alert.messages';
 import { avatarMessages } from '../src/avatar/avatar.messages';
+import { bannerMessages } from '../src/banner/banner.messages';
 import { breadcrumbsMessages } from '../src/breadcrumbs/breadcrumbs.messages';
 import { calendarMessages } from '../src/calendar/calendar.messages';
 import { chipMessages } from '../src/chip/chip.messages';
@@ -25,8 +25,8 @@ import { toastMessages } from '../src/toast/toast.messages';
 import { uploadMessages } from '../src/upload/upload.messages';
 
 const catalogs: { readonly [N in keyof NuiVueMessages]: NuiMessageCatalog<NuiVueMessages[N]> } = {
-  alert: alertMessages,
   avatar: avatarMessages,
+  banner: bannerMessages,
   breadcrumbs: breadcrumbsMessages,
   calendar: calendarMessages,
   chip: chipMessages,

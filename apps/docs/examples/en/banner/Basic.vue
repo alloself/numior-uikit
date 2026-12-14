@@ -1,5 +1,5 @@
 <template>
-  <NuiAlert
+  <NuiBanner
     class="w-full"
     tone="error"
     title="Payment for order 20412 failed"
@@ -8,5 +8,5 @@
 </template>
 
 <script setup lang="ts">
-import { NuiAlert } from '@numior/kit';
+import { NuiBanner } from '@numior/kit';
 </script>

@@ -1,11 +1,11 @@
 import type { NuiMessageCatalog } from '@numior/primitives';
 
-export interface NuiAlertMessages {
+export interface NuiBannerMessages {
   readonly close: string;
 }
 
-export const alertMessages: NuiMessageCatalog<NuiAlertMessages> = {
-  namespace: 'alert',
+export const bannerMessages: NuiMessageCatalog<NuiBannerMessages> = {
+  namespace: 'banner',
   en: { close: 'Close' },
   ru: { close: 'Закрыть' },
 };

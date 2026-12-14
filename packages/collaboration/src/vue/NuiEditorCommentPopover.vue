@@ -17,7 +17,7 @@
       class="nui-collab-comments nui-collab-comment-popover"
       :aria-label="text.comments"
     >
-      <NuiAlert v-if="comments.failed.value" tone="error" :title="text.failed" />
+      <NuiBanner v-if="comments.failed.value" tone="error" :title="text.failed" />
       <NuiEditorCommentForm
         v-if="comments.drafting.value"
         autofocus
@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { NuiAlert, NuiPopover } from '@numior/vue';
+import { NuiBanner, NuiPopover } from '@numior/vue';
 import { promiseTimeout, useEventListener } from '@vueuse/core';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useCollabTexts } from './use-collab-texts';

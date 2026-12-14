@@ -1,5 +1,5 @@
 @layer components {
-  .nui-alert {
+  .nui-banner {
     --_tone: var(--color-info);
     --_tone-foreground: var(--color-info-foreground);
     --_tone-soft: --theme(--color-info-soft inline);
@@ -12,74 +12,81 @@
     @apply transition-[opacity,translate,display] duration-normal;
     @apply ease-[var(--ease-nui),var(--ease-nui),ease] transition-discrete;
   }
-  .nui-alert--tone-primary {
+  .nui-banner--tone-primary {
     --_tone: var(--color-primary);
     --_tone-foreground: var(--color-primary-foreground);
     --_tone-soft: --theme(--color-primary-soft inline);
     --_tone-soft-foreground: --theme(--color-primary-soft-foreground inline);
   }
-  .nui-alert--tone-secondary {
+  .nui-banner--tone-secondary {
     --_tone: var(--color-secondary);
     --_tone-foreground: var(--color-secondary-foreground);
     --_tone-soft: --theme(--color-secondary-soft inline);
     --_tone-soft-foreground: --theme(--color-secondary-soft-foreground inline);
   }
-  .nui-alert--tone-success {
+  .nui-banner--tone-success {
     --_tone: var(--color-success);
     --_tone-foreground: var(--color-success-foreground);
     --_tone-soft: --theme(--color-success-soft inline);
     --_tone-soft-foreground: --theme(--color-success-soft-foreground inline);
   }
-  .nui-alert--tone-warning {
+  .nui-banner--tone-warning {
     --_tone: var(--color-warning);
     --_tone-foreground: var(--color-warning-foreground);
     --_tone-soft: --theme(--color-warning-soft inline);
     --_tone-soft-foreground: --theme(--color-warning-soft-foreground inline);
   }
-  .nui-alert--tone-error {
+  .nui-banner--tone-error {
     --_tone: var(--color-error);
     --_tone-foreground: var(--color-error-foreground);
     --_tone-soft: --theme(--color-error-soft inline);
     --_tone-soft-foreground: --theme(--color-error-soft-foreground inline);
   }
-  .nui-alert--tone-neutral {
+  .nui-banner--tone-neutral {
     --_tone: var(--color-neutral);
     --_tone-foreground: var(--color-neutral-foreground);
     --_tone-soft: --theme(--color-neutral-soft inline);
     --_tone-soft-foreground: --theme(--color-neutral-soft-foreground inline);
   }
-  .nui-alert--variant-outline {
+  .nui-banner--variant-outline {
     @apply bg-transparent text-foreground;
     border-color: color-mix(in oklab, var(--_tone) 50%, var(--color-border));
   }
-  .nui-alert--variant-solid {
+  .nui-banner--variant-solid {
     @apply bg-(--_tone) text-(--_tone-foreground);
   }
-  .nui-alert--closed {
+  .nui-banner--placement-edge {
+    @apply py-2 rounded-none border-x-0 border-t-0;
+    border-bottom-color: color-mix(in oklab, var(--_tone) 32%, var(--color-border));
+  }
+  .nui-banner--placement-edge.nui-banner--variant-solid {
+    @apply border-b-transparent;
+  }
+  .nui-banner--closed {
     @apply hidden opacity-0 -translate-y-1;
   }
-  .nui-alert__icon {
+  .nui-banner__icon {
     @apply flex-none text-(--_tone) mbs-[calc((var(--_line)_-_var(--spacing-icon))_/_2)];
   }
-  .nui-alert--variant-solid .nui-alert__icon {
+  .nui-banner--variant-solid .nui-banner__icon {
     @apply text-inherit;
   }
-  .nui-alert__body {
+  .nui-banner__body {
     @apply grid flex-auto gap-1 min-inline-0;
   }
-  .nui-alert__title {
+  .nui-banner__title {
     @apply m-0 font-semibold;
   }
-  .nui-alert__description > :first-child {
+  .nui-banner__description > :first-child {
     @apply mbs-0;
   }
-  .nui-alert__description > :last-child {
+  .nui-banner__description > :last-child {
     @apply mbe-0;
   }
-  .nui-alert__actions {
+  .nui-banner__actions {
     @apply flex flex-wrap gap-2 mbs-1;
   }
-  .nui-alert__close {
+  .nui-banner__close {
     @apply flex-none -me-2 text-inherit mbs-[calc((var(--_line)_-_var(--_height))_/_2)];
   }
 }

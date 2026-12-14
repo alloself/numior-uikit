@@ -54,7 +54,7 @@ Remove the node from `v-model:expanded` when its children fail to load.
 <Example name="tree/LoadError" />
 
 The loading indicator goes away, and the next expand emits `load` again. Tell the user what went
-wrong, for example with an [Alert](/en/components/alert).
+wrong, for example with a [Banner](/en/components/banner).
 
 ### Large trees
 

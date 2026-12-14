@@ -1,5 +1,5 @@
-import type { NuiAlertMessages } from './alert/alert.messages';
 import type { NuiAvatarMessages } from './avatar/avatar.messages';
+import type { NuiBannerMessages } from './banner/banner.messages';
 import type { NuiBreadcrumbsMessages } from './breadcrumbs/breadcrumbs.messages';
 import type { NuiCalendarMessages } from './calendar/calendar.messages';
 import type { NuiChipMessages } from './chip/chip.messages';
@@ -22,8 +22,8 @@ import type { NuiToastMessages } from './toast/toast.messages';
 import type { NuiUploadMessages } from './upload/upload.messages';
 
 export interface NuiVueMessages {
-  readonly alert: NuiAlertMessages;
   readonly avatar: NuiAvatarMessages;
+  readonly banner: NuiBannerMessages;
   readonly breadcrumbs: NuiBreadcrumbsMessages;
   readonly calendar: NuiCalendarMessages;
   readonly chip: NuiChipMessages;

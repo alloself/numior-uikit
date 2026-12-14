@@ -12,7 +12,7 @@ const tester = new RuleTester({ languageOptions: { parser: tsParser } });
 
 tester.run('api-names', apiNames, {
   valid: [
-    `export interface NuiAlertProps {
+    `export interface NuiBannerProps {
   closable?: boolean | undefined;
   closeLabel?: string | undefined;
   tone?: NuiTone | undefined;
@@ -36,7 +36,7 @@ tester.run('api-names', apiNames, {
   ],
   invalid: [
     {
-      code: `export interface NuiAlertProps {
+      code: `export interface NuiBannerProps {
   dismissible?: boolean | undefined;
   dismissLabel?: string | undefined;
 }`,

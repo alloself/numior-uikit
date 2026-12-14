@@ -111,7 +111,7 @@ describe('NuiSpreadsheet on the server', () => {
     });
 
     expect(html).toContain('The book is open read-only');
-    expect(html).toContain('nui-alert--tone-warning');
+    expect(html).toContain('nui-banner--tone-warning');
     expect(html).toContain('class="nui-spreadsheet__status"');
     expect(html).not.toContain('nui-spreadsheet__status--shown');
   });

@@ -2,7 +2,7 @@
   <section class="panel" aria-labelledby="feedback-title">
     <div class="section-heading">
       <h2 id="feedback-title">Обратная связь</h2>
-      <span class="tag">NuiToaster · NuiAlert · NuiProgress · NuiSkeleton</span>
+      <span class="tag">NuiToaster · NuiBanner · NuiProgress · NuiSkeleton</span>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <NuiButton data-testid="toast-show" @click="notify">Уведомление</NuiButton>
@@ -34,28 +34,34 @@
     </NuiDialog>
     <NuiToaster :placement="placement" data-testid="toaster" />
     <div class="form tones">
-      <NuiAlert
-        v-model:open="alertOpen"
+      <NuiBanner
+        placement="edge"
+        tone="info"
+        title="Отчёты переехали в раздел «Аналитика»"
+        data-testid="banner-edge"
+      />
+      <NuiBanner
+        v-model:open="bannerOpen"
         tone="warning"
         title="Черновик не сохранён"
         description="Изменения пропадут при выходе со страницы."
         closable
-        data-testid="alert"
+        data-testid="banner"
       >
         <template #actions>
-          <NuiButton size="sm" variant="outline" tone="warning" @click="alertOpen = false"
+          <NuiButton size="sm" variant="outline" tone="warning" @click="bannerOpen = false"
             >Сохранить</NuiButton
           >
         </template>
-      </NuiAlert>
+      </NuiBanner>
       <NuiButton
-        v-if="!alertOpen"
+        v-if="!bannerOpen"
         size="sm"
         variant="ghost"
         tone="neutral"
-        data-testid="alert-reset"
-        @click="alertOpen = true"
-        >Показать алерт снова</NuiButton
+        data-testid="banner-reset"
+        @click="bannerOpen = true"
+        >Показать баннер снова</NuiButton
       >
       <NuiField label="Загрузка, %">
         <NuiInput v-model="progressInput" inputmode="numeric" data-testid="progress-input" />
@@ -79,7 +85,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
-  NuiAlert,
+  NuiBanner,
   NuiButton,
   NuiDialog,
   NuiField,
@@ -105,7 +111,7 @@ const toast = useToast();
 const store = useToastStore();
 const placement = ref<NuiToasterPlacement>('top-end');
 const dialogOpen = ref(false);
-const alertOpen = ref(true);
+const bannerOpen = ref(true);
 const progressInput = ref('40');
 const sequence = ref(0);
 const progressValue = computed(() => Math.min(100, Math.max(0, Number(progressInput.value) || 0)));
@@ -144,7 +150,7 @@ const output = computed(() =>
     {
       placement: placement.value,
       toastCount: store.toasts.value.length,
-      alertOpen: alertOpen.value,
+      bannerOpen: bannerOpen.value,
       progress: progressValue.value,
     },
     null,

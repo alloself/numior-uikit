@@ -108,7 +108,7 @@ export class FormDriver<V extends object> {
   }
 
   get alert(): DOMWrapper<Element> {
-    return this.wrapper.find('.nui-form__errors .nui-alert');
+    return this.wrapper.find('.nui-form__errors .nui-banner');
   }
 
   get submitText(): string {
@@ -116,7 +116,7 @@ export class FormDriver<V extends object> {
   }
 
   get alertTitle(): string {
-    return this.alert.find('.nui-alert__title').text();
+    return this.alert.find('.nui-banner__title').text();
   }
 
   get alertElement(): Element | undefined {
@@ -127,7 +127,7 @@ export class FormDriver<V extends object> {
     const list = this.alert.findAll('li');
     return list.length > 0
       ? list.map((item) => item.text())
-      : [this.alert.find('.nui-alert__description').text()];
+      : [this.alert.find('.nui-banner__description').text()];
   }
 
   get focused(): string | undefined {

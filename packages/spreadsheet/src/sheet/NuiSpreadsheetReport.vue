@@ -1,5 +1,5 @@
 <template>
-  <NuiAlert
+  <NuiBanner
     v-if="report !== undefined && worthShowing"
     v-model:open="open"
     :tone="report.readOnly ? 'warning' : 'info'"
@@ -20,11 +20,11 @@
         {{ messages.reportRecalc }}
       </NuiButton>
     </template>
-  </NuiAlert>
+  </NuiBanner>
 </template>
 
 <script setup lang="ts">
-import { NuiAlert, NuiButton, NuiCollapsible } from '@numior/vue';
+import { NuiBanner, NuiButton, NuiCollapsible } from '@numior/vue';
 import { computed, ref, watch } from 'vue';
 import type { XlsxLimitation } from '../xlsx/read/read.types';
 import type { NuiSpreadsheetMessages } from './spreadsheet.messages';

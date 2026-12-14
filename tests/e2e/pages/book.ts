@@ -666,7 +666,7 @@ export class BookSection extends SheetKeys {
   }
 
   get report(): Locator {
-    return this.sheet.locator('.nui-alert:not(.nui-alert--closed)');
+    return this.sheet.locator('.nui-banner:not(.nui-banner--closed)');
   }
 
   async recalculateReport(): Promise<void> {
@@ -694,7 +694,7 @@ export class BookSection extends SheetKeys {
   }
 
   get fileFailure(): Locator {
-    return this.sheet.locator('.nui-alert--tone-error .nui-alert__title');
+    return this.sheet.locator('.nui-banner--tone-error .nui-banner__title');
   }
 
   async confirmFileDialog(name: string): Promise<void> {

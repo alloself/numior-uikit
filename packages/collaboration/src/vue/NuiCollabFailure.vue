@@ -1,5 +1,5 @@
 <template>
-  <NuiAlert tone="error" :title="text.failureTitle">
+  <NuiBanner tone="error" :title="text.failureTitle">
     <p class="nui-collab-failure__line">{{ reason }}</p>
     <p class="nui-collab-failure__line">{{ outcome }}</p>
     <template v-if="canRejoin || $slots.actions" #actions>
@@ -15,12 +15,12 @@
         {{ text.failureRejoin }}
       </NuiButton>
     </template>
-  </NuiAlert>
+  </NuiBanner>
 </template>
 
 <script setup lang="ts">
 import { useMessages } from '@numior/primitives';
-import { NuiAlert, NuiButton } from '@numior/vue';
+import { NuiBanner, NuiButton } from '@numior/vue';
 import { computed } from 'vue';
 import { CollabFailure } from '../client/client.types';
 import { collabMessages, type NuiCollabMessages } from './collab.messages';

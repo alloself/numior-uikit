@@ -24,7 +24,7 @@ Node 24.15+; проверенная и закреплённая версия 24.
 `NuiField` с частями, `NuiInput`, `NuiTextarea`, `NuiCheckbox`, `NuiRadioGroup`/`NuiRadio`,
 `NuiSwitch`, слои `NuiDialog`, `NuiDrawer`, `NuiPopover`, `NuiTooltip` на нативном top layer
 (@.archcore/overlays.adr.md), `useColorScheme`, а также обратная связь `NuiToaster`/`NuiToast` с
-сервисом `useToast`, `NuiAlert`, `NuiProgress`, `NuiSkeleton` (@.archcore/feedback.adr.md), навигация `NuiLink`,
+сервисом `useToast`, `NuiBanner`, `NuiProgress`, `NuiSkeleton` (@.archcore/feedback.adr.md), навигация `NuiLink`,
 `NuiMenu` с частями и подменю, `NuiTabs`, `NuiBreadcrumbs` на примитиве `useListNavigation`
 (@.archcore/navigation.adr.md), выбор `NuiSelect`, `NuiCombobox` и `NuiPagination` на общей
 модели опций (@.archcore/pickers.adr.md), представление данных `NuiBadge`, `NuiAvatar` с

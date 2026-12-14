@@ -55,7 +55,7 @@ import { NuiTree } from '@numior/kit';
 <Example name="tree/LoadError" />
 
 Индикатор пропадёт, а при следующем раскрытии снова сработает `load`. Сообщение об ошибке
-покажите сами, например в [Alert](/components/alert).
+покажите сами, например в [Banner](/components/banner).
 
 ### Большие деревья
 

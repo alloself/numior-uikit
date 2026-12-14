@@ -7,7 +7,7 @@
       </NuiButton>
     </header>
 
-    <NuiAlert v-if="history.failed.value" tone="error" :title="text.historyFailed" />
+    <NuiBanner v-if="history.failed.value" tone="error" :title="text.historyFailed" />
 
     <NuiEmpty
       v-if="history.versions.value.length === 0"
@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { NuiAlert, NuiButton, NuiEmpty, NuiList, type NuiListEntry } from '@numior/vue';
+import { NuiBanner, NuiButton, NuiEmpty, NuiList, type NuiListEntry } from '@numior/vue';
 import { computed } from 'vue';
 import { useCollabTexts } from './use-collab-texts';
 import type { NuiEditorHistoryProps } from './collab.types';

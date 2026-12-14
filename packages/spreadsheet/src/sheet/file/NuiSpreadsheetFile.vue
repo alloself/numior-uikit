@@ -42,7 +42,7 @@
       @change="onChosen"
     />
   </div>
-  <NuiAlert
+  <NuiBanner
     v-if="file.failure.value !== undefined"
     tone="error"
     :title="file.failure.value"
@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { FolderOpen, Save } from '@lucide/vue';
 import {
-  NuiAlert,
+  NuiBanner,
   NuiButton,
   NuiDialog,
   NuiIcon,

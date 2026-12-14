@@ -479,7 +479,7 @@ test.describe('book', () => {
     await book.openFile(await pricesXlsx());
     await expect(book.cell('2', 1)).toHaveText('42');
 
-    await expect(book.report.locator('.nui-alert__title')).toHaveText(
+    await expect(book.report.locator('.nui-banner__title')).toHaveText(
       '1 формула показывает значение, сохранённое в файле',
     );
 

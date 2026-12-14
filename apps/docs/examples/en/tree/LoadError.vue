@@ -8,7 +8,7 @@
       class="w-full"
       @load="load"
     />
-    <NuiAlert
+    <NuiBanner
       v-if="error"
       tone="error"
       variant="soft"
@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { promiseTimeout } from '@vueuse/core';
-import { NuiAlert, NuiTree, type NuiTreeItem } from '@numior/kit';
+import { NuiBanner, NuiTree, type NuiTreeItem } from '@numior/kit';
 import { categories, products } from '#demo/products';
 
 const groups = ref<NuiTreeItem<string>[]>(

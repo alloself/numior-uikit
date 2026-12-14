@@ -20,12 +20,12 @@
       tabindex="-1"
     >
       <slot name="form-errors" :errors="form.formErrors.value">
-        <NuiAlert tone="error" :title="texts.errorTitle">
+        <NuiBanner tone="error" :title="texts.errorTitle">
           <template v-if="messages.length === 1">{{ messages[0] }}</template>
           <ul v-else class="nui-form__error-list">
             <li v-for="message in messages" :key="message">{{ message }}</li>
           </ul>
-        </NuiAlert>
+        </NuiBanner>
       </slot>
     </div>
     <slot />
@@ -42,7 +42,7 @@
 <script setup lang="ts" generic="T extends object">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { createIntent, useMessages } from '@numior/primitives';
-import { NuiAlert, NuiButton } from '@numior/vue';
+import { NuiBanner, NuiButton } from '@numior/vue';
 import { FORM_HOST, provideForm } from '../../form/form-context';
 import { focusAfter, type FormFocus } from './focus-after';
 import { provideFormScope } from './form-scope';

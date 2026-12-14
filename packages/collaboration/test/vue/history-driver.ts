@@ -89,7 +89,7 @@ export class HistoryDriver {
   }
 
   get failed(): boolean {
-    return this.wrapper.find('.nui-alert').exists();
+    return this.wrapper.find('.nui-banner').exists();
   }
 
   get emptyShown(): boolean {

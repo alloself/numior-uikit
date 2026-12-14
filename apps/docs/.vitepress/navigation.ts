@@ -150,7 +150,7 @@ const COMPONENTS: readonly NavGroup[] = [
     title: { ru: 'Обратная связь', en: 'Feedback' },
     pages: [
       { link: '/components/toast', title: 'Toast' },
-      { link: '/components/alert', title: 'Alert' },
+      { link: '/components/banner', title: 'Banner' },
       { link: '/components/progress', title: 'Progress' },
       { link: '/components/skeleton', title: 'Skeleton' },
     ],

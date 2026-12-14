@@ -1,14 +1,14 @@
 <template>
-  <NuiAlert tone="warning" :title="text.reportTitle">
+  <NuiBanner tone="warning" :title="text.reportTitle">
     <ul class="nui-collab-report">
       <li v-for="line in lines" :key="line">{{ line }}</li>
     </ul>
-  </NuiAlert>
+  </NuiBanner>
 </template>
 
 <script setup lang="ts">
 import { useMessages } from '@numior/primitives';
-import { NuiAlert } from '@numior/vue';
+import { NuiBanner } from '@numior/vue';
 import { computed } from 'vue';
 import { CollabBlockKind, type CollabBlock } from '../client/client.types';
 import { collabMessages, type NuiCollabMessages } from './collab.messages';
