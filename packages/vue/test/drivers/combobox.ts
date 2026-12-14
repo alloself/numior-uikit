@@ -138,6 +138,12 @@ export class ComboboxDriver extends ComponentDriver {
     return this.wrapper.findAll('.nui-chip__label').map((chip) => chip.text());
   }
 
+  get summary(): string | undefined {
+    const found = this.wrapper.find('.nui-combobox__summary');
+
+    return found.exists() ? found.text() : undefined;
+  }
+
   get chipRemoveTabStops(): Array<string | undefined> {
     return this.wrapper.findAll('.nui-chip__remove').map((button) => button.attributes('tabindex'));
   }

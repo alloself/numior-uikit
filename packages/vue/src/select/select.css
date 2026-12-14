@@ -53,6 +53,15 @@
   .nui-select__value {
     @apply box-border flex-auto min-inline-0 overflow-hidden text-ellipsis whitespace-nowrap;
   }
+  .nui-select--chips .nui-select__trigger {
+    @apply py-[max(0px,calc((var(--_height)_-_2px_-_1.5rem)_/_2))];
+  }
+  .nui-select--chips .nui-select__value {
+    @apply flex flex-wrap gap-1 whitespace-normal;
+  }
+  .nui-select__chip {
+    @apply flex-none max-inline-full;
+  }
   .nui-select--empty .nui-select__value {
     @apply text-muted-foreground;
   }

@@ -16,7 +16,7 @@
       @focusout="onFocusout"
     >
       <div ref="field" class="nui-combobox__field" @click="onFieldClick">
-        <template v-if="multiple">
+        <template v-if="showChips">
           <NuiChip
             v-for="chip in chips"
             :key="chip.key"
@@ -31,6 +31,7 @@
             {{ chip.label }}
           </NuiChip>
         </template>
+        <span v-else-if="summary" class="nui-combobox__summary">{{ summary }}</span>
         <input
           ref="input"
           class="nui-combobox__input"
@@ -128,6 +129,7 @@ import NuiChip from '../chip/NuiChip.vue';
 import NuiIcon from '../icon/NuiIcon.vue';
 import NuiList from '../list/NuiList.vue';
 import { filterOptions, flattenEntries, optionElementId, type NuiOption } from '../shared/options';
+import { NuiSelectionView } from '../shared/selection-view.types';
 import { useListboxSurface } from '../shared/use-listbox-surface';
 import { useOptionSelection } from '../shared/use-option-selection';
 import { listMessages } from '../list/list.messages';
@@ -150,6 +152,7 @@ const {
   reserveError = false,
   options,
   multiple = false,
+  selectionView = NuiSelectionView.Chips,
   clearable = false,
   placeholder,
   name,
@@ -165,6 +168,7 @@ const {
   clearLabel,
   removeLabel,
   toggleLabel,
+  countLabel,
 } = defineProps<NuiComboboxProps<T>>();
 
 const model = defineModel<T | null>({ default: null });
@@ -214,9 +218,26 @@ const {
 
 const labelFor = (value: T): string => optionForValue(value)?.label ?? keyOf(value);
 
+const showChips = computed(() => multiple && selectionView === NuiSelectionView.Chips);
+
 const chips = computed(() =>
   selectedValues.value.map((value) => ({ key: keyOf(value), value, label: labelFor(value) })),
 );
+
+const summary = computed(() => {
+  const [first] = selectedValues.value;
+  const count = selectedValues.value.length;
+
+  if (!multiple || first === undefined) {
+    return '';
+  }
+
+  if (count === 1) {
+    return labelFor(first);
+  }
+
+  return countLabel ? countLabel(count) : messages.value.count({ count });
+});
 
 const singleLabel = computed(() => {
   const [first] = selectedValues.value;
@@ -431,7 +452,7 @@ const onEscape = (event: KeyboardEvent): void => {
 
 const onBackspace = (): void => {
   const last = chips.value.at(-1);
-  if (!multiple || query.value !== '' || !last) {
+  if (!showChips.value || query.value !== '' || !last) {
     return;
   }
 

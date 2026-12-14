@@ -117,6 +117,11 @@ const renderRequiredSelect = () =>
 
 const renderCombobox = () => renderToString(FieldScene, { props: { scene: 'combobox' } });
 
+const renderSelectChips = () => renderToString(FieldScene, { props: { scene: 'select-chips' } });
+
+const renderComboboxCount = () =>
+  renderToString(FieldScene, { props: { scene: 'combobox-count' } });
+
 const renderPopover = () => renderToString(PopoverScene);
 
 const scenarios: Scenario[] = [
@@ -443,6 +448,8 @@ const scenarios: Scenario[] = [
   { name: 'NuiTabs', render: renderTabs },
   { name: 'NuiSelect in a field', render: renderSelect },
   { name: 'NuiCombobox in a field', render: renderCombobox },
+  { name: 'NuiSelect with chips', render: renderSelectChips },
+  { name: 'NuiCombobox with a count', render: renderComboboxCount },
   {
     name: 'NuiPagination',
     render: () =>
@@ -952,6 +959,16 @@ describe('server rendering', () => {
     expect(html).toContain('value="Banana"');
     expect(html).toContain('type="hidden" name="fruit" value="banana"');
     expect(html).not.toContain('aria-activedescendant');
+  });
+
+  it('renders the chips of a select and the count of a combobox on the server', async () => {
+    const chips = await renderSelectChips();
+    const count = await renderComboboxCount();
+
+    expect(chips).toContain('nui-select--chips');
+    expect(chips.match(/class="nui-chip nui-[^"]*nui-select__chip"/g)).toHaveLength(2);
+    expect(count).toContain('<span class="nui-combobox__summary">2 selected</span>');
+    expect(count).not.toContain('nui-combobox__chip');
   });
 
   it('renders pagination links with the current page marked', async () => {

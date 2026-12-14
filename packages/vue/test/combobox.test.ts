@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { NuiSelectionView } from '../src';
 import { ComboboxDriver } from './drivers/combobox';
 import { fieldTextsOf } from './support/field-texts';
 
@@ -193,6 +194,40 @@ describe('NuiCombobox', () => {
     expect(strict.text).toBe('');
 
     strict.unmount();
+  });
+
+  it('counts a multiple selection instead of chips when selectionView is count', async () => {
+    const combobox = ComboboxDriver.mount({
+      modelValue: ['apple', 'lemon'],
+      props: { multiple: true, selectionView: NuiSelectionView.Count },
+    });
+
+    expect(combobox.chips).toEqual([]);
+    expect(combobox.summary).toBe('2 selected');
+
+    await combobox.press('Backspace');
+    expect(combobox.value).toEqual(['apple', 'lemon']);
+
+    await combobox.clickOption('Apple');
+    expect(combobox.summary).toBe('Lemon');
+
+    await combobox.clickOption('Lemon');
+    expect(combobox.summary).toBeUndefined();
+
+    combobox.unmount();
+
+    const russian = ComboboxDriver.mount({
+      modelValue: ['apple', 'lemon', 'lime'],
+      props: { multiple: true, selectionView: NuiSelectionView.Count },
+      config: { locale: 'ru-RU' },
+    });
+
+    expect(russian.summary).toBe('Выбрано: 3');
+
+    await russian.receive({ countLabel: (count) => `${count} фрукта` });
+    expect(russian.summary).toBe('3 фрукта');
+
+    russian.unmount();
   });
 
   it('speaks the configured language for its buttons, chips and list states', async () => {

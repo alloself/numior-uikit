@@ -1,6 +1,7 @@
 import { ListMove, type FloatingPlacement } from '@numior/primitives';
 import type { NuiOption, NuiOptionKey, NuiOptionSource } from '../shared/options';
 import type { NuiFieldControlProps } from '../shared/field-control.types';
+import type { NuiSelectionView } from '../shared/selection-view.types';
 import type { NuiTreeItem } from '../tree/tree.types';
 
 export type SelectOpenFocus = (typeof SelectOpenFocus)[keyof typeof SelectOpenFocus];
@@ -8,6 +9,7 @@ export type SelectOpenFocus = (typeof SelectOpenFocus)[keyof typeof SelectOpenFo
 export interface NuiSelectProps<T> extends NuiFieldControlProps {
   options: NuiOptionSource<T> | readonly NuiTreeItem<T>[];
   multiple?: boolean | undefined;
+  selectionView?: NuiSelectionView | undefined;
   clearable?: boolean | undefined;
   placeholder?: string | undefined;
   name?: string | undefined;

@@ -14,6 +14,12 @@
   <NuiField v-else-if="scene === 'combobox'" label="Fruit">
     <NuiCombobox model-value="banana" name="fruit" :options="FRUITS" />
   </NuiField>
+  <NuiField v-else-if="scene === 'select-chips'" label="Fruits">
+    <NuiSelect :values="PICKED" multiple selection-view="chips" :options="FRUITS" />
+  </NuiField>
+  <NuiField v-else-if="scene === 'combobox-count'" label="Fruits">
+    <NuiCombobox :values="PICKED" multiple selection-view="count" :options="FRUITS" />
+  </NuiField>
   <NuiField v-else label="Plan" group>
     <NuiRadioGroup model-value="a">
       <NuiRadio value="a">A</NuiRadio>
@@ -34,11 +40,21 @@ import {
 } from '../../../src';
 
 const { scene } = defineProps<{
-  scene: 'input' | 'reserved-error' | 'otp' | 'select' | 'combobox' | 'radio-group';
+  scene:
+    | 'input'
+    | 'reserved-error'
+    | 'otp'
+    | 'select'
+    | 'combobox'
+    | 'select-chips'
+    | 'combobox-count'
+    | 'radio-group';
 }>();
 
 const FRUITS = [
   { value: 'apple', label: 'Apple' },
   { value: 'banana', label: 'Banana' },
 ];
+
+const PICKED = ['apple', 'banana'];
 </script>

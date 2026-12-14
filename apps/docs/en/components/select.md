@@ -38,6 +38,15 @@ Add `multiple`.
 
 The values come to `v-model:values`, and when more than one is picked, the field shows how many.
 
+### Chips instead of a count
+
+Set `selection-view="chips"` to show every picked value as a chip instead of a number.
+
+<Example name="select/Chips" />
+
+These chips have no remove button: the field is a button, and a button cannot hold another one.
+Unpick a value in the list or with the clear button.
+
 ### Object in the model
 
 Pass `getKey`.
