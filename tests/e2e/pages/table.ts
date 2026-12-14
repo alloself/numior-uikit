@@ -49,6 +49,11 @@ export interface HeaderSpacing {
   readonly toResize: number;
 }
 
+export interface GripLook {
+  readonly width: number;
+  readonly opacity: number;
+}
+
 export interface TextGaps {
   readonly left: number;
   readonly right: number;
@@ -87,6 +92,12 @@ const SEAM_REACH = 4;
 const SEAM_CONTRAST = 6;
 const WIDTH_STEP = 10;
 const NO_PIXEL: Rgb = [0, 0, 0];
+
+const lookOf = (grip: Locator): Promise<GripLook> =>
+  grip.evaluate((node) => ({
+    width: Math.round(node.getBoundingClientRect().width),
+    opacity: Number(getComputedStyle(node).opacity),
+  }));
 
 const HEADER_PARTS: HandleParts = { grip: '.nui-table__grip', label: '.nui-table__text' };
 
@@ -794,6 +805,43 @@ export class TableSection extends GridKeys {
     await this.page.mouse.down();
     await this.page.mouse.move(x + 24, y, { steps: 4 });
     await expect(this.columnGhost).toBeVisible();
+  }
+
+  async carryOver(col: number): Promise<void> {
+    await this.settleUnderPointer(this.header(col));
+  }
+
+  async carryTreeRowOver(position: number): Promise<void> {
+    await this.settleUnderPointer(this.treeRow(position));
+  }
+
+  gripLook(col: number): Promise<GripLook> {
+    return lookOf(this.grip(col));
+  }
+
+  treeGripLook(position: number): Promise<GripLook> {
+    return lookOf(this.treeGrip(position));
+  }
+
+  private async settleUnderPointer(target: Locator): Promise<void> {
+    const box = await boxOf(target);
+
+    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+
+    await target.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve();
+            });
+          });
+        }),
+    );
+
+    await expect
+      .poll(() => target.evaluate((node) => node.getAnimations({ subtree: true }).length))
+      .toBe(0);
   }
 
   get columnGhost(): Locator {
