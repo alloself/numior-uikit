@@ -10,6 +10,7 @@ import {
   type Rgb,
 } from '../helpers/color';
 import { coverAfterJump, type ColumnCover } from '../helpers/column-window';
+import { stuckRowsAfterJump, windowGridStickyAxes, type StuckRows } from '../helpers/row-window';
 import { boxOf, dragAcross, renderedWidth, type Box, type Point } from '../helpers/geometry';
 import { sectionScope } from '../helpers/axe';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
@@ -1280,6 +1281,14 @@ export class TableSection extends GridKeys {
 
   coverAfterJump(left: number): Promise<ColumnCover> {
     return coverAfterJump(this.viewport, left);
+  }
+
+  stuckAfterJump(top: number): Promise<StuckRows> {
+    return stuckRowsAfterJump(this.viewport, top);
+  }
+
+  windowStickyAxes(): Promise<string[]> {
+    return windowGridStickyAxes(this.viewport);
   }
 
   jumpBeforeRender(top: number): Promise<TableJump> {

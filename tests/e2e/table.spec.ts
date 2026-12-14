@@ -43,6 +43,26 @@ test.describe('table', () => {
     await expect(table.cell(0, 1)).toBeVisible();
   });
 
+  test('windowed table keeps its header and pinned rows in place before the scroll event catches up', async ({
+    playground,
+    table,
+  }) => {
+    await playground.open();
+    await table.pinnedToggle.click();
+    await table.root.scrollIntoViewIfNeeded();
+    await expect(table.cell(0, 1)).toBeVisible();
+    expect(await table.windowStickyAxes()).toEqual(['block', 'inline']);
+
+    const ahead = await table.stuckAfterJump(200_000);
+
+    expect(ahead.rows).toBe(4);
+    expect(ahead.drift).toBeLessThan(1);
+
+    const back = await table.stuckAfterJump(0);
+
+    expect(back.drift).toBeLessThan(1);
+  });
+
   test('windowed table keeps its columns on screen before the scroll event catches up', async ({
     playground,
     table,
