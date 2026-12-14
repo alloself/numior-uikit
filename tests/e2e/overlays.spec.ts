@@ -167,6 +167,36 @@ test.describe('layers', () => {
     await expect(overlays.drawer).toBeHidden();
   });
 
+  test('a drawer opened from a drawer stacks on top, keeps the lower edge dimmed and closes one level per Escape', async ({
+    playground,
+    overlays,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await overlays.drawerOpen.click();
+    await overlays.nestedDrawerOpen.click();
+    await expect(overlays.nestedDrawer).toBeVisible();
+    await expect(overlays.drawer).toHaveClass(/nui-dialog--covered/);
+    expect(await overlays.backdropColor(overlays.drawer)).toBe('rgba(0, 0, 0, 0)');
+    expect(await overlays.backdropColor(overlays.nestedDrawer)).not.toBe('rgba(0, 0, 0, 0)');
+
+    expect(await overlays.leftEdge(overlays.nestedDrawer)).toBeGreaterThan(
+      await overlays.leftEdge(overlays.drawer),
+    );
+
+    expect(await overlays.focusIsInside(overlays.nestedDrawer)).toBe(true);
+
+    await overlays.pressEscape();
+    await expect(overlays.nestedDrawer).toBeHidden();
+    await expect(overlays.drawer).toBeVisible();
+    await expect(overlays.drawer).not.toHaveClass(/nui-dialog--covered/);
+    await expect(overlays.nestedDrawerOpen).toBeFocused();
+
+    await overlays.pressEscape();
+    await expect(overlays.drawer).toBeHidden();
+    await expect(overlays.drawerOpen).toBeFocused();
+  });
+
   test('drawer follows RTL for the start side and docks to the top edge', async ({
     playground,
     overlays,
