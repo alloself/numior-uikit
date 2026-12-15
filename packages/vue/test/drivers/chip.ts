@@ -6,19 +6,38 @@ import { ComponentDriver } from './component';
 export interface ChipMountOptions {
   readonly props?: NuiChipProps;
   readonly label?: string;
+  readonly leading?: string;
+  readonly trailing?: string;
   readonly config?: NuiConfigOptions;
 }
+
+const PART_NAMES: ReadonlyArray<readonly [string, string]> = [
+  ['nui-chip__icon', 'icon'],
+  ['nui-chip__label', 'label'],
+  ['nui-chip__remove', 'remove'],
+];
 
 export class ChipDriver extends ComponentDriver {
   protected readonly block = 'nui-chip';
 
-  static mount({ props = {}, label = 'Vue', config }: ChipMountOptions = {}) {
+  static mount({ props = {}, label = 'Vue', leading, trailing, config }: ChipMountOptions = {}) {
     return new ChipDriver(
       mount(NuiChip, {
         props,
-        slots: { default: label },
+        slots: {
+          default: label,
+          ...(leading === undefined ? {} : { leading }),
+          ...(trailing === undefined ? {} : { trailing }),
+        },
         global: { plugins: configPlugins(config) },
       }),
+    );
+  }
+
+  get parts(): string[] {
+    return [...this.wrapper.element.children].map(
+      (child) =>
+        PART_NAMES.find(([part]) => child.classList.contains(part))?.[1] ?? child.textContent ?? '',
     );
   }
 

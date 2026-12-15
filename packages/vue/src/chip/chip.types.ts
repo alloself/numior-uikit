@@ -9,6 +9,7 @@ export interface NuiChipProps {
   variant?: NuiChipVariant | undefined;
   size?: NuiChipSize | undefined;
   icon?: IconSource | undefined;
+  iconEnd?: IconSource | undefined;
   removable?: boolean | undefined;
   removeTabbable?: boolean | undefined;
   removeLabel?: string | undefined;

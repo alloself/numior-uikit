@@ -8,8 +8,9 @@
       { 'nui-chip--removable': removable, 'nui-chip--disabled': disabled },
     ]"
   >
-    <NuiIcon v-if="icon" :icon="icon" class="nui-chip__icon" />
+    <slot name="leading"><NuiIcon v-if="icon" :icon="icon" class="nui-chip__icon" /></slot>
     <span class="nui-chip__label"><slot /></span>
+    <slot name="trailing"><NuiIcon v-if="iconEnd" :icon="iconEnd" class="nui-chip__icon" /></slot>
     <NuiButton
       v-if="removable"
       :variant="REMOVE_VARIANTS[variant]"
@@ -47,6 +48,7 @@ const {
   variant = NuiChipVariant.Soft,
   size = NuiChipSize.Md,
   icon,
+  iconEnd,
   removable = false,
   removeTabbable = true,
   removeLabel,
@@ -54,6 +56,8 @@ const {
 } = defineProps<NuiChipProps>();
 
 const emit = defineEmits<{ remove: [] }>();
+
+defineSlots<{ default?(): unknown; leading?(): unknown; trailing?(): unknown }>();
 
 const messages = useMessages(chipMessages);
 const removeText = computed(() => removeLabel ?? messages.value.remove);
