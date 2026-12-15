@@ -1,5 +1,6 @@
 import {
   computed,
+  hasInjectionContext,
   inject,
   provide,
   toValue,
@@ -22,6 +23,7 @@ export const provideLocale = (locale: MaybeRefOrGetter<string | undefined>): voi
 };
 
 export const useLocale = (explicit?: MaybeRefOrGetter<string | undefined>): ComputedRef<string> => {
-  const inherited = inject(LOCALE_KEY, null);
+  const inherited = hasInjectionContext() ? inject(LOCALE_KEY, null) : null;
+
   return computed(() => toValue(explicit) || inherited?.value || DEFAULT_LOCALE);
 };
