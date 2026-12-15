@@ -23,8 +23,11 @@ const form = useForm({
   onSubmit: (values) => api.subscribe(values),
 });
 
-const email = useField((v) => v.email, { form });
+const email = useField('email', { form });
 ```
+
+Первый аргумент — ключ значения. Поле вложенного объекта получает ветку формы:
+`useField('city', { form: form.at('address') })`.
 
 `email.binding` содержит `modelValue`, `onUpdate:modelValue` и `onBlur`: передайте его
 контролу через `v-bind`. `email.errorMessage` — первая ошибка поля. `email.meta.touched` равен

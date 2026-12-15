@@ -1,6 +1,6 @@
 <template>
   <NuiForm :form="form" :readonly="readonly">
-    <NuiFormField :form="form" :name="email" label="Email">
+    <NuiFormField :form="form" name="email" label="Email">
       <template #default="{ field }">
         <NuiInput v-bind="field" />
       </template>
@@ -24,6 +24,4 @@ const form = useForm<Signup>({
   initialValues: { email: 'ann@example.com' },
   onSubmit: () => undefined,
 });
-
-const email = (values: Signup) => values.email;
 </script>

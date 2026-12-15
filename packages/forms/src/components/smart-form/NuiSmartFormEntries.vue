@@ -42,8 +42,8 @@
       </fieldset>
       <div v-else class="nui-smart-form__cell" :style="cellStyle(item)">
         <NuiFieldArray
-          :form="form"
-          :name="item.entry.name"
+          :form="listFor(item.path)"
+          :name="splitPath(item.path).key"
           :label="item.entry.label"
           :description="item.entry.description"
           :min="item.entry.min"
@@ -74,11 +74,13 @@
 <script setup lang="ts" generic="T extends object">
 import { computed, useTemplateRef } from 'vue';
 import { useBlockSizeTween } from '@numior/primitives';
-import { FORM_HOST } from '../../form/form-context';
+import type { ListHost } from '../../form/branch.types';
+import { FORM_HOST, type FormBranch } from '../../form/form-context';
 import NuiFieldArray from '../field-array/NuiFieldArray.vue';
 import NuiSmartFormCell from './NuiSmartFormCell.vue';
 import { declareEntries, isShown } from './declarations';
 import { itemOf, type SmartItem } from './items';
+import { listScope, splitPath } from './scope';
 import { orderByArea, planLayout } from './layout';
 import { NuiSmartFormEntryKind, type NuiSmartFormEntriesProps } from './smart-form.types';
 
@@ -92,10 +94,12 @@ const {
   slots,
 } = defineProps<NuiSmartFormEntriesProps<T>>();
 
-const { raw, values } = form[FORM_HOST].engine;
+const { values } = form[FORM_HOST].engine;
+
+const listScopes = new Map<string, FormBranch<T, ListHost<string>>>();
 
 const list = computed(() => (array === undefined ? (entries ?? []) : array.rows(() => row)));
-const items = computed(() => list.value.map((entry) => itemOf(raw, entry, prefix)));
+const items = computed(() => list.value.map((entry) => itemOf(entry, prefix)));
 const shown = computed(() => items.value.filter((item) => isShown(item.entry, values)));
 const plan = computed(() => planLayout(layout, new Set(shown.value.map((item) => item.area))));
 const ordered = computed(() => orderByArea(shown.value, plan.value.order));
@@ -110,6 +114,18 @@ const gridStyle = computed(() =>
     ? undefined
     : { '--_areas': plan.value.areas, '--_layout-columns': String(plan.value.columns) },
 );
+
+const listFor = (path: string): FormBranch<T, ListHost<string>> => {
+  const known = listScopes.get(path);
+
+  if (known !== undefined) {
+    return known;
+  }
+  const created = listScope(form, splitPath(path));
+
+  listScopes.set(path, created);
+  return created;
+};
 
 const areaFor = (item: SmartItem<T>): string => (planned.value.has(item.area) ? item.area : 'auto');
 
@@ -136,6 +152,6 @@ const pinLeaving = (element: Element): void => {
 useBlockSizeTween(gridElement);
 
 if (array !== undefined) {
-  declareEntries(form, list.value);
+  declareEntries(form, list.value, () => prefix);
 }
 </script>

@@ -2,9 +2,8 @@ import type { NuiStepperStatus } from '@numior/vue';
 import type { Component, Slots } from 'vue';
 import type { FormAfterSlotPath, FormSlotPath } from '../../paths/paths.types';
 import type { FormMessage, ValidateOn } from '../../core/form.types';
-import type { FieldArrayRow } from '../../field/use-field-array';
+import type { FieldArrayRowState } from '../../field/use-field-array';
 import type { FormContext } from '../../form/form-context';
-import type { FieldSelector } from '../../paths/selector';
 import type { AnyFieldRule } from '../../rules/async-rule';
 
 export type NuiSmartFormEntryKind =
@@ -16,7 +15,7 @@ export type StepDirection = (typeof StepDirection)[keyof typeof StepDirection];
 
 export type StepFocus = (typeof StepFocus)[keyof typeof StepFocus];
 
-export type SmartRow = FieldArrayRow<unknown>;
+export type SmartRow = FieldArrayRowState<unknown>;
 
 export type NuiSmartFormCondition<S> = (values: S, row: SmartRow | undefined) => boolean;
 
@@ -24,7 +23,7 @@ export type NuiSmartFormPropsFactory<S, P = object> = (values: S) => P;
 
 export interface NuiSmartFormField<S> {
   readonly kind: typeof NuiSmartFormEntryKind.Field;
-  readonly name: FieldSelector<S, unknown>;
+  readonly name: string;
   readonly component: Component;
   readonly model?: string | undefined;
   readonly props?: object | NuiSmartFormPropsFactory<S> | undefined;
@@ -54,7 +53,7 @@ export interface NuiSmartFormSection<S> {
 
 export interface NuiSmartFormArray<S> {
   readonly kind: typeof NuiSmartFormEntryKind.Array;
-  readonly name: FieldSelector<S, readonly unknown[] | undefined>;
+  readonly name: string;
   readonly label?: string | undefined;
   readonly description?: string | undefined;
   readonly area?: string | undefined;

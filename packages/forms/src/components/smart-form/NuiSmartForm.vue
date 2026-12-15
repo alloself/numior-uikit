@@ -48,7 +48,6 @@ import { computed, shallowRef, useSlots, useTemplateRef, watch } from 'vue';
 import { createIntent, useMessages } from '@numior/primitives';
 import { NuiButton, NuiStepperStatus } from '@numior/vue';
 import { SubmitStatus, type SubmitResult } from '../../core/form.types';
-import { FORM_HOST } from '../../form/form-context';
 import NuiForm from '../form/NuiForm.vue';
 import { formMessages } from '../form/form.messages';
 import { FOCUSABLE } from '../form-field/focus-control';
@@ -97,10 +96,9 @@ const direction = shallowRef<StepDirection | undefined>(undefined);
 const navigations = shallowRef(0);
 const stepFocus = createIntent<StepFocus>();
 
-const { raw } = form[FORM_HOST].engine;
 const entries = computed(() => fields ?? []);
 const stepList = computed(() => steps ?? []);
-const stepPathList = computed(() => stepList.value.map((item) => stepPaths(raw, item.fields)));
+const stepPathList = computed(() => stepList.value.map((item) => stepPaths(item.fields)));
 
 const currentIndex = computed(() =>
   Math.max(

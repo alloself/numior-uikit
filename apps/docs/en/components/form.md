@@ -8,6 +8,10 @@ A form that checks the values and submits them.
 - `NuiForm` renders it with a submit button and a block for errors of the whole form.
 - `NuiFormField` connects one control and shows its label, hint and error.
 
+A field names the key of its level: `name="email"`. For a nested object pass the branch
+`form.at('address')` to `form`, and for a field of a list row pass `row.form`. TypeScript checks
+the key and infers the value type.
+
 The checks come from a Zod, Valibot or ArkType schema or from the rules of the package.
 
 ## Installation
@@ -45,9 +49,16 @@ submit starts at once, and the submit waits for the answer.
 Until the answer arrives, the field slot gets `pending`, so you can show that the check is
 running. The rule also gets a `signal` that aborts when a newer check starts: pass it to `fetch`.
 
+### Nested object
+
+Bind the fields of a nested object to `form.at('address')`: each field names its key, and the
+form builds the path `address.city`.
+
+<Example name="form/Nested" />
+
 ### Repeated group of fields
 
-Render the rows in `NuiFieldArray`.
+Render the rows in `NuiFieldArray` and bind the row fields to the row branch `row.form`.
 
 <Example name="form/Lines" />
 

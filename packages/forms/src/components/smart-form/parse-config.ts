@@ -13,13 +13,13 @@ import {
   type NuiControlRegistry,
 } from '@numior/primitives';
 import { ValidateOn, type FieldRule } from '../../core/form.types';
-import { byPath, type FieldSelector } from '../../paths/selector';
+import { joinPath } from '../../paths/paths';
 import { adaptRule } from '../../rules/adapt-rule';
 import type { AnyFieldRule } from '../../rules/async-rule';
 import { email, max, min, pattern, required } from '../../rules/rules';
 import { getAt } from '../../values/access';
 import { cloneValue } from '../../values/clone';
-import { formConfig } from './config';
+import { smartArray } from './config';
 import {
   FormConfigIssueCode,
   FormConfigResultKind,
@@ -49,7 +49,6 @@ interface Builder<S extends object> {
 }
 
 const isList = listOf(isUnknown);
-const isRows = listOf(isRecord);
 
 const isJsonRule: Guard<FormJsonRule> = anyOf(
   shapeOf({
@@ -157,15 +156,9 @@ const conditionOf = <S extends object>(spec: FormJsonCondition): NuiSmartFormCon
   return (values) => Object.is(getAt(values, spec.path), spec.equals);
 };
 
-const rowsSelector = <S extends object>(
-  path: string,
-): FieldSelector<S, readonly JsonRow[] | undefined> => {
-  const read = byPath(path);
-
-  return (values) => {
-    const value = read(values);
-    return isRows(value) ? value : undefined;
-  };
+const jsonRowAt = (values: object, path: string, index: number): JsonRow | undefined => {
+  const value = getAt(values, joinPath(path, index));
+  return isRecord(value) ? value : undefined;
 };
 
 const fieldRules = <S extends object>(
@@ -225,7 +218,7 @@ const buildField = <S extends object>(
     kind,
     component: entry.component,
     model: entry.model,
-    name: byPath(name),
+    name,
     props,
     when: when === undefined ? undefined : conditionOf<S>(when),
     rules: fieldRules<S>(builder, name, rules, at),
@@ -239,14 +232,12 @@ const buildArray = <S extends object>(
 ): NuiSmartFormEntry<S> => {
   const { kind: _kind, name, when, newRow, fields, ...rest } = spec;
   const rowEntries = rowBuilder(builder, `${at}.fields`).entries(fields, `${at}.fields`);
-  const { array } = formConfig<S>();
-
   return {
-    ...array(rowsSelector<S>(name), {
-      ...rest,
-      newRow: () => cloneValue(newRow),
-      fields: rowEntries,
-    }),
+    ...smartArray<S, JsonRow>(
+      name,
+      { ...rest, newRow: () => cloneValue(newRow), fields: rowEntries },
+      (values, index) => jsonRowAt(values, name, index),
+    ),
     when: when === undefined ? undefined : conditionOf<S>(when),
   };
 };

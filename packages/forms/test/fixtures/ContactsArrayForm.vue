@@ -2,7 +2,7 @@
   <NuiForm :form="form">
     <NuiFieldArray
       :form="form"
-      :name="contactsOf"
+      name="contacts"
       label="Contacts"
       :min="min"
       :max="max"
@@ -12,7 +12,7 @@
       :rules="listRules"
     >
       <template #default="{ row }">
-        <NuiFormField :form="form" :name="nameAt(row.index)" label="Name" :rules="rowRules">
+        <NuiFormField :form="row.form" name="name" label="Name" :rules="rowRules">
           <template #default="{ field }">
             <NuiInput v-bind="field" :model-value="field.modelValue ?? ''" />
           </template>
@@ -60,10 +60,6 @@ const {
 }>();
 
 const newContact = (): Contact => ({ name: '' });
-
-const contactsOf = (values: Contacts) => values.contacts;
-
-const nameAt = (index: number) => (values: Contacts) => values.contacts[index]?.name;
 
 const form = useForm<Contacts, unknown>({
   initialValues: { contacts: names.map((name) => ({ name })) },

@@ -24,8 +24,11 @@ const form = useForm({
   onSubmit: (values) => api.subscribe(values),
 });
 
-const email = useField((v) => v.email, { form });
+const email = useField('email', { form });
 ```
+
+The first argument is the key of the value. A field of a nested object gets a branch of the form:
+`useField('city', { form: form.at('address') })`.
 
 `email.binding` holds `modelValue`, `onUpdate:modelValue` and `onBlur`: pass it to the control
 with `v-bind`. `email.errorMessage` is the first error of the field. `email.meta.touched` is

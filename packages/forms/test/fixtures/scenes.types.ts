@@ -77,3 +77,15 @@ export type SmartFormPart =
   | 'row-hint'
   | 'action-state'
   | 'step-state';
+
+export interface OrderLine {
+  sku: string;
+}
+
+export interface Order {
+  email: string;
+  billing: { city: string };
+  shipping?: { city: string };
+  note: { text: string } | null;
+  lines: OrderLine[];
+}

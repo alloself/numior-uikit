@@ -10,7 +10,7 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.name"
+        name="name"
         :rules="nameRules"
         label="Name"
         required
@@ -21,7 +21,7 @@
         <NuiFormField
           v-slot="{ field }"
           :form="form"
-          :name="(v) => v.sku"
+          name="sku"
           :rules="skuRules"
           label="SKU"
           description="A letter, a hyphen, and three digits"
@@ -32,7 +32,7 @@
         <NuiFormField
           v-slot="{ field }"
           :form="form"
-          :name="(v) => v.category"
+          name="category"
           :rules="categoryRules"
           label="Category"
           required
@@ -42,7 +42,7 @@
         <NuiFormField
           v-slot="{ field }"
           :form="form"
-          :name="(v) => v.price"
+          name="price"
           :rules="priceRules"
           label="Price"
           required
@@ -52,7 +52,7 @@
         <NuiFormField
           v-slot="{ field }"
           :form="form"
-          :name="(v) => v.stock"
+          name="stock"
           :rules="stockRules"
           label="In stock"
         >
@@ -62,16 +62,16 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.description"
+        name="description"
         label="Description"
         description="Material, dimensions, care"
       >
         <NuiTextarea v-bind="field" :rows="4" />
       </NuiFormField>
-      <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.photos" label="Photos">
+      <NuiFormField v-slot="{ field }" :form="form" name="photos" label="Photos">
         <NuiUpload v-bind="field" :upload="upload" accept="image/*" layout="grid" :max-files="4" />
       </NuiFormField>
-      <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.visible">
+      <NuiFormField v-slot="{ field }" :form="form" name="visible">
         <NuiSwitch v-bind="field">Show in the catalog</NuiSwitch>
       </NuiFormField>
     </NuiForm>

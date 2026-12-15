@@ -1,7 +1,7 @@
 <template>
   <form>
-    <FieldValueInput :form="form" :select="email" />
-    <FieldValueInput :form="form" :select="city" />
+    <FieldValueInput :form="form" name="email" />
+    <FieldValueInput :form="form.at('address')" name="city" />
   </form>
 </template>
 
@@ -18,8 +18,4 @@ const form = useForm<ProfileValues>({
   initialValues: { email: 'ann@example.com', address: { city: 'Paris' } },
   onSubmit: () => undefined,
 });
-
-const email = (values: ProfileValues) => values.email;
-
-const city = (values: ProfileValues) => values.address.city;
 </script>

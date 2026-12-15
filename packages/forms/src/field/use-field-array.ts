@@ -1,12 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  toValue,
-  unref,
-  type ComputedRef,
-  type MaybeRef,
-  type MaybeRefOrGetter,
-} from 'vue';
+import { computed, onBeforeUnmount, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue';
 import { createOwnerState } from '../core/owner-state';
 import {
   arranged,
@@ -19,14 +11,15 @@ import {
   type Relocation,
 } from '../engine/places';
 import type { ValidateOn } from '../core/form.types';
-import { FORM_HOST, type FormContext } from '../form/form-context';
+import { createBranch, rowLens, rowsOf } from '../form/branch';
+import type { Gap, ListHost, ListRow } from '../form/branch.types';
+import { FORM_HOST, FORM_LENS, FORM_ROOT, type FormBranch } from '../form/form-context';
 import { joinPath } from '../paths/paths';
-import { readSelected, recordPath, type FieldSelector } from '../paths/selector';
 import { createRuleSet, type RuleSource } from './rule-set';
 import { inertOf } from '../core/inert';
 import { EntryKind } from '../core/core.types';
 
-export interface FieldArrayRow<Row> {
+export interface FieldArrayRowState<Row> {
   readonly key: string;
   readonly index: number;
   readonly path: string;
@@ -35,9 +28,13 @@ export interface FieldArrayRow<Row> {
   readonly isLast: boolean;
 }
 
-export interface UseFieldArrayOptions<V extends object, Row> {
-  readonly form: FormContext<V>;
-  readonly rules?: RuleSource<readonly Row[], V>;
+export interface FieldArrayRow<F extends object, Row> extends FieldArrayRowState<Row> {
+  readonly form: FormBranch<F, Row | undefined>;
+}
+
+export interface UseFieldArrayOptions<F extends object, B, Row> {
+  readonly form: MaybeRefOrGetter<FormBranch<F, B>>;
+  readonly rules?: RuleSource<readonly Row[], F>;
   readonly validateOn?: MaybeRefOrGetter<ValidateOn | undefined>;
   readonly label?: MaybeRefOrGetter<string | undefined>;
   readonly element?: MaybeRefOrGetter<HTMLElement | null | undefined>;
@@ -47,9 +44,9 @@ export interface UseFieldArrayOptions<V extends object, Row> {
   readonly readonly?: MaybeRefOrGetter<boolean | undefined>;
 }
 
-export interface FieldArray<Row> {
+export interface FieldArray<F extends object, Row> {
   readonly path: ComputedRef<string>;
-  readonly fields: ComputedRef<readonly FieldArrayRow<Row>[]>;
+  readonly fields: ComputedRef<readonly FieldArrayRow<F, Row>[]>;
   readonly errorMessage: ComputedRef<string | undefined>;
   readonly errors: ComputedRef<readonly string[]>;
   push(value: Row): Promise<void>;
@@ -62,19 +59,20 @@ export interface FieldArray<Row> {
   update(index: number, value: Row): Promise<void>;
 }
 
-export const useFieldArray = <V extends object, Row>(
-  selector: MaybeRef<FieldSelector<V, readonly Row[] | undefined>>,
-  options: UseFieldArrayOptions<V, Row>,
-): FieldArray<Row> => {
-  const host = options.form[FORM_HOST];
+export const useFieldArray = <F extends object, B extends ListHost<K> | Gap, K extends string>(
+  name: MaybeRefOrGetter<K>,
+  options: UseFieldArrayOptions<F, B, ListRow<B, K>>,
+): FieldArray<F, ListRow<B, K>> => {
+  const host = toValue(options.form)[FORM_HOST];
   const { engine } = host;
-  const select = computed(() => unref(selector));
-  const path = computed(() => recordPath(engine.raw, select.value));
+  const lens = computed(() => toValue(options.form)[FORM_LENS]);
+  const path = computed(() => joinPath(lens.value.path(), toValue(name)));
   const array = engine.array(() => path.value);
   const state = createOwnerState();
   const rules = createRuleSet(options.rules);
 
-  const items = (values: V): readonly Row[] => readSelected(values, select.value, path.value) ?? [];
+  const items = (values: F): readonly ListRow<B, K>[] =>
+    rowsOf(lens.value.read(values), toValue(name));
 
   const list = computed(() => items(engine.values));
 
@@ -127,6 +125,11 @@ export const useFieldArray = <V extends object, Row>(
         index,
         path: joinPath(path.value, index),
         value,
+        form: createBranch(
+          host,
+          toValue(options.form)[FORM_ROOT],
+          rowLens(lens.value, toValue(name), index),
+        ),
         isFirst: index === 0,
         isLast: index === rows.length - 1,
       }));

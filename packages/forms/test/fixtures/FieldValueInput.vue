@@ -2,13 +2,13 @@
   <input :name="path" :value="value" />
 </template>
 
-<script setup lang="ts" generic="V extends object">
-import { useField, type FieldSelector, type FormContext } from '../../src';
+<script setup lang="ts" generic="F extends object, B, K extends BranchKey<B>">
+import { useField, type BranchKey, type FormBranch } from '../../src';
 
-const { form, select } = defineProps<{
-  form: FormContext<V>;
-  select: FieldSelector<V, string>;
+const { form, name } = defineProps<{
+  form: FormBranch<F, B>;
+  name: K;
 }>();
 
-const { path, value } = useField(select, { form });
+const { path, value } = useField(() => name, { form: () => form });
 </script>

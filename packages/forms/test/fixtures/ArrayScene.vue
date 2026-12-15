@@ -4,7 +4,6 @@
       <ArrayRowProbe
         v-for="row in rows"
         :key="row.key"
-        :form="form"
         :row="row"
         :rules="rowRules"
         :keep-value="rowKeepValue"
@@ -56,7 +55,7 @@ const form = useForm<Team, unknown>({
   },
 });
 
-const list = useFieldArray((values: Team) => values.contacts, {
+const list = useFieldArray('contacts', {
   form,
   rules: listRules,
   active: () => active,

@@ -36,14 +36,14 @@ const steps = [
     label: 'Покупатель',
     layout: '"name name" "email phone"',
     fields: [
-      field(NuiInput, (v) => v.name, { label: 'Имя', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.email, {
+      field(NuiInput, 'name', { label: 'Имя', required: true, rules: [required()] }),
+      field(NuiInput, 'email', {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, (v) => v.phone, {
+      field(NuiInput, 'phone', {
         label: 'Телефон',
         props: { type: 'tel', mask: '+7 ### ###-##-##' },
       }),
@@ -54,13 +54,13 @@ const steps = [
     label: 'Доставка',
     layout: '"delivery delivery" "city address"',
     fields: [
-      field(NuiRadioGroup, (v) => v.delivery, {
+      field(NuiRadioGroup, 'delivery', {
         label: 'Способ',
         group: true,
         props: { options: deliveries, orientation: 'horizontal' },
       }),
-      field(NuiInput, (v) => v.city, { label: 'Город', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.address, {
+      field(NuiInput, 'city', { label: 'Город', required: true, rules: [required()] }),
+      field(NuiInput, 'address', {
         label: 'Адрес',
         required: true,
         when: needsAddress,
@@ -72,12 +72,12 @@ const steps = [
     value: 'confirm',
     label: 'Подтверждение',
     fields: [
-      field(NuiRadioGroup, (v) => v.payment, {
+      field(NuiRadioGroup, 'payment', {
         label: 'Оплата',
         group: true,
         props: { options: payments },
       }),
-      field(NuiTextarea, (v) => v.comment, {
+      field(NuiTextarea, 'comment', {
         label: 'Комментарий для курьера',
         props: { rows: 3 },
       }),

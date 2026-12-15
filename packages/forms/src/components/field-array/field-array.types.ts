@@ -1,24 +1,28 @@
 import type { ValidateOn } from '../../core/form.types';
-import type { FormContext, FormHandle } from '../../form/form-context';
-import type { FieldSelector } from '../../paths/selector';
+import type { Gap, ListHost, ListRow } from '../../form/branch.types';
+import type { FormBranch, FormHandle } from '../../form/form-context';
 import type { AnyFieldRule } from '../../rules/async-rule';
 
 export type RowPart = (typeof RowPart)[keyof typeof RowPart];
 
 export type RowFocusKind = (typeof RowFocusKind)[keyof typeof RowFocusKind];
 
-export interface NuiFieldArrayProps<T extends object, Row> {
-  form: FormContext<T>;
-  name: FieldSelector<T, readonly Row[] | undefined>;
+export interface NuiFieldArrayProps<
+  F extends object,
+  B extends ListHost<K> | Gap,
+  K extends string,
+> {
+  form: FormBranch<F, B>;
+  name: K;
   label?: string | undefined;
   description?: string | undefined;
   min?: number | undefined;
   max?: number | undefined;
-  newRow?: (() => Row) | undefined;
+  newRow?: (() => ListRow<B, K>) | undefined;
   reorderable?: boolean | undefined;
   disabled?: boolean | undefined;
   readonly?: boolean | undefined;
-  rules?: readonly AnyFieldRule<readonly Row[], T>[] | undefined;
+  rules?: readonly AnyFieldRule<readonly ListRow<B, K>[], F>[] | undefined;
   validateOn?: ValidateOn | undefined;
   addLabel?: string | undefined;
   emptyLabel?: string | undefined;

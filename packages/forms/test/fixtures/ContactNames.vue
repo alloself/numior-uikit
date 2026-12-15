@@ -13,5 +13,5 @@ const form = useForm<Contacts>({
   onSubmit: () => undefined,
 });
 
-const { fields: rows } = useFieldArray((values: Contacts) => values.contacts, { form });
+const { fields: rows } = useFieldArray('contacts', { form });
 </script>

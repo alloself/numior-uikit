@@ -48,8 +48,8 @@ interface Profile {
 const { field } = formConfig<Profile>();
 
 const fields = [
-  field(NuiInput, (v) => v.name, { label: 'Name', rules: [required()] }),
-  field(NuiInput, (v) => v.email, { label: 'Email', rules: [required(), email()] }),
+  field(NuiInput, 'name', { label: 'Name', rules: [required()] }),
+  field(NuiInput, 'email', { label: 'Email', rules: [required(), email()] }),
 ];
 
 const form = useForm<Profile>({
@@ -94,20 +94,23 @@ room. Set `inline="grow"` to stretch them to the full width.
 
 ## Configuration
 
-`field(Component, (v) => v.email, options)` describes a field: the component, a function that
-picks the value from the form values, and the options. The options repeat the props of
+`field(Component, 'email', options)` describes a field: the component, the key of the value in
+the form and the options. The options repeat the props of
 `NuiFormField`, such as `label`, `required` and `rules`, and add `props`, `when`, `area` and
 `model`. `props` goes to the component and takes an object or a function of the form values.
 
-TypeScript infers the value type from the picking function and checks it against the component
+TypeScript infers the value type from the key and checks it against the component
 model. When the component keeps its value in a named model in place of `v-model`, name it:
 `model: 'values'`. Set `group: true` for a set of controls, such as radios, and the label becomes
 the legend of the group.
 
 `section({ title, layout, fields })` renders a group of fields under one title, with an optional
-`description`. `array((v) => v.contacts, { newRow, fields })` renders a repeatable group with the
+`description`. `array('contacts', { newRow, fields })` renders a repeatable group with the
 `min`, `max` and `reorderable` of `NuiFieldArray`. A separate `formConfig<Row>()` describes the
 fields of one row.
+
+`group('address', fields)` describes the fields of a nested object with fields from
+`formConfig<Address>()`.
 
 ## Conditions and layout
 

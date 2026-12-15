@@ -32,7 +32,7 @@
           :id="rowId(row.key)"
           :key="row.key"
           :path="row.path"
-          :form="form"
+          :form="handle"
           :dragging="row.key === grabbedKey"
           :reorderable="reorderable"
           :removable="canRemove"
@@ -95,8 +95,8 @@
   </fieldset>
 </template>
 
-<script setup lang="ts" generic="T extends object, R">
-import { computed, shallowRef, toRef, useTemplateRef, watch } from 'vue';
+<script setup lang="ts" generic="F extends object, B extends ListHost<K> | Gap, K extends string">
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import {
   createIntent,
   ReorderAxis,
@@ -110,6 +110,8 @@ import {
 } from '@numior/primitives';
 import { NuiButton, NuiIcon } from '@numior/vue';
 import { useFieldArray } from '../../field/use-field-array';
+import type { Gap, ListHost, ListRow } from '../../form/branch.types';
+import { FORM_ROOT } from '../../form/form-context';
 import { provideFormScope, useFormScope } from '../form/form-scope';
 import NuiFieldArrayRow from './NuiFieldArrayRow.vue';
 import { fieldArrayMessages } from './field-array.messages';
@@ -142,7 +144,7 @@ const {
   rowLabel,
   removeLabel,
   moveLabel,
-} = defineProps<NuiFieldArrayProps<T, R>>();
+} = defineProps<NuiFieldArrayProps<F, B, K>>();
 
 const root = useTemplateRef<HTMLFieldSetElement>('root');
 const list = useTemplateRef<HTMLElement>('list');
@@ -179,21 +181,20 @@ const focusArray = (): void => {
   target.focus();
 };
 
-const array = useFieldArray(
-  toRef(() => name),
-  {
-    form,
-    rules: () => rules,
-    validateOn: () => validateOn,
-    label: () => label,
-    element: () => root.value,
-    focus: focusArray,
-    disabled: () => isDisabled.value,
-    readonly: () => isReadonly.value,
-  },
-);
+const array = useFieldArray(() => name, {
+  form: () => form,
+  rules: () => rules,
+  validateOn: () => validateOn,
+  label: () => label,
+  element: () => root.value,
+  focus: focusArray,
+  disabled: () => isDisabled.value,
+  readonly: () => isReadonly.value,
+});
 
 const rows = array.fields;
+
+const handle = computed(() => form[FORM_ROOT]());
 
 const texts = computed(() => ({
   add: addLabel ?? localized.value.add,
@@ -388,7 +389,7 @@ watch(
 );
 
 defineExpose({
-  push: (value: R) => array.push(value),
+  push: (value: ListRow<B, K>) => array.push(value),
   remove,
   move: (from: number, to: number) => array.move(from, to),
 });

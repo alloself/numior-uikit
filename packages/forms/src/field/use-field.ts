@@ -3,22 +3,21 @@ import {
   onBeforeUnmount,
   reactive,
   toValue,
-  unref,
   type ComputedRef,
-  type MaybeRef,
   type MaybeRefOrGetter,
 } from 'vue';
 import type { FieldFlush, FieldMeta, FieldValidation, ValidateOn } from '../core/form.types';
 import type { KeepValue } from '../paths/paths.types';
-import { FORM_HOST, type FormContext } from '../form/form-context';
-import { readSelected, recordPath, type FieldSelector } from '../paths/selector';
+import { childLens } from '../form/branch';
+import type { BranchKey, BranchValue } from '../form/branch.types';
+import { FORM_HOST, FORM_LENS, type FormBranch } from '../form/form-context';
 import { createRuleSet, type RuleSource } from './rule-set';
 import { inertOf } from '../core/inert';
 import { EntryKind } from '../core/core.types';
 
-export interface UseFieldOptions<V extends object, R> {
-  readonly form: FormContext<V>;
-  readonly rules?: RuleSource<R, V>;
+export interface UseFieldOptions<F extends object, B, R> {
+  readonly form: MaybeRefOrGetter<FormBranch<F, B>>;
+  readonly rules?: RuleSource<R, F>;
   readonly validateOn?: MaybeRefOrGetter<ValidateOn | undefined>;
   readonly debounce?: MaybeRefOrGetter<number | undefined>;
   readonly keepValue?: MaybeRefOrGetter<KeepValue<R> | undefined>;
@@ -50,18 +49,18 @@ export interface FormField<R> {
   guard(): (value: R) => boolean;
 }
 
-export const useField = <V extends object, R>(
-  selector: MaybeRef<FieldSelector<V, R>>,
-  options: UseFieldOptions<V, R>,
-): FormField<R> => {
-  const host = options.form[FORM_HOST];
+export const useField = <F extends object, B, K extends BranchKey<B>>(
+  name: MaybeRefOrGetter<K>,
+  options: UseFieldOptions<F, B, BranchValue<B, K>>,
+): FormField<BranchValue<B, K>> => {
+  const host = toValue(options.form)[FORM_HOST];
   const { engine } = host;
-  const select = computed(() => unref(selector));
-  const path = computed(() => recordPath(engine.raw, select.value));
+  const lens = computed(() => childLens(toValue(options.form)[FORM_LENS], toValue(name)));
+  const path = computed(() => lens.value.path());
   const label = (): string | undefined => toValue(options.label);
   const state = engine.field(() => path.value, label);
   const rules = createRuleSet(options.rules);
-  const value = computed(() => readSelected(engine.values, select.value, path.value));
+  const value = computed(() => lens.value.read(engine.values));
 
   const entry = host.add({
     kind: EntryKind.Field,
@@ -73,10 +72,8 @@ export const useField = <V extends object, R>(
     focus: options.focus,
     flush: options.flush,
     value: () => value.value,
-    check: (context) =>
-      rules.check(readSelected(context.values, select.value, path.value), context),
-    checkAsync: (context) =>
-      rules.checkAsync(readSelected(context.values, select.value, path.value), context),
+    check: (context) => rules.check(lens.value.read(context.values), context),
+    checkAsync: (context) => rules.checkAsync(lens.value.read(context.values), context),
     hasAsync: () => rules.hasAsync(),
     debounce: () => toValue(options.debounce),
     validateOn: () => toValue(options.validateOn),
@@ -90,7 +87,7 @@ export const useField = <V extends object, R>(
 
   const errors = computed(() => state.errors.value);
 
-  const update = (next: R): Promise<void> => host.change(entry, next);
+  const update = (next: BranchValue<B, K>): Promise<void> => host.change(entry, next);
   const handleBlur = (): Promise<void> => host.blur(entry);
 
   onBeforeUnmount(() => {

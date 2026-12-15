@@ -20,11 +20,11 @@ const statuses = [
 ];
 
 const fields = [
-  field(NuiInput, (v) => v.query, {
+  field(NuiInput, 'query', {
     label: 'Search',
     props: { type: 'search', placeholder: 'Number or customer' },
   }),
-  field(NuiSelect, (v) => v.status, {
+  field(NuiSelect, 'status', {
     label: 'Status',
     props: { options: statuses, clearable: true, placeholder: 'All statuses' },
   }),

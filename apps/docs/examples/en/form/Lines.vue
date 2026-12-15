@@ -3,7 +3,7 @@
     <NuiFieldArray
       v-slot="{ row }"
       :form="form"
-      :name="(v) => v.lines"
+      name="lines"
       :new-row="newLine"
       :row-label="lineLabel"
       :min="1"
@@ -17,8 +17,8 @@
         <div class="grid gap-3 @xs:grid-cols-[minmax(0,1fr)_7rem]">
           <NuiFormField
             v-slot="{ field }"
-            :form="form"
-            :name="(v) => v.lines[row.index]?.sku"
+            :form="row.form"
+            name="sku"
             :rules="productRules"
             label="Product"
           >
@@ -26,8 +26,8 @@
           </NuiFormField>
           <NuiFormField
             v-slot="{ field }"
-            :form="form"
-            :name="(v) => v.lines[row.index]?.quantity"
+            :form="row.form"
+            name="quantity"
             :rules="quantityRules"
             label="Quantity"
           >

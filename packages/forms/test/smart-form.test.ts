@@ -23,8 +23,9 @@ interface Preferences {
   topics: string[];
 }
 
-const { field, section, array } = formConfig<Account>();
+const { field, section, array, group } = formConfig<Account>();
 const contact = formConfig<Contact>();
+const place = formConfig<Account['address']>();
 
 const blank: Account = {
   kind: 'person',
@@ -42,9 +43,9 @@ const isCompany = (values: Account): boolean => values.kind === 'company';
 const isRussian = (row: Contact): boolean => row.email.endsWith('.ru');
 
 const COMPANY = [
-  field(NuiInput, (values) => values.kind, { label: 'Kind' }),
-  field(NuiInput, (values) => values.company, { label: 'Company', when: isCompany }),
-  field(NuiInput, (values) => values.vat, { label: 'VAT', when: isCompany }),
+  field(NuiInput, 'kind', { label: 'Kind' }),
+  field(NuiInput, 'company', { label: 'Company', when: isCompany }),
+  field(NuiInput, 'vat', { label: 'VAT', when: isCompany }),
 ];
 
 const preferences = formConfig<Preferences>();
@@ -60,7 +61,7 @@ describe('NuiSmartForm', () => {
     const smart = SmartFormDriver.mount<Preferences>({
       initialValues: { topics: ['vue'] },
       fields: [
-        preferences.field(NuiList, (values) => values.topics, {
+        preferences.field(NuiList, 'topics', {
           model: 'values',
           label: 'Topics',
           props: { selectable: 'multiple', items: TOPICS, label: 'Topics' },
@@ -81,8 +82,8 @@ describe('NuiSmartForm', () => {
       initialValues: blank,
       reserveError: true,
       fields: [
-        field(NuiInput, (values) => values.name, { label: 'Name', rules: [required()] }),
-        field(NuiInput, (values) => values.email, { label: 'Email' }),
+        field(NuiInput, 'name', { label: 'Name', rules: [required()] }),
+        field(NuiInput, 'email', { label: 'Email' }),
       ],
     });
 
@@ -104,12 +105,12 @@ describe('NuiSmartForm', () => {
     const form = SmartFormDriver.mount({
       initialValues: blank,
       fields: [
-        field(NuiInput, (values) => values.name, {
+        field(NuiInput, 'name', {
           label: 'Name',
           props: { placeholder: 'Ann Lee' },
         }),
-        field(NuiRadioGroup, (values) => values.kind, { label: 'Kind', group: true }),
-        field(NuiInput, (values) => values.bio, { label: 'Bio' }),
+        field(NuiRadioGroup, 'kind', { label: 'Kind', group: true }),
+        field(NuiInput, 'bio', { label: 'Bio' }),
       ],
       parts: ['kind-options', 'bio-hint'],
     });
@@ -124,9 +125,9 @@ describe('NuiSmartForm', () => {
       initialValues: blank,
       layout: '"email name" "bio bio"',
       fields: [
-        field(NuiInput, (values) => values.name, { label: 'Name' }),
-        field(NuiInput, (values) => values.email, { label: 'Email' }),
-        field(NuiInput, (values) => values.bio, { label: 'Bio' }),
+        field(NuiInput, 'name', { label: 'Name' }),
+        field(NuiInput, 'email', { label: 'Email' }),
+        field(NuiInput, 'bio', { label: 'Bio' }),
       ],
     });
 
@@ -140,8 +141,8 @@ describe('NuiSmartForm', () => {
     const plain = SmartFormDriver.mount({
       initialValues: blank,
       fields: [
-        field(NuiInput, (values) => values.name, { label: 'Name' }),
-        field(NuiInput, (values) => values.bio, { label: 'Bio' }),
+        field(NuiInput, 'name', { label: 'Name' }),
+        field(NuiInput, 'bio', { label: 'Bio' }),
       ],
     });
 
@@ -149,9 +150,9 @@ describe('NuiSmartForm', () => {
       initialValues: blank,
       layout: '"email name"',
       fields: [
-        field(NuiInput, (values) => values.name, { label: 'Name' }),
-        field(NuiInput, (values) => values.email, { label: 'Email' }),
-        field(NuiInput, (values) => values.bio, { label: 'Bio' }),
+        field(NuiInput, 'name', { label: 'Name' }),
+        field(NuiInput, 'email', { label: 'Email' }),
+        field(NuiInput, 'bio', { label: 'Bio' }),
       ],
     });
 
@@ -196,10 +197,10 @@ describe('NuiSmartForm', () => {
           title: 'Address',
           description: 'Where we ship',
           layout: '"zip city"',
-          fields: [
-            field(NuiInput, (values) => values.address.city, { label: 'City', area: 'city' }),
-            field(NuiInput, (values) => values.address.zip, { label: 'ZIP', area: 'zip' }),
-          ],
+          fields: group('address', [
+            place.field(NuiInput, 'city', { label: 'City', area: 'city' }),
+            place.field(NuiInput, 'zip', { label: 'ZIP', area: 'zip' }),
+          ]),
         }),
       ],
     });
@@ -214,12 +215,12 @@ describe('NuiSmartForm', () => {
     const form = SmartFormDriver.mount({
       initialValues: blank,
       fields: [
-        array((values) => values.contacts, {
+        array('contacts', {
           label: 'Contacts',
           newRow: () => ({ email: '' }),
           fields: [
-            contact.field(NuiInput, (row) => row.email, { label: 'Email' }),
-            contact.field(NuiInput, (row) => row.phone, { label: 'Phone', when: isRussian }),
+            contact.field(NuiInput, 'email', { label: 'Email' }),
+            contact.field(NuiInput, 'phone', { label: 'Phone', when: isRussian }),
           ],
         }),
       ],
@@ -241,11 +242,11 @@ describe('NuiSmartForm', () => {
         contacts: [{ email: 'ann@example.com' }, { email: '' }, { email: '' }],
       },
       fields: [
-        array((values) => values.contacts, {
+        array('contacts', {
           label: 'Contacts',
           newRow: () => ({ email: '' }),
           fields: [
-            contact.field(NuiInput, (row) => row.email, {
+            contact.field(NuiInput, 'email', {
               label: 'Email',
               rules: [required({ message: 'Enter an email' })],
             }),
@@ -269,7 +270,7 @@ describe('NuiSmartForm', () => {
     const form = SmartFormDriver.mount({
       initialValues: { ...blank, name: 'A' },
       fields: [
-        field(NuiInput, (values) => values.name, {
+        field(NuiInput, 'name', {
           label: 'Name',
           rules: [
             custom((value, { values }) => {
@@ -279,12 +280,12 @@ describe('NuiSmartForm', () => {
             }),
           ],
         }),
-        array((values) => values.contacts, {
+        array('contacts', {
           label: 'Contacts',
           newRow: () => ({ email: '' }),
           fields: [
-            contact.field(NuiInput, (row) => row.email, { label: 'Email' }),
-            contact.field(NuiInput, (row) => row.phone, {
+            contact.field(NuiInput, 'email', { label: 'Email' }),
+            contact.field(NuiInput, 'phone', {
               label: 'Phone',
               rules: [
                 custom((value, { values }) => {
@@ -313,7 +314,7 @@ describe('NuiSmartForm', () => {
     const form = SmartFormDriver.mount({
       initialValues: blank,
       inline,
-      fields: [field(NuiInput, (values) => values.name, { label: 'Name' })],
+      fields: [field(NuiInput, 'name', { label: 'Name' })],
     });
 
     expect([form.hasModifier('inline'), form.hasModifier('grow')]).toEqual(modifiers);
@@ -322,7 +323,7 @@ describe('NuiSmartForm', () => {
   it('hands pending and dirty to a custom actions slot', async () => {
     const form = SmartFormDriver.mount({
       initialValues: blank,
-      fields: [field(NuiInput, (values) => values.name, { label: 'Name' })],
+      fields: [field(NuiInput, 'name', { label: 'Name' })],
       parts: ['action-state'],
     });
 

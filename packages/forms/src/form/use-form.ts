@@ -6,7 +6,15 @@ import { createReset } from '../core/reset';
 import { createSubmit } from '../core/submit';
 import { createValidation } from '../core/validation';
 import { createActions } from './actions';
-import { FORM_HOST, provideForm, type FormContext, type UseFormOptions } from './form-context';
+import { createBranch } from './branch';
+import {
+  FORM_HOST,
+  FORM_LENS,
+  FORM_ROOT,
+  provideForm,
+  type FormContext,
+  type UseFormOptions,
+} from './form-context';
 import { createViews } from './views';
 
 export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>): FormContext<V> => {
@@ -34,9 +42,14 @@ export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>):
     formErrors: () => views.formErrors.value,
   });
 
+  const root = createBranch(host, () => form, { path: () => '', read: (values: V) => values });
+
   const form: FormContext<V> = {
     ...actions,
     [FORM_HOST]: host,
+    [FORM_LENS]: root[FORM_LENS],
+    [FORM_ROOT]: () => form,
+    at: (key) => root.at(key),
     values: readonly(reactive(core.engine.raw)),
     errors: views.errors,
     errorBag: views.errorBag,

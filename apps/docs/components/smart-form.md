@@ -48,8 +48,8 @@ interface Profile {
 const { field } = formConfig<Profile>();
 
 const fields = [
-  field(NuiInput, (v) => v.name, { label: 'Имя', rules: [required()] }),
-  field(NuiInput, (v) => v.email, { label: 'Почта', rules: [required(), email()] }),
+  field(NuiInput, 'name', { label: 'Имя', rules: [required()] }),
+  field(NuiInput, 'email', { label: 'Почта', rules: [required(), email()] }),
 ];
 
 const form = useForm<Profile>({
@@ -94,22 +94,24 @@ const form = useForm<Profile>({
 
 ## Конфигурация
 
-Поле описывает `field(Component, (v) => v.email, options)`: компонент, функция, которая указывает
-на значение в форме, и настройки. Настройки повторяют свойства `NuiFormField`, такие как `label`,
+Поле описывает `field(Component, 'email', options)`: компонент, ключ значения в форме и
+настройки. Настройки повторяют свойства `NuiFormField`, такие как `label`,
 `description`, `required` и `rules`, и добавляют `props`, `when`, `area` и `model`.
 
 `props` уходят в компонент и бывают объектом или функцией от значений формы, когда свойства
-контрола зависят от других полей. TypeScript выводит тип значения из функции выбора и сверяет его
-с моделью компонента. Если компонент хранит значение не в `v-model`, а в именованной модели,
+контрола зависят от других полей. TypeScript выводит тип значения из ключа и сверяет его с
+моделью компонента. Если компонент хранит значение не в `v-model`, а в именованной модели,
 укажите её: `model: 'values'`.
 
 Для набора контролов, например радиокнопок, задайте `group: true`, и подпись станет заголовком
 группы.
 
 `section({ title, layout, fields })` выводит группу полей под общим заголовком, а `description`
-добавляет под ним пояснение. `array((v) => v.contacts, { newRow, fields })` выводит повторяемую
+добавляет под ним пояснение. `array('contacts', { newRow, fields })` выводит повторяемую
 группу, как контакты в примере, с `min`, `max` и `reorderable` из `NuiFieldArray`. Поля одной
 строки описывает отдельный `formConfig<Row>()`.
+
+Поля вложенного объекта описывает `group('address', fields)` с полями из `formConfig<Address>()`.
 
 ## Условия и раскладка
 

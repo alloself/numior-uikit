@@ -22,11 +22,12 @@
   </NuiField>
 </template>
 
-<script setup lang="ts" generic="T extends object, R">
-import { computed, toRef, useTemplateRef } from 'vue';
+<script setup lang="ts" generic="F extends object, B, K extends BranchKey<B>">
+import { computed, useTemplateRef } from 'vue';
 import { provideDraftCommits } from '@numior/primitives';
 import { NuiField } from '@numior/vue';
 import { useField } from '../../field/use-field';
+import type { BranchKey, BranchValue } from '../../form/branch.types';
 import { useFormScope } from '../form/form-scope';
 import { focusControl } from './focus-control';
 import type { FieldScopeBinding, NuiFormFieldProps } from './form-field.types';
@@ -46,7 +47,7 @@ const {
   rules,
   validateOn,
   debounce,
-} = defineProps<NuiFormFieldProps<T, R>>();
+} = defineProps<NuiFormFieldProps<F, B, K>>();
 
 const fieldRef = useTemplateRef<InstanceType<typeof NuiField>>('field');
 const formScope = useFormScope();
@@ -61,29 +62,26 @@ const isDisabled = computed(() => disabled ?? formScope?.disabled.value ?? false
 const isReadonly = computed(() => readonly ?? formScope?.readonly.value ?? false);
 const reservesError = computed(() => reserveError ?? formScope?.reserveError.value ?? false);
 
-const control = useField(
-  toRef(() => name),
-  {
-    form,
-    rules: () => rules,
-    validateOn: () => validateOn,
-    debounce: () => debounce,
-    keepValue: () => keepValue,
-    label: () => label,
-    element: root,
-    focus: () => focusControl(root()),
-    flush: () => drafts.commitAll(),
-    disabled: () => isDisabled.value,
-    readonly: () => isReadonly.value,
-  },
-);
+const control = useField(() => name, {
+  form: () => form,
+  rules: () => rules,
+  validateOn: () => validateOn,
+  debounce: () => debounce,
+  keepValue: () => keepValue,
+  label: () => label,
+  element: root,
+  focus: () => focusControl(root()),
+  flush: () => drafts.commitAll(),
+  disabled: () => isDisabled.value,
+  readonly: () => isReadonly.value,
+});
 
 const scope = computed(() => ({
   field: {
     name: control.path.value,
     modelValue: control.value.value,
     'onUpdate:modelValue': control.binding['onUpdate:modelValue'],
-  } satisfies FieldScopeBinding<R>,
+  } satisfies FieldScopeBinding<BranchValue<B, K>>,
   value: control.value.value,
   setValue: control.binding['onUpdate:modelValue'],
   error: control.errorMessage.value,

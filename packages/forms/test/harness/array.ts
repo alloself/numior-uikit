@@ -47,7 +47,7 @@ export class ArrayHarness {
   private constructor(
     private readonly wrapper: ArraySceneWrapper,
     readonly form: FormContext<Team>,
-    readonly list: FieldArray<Contact>,
+    readonly list: FieldArray<Team, Contact>,
     private readonly probes: RowProbes,
   ) {}
 

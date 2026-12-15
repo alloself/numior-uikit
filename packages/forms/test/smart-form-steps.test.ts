@@ -19,19 +19,19 @@ const STEPS = [
     value: 'account',
     label: 'Account',
     fields: [
-      field(NuiInput, (values) => values.email, { label: 'Email', rules: [required()] }),
-      field(NuiInput, (values) => values.password, { label: 'Password', rules: [required()] }),
+      field(NuiInput, 'email', { label: 'Email', rules: [required()] }),
+      field(NuiInput, 'password', { label: 'Password', rules: [required()] }),
     ],
   },
   {
     value: 'profile',
     label: 'Profile',
-    fields: [field(NuiInput, (values) => values.name, { label: 'Name', rules: [required()] })],
+    fields: [field(NuiInput, 'name', { label: 'Name', rules: [required()] })],
   },
   {
     value: 'confirm',
     label: 'Confirm',
-    fields: [field(NuiCheckbox, (values) => values.terms, { label: 'I accept the terms' })],
+    fields: [field(NuiCheckbox, 'terms', { label: 'I accept the terms' })],
   },
 ];
 

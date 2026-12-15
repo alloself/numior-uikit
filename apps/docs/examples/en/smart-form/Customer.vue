@@ -34,19 +34,19 @@ const fields = [
     title: 'Customer',
     layout: '"kind kind" "name email" "company company"',
     fields: [
-      field(NuiRadioGroup, (v) => v.kind, {
+      field(NuiRadioGroup, 'kind', {
         label: 'Customer type',
         group: true,
         props: { orientation: 'horizontal' },
       }),
-      field(NuiInput, (v) => v.name, { label: 'Name', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.email, {
+      field(NuiInput, 'name', { label: 'Name', required: true, rules: [required()] }),
+      field(NuiInput, 'email', {
         label: 'Email',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, (v) => v.company, {
+      field(NuiInput, 'company', {
         label: 'Company',
         required: true,
         when: isCompany,
@@ -58,7 +58,7 @@ const fields = [
     title: 'Contacts',
     description: 'Who to call while the courier is on the way',
     fields: [
-      array((v) => v.contacts, {
+      array('contacts', {
         min: 1,
         max: 3,
         reorderable: true,
@@ -67,8 +67,8 @@ const fields = [
         rowLabel: contactLabel,
         newRow: () => ({ name: '', phone: '' }),
         fields: [
-          row.field(NuiInput, (r) => r.name, { label: 'Name', rules: [required()] }),
-          row.field(NuiInput, (r) => r.phone, {
+          row.field(NuiInput, 'name', { label: 'Name', rules: [required()] }),
+          row.field(NuiInput, 'phone', {
             label: 'Phone',
             rules: [required()],
             props: { type: 'tel', mask: '(###) ###-####' },

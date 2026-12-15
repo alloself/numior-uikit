@@ -4,6 +4,7 @@ import type { EntryKind } from '../core/core.types';
 import type { FormRules } from '../core/rules';
 import type { SubmitHandler } from '../core/submit';
 import type { DeepPartial, FormPath, FormPathValue } from '../paths/paths.types';
+import type { BranchKey, BranchValue, FormLens } from './branch.types';
 import type {
   CheckErrorHandler,
   FieldValidation,
@@ -76,8 +77,14 @@ export interface FormHandle {
   settled(): Promise<void>;
 }
 
-export interface FormContext<V extends object> extends FormHandle {
-  readonly [FORM_HOST]: FormHost<V>;
+export interface FormBranch<R extends object, V> {
+  readonly [FORM_HOST]: FormHost<R>;
+  readonly [FORM_LENS]: FormLens<R, V>;
+  readonly [FORM_ROOT]: () => FormHandle;
+  at<K extends BranchKey<V>>(key: K): FormBranch<R, BranchValue<V, K>>;
+}
+
+export interface FormContext<V extends object> extends FormHandle, FormBranch<V, V> {
   readonly values: FormValues<V>;
   register(path: MaybeRefOrGetter<string>, options?: RegisterOptions<V>): FieldRegistration;
   setFieldValue<P extends FormPath<V>>(path: P, value: FormPathValue<V, P>): Promise<void>;
@@ -86,6 +93,10 @@ export interface FormContext<V extends object> extends FormHandle {
 }
 
 export const FORM_HOST: unique symbol = Symbol('nui:form-host');
+
+export const FORM_LENS: unique symbol = Symbol('nui:form-lens');
+
+export const FORM_ROOT: unique symbol = Symbol('nui:form-root');
 
 export const FORM_KEY: InjectionKey<FormHandle> = Symbol('nui:form');
 

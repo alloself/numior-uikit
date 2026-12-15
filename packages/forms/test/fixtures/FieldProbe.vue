@@ -7,7 +7,8 @@
 
 <script setup lang="ts" generic="V extends object">
 import { onBeforeUnmount, useTemplateRef } from 'vue';
-import { byPath, useField, type FormContext } from '../../src';
+import { useField, type FormContext } from '../../src';
+import { pathField } from './path-scope';
 import type { FieldProbes, FieldSpec } from './scenes.types';
 
 const { form, spec, active, disabled, probes } = defineProps<{
@@ -22,10 +23,11 @@ const display = (value: unknown): string => (typeof value === 'string' ? value :
 
 const element = useTemplateRef<HTMLInputElement>('input');
 const { path, ...options } = spec;
+const bound = pathField(form, path);
 
-const field = useField(byPath(path), {
+const field = useField(bound.name, {
   ...options,
-  form,
+  form: bound.form,
   element,
   active: () => active,
   disabled: () => disabled,

@@ -4,7 +4,7 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.name"
+        name="name"
         :rules="nameRules"
         label="Название"
         required
@@ -14,7 +14,7 @@
       <NuiFormField
         v-slot="{ field, pending }"
         :form="form"
-        :name="(v) => v.sku"
+        name="sku"
         :rules="skuRules"
         label="Артикул"
         description="Буква, дефис и три цифры"
