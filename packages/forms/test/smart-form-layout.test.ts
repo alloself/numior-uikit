@@ -11,20 +11,17 @@ interface Profile {
   address: { city: string };
 }
 
-const PROFILE: Profile = { name: '', email: '', bio: '', address: { city: '' } };
-
-const { field } = formConfig<Profile>();
+const { field, group } = formConfig<Profile>();
+const place = formConfig<Profile['address']>();
 
 const ENTRIES = [
-  field(NuiInput, (values) => values.bio),
-  field(NuiInput, (values) => values.email),
-  field(NuiInput, (values) => values.address.city),
-  field(NuiInput, (values) => values.name),
+  field('bio', NuiInput),
+  field('email', NuiInput),
+  ...group('address', [place.field('city', NuiInput)]),
+  field('name', NuiInput),
 ];
 
-const items = ENTRIES.map((entry) => itemOf(PROFILE, entry, ''));
-
-const city = (values: Profile) => values.address.city;
+const items = ENTRIES.map((entry) => itemOf(entry, ''));
 
 const paths = (list: readonly { readonly key: string }[]) => list.map((item) => item.key);
 
@@ -60,20 +57,17 @@ describe('smart form layout', () => {
   });
 
   it('turns a nested path into a valid area name unless an area is given', () => {
-    expect(itemOf(PROFILE, field(NuiInput, city), '').area).toBe('address-city');
-    expect(itemOf(PROFILE, field(NuiInput, city, { area: 'city' }), '').area).toBe('city');
+    const [city] = group('address', [place.field('city', NuiInput)]);
+    const [named] = group('address', [place.field('city', NuiInput, { area: 'city' })]);
+
+    expect(city === undefined ? undefined : itemOf(city, '').area).toBe('address-city');
+    expect(named === undefined ? undefined : itemOf(named, '').area).toBe('city');
   });
 
   it('names row fields by their place inside the row', () => {
-    const row = itemOf(
-      { contacts: [{ phone: '' }] },
-      formConfig<{ contacts: { phone: string }[] }>().field(
-        NuiInput,
-        (values) => values.contacts[0]?.phone,
-      ),
-      'contacts.0',
-    );
+    const row = itemOf(formConfig<{ phone: string }>().field('phone', NuiInput), 'contacts.0');
 
+    expect(row.kind === 'field' ? row.path : undefined).toBe('contacts.0.phone');
     expect([row.key, row.area]).toEqual(['field:phone', 'phone']);
   });
 });

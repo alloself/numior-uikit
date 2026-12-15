@@ -12,9 +12,9 @@ export interface FieldArrayDriverOptions {
   readonly reorderable?: boolean;
   readonly readonly?: boolean;
   readonly addable?: boolean;
-  readonly rowRules?: readonly AnyFieldRule<string | undefined, Contacts>[];
+  readonly rowRules?: readonly AnyFieldRule<string, Contacts>[];
   readonly listRules?: readonly AnyFieldRule<readonly Contact[], Contacts>[];
-  readonly schema?: StandardSchema<unknown, unknown>;
+  readonly schema?: StandardSchema<never, unknown>;
   readonly config?: NuiConfigOptions;
   readonly engine?: FormEngineFactory;
 }

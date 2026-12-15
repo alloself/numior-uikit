@@ -34,19 +34,19 @@ const fields = [
     title: 'Клиент',
     layout: '"kind kind" "name email" "company company"',
     fields: [
-      field(NuiRadioGroup, (v) => v.kind, {
+      field('kind', NuiRadioGroup, {
         label: 'Тип клиента',
         group: true,
         props: { orientation: 'horizontal' },
       }),
-      field(NuiInput, (v) => v.name, { label: 'Имя', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.email, {
+      field('name', NuiInput, { label: 'Имя', required: true, rules: [required()] }),
+      field('email', NuiInput, {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, (v) => v.company, {
+      field('company', NuiInput, {
         label: 'Компания',
         required: true,
         when: isCompany,
@@ -58,7 +58,7 @@ const fields = [
     title: 'Контакты',
     description: 'Кому звонить, когда курьер в пути',
     fields: [
-      array((v) => v.contacts, {
+      array('contacts', {
         min: 1,
         max: 3,
         reorderable: true,
@@ -67,8 +67,8 @@ const fields = [
         rowLabel: contactLabel,
         newRow: () => ({ name: '', phone: '' }),
         fields: [
-          row.field(NuiInput, (r) => r.name, { label: 'Имя', rules: [required()] }),
-          row.field(NuiInput, (r) => r.phone, {
+          row.field('name', NuiInput, { label: 'Имя', rules: [required()] }),
+          row.field('phone', NuiInput, {
             label: 'Телефон',
             rules: [required()],
             props: { type: 'tel', mask: '+7 ### ###-##-##' },

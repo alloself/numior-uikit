@@ -4,7 +4,6 @@
       <ArrayRowProbe
         v-for="row in rows"
         :key="row.key"
-        :form="form"
         :row="row"
         :rules="rowRules"
         :keep-value="rowKeepValue"
@@ -39,7 +38,7 @@ const {
   listRules?: readonly AnyFieldRule<readonly Contact[], Team>[] | undefined;
   rowRules?: readonly AnyFieldRule<string | undefined, Team>[] | undefined;
   rowKeepValue?: boolean | undefined;
-  schema?: StandardSchema<unknown, unknown> | undefined;
+  schema?: StandardSchema<never, unknown> | undefined;
   onSubmit?: ((values: SubmittedValues<Team>) => unknown) | undefined;
   active?: boolean | undefined;
 }>();
@@ -50,13 +49,13 @@ const probes: RowProbes = { rows: new Map(), work: new Map() };
 const form = useForm<Team, unknown>({
   initialValues,
   schema,
-  onSubmit: (values) => {
+  onSubmit: (values: SubmittedValues<Team>) => {
     submissions.push(values);
     return onSubmit?.(values);
   },
 });
 
-const list = useFieldArray((values: Team) => values.contacts, {
+const list = useFieldArray('contacts', {
   form,
   rules: listRules,
   active: () => active,

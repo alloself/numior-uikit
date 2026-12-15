@@ -10,7 +10,7 @@
           <NuiFormField
             v-slot="{ field }"
             :form="form"
-            :name="(v) => v.email"
+            name="email"
             :rules="emailRules"
             label="Email"
             required
@@ -20,14 +20,14 @@
           <NuiFormField
             v-slot="{ field }"
             :form="form"
-            :name="(v) => v.password"
+            name="password"
             :rules="passwordRules"
             label="Password"
             required
           >
             <NuiInput v-bind="field" type="password" autocomplete="current-password" />
           </NuiFormField>
-          <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.remember">
+          <NuiFormField v-slot="{ field }" :form="form" name="remember">
             <NuiCheckbox v-bind="field">Keep me signed in on this device</NuiCheckbox>
           </NuiFormField>
         </NuiForm>

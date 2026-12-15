@@ -11,8 +11,8 @@
         v-for="config in shown"
         :id="fieldId(config.path)"
         :key="config.path"
-        :form="form"
-        :name="byPath(config.path)"
+        :form="pathField(form, config.path).form"
+        :name="pathField(form, config.path).name"
         :label="config.label"
         :rules="view.rules.get(config.path) ?? config.rules"
         :validate-on="view.validateOn.get(config.path) ?? config.validateOn"
@@ -36,9 +36,10 @@
 
 <script setup lang="ts" generic="V extends object">
 import { computed } from 'vue';
-import { NuiForm, NuiFormField, byPath, useForm, type UseFormOptions } from '../../src';
+import { NuiForm, NuiFormField, useForm, type UseFormOptions } from '../../src';
 import FormControl from './FormControl.vue';
 import { fieldId } from './field-id';
+import { pathField } from './path-scope';
 import type { FormFieldConfig, FormView } from './scenes.types';
 
 const { options, fields, view, submitLabel, errorTitle } = defineProps<{

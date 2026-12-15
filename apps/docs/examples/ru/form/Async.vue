@@ -4,8 +4,8 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.name"
-        :rules="nameRules"
+        name="name"
+        :rules="[required()]"
         label="Название"
         required
       >
@@ -14,7 +14,7 @@
       <NuiFormField
         v-slot="{ field, pending }"
         :form="form"
-        :name="(v) => v.sku"
+        name="sku"
         :rules="skuRules"
         label="Артикул"
         description="Буква, дефис и три цифры"
@@ -45,12 +45,10 @@ const productWith = async (sku: string) => {
   return products.find((product) => product.sku === sku);
 };
 
-const nameRules = [required()];
-
 const skuRules = [
   required(),
   pattern(/^[A-Z]-\d{3}$/, { message: 'Например, S-112' }),
-  customAsync<string>(async (value) => {
+  customAsync(async (value: string) => {
     const product = await productWith(value);
 
     return product === undefined ? undefined : `Артикул занят: ${product.name}`;
@@ -61,8 +59,8 @@ const saved = ref('');
 
 const form = useForm({
   initialValues: { name: 'Кресло «Осло», серое', sku: 'S-101' },
-  onSubmit: (values) => {
-    saved.value = values.sku ?? '';
+  onSubmit: (_values, { snapshot }) => {
+    saved.value = snapshot.sku;
   },
 });
 </script>

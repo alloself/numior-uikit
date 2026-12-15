@@ -17,6 +17,9 @@ An error with a path shows next to its field, an error without a path in the for
 When there are no errors, `onSubmit` receives the schema result in `output`, already typed by
 the schema.
 
+A schema error on a hidden or disabled field does not block the submit. `output` is `undefined`
+then, so make such fields optional in the schema.
+
 ## Rules
 
 Use rules when there is no schema or a check depends on other fields. The built-in rules are
@@ -38,8 +41,11 @@ To replace an error text, pass `{ message }` to the rule. The default texts live
 `formRules` dictionary.
 
 Form rules are set by field path. For list rows, write `*` in place of the index:
-`'lines.*.quantity'`. You can also pass the rules of one field to the `rules` prop of
-`NuiFormField`.
+`'lines.*.quantity'`. TypeScript catches a typo in the path.
+
+Pass the rules of one field to the `rules` prop of `NuiFormField`: there `value` has the type of
+the field. In `useForm({ rules })` the type of `value` is `unknown`, and `values` holds the typed
+values.
 
 To check a value without a form, call `runRules(rules, value, context)`. It returns the text of
 the first error or `undefined`. The table checks a cell edit with the same rules this way.
@@ -76,8 +82,8 @@ To show errors from the server, throw `NuiFormError({ email: 'Address taken' })`
 or call `setErrors`:
 
 ```ts
-onSubmit: async (values, { setErrors }) => {
-  const response = await api.register(values);
+onSubmit: async (_values, { snapshot, setErrors }) => {
+  const response = await api.register(snapshot);
 
   if (response.status === 422) {
     setErrors(response.errors);

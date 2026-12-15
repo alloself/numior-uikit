@@ -11,6 +11,7 @@ import type {
   ValidateOn,
   SubmittedValues,
 } from '../../src';
+import { FORM_ROOT } from '../../src/form/form-context';
 import ControlsForm from '../fixtures/ControlsForm.vue';
 import { fieldId } from '../fixtures/field-id';
 import type { FormFieldConfig, FormView } from '../fixtures/scenes.types';
@@ -20,8 +21,8 @@ export type { FormFieldConfig } from '../fixtures/scenes.types';
 export interface FormDriverOptions<V extends object> {
   readonly initialValues: V;
   readonly fields: readonly FormFieldConfig[];
-  readonly schema?: StandardSchema<unknown, unknown>;
-  readonly onSubmit?: SubmitHandler<V, unknown>;
+  readonly schema?: StandardSchema<never, unknown>;
+  readonly onSubmit?: SubmitHandler<V>;
   readonly disabled?: boolean;
   readonly readonly?: boolean;
   readonly submitLabel?: string;
@@ -42,15 +43,15 @@ export class FormDriver<V extends object> {
       readonly: options.readonly ?? false,
     });
 
-    const formOptions: UseFormOptions<V, unknown> = {
-      initialValues: options.initialValues,
-      schema: options.schema,
-      engine: options.engine,
-      onSubmit: (values, helpers) => {
-        submissions.push(values);
-        return options.onSubmit?.(values, helpers);
-      },
+    const onSubmit: SubmitHandler<V> = (values, helpers) => {
+      submissions.push(values);
+      return options.onSubmit?.(values, helpers);
     };
+
+    const shared = { initialValues: options.initialValues, engine: options.engine, onSubmit };
+
+    const formOptions: UseFormOptions<V, unknown> =
+      options.schema === undefined ? shared : { ...shared, schema: options.schema };
 
     const wrapper = mount(ControlsForm<V>, {
       props: {
@@ -176,7 +177,7 @@ export class FormDriver<V extends object> {
   }
 
   touched(path: string): boolean {
-    return this.form.isFieldTouched(path);
+    return this.form[FORM_ROOT]().isFieldTouched(path);
   }
 
   shownValue(path: string): string {

@@ -8,6 +8,10 @@ A form that checks the values and submits them.
 - `NuiForm` renders it with a submit button and a block for errors of the whole form.
 - `NuiFormField` connects one control and shows its label, hint and error.
 
+A field names the key of its level: `name="email"`. For a nested object pass the branch
+`form.at('address')` to `form`, and for a field of a list row pass `row.form`. TypeScript checks
+the key and infers the value type.
+
 The checks come from a Zod, Valibot or ArkType schema or from the rules of the package.
 
 ## Installation
@@ -45,11 +49,44 @@ submit starts at once, and the submit waits for the answer.
 Until the answer arrives, the field slot gets `pending`, so you can show that the check is
 running. The rule also gets a `signal` that aborts when a newer check starts: pass it to `fetch`.
 
+### Nested object
+
+Bind the fields of a nested object to `form.at('address')`: each field names its key, and the
+form builds the path `address.city`.
+
+<Example name="form/Nested" />
+
+When the object may be missing, pass its empty value as the second argument:
+`form.at('shipping', () => ({ city: '', zip: '' }))`. The form creates the whole object on the
+first input.
+
+Move a repeated set of fields into a component that takes a branch:
+
+```vue
+<template>
+  <NuiFormField v-slot="{ field }" :form="form" name="city" label="City">
+    <NuiInput v-bind="field" />
+  </NuiFormField>
+</template>
+
+<script setup lang="ts" generic="F extends object">
+import { NuiInput } from '@numior/kit';
+import { NuiFormField, type FormBranch } from '@numior/kit/forms';
+
+const { form } = defineProps<{ form: FormBranch<F, Address> }>();
+</script>
+```
+
+The component fits any form with an address: `<AddressFields :form="form.at('address')" />`.
+
 ### Repeated group of fields
 
-Render the rows in `NuiFieldArray`.
+Render the rows in `NuiFieldArray` and bind the row fields to the row branch `row.form`.
 
 <Example name="form/Lines" />
+
+In a list of plain values, such as `tags: string[]`, the index is the name of the field:
+`:form="form.at('tags')" :name="row.index"`.
 
 When only `min` rows are left, the remove buttons disappear. At `max` the add button is disabled
 and a note about the limit appears. With `reorderable`, the rows move by their grips with the
@@ -85,6 +122,7 @@ The form submits with its button or with Enter in a field, and the browser shows
 hints of its own. `onSubmit(values, helpers)` gets the values without hidden fields, and
 `helpers` holds:
 
+- `snapshot`, all the values with the hidden ones, in the full type of the form;
 - `output`, the schema result;
 - `signal`, which aborts when the form is reset during the submit;
 - `setErrors` and `setFieldError`, which put errors under fields;

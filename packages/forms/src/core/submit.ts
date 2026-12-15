@@ -1,5 +1,5 @@
 import { normalizePath } from '../paths/paths';
-import type { SubmittedValues } from '../paths/paths.types';
+import type { FormPath, SubmittedValues } from '../paths/paths.types';
 import type { ErrorControls } from './errors';
 import { NuiFormError } from './form-error';
 import { IDLE_SUBMISSION, type FormCore } from './form-core';
@@ -8,20 +8,33 @@ import { toMessages } from './messages';
 import { SubmitStatus, type FormMessage, type ResetOptions, type SubmitResult } from './form.types';
 import { isPrunedFrom } from './prune';
 import { isClean, type RunResult, type Validation } from './validation';
+import { cloneValue } from '../values/clone';
 import { SubmissionPhase } from './core.types';
 
-export interface SubmitHelpers<V, O> {
-  readonly output: O | undefined;
+export interface SubmitHelpers<V> {
+  readonly snapshot: V;
   readonly signal: AbortSignal;
   setErrors(errors: Readonly<Record<string, string | readonly string[] | undefined>>): void;
-  setFieldError(path: string, message: string | readonly string[] | undefined): void;
+  setFieldError(path: FormPath<V>, message: string | readonly string[] | undefined): void;
   setFormErrors(messages: readonly string[]): void;
   resetForm(options?: ResetOptions<V>): void;
 }
 
-export type SubmitHandler<V, O> = (
+export interface SchemaSubmitHelpers<V, O> extends SubmitHelpers<V> {
+  readonly output: O | undefined;
+}
+
+export type SubmitHandler<V> = (values: SubmittedValues<V>, helpers: SubmitHelpers<V>) => unknown;
+
+export type SchemaSubmitHandler<V, O> = (
   values: SubmittedValues<V>,
-  helpers: SubmitHelpers<V, O>,
+  helpers: SchemaSubmitHelpers<V, O>,
+) => unknown;
+
+export type Delivery<V, O> = (
+  values: SubmittedValues<V>,
+  helpers: SubmitHelpers<V>,
+  output: O | undefined,
 ) => unknown;
 
 export interface SubmitDeps<V extends object, O> {
@@ -29,10 +42,15 @@ export interface SubmitDeps<V extends object, O> {
   readonly validation: Validation<V, O>;
   readonly host: FormHost<V>;
   readonly errors: ErrorControls;
-  readonly onSubmit: SubmitHandler<V, O>;
-  readonly helpers: Omit<SubmitHelpers<V, O>, 'output' | 'signal'>;
+  readonly deliver: Delivery<V, O>;
+  readonly helpers: Omit<SubmitHelpers<V>, 'snapshot' | 'signal'>;
   readonly invalid: () => readonly string[];
   readonly formErrors: () => readonly FormMessage[];
+}
+
+interface Payload<V> {
+  readonly values: SubmittedValues<V>;
+  readonly snapshot: V;
 }
 
 interface Run {
@@ -42,11 +60,11 @@ interface Run {
 
 const IGNORED: SubmitResult = { status: SubmitStatus.Ignored, invalid: [], formErrors: [] };
 
-const payloadOf = <V, O>({ submitted, baseline }: RunResult<V, O>): SubmittedValues<V> => {
+const payloadOf = <V, O>({ submitted, baseline }: RunResult<V, O>): Payload<V> => {
   if (baseline === undefined || !isPrunedFrom(submitted, baseline)) {
     throw new Error('The submitted values do not come from the form values');
   }
-  return submitted;
+  return { values: submitted, snapshot: cloneValue(baseline) };
 };
 
 export const createSubmit = <V extends object, O>(deps: SubmitDeps<V, O>) => {
@@ -107,14 +125,18 @@ export const createSubmit = <V extends object, O>(deps: SubmitDeps<V, O>) => {
     signal: AbortSignal,
   ): Promise<SubmitResult> => {
     try {
-      await deps.onSubmit(payloadOf(result), {
+      const { values, snapshot } = payloadOf(result);
+
+      const helpers = {
         ...deps.helpers,
-        resetForm: (options) => {
+        resetForm: (options?: ResetOptions<V>) => {
           renew(run, options);
         },
-        output: result.output,
+        snapshot,
         signal,
-      });
+      };
+
+      await deps.deliver(values, helpers, result.output);
     } catch (error) {
       if (!(error instanceof NuiFormError)) {
         throw error;

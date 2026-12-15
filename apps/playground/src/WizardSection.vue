@@ -67,13 +67,13 @@ const STEPS: NuiSmartFormStep<Onboarding>[] = [
     label: 'Аккаунт',
     description: 'Почта и пароль',
     fields: [
-      field(NuiInput, (v) => v.email, {
+      field('email', NuiInput, {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email', autocomplete: 'email' },
       }),
-      field(NuiInput, (v) => v.password, {
+      field('password', NuiInput, {
         label: 'Пароль',
         description: 'Не короче 8 символов',
         required: true,
@@ -88,23 +88,23 @@ const STEPS: NuiSmartFormStep<Onboarding>[] = [
     description: 'Название и роль',
     layout: '"team team" "size role"',
     fields: [
-      field(NuiInput, (v) => v.team, {
+      field('team', NuiInput, {
         label: 'Название команды',
         required: true,
         rules: [required()],
       }),
-      field(NuiNumberField, (v) => v.size, {
+      field('size', NuiNumberField, {
         label: 'Сколько человек',
         props: { min: 1, max: 500 },
       }),
-      field(NuiSelect, (v) => v.role, { label: 'Ваша роль', props: { options: ROLES } }),
+      field('role', NuiSelect, { label: 'Ваша роль', props: { options: ROLES } }),
     ],
   },
   {
     value: 'confirm',
     label: 'Подтверждение',
     fields: [
-      field(NuiCheckbox, (v) => v.rules, {
+      field('rules', NuiCheckbox, {
         rules: [required({ message: 'Подтвердите согласие с правилами' })],
       }),
     ],
@@ -124,16 +124,16 @@ const form = useForm<Onboarding>({
     role: 'owner',
     rules: false,
   },
-  onSubmit: async (values) => {
+  onSubmit: async (_values, { snapshot }) => {
     await new Promise((resolve) => {
       setTimeout(resolve, 400);
     });
 
-    if (values.email?.trim() === TAKEN) {
+    if (snapshot.email.trim() === TAKEN) {
       throw new NuiFormError({ email: 'Этот адрес уже зарегистрирован' });
     }
     submitted.value += 1;
-    created.value = values.team ?? null;
+    created.value = snapshot.team;
   },
 });
 

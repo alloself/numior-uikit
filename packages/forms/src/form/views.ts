@@ -1,10 +1,13 @@
-import { computed, type ComputedRef } from 'vue';
+import { computed, reactive, readonly, type ComputedRef } from 'vue';
 import { isPathDirty } from '../core/dirty';
 import type { FormCore } from '../core/form-core';
 import type { FormMessage, FormMeta } from '../core/form.types';
 import type { AnyEntry } from '../core/registry';
-import { isUnder, normalizePath, prefixesOf } from '../paths/paths';
+import { isUnder, prefixesOf } from '../paths/paths';
+import { locatePath } from '../values/access';
 import { isEqualValue } from '../values/equal';
+import type { Validation } from '../core/validation';
+import { createValidity } from './validity';
 import { SubmissionPhase } from '../core/core.types';
 
 export interface FormViews {
@@ -72,14 +75,6 @@ const sameBag = (left: Bag, right: Bag): boolean => {
   return keys.length === Object.keys(left).length && keys.every((key) => left[key] === right[key]);
 };
 
-const sameMeta = (left: FormMeta, right: FormMeta): boolean =>
-  left.valid === right.valid &&
-  left.dirty === right.dirty &&
-  left.touched === right.touched &&
-  left.pending === right.pending &&
-  left.submitCount === right.submitCount &&
-  left.submitted === right.submitted;
-
 const sameFlags = (
   left: Readonly<Record<string, boolean>>,
   right: Readonly<Record<string, boolean>>,
@@ -89,7 +84,12 @@ const sameFlags = (
   return keys.length === Object.keys(left).length && keys.every((key) => left[key] === right[key]);
 };
 
-export const createViews = <V extends object, O>(core: FormCore<V, O>): FormViews => {
+export const createViews = <V extends object, O>(
+  core: FormCore<V, O>,
+  validation: Validation<V, O>,
+): FormViews => {
+  const located = (path: string): string => locatePath(core.engine.raw, path);
+
   const errorBag = computed((previous?: Bag): Bag => {
     const next = Object.fromEntries(
       core.registry
@@ -130,8 +130,34 @@ export const createViews = <V extends object, O>(core: FormCore<V, O>): FormView
     return !isEqualValue(core.engine.raw, core.initial.value);
   });
 
+  const valid = createValidity(
+    core,
+    validation,
+    () => Object.keys(errorBag.value).length === 0 && formErrors.value.length === 0,
+  );
+
+  const anyTouched = computed(() =>
+    core.registry.active().some((entry) => entry.state.touched.value),
+  );
+
+  const validating = computed(() =>
+    core.registry.active().some((entry) => entry.state.pending.value),
+  );
+
+  const meta: FormMeta = readonly(
+    reactive({
+      valid,
+      dirty,
+      touched: anyTouched,
+      pending: computed(() => core.submission.value.phase === SubmissionPhase.Running),
+      validating,
+      submitCount: core.engine.submitCount,
+      submitted: computed(() => core.submission.value.phase === SubmissionPhase.Succeeded),
+    }),
+  );
+
   const invalid = (prefix: string): Placed[] => {
-    const scope = normalizePath(prefix);
+    const scope = located(prefix);
 
     return core.registry.active().reduce<Placed[]>((found, entry) => {
       if (entry.state.errors.value.length > 0 && isUnder(entry.path(), scope)) {
@@ -158,21 +184,10 @@ export const createViews = <V extends object, O>(core: FormCore<V, O>): FormView
       return previous !== undefined && sameFlags(previous, next) ? previous : next;
     }),
     formErrors,
-    meta: computed((previous?: FormMeta): FormMeta => {
-      const next = {
-        valid: Object.keys(errorBag.value).length === 0 && formErrors.value.length === 0,
-        dirty: dirty.value,
-        touched: core.registry.active().some((entry) => entry.state.touched.value),
-        pending: core.submission.value.phase === SubmissionPhase.Running,
-        submitCount: core.engine.submitCount.value,
-        submitted: core.submission.value.phase === SubmissionPhase.Succeeded,
-      };
-
-      return previous !== undefined && sameMeta(previous, next) ? previous : next;
-    }),
-    hasErrors: (prefix = '') => flagged.value.has(normalizePath(prefix)),
+    meta: computed(() => meta),
+    hasErrors: (prefix = '') => flagged.value.has(located(prefix)),
     errorsUnder: (prefix) => {
-      const scope = normalizePath(prefix);
+      const scope = located(prefix);
 
       return Object.fromEntries(
         Object.entries(errorBag.value).filter(([path]) => isUnder(path, scope)),
@@ -188,14 +203,14 @@ export const createViews = <V extends object, O>(core: FormCore<V, O>): FormView
         )
         ?.entry.path(),
     isFieldTouched: (path) => {
-      const scope = normalizePath(path);
+      const scope = located(path);
 
       return core.registry
         .active()
         .some((entry) => entry.state.touched.value && isUnder(entry.path(), scope));
     },
-    isFieldDirty: (path) => isPathDirty(core, normalizePath(path)),
+    isFieldDirty: (path) => isPathDirty(core, located(path)),
     focusField: (path) =>
-      (core.registry.index().byPath.get(normalizePath(path)) ?? []).toReversed().some(focusEntry),
+      (core.registry.index().byPath.get(located(path)) ?? []).toReversed().some(focusEntry),
   };
 };

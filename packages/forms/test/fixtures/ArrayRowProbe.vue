@@ -6,19 +6,17 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, toRef } from 'vue';
-import { useField, type AnyFieldRule, type FieldArrayRow, type FormContext } from '../../src';
+import { computed, onBeforeUnmount } from 'vue';
+import { useField, type AnyFieldRule, type FieldArrayRow, type FormBranch } from '../../src';
 import type { Contact, RowProbes, Team } from './scenes.types';
 
 const {
-  form,
   row,
   rules = [],
   keepValue = undefined,
   probes,
 } = defineProps<{
-  form: FormContext<Team>;
-  row: FieldArrayRow<Contact>;
+  row: FieldArrayRow<Team, Contact>;
   rules?: readonly AnyFieldRule<string | undefined, Team>[] | undefined;
   keepValue?: boolean | undefined;
   probes: RowProbes;
@@ -26,10 +24,9 @@ const {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-const field = useField(
-  toRef(() => (values: Team) => values.contacts[row.index]?.name),
-  { form, rules, keepValue: () => keepValue },
-);
+const branch = computed((): FormBranch<Team, Partial<Contact>> => row.form);
+
+const field = useField('name', { form: branch, rules, keepValue: () => keepValue });
 
 const { value, errorMessage } = field;
 const { key } = row;

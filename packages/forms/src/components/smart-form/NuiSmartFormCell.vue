@@ -1,8 +1,8 @@
 <template>
   <div class="nui-smart-form__cell" :style="{ '--_area': area }">
     <NuiFormField
-      :form="form"
-      :name="entry.name"
+      :form="scope"
+      :name="split.key"
       :label="entry.label"
       :description="entry.description"
       :required="entry.required"
@@ -31,11 +31,16 @@ import { FORM_HOST } from '../../form/form-context';
 import type { FieldScopeBinding } from '../form-field/form-field.types';
 import NuiFormField from '../form-field/NuiFormField.vue';
 import { slotNameOf } from './items';
+import { recordScope, splitPath } from './scope';
 import type { NuiSmartFormCellProps } from './smart-form.types';
 
 const { form, entry, path, area, row, slots } = defineProps<NuiSmartFormCellProps<T>>();
 
 const { values } = form[FORM_HOST].engine;
+
+const split = computed(() => splitPath(path));
+
+const scope = computed(() => recordScope(form, path, entry));
 
 const slotName = computed(() => slotNameOf(path));
 

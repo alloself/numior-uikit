@@ -27,7 +27,7 @@ describe('reset', () => {
     expect(form.values).toEqual(blank);
     expect(form.touched('email')).toBe(false);
     expect(form.error('email')).toBeUndefined();
-    expect(form.meta).toMatchObject({ submitCount: 0, dirty: false, touched: false, valid: true });
+    expect(form.meta).toMatchObject({ submitCount: 0, dirty: false, touched: false, valid: false });
   });
 
   it('makes new values the baseline and drops keys the new document does not have', async () => {

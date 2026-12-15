@@ -36,14 +36,14 @@ const steps = [
     label: 'Buyer',
     layout: '"name name" "email phone"',
     fields: [
-      field(NuiInput, (v) => v.name, { label: 'Name', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.email, {
+      field('name', NuiInput, { label: 'Name', required: true, rules: [required()] }),
+      field('email', NuiInput, {
         label: 'Email',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, (v) => v.phone, {
+      field('phone', NuiInput, {
         label: 'Phone',
         props: { type: 'tel', mask: '(###) ###-####' },
       }),
@@ -54,13 +54,13 @@ const steps = [
     label: 'Delivery',
     layout: '"delivery delivery" "city address"',
     fields: [
-      field(NuiRadioGroup, (v) => v.delivery, {
+      field('delivery', NuiRadioGroup, {
         label: 'Method',
         group: true,
         props: { options: deliveries, orientation: 'horizontal' },
       }),
-      field(NuiInput, (v) => v.city, { label: 'City', required: true, rules: [required()] }),
-      field(NuiInput, (v) => v.address, {
+      field('city', NuiInput, { label: 'City', required: true, rules: [required()] }),
+      field('address', NuiInput, {
         label: 'Address',
         required: true,
         when: needsAddress,
@@ -72,12 +72,12 @@ const steps = [
     value: 'confirm',
     label: 'Confirmation',
     fields: [
-      field(NuiRadioGroup, (v) => v.payment, {
+      field('payment', NuiRadioGroup, {
         label: 'Payment',
         group: true,
         props: { options: payments },
       }),
-      field(NuiTextarea, (v) => v.comment, {
+      field('comment', NuiTextarea, {
         label: 'Note for the courier',
         props: { rows: 3 },
       }),
@@ -99,8 +99,8 @@ const form = useForm<Checkout>({
     payment: 'card',
     comment: '',
   },
-  onSubmit: (values) => {
-    placed.value = values.email ?? '';
+  onSubmit: (_values, { snapshot }) => {
+    placed.value = snapshot.email;
   },
 });
 </script>

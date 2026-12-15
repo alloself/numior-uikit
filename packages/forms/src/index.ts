@@ -40,6 +40,7 @@ export {
   type NuiSmartFormField,
   NuiSmartFormInline,
   type NuiSmartFormFieldScope,
+  type NuiSmartFormParent,
   type NuiSmartFormProps,
   type NuiSmartFormPropsFactory,
   type NuiSmartFormSection,
@@ -58,7 +59,12 @@ export type {
 export type { FormErrorMessages } from './core/form-error';
 export { EntryKind } from './core/core.types';
 export type { FormRules } from './core/rules';
-export type { SubmitHandler, SubmitHelpers } from './core/submit';
+export type {
+  SchemaSubmitHandler,
+  SchemaSubmitHelpers,
+  SubmitHandler,
+  SubmitHelpers,
+} from './core/submit';
 export {
   type AsyncRuleContext,
   type CheckErrorHandler,
@@ -84,25 +90,43 @@ export type {
   FormAfterSlotPath,
   FormPath,
   FormPathValue,
+  FormRulePath,
   FormSlotPath,
 } from './paths/paths.types';
 export { useField } from './field/use-field';
 export type { FieldBinding, FormField, UseFieldOptions } from './field/use-field';
 export { useFieldArray } from './field/use-field-array';
-export type { FieldArray, FieldArrayRow, UseFieldArrayOptions } from './field/use-field-array';
+export type {
+  FieldArray,
+  FieldArrayRow,
+  FieldArrayRowState,
+  UseFieldArrayOptions,
+} from './field/use-field-array';
+export type {
+  BranchChild,
+  BranchEmpty,
+  BranchInput,
+  BranchKey,
+  BranchValue,
+  GroupHost,
+  ListHost,
+  ListRow,
+} from './form/branch.types';
 export { FORM_KEY, provideForm, useFormContext } from './form/form-context';
 export type {
   FieldRegistration,
+  FormBranch,
   FormContext,
   FormHandle,
   FormResetOptions,
+  PlainFormOptions,
   RegisterOptions,
+  SchemaFormOptions,
   UseFormOptions,
 } from './form/form-context';
 export { useForm } from './form/use-form';
+export type { UseForm } from './form/use-form';
 export type { NuiFormsMessages } from './messages.types';
-export { byPath } from './paths/selector';
-export type { FieldSelector } from './paths/selector';
 export { customAsync } from './rules/async-rule';
 export type { AnyFieldRule, AsyncFieldRule } from './rules/async-rule';
 export { firstFailure as runRules } from './core/rules';

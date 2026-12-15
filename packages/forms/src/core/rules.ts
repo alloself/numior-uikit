@@ -1,4 +1,5 @@
 import { matchesPattern } from '../paths/paths';
+import type { FormRulePath } from '../paths/paths.types';
 import {
   isAsyncRule,
   isSyncRule,
@@ -7,7 +8,13 @@ import {
 } from '../rules/async-rule';
 import type { FieldRule, FieldRuleContext } from './form.types';
 
-export type FormRules<V> = Readonly<Record<string, readonly AnyFieldRule<unknown, V>[]>>;
+export type FormRules<V> = {
+  readonly [P in FormRulePath<V>]?: readonly AnyFieldRule<unknown, V>[] | undefined;
+};
+
+export type RuleTable<V> = Readonly<
+  Record<string, readonly AnyFieldRule<unknown, V>[] | undefined>
+>;
 
 export interface PathRules<V> {
   readonly sync: readonly FieldRule<unknown, V>[];
@@ -29,12 +36,12 @@ export const firstFailure = <T, V>(
   return undefined;
 };
 
-const rulesFor = <V>(rules: FormRules<V>, path: string): AnyFieldRule<unknown, V>[] =>
+const rulesFor = <V>(rules: RuleTable<V>, path: string): AnyFieldRule<unknown, V>[] =>
   Object.entries(rules).flatMap(([pattern, list]) =>
-    pattern === path || matchesPattern(path, pattern) ? list : [],
+    list !== undefined && (pattern === path || matchesPattern(path, pattern)) ? list : [],
   );
 
-export const createRuleLookup = <V>(rules: FormRules<V>): ((path: string) => PathRules<V>) => {
+export const createRuleLookup = <V>(rules: RuleTable<V>): ((path: string) => PathRules<V>) => {
   const cache = new Map<string, PathRules<V>>();
 
   return (path) => {

@@ -3,7 +3,7 @@
     <NuiFormField
       v-slot="{ field }"
       :form="form"
-      :name="(v) => v.code"
+      name="code"
       :rules="codeRules"
       label="Код из приложения"
       :description="description"

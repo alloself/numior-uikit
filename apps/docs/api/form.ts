@@ -53,8 +53,8 @@ const docs: DocsMap = {
     props: {
       form,
       name: {
-        ru: 'Функция, которая указывает на значение поля, например `(v) => v.address.city`.',
-        en: 'Function that points at the field value, such as `(v) => v.address.city`.',
+        ru: 'Ключ значения на уровне `form`, например `email`. TypeScript проверяет ключ и выводит тип значения.',
+        en: 'Key of the value on the level of `form`, such as `email`. TypeScript checks the key and infers the value type.',
       },
       id: {
         ru: 'Атрибут `id` контрола. Без него создаётся автоматически.',
@@ -118,8 +118,8 @@ const docs: DocsMap = {
     props: {
       form,
       name: {
-        ru: 'Функция, которая указывает на массив строк, например `(v) => v.contacts`.',
-        en: 'Function that points at the row array, such as `(v) => v.contacts`.',
+        ru: 'Ключ массива строк на уровне `form`, например `contacts`.',
+        en: 'Key of the row array on the level of `form`, such as `contacts`.',
       },
       label: { ru: 'Подпись списка строк.', en: 'Label of the row list.' },
       description: { ru: 'Подсказка под подписью.', en: 'Hint under the label.' },

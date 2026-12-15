@@ -1,4 +1,4 @@
-import { reactive, readonly } from 'vue';
+import { hasInjectionContext, reactive, readonly } from 'vue';
 import { createErrorControls } from '../core/errors';
 import { createFormCore } from '../core/form-core';
 import { createHost } from '../core/host';
@@ -6,15 +6,34 @@ import { createReset } from '../core/reset';
 import { createSubmit } from '../core/submit';
 import { createValidation } from '../core/validation';
 import { createActions } from './actions';
-import { FORM_HOST, provideForm, type FormContext, type UseFormOptions } from './form-context';
+import { createBranch, rootLens } from './branch';
+import { createDelivery } from './delivery';
+import {
+  FORM_HOST,
+  FORM_LENS,
+  FORM_ROOT,
+  provideForm,
+  type FormContext,
+  type PlainFormOptions,
+  type SchemaFormOptions,
+  type UseFormOptions,
+} from './form-context';
 import { createViews } from './views';
 
-export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>): FormContext<V> => {
+export interface UseForm {
+  <V extends object, O = V>(options: SchemaFormOptions<V, O>): FormContext<V>;
+  <V extends object>(options: PlainFormOptions<V>): FormContext<V>;
+  <V extends object, O = V>(options: UseFormOptions<V, O>): FormContext<V>;
+}
+
+export const useForm: UseForm = <V extends object, O>(
+  options: UseFormOptions<V, O>,
+): FormContext<V> => {
   const core = createFormCore(options);
   const validation = createValidation(core);
   const errors = createErrorControls(core);
   const host = createHost(core, validation);
-  const views = createViews(core);
+  const views = createViews(core, validation);
   const actions = createActions(core, validation, host, errors);
   const resetForm = createReset(core, validation);
 
@@ -23,7 +42,7 @@ export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>):
     validation,
     host,
     errors,
-    onSubmit: options.onSubmit,
+    deliver: createDelivery(options),
     helpers: {
       setErrors: actions.setErrors,
       setFieldError: actions.setFieldError,
@@ -34,9 +53,15 @@ export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>):
     formErrors: () => views.formErrors.value,
   });
 
+  const root = createBranch(host, () => form, rootLens<V>());
+
   const form: FormContext<V> = {
     ...actions,
     [FORM_HOST]: host,
+    [FORM_LENS]: root[FORM_LENS],
+    [FORM_ROOT]: () => form,
+    at: (key, ...empty) => root.at(key, ...empty),
+    narrow: (is, empty) => root.narrow(is, empty),
     values: readonly(reactive(core.engine.raw)),
     errors: views.errors,
     errorBag: views.errorBag,
@@ -54,6 +79,8 @@ export const useForm = <V extends object, O = V>(options: UseFormOptions<V, O>):
     settled: () => core.tracker.settled(),
   };
 
-  provideForm(form);
+  if (hasInjectionContext()) {
+    provideForm(form);
+  }
   return form;
 };

@@ -4,7 +4,7 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.email"
+        name="email"
         :rules="emailRules"
         label="Почта"
         required
@@ -14,7 +14,7 @@
       <NuiFormField
         v-slot="{ field }"
         :form="form"
-        :name="(v) => v.password"
+        name="password"
         :rules="passwordRules"
         label="Пароль"
         description="Не короче 8 символов"

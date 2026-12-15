@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { reactive, readonly } from 'vue';
-import { deleteAt, expandPattern, getAt } from '../src/values/access';
+import { deleteAt, expandPattern, getAt, locatePath, setAt } from '../src/values/access';
 import { cloneValue } from '../src/values/clone';
 import { isEqualValue } from '../src/values/equal';
 import { readsHold, recordReads } from '../src/values/reads';
@@ -46,6 +46,30 @@ describe('value access', () => {
     expect(getAt(source, 'items.4.name')).toBeUndefined();
     expect(getAt(source, 'empty.deep')).toBeUndefined();
     expect(getAt(source, '')).toBe(source);
+  });
+
+  it('creates objects for keys and lists for indexes, and never creates a list row', () => {
+    const target: Record<string, unknown> = { lines: [{ sku: 'a' }] };
+
+    setAt(target, 'prices["101"]', 5);
+    setAt(target, '["utm.source"]', 'mail');
+    setAt(target, 'lines.0.sku', 'b');
+    setAt(target, 'lines.2.sku', 'c');
+    setAt(target, 'lines.1', { sku: 'd' });
+
+    expect(target).toEqual({
+      lines: [{ sku: 'b' }],
+      prices: { 101: 5 },
+      'utm.source': 'mail',
+    });
+  });
+
+  it('reads the digits of a path as a key or as an index by the value they point into', () => {
+    const source = { prices: { 101: 5 }, lines: [{ sku: 'a' }] };
+
+    expect(locatePath(source, 'prices.101')).toBe('prices["101"]');
+    expect(locatePath(source, 'lines[0].sku')).toBe('lines.0.sku');
+    expect(locatePath(source, 'lines["0"].sku')).toBe('lines.0.sku');
   });
 
   it('deletes object keys but never shifts array rows', () => {

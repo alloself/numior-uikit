@@ -28,7 +28,8 @@ For a custom layout or your own blocks between fields, build a
 The form has three parts:
 
 - `useForm<Values>()` keeps the values, the validation and the submission;
-- `formConfig<Values>()` gives the `field`, `section` and `array` functions that describe the fields;
+- `formConfig<Values>()` gives the `field`, `section`, `array` and `group` functions that describe
+  the fields;
 - `NuiSmartForm` takes the form in `form` and the description in `fields` and renders them.
 
 ```vue
@@ -48,13 +49,13 @@ interface Profile {
 const { field } = formConfig<Profile>();
 
 const fields = [
-  field(NuiInput, (v) => v.name, { label: 'Name', rules: [required()] }),
-  field(NuiInput, (v) => v.email, { label: 'Email', rules: [required(), email()] }),
+  field('name', NuiInput, { label: 'Name', rules: [required()] }),
+  field('email', NuiInput, { label: 'Email', rules: [required(), email()] }),
 ];
 
 const form = useForm<Profile>({
   initialValues: { name: '', email: '' },
-  onSubmit: (values) => saveProfile(values),
+  onSubmit: (_values, { snapshot }) => saveProfile(snapshot),
 });
 </script>
 ```
@@ -81,7 +82,9 @@ The Next button checks the fields of the open step and moves on only when they p
 the stepper returns to a finished step, and `v-model:step` holds the open step.
 
 The button on the last step submits the whole form, and when a field on another step fails, that
-step opens. A screen reader announces each new step, such as "Step 2 of 3: Delivery".
+step opens. A step with `when: (values) => …` shows while the condition returns `true`.
+
+A screen reader announces each new step, such as "Step 2 of 3: Delivery".
 
 ### Filters in a row
 
@@ -94,20 +97,27 @@ room. Set `inline="grow"` to stretch them to the full width.
 
 ## Configuration
 
-`field(Component, (v) => v.email, options)` describes a field: the component, a function that
-picks the value from the form values, and the options. The options repeat the props of
+`field('email', Component, options)` describes a field: the key of the value in the form, the
+component and the options. The options repeat the props of
 `NuiFormField`, such as `label`, `required` and `rules`, and add `props`, `when`, `area` and
 `model`. `props` goes to the component and takes an object or a function of the form values.
 
-TypeScript infers the value type from the picking function and checks it against the component
+TypeScript infers the value type from the key and checks it against the component
 model. When the component keeps its value in a named model in place of `v-model`, name it:
 `model: 'values'`. Set `group: true` for a set of controls, such as radios, and the label becomes
 the legend of the group.
 
 `section({ title, layout, fields })` renders a group of fields under one title, with an optional
-`description`. `array((v) => v.contacts, { newRow, fields })` renders a repeatable group with the
+`description`. `array('contacts', { newRow, fields })` renders a repeatable group with the
 `min`, `max` and `reorderable` of `NuiFieldArray`. A separate `formConfig<Row>()` describes the
 fields of one row.
+
+`group('address', fields)` describes the fields of a nested object with fields from
+`formConfig<Address>()`. When the object may be missing, pass a function with its empty value as the
+third argument.
+
+One field describes a list of plain values, such as `tags: string[]`. Its control edits the whole
+list: `field('tags', NuiCombobox, { model: 'values', props: { multiple: true, options } })`.
 
 ## Conditions and layout
 
@@ -160,7 +170,7 @@ of the wrong shape give a list of `issues` in place of the fields. Each issue ha
 A `pattern` rule whose `source` is not a regular expression is reported in `issues` too. The path
 leads to the rule itself, such as `fields.0.rules.1`.
 
-`formConfig({ controls }).control('select', (v) => v.country, { props })` takes a component from
+`formConfig({ controls }).control('country', 'select', { props })` takes a component from
 the set by key, and TypeScript knows the types of its `props`. Values of JSON fields are typed
 `unknown`, because the configuration that arrives decides their shape. The
 [useControls](/en/composables/controls) page shows how to build a control set.

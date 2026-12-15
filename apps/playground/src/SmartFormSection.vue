@@ -132,31 +132,31 @@ const PROFILE_FIELDS = [
     description: 'Как к вам обращаться и куда писать',
     layout: '"kind kind" "name email" "company vat"',
     fields: [
-      field(NuiRadioGroup, (v) => v.kind, {
+      field('kind', NuiRadioGroup, {
         label: 'Тип аккаунта',
         group: true,
         props: { orientation: 'horizontal' },
       }),
-      field(NuiInput, (v) => v.name, {
+      field('name', NuiInput, {
         label: 'Имя',
         required: true,
         rules: [required()],
         props: { autocomplete: 'name' },
       }),
-      field(NuiInput, (v) => v.email, {
+      field('email', NuiInput, {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email', autocomplete: 'email' },
       }),
-      field(NuiInput, (v) => v.company, {
+      field('company', NuiInput, {
         label: 'Компания',
         required: true,
         when: isCompany,
         rules: [required()],
         props: { autocomplete: 'organization' },
       }),
-      field(NuiInput, (v) => v.vat, {
+      field('vat', NuiInput, {
         label: 'ИНН',
         description: '10 цифр',
         when: isCompany,
@@ -169,18 +169,18 @@ const PROFILE_FIELDS = [
     title: 'Адрес',
     layout: '"country city"',
     fields: [
-      field(NuiSelect, (v) => v.country, {
+      field('country', NuiSelect, {
         label: 'Страна',
         props: { options: COUNTRIES, placeholder: 'Выберите страну' },
       }),
-      field(NuiInput, (v) => v.city, { label: 'Город', props: { autocomplete: 'address-level2' } }),
+      field('city', NuiInput, { label: 'Город', props: { autocomplete: 'address-level2' } }),
     ],
   }),
   section({
     title: 'Контактные лица',
     description: 'От одного до трёх, порядок можно менять',
     fields: [
-      array((v) => v.contacts, {
+      array('contacts', {
         min: 1,
         max: 3,
         reorderable: true,
@@ -188,12 +188,12 @@ const PROFILE_FIELDS = [
         addLabel: 'Добавить контакт',
         newRow: () => ({ name: '', phone: '' }),
         fields: [
-          contact.field(NuiInput, (row) => row.name, {
+          contact.field('name', NuiInput, {
             label: 'Имя',
             required: true,
             rules: [required()],
           }),
-          contact.field(NuiInput, (row) => row.phone, {
+          contact.field('phone', NuiInput, {
             label: 'Телефон',
             props: { type: 'tel', mask: '+7 (###) ###-##-##' },
           }),
@@ -204,22 +204,22 @@ const PROFILE_FIELDS = [
   section({
     title: 'Дополнительно',
     fields: [
-      field(NuiTextarea, (v) => v.about, {
+      field('about', NuiTextarea, {
         label: 'О себе',
         rules: [max(ABOUT_LIMIT)],
         props: { rows: 3 },
       }),
-      field(NuiCheckbox, (v) => v.newsletter),
+      field('newsletter', NuiCheckbox),
     ],
   }),
 ];
 
 const FILTER_FIELDS = [
-  filterConfig.field(NuiInput, (v) => v.query, {
+  filterConfig.field('query', NuiInput, {
     label: 'Поиск',
     props: { type: 'search', placeholder: 'Имя или почта' },
   }),
-  filterConfig.field(NuiSelect, (v) => v.status, {
+  filterConfig.field('status', NuiSelect, {
     label: 'Статус',
     props: { options: STATUSES, placeholder: 'Любой' },
   }),

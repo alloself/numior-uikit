@@ -15,6 +15,7 @@ export interface Entry<V extends object> {
   readonly focus: (() => void) | undefined;
   readonly flush: FieldFlush | undefined;
   readonly value: () => unknown;
+  readonly prepare?: (() => void) | undefined;
   readonly check: (context: FieldRuleContext<V>) => string | undefined;
   readonly checkAsync: (context: AsyncRuleContext<V>) => Promise<string | undefined>;
   readonly hasAsync: () => boolean;

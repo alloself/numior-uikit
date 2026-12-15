@@ -1,10 +1,10 @@
 import type { AsyncRuleContext, FieldRule } from '../core/form.types';
 import { marked } from './origin';
 
-export type AsyncFieldRule<T = unknown, V = unknown> = ((
-  value: T,
-  context: AsyncRuleContext<V>,
-) => Promise<true | string>) & { readonly [ASYNC_RULE]: true };
+export interface AsyncFieldRule<T = unknown, V = unknown> {
+  (value: T, context: AsyncRuleContext<V>): Promise<true | string>;
+  readonly [ASYNC_RULE]: true;
+}
 
 export type AnyFieldRule<T = unknown, V = unknown> = FieldRule<T, V> | AsyncFieldRule<T, V>;
 

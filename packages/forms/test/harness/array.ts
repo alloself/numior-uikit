@@ -18,7 +18,7 @@ export interface ArrayHarnessOptions {
   readonly listRules?: readonly AnyFieldRule<readonly Contact[], Team>[];
   readonly rowRules?: readonly AnyFieldRule<string | undefined, Team>[];
   readonly rowKeepValue?: boolean;
-  readonly schema?: StandardSchema<unknown, unknown>;
+  readonly schema?: StandardSchema<never, unknown>;
   readonly onSubmit?: (values: SubmittedValues<Team>) => unknown;
 }
 
@@ -47,7 +47,7 @@ export class ArrayHarness {
   private constructor(
     private readonly wrapper: ArraySceneWrapper,
     readonly form: FormContext<Team>,
-    readonly list: FieldArray<Contact>,
+    readonly list: FieldArray<Team, Contact>,
     private readonly probes: RowProbes,
   ) {}
 

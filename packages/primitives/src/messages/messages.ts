@@ -1,5 +1,6 @@
 import {
   computed,
+  hasInjectionContext,
   inject,
   provide,
   toValue,
@@ -159,7 +160,7 @@ export const useMessages = <M extends object>(
   locale?: MaybeRefOrGetter<string | undefined>,
 ): ComputedRef<M> => {
   const current = useLocale(locale);
-  const layers = inject(MESSAGES_KEY, null);
+  const layers = hasInjectionContext() ? inject(MESSAGES_KEY, null) : null;
 
   return computed(() => {
     const { messages, translators } = layers?.value ?? NO_LAYERS;

@@ -3,7 +3,7 @@
     <NuiFieldArray
       v-slot="{ row }"
       :form="form"
-      :name="(v) => v.lines"
+      name="lines"
       :new-row="newLine"
       :row-label="lineLabel"
       :min="1"
@@ -17,21 +17,21 @@
         <div class="grid gap-3 @xs:grid-cols-[minmax(0,1fr)_7rem]">
           <NuiFormField
             v-slot="{ field }"
-            :form="form"
-            :name="(v) => v.lines[row.index]?.sku"
-            :rules="productRules"
+            :form="row.form"
+            name="sku"
+            :rules="[required()]"
             label="Product"
           >
             <NuiSelect v-bind="field" :options="productOptions" placeholder="Choose a product" />
           </NuiFormField>
           <NuiFormField
             v-slot="{ field }"
-            :form="form"
-            :name="(v) => v.lines[row.index]?.quantity"
-            :rules="quantityRules"
+            :form="row.form"
+            name="quantity"
+            :rules="[required()]"
             label="Quantity"
           >
-            <NuiNumberField v-bind="field" :model-value="field.modelValue ?? null" :min="1" />
+            <NuiNumberField v-bind="field" :min="1" />
           </NuiFormField>
         </div>
       </div>
@@ -50,8 +50,6 @@ interface Line {
 }
 
 const productOptions = products.map((product) => ({ value: product.sku, label: product.name }));
-const productRules = [required()];
-const quantityRules = [required()];
 
 const lines: Line[] = [
   { sku: 'S-101', quantity: 1 },

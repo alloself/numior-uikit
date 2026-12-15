@@ -22,7 +22,7 @@ const forms = [
   useForm({ initialValues: second, onSubmit: noop }),
 ] as const;
 
-const field = useField((values: Names) => values.name, { form: forms[0] });
+const field = useField('name', { form: forms[0] });
 
 defineExpose({ forms, field });
 </script>

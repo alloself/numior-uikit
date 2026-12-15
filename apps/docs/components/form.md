@@ -11,6 +11,10 @@
 - `NuiFormField` подключает поле: отдаёт контролу значение через `v-bind="field"` и показывает
   подпись и ошибку.
 
+Поле называет ключ своего уровня: `name="email"`. Для вложенного объекта передайте в `form` ветку
+`form.at('address')`, а для поля строки списка — `row.form`. TypeScript проверяет ключ и выводит
+тип значения.
+
 Проверку описывает схема Zod, Valibot или ArkType, как в примере, или правила из пакета.
 
 ## Установка
@@ -41,11 +45,43 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 последнего изменения, при отправке запускается сразу, и форма ждёт ответа. Пока ответа нет, слот
 поля получает `pending`.
 
+### Вложенный объект
+
+Подключите поля вложенного объекта к `form.at('address')`: поле называет свой ключ, а путь
+`address.city` форма собирает сама.
+
+<Example name="form/Nested" />
+
+Если объекта может не быть, передайте вторым аргументом его пустое значение:
+`form.at('shipping', () => ({ city: '', zip: '' }))`. Форма создаст объект целиком при первом вводе.
+
+Одинаковый набор полей вынесите в компонент, который принимает ветку:
+
+```vue
+<template>
+  <NuiFormField v-slot="{ field }" :form="form" name="city" label="Город">
+    <NuiInput v-bind="field" />
+  </NuiFormField>
+</template>
+
+<script setup lang="ts" generic="F extends object">
+import { NuiInput } from '@numior/kit';
+import { NuiFormField, type FormBranch } from '@numior/kit/forms';
+
+const { form } = defineProps<{ form: FormBranch<F, Address> }>();
+</script>
+```
+
+Такой компонент подходит для любой формы, где есть адрес: `<AddressFields :form="form.at('address')" />`.
+
 ### Повторяемая группа полей
 
-Выведите строки в `NuiFieldArray`.
+Выведите строки в `NuiFieldArray`, а поля строки подключите к её ветке `row.form`.
 
 <Example name="form/Lines" />
+
+В списке простых значений, например `tags: string[]`, именем поля служит индекс:
+`:form="form.at('tags')" :name="row.index"`.
 
 Когда строк осталось `min`, кнопки удаления пропадают. На `max` кнопка добавления отключается, а
 рядом появляется «Достигнут предел строк: 5». С `reorderable` строки переставляют мышью и с
@@ -74,7 +110,10 @@ import { NuiFieldArray, NuiForm, NuiFormField, useForm } from '@numior/kit/forms
 
 Форму отправляет кнопка или Enter в поле, встроенные подсказки браузера о проверке не
 появляются. `onSubmit(values, helpers)` получает значения без скрытых полей. В `helpers` приходят
-`output`, `signal`, `setErrors`, `setFieldError`, `setFormErrors` и `resetForm`.
+`snapshot`, `output`, `signal`, `setErrors`, `setFieldError`, `setFormErrors` и `resetForm`.
+
+`helpers.snapshot` — все значения вместе со скрытыми, с полным типом формы. Передавайте его в API,
+если скрытых полей в форме нет.
 
 Пока `onSubmit` выполняется, кнопка показывает индикатор загрузки и сохраняет ширину и фокус, а
 повторное нажатие ничего не делает. Если проверка не прошла, фокус переходит в первое поле с

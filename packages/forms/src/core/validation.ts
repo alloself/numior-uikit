@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 import { toOutcome, type FormIssue, type SchemaOutcome } from '../schema/standard';
-import { getAt } from '../values/access';
+import { getAt, locatePath } from '../values/access';
 import { cloneValue } from '../values/clone';
 import { isEqualValue } from '../values/equal';
 import { createAsyncChecks, type AsyncChecks } from './async-checks';
@@ -32,6 +32,11 @@ export interface Validation<V extends object, O> {
   validateFully(entries: readonly Entry<V>[]): Promise<RunResult<V, O>>;
   inspect(entries: readonly Entry<V>[]): Promise<RunResult<V, O>>;
 }
+
+const locateIssue = (values: object, issue: FormIssue): FormIssue => ({
+  ...issue,
+  path: locatePath(values, issue.path),
+});
 
 export const isClean = (result: Classified): boolean =>
   result.byOwner.size === 0 && result.formLevel.length === 0;
@@ -73,9 +78,9 @@ export const createValidation = <V extends object, O>(core: FormCore<V, O>): Val
         : [],
     );
 
-  const schemaOutcome = (submitted: object): MaybePromise<SchemaOutcome<O | undefined>> =>
+  const schemaOutcome = (submitted: object): MaybePromise<SchemaOutcome<O> | undefined> =>
     core.schema === undefined
-      ? { ok: true, output: undefined }
+      ? undefined
       : chain(core.schema['~standard'].validate(submitted), toOutcome);
 
   const run = (checked?: readonly Entry<V>[], keep = false): MaybePromise<RunResult<V, O>> => {
@@ -90,13 +95,16 @@ export const createValidation = <V extends object, O>(core: FormCore<V, O>): Val
     const extra = [...ruled, ...externalIssues(), ...asyncChecks.issues(targets)];
 
     return chain(schemaOutcome(submitted), (outcome) => {
-      const issues = outcome.ok ? extra : [...outcome.issues, ...extra];
+      const issues =
+        outcome === undefined || outcome.ok
+          ? extra
+          : [...outcome.issues.map((issue) => locateIssue(snapshot, issue)), ...extra];
 
       return {
         ...classifyIssues(issues, core.registry.index()),
         baseline: keep ? snapshot : undefined,
         submitted,
-        output: outcome.ok && issues.length === 0 ? outcome.output : undefined,
+        output: outcome?.ok && issues.length === 0 ? outcome.output : undefined,
       };
     });
   };

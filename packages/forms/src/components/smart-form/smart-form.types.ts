@@ -2,9 +2,8 @@ import type { NuiStepperStatus } from '@numior/vue';
 import type { Component, Slots } from 'vue';
 import type { FormAfterSlotPath, FormSlotPath } from '../../paths/paths.types';
 import type { FormMessage, ValidateOn } from '../../core/form.types';
-import type { FieldArrayRow } from '../../field/use-field-array';
+import type { FieldArrayRowState } from '../../field/use-field-array';
 import type { FormContext } from '../../form/form-context';
-import type { FieldSelector } from '../../paths/selector';
 import type { AnyFieldRule } from '../../rules/async-rule';
 
 export type NuiSmartFormEntryKind =
@@ -16,15 +15,20 @@ export type StepDirection = (typeof StepDirection)[keyof typeof StepDirection];
 
 export type StepFocus = (typeof StepFocus)[keyof typeof StepFocus];
 
-export type SmartRow = FieldArrayRow<unknown>;
+export type SmartRow = FieldArrayRowState<unknown>;
 
 export type NuiSmartFormCondition<S> = (values: S, row: SmartRow | undefined) => boolean;
 
 export type NuiSmartFormPropsFactory<S, P = object> = (values: S) => P;
 
+export interface NuiSmartFormParent {
+  readonly name: string;
+  readonly empty: () => unknown;
+}
+
 export interface NuiSmartFormField<S> {
   readonly kind: typeof NuiSmartFormEntryKind.Field;
-  readonly name: FieldSelector<S, unknown>;
+  readonly name: string;
   readonly component: Component;
   readonly model?: string | undefined;
   readonly props?: object | NuiSmartFormPropsFactory<S> | undefined;
@@ -39,6 +43,7 @@ export interface NuiSmartFormField<S> {
   readonly rules?: readonly AnyFieldRule<unknown, S>[] | undefined;
   readonly validateOn?: ValidateOn | undefined;
   readonly keepValue?: boolean | undefined;
+  readonly parents?: readonly NuiSmartFormParent[] | undefined;
 }
 
 export interface NuiSmartFormSection<S> {
@@ -54,7 +59,7 @@ export interface NuiSmartFormSection<S> {
 
 export interface NuiSmartFormArray<S> {
   readonly kind: typeof NuiSmartFormEntryKind.Array;
-  readonly name: FieldSelector<S, readonly unknown[] | undefined>;
+  readonly name: string;
   readonly label?: string | undefined;
   readonly description?: string | undefined;
   readonly area?: string | undefined;
@@ -64,6 +69,7 @@ export interface NuiSmartFormArray<S> {
   readonly max?: number | undefined;
   readonly reorderable?: boolean | undefined;
   readonly newRow: () => unknown;
+  readonly parents?: readonly NuiSmartFormParent[] | undefined;
   readonly rows: (row: () => SmartRow | undefined) => readonly NuiSmartFormEntry<S>[];
   readonly addLabel?: string | undefined;
   readonly rowLabel?: ((index: number) => string) | undefined;
@@ -78,6 +84,7 @@ export type NuiSmartFormEntry<S> =
 
 export interface NuiSmartFormStep<S> {
   readonly value: string;
+  readonly when?: ((values: S) => boolean) | undefined;
   readonly label: string;
   readonly description?: string | undefined;
   readonly layout?: string | undefined;

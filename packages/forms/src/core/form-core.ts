@@ -6,7 +6,7 @@ import { formRulesMessages, type NuiFormRulesMessages } from '../rules/form-rule
 import type { StandardSchema } from '../schema/standard';
 import { cloneValue } from '../values/clone';
 import { createRegistry, type Registry } from './registry';
-import { createRuleLookup, type FormRules, type PathRules } from './rules';
+import { createRuleLookup, type PathRules, type RuleTable } from './rules';
 import { createTracker, type Tracker } from './tracker';
 import { ValidateOn, type CheckErrorHandler, type FormMessage } from './form.types';
 import { SubmissionPhase } from './core.types';
@@ -39,7 +39,7 @@ export type Submission =
 export interface FormCoreOptions<V extends object, O> {
   readonly initialValues: V;
   readonly schema?: StandardSchema<unknown, O> | undefined;
-  readonly rules?: FormRules<V> | undefined;
+  readonly rules?: RuleTable<V> | undefined;
   readonly validateOn?: ValidateOn | undefined;
   readonly engine?: FormEngineFactory | undefined;
   readonly onCheckError?: CheckErrorHandler | undefined;

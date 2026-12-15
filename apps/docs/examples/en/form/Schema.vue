@@ -1,13 +1,13 @@
 <template>
   <div class="flex w-full max-w-sm flex-col gap-3">
     <NuiForm :form="form" submit-label="Add customer">
-      <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.name" label="Name" required>
+      <NuiFormField v-slot="{ field }" :form="form" name="name" label="Name" required>
         <NuiInput v-bind="field" autocomplete="name" />
       </NuiFormField>
-      <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.email" label="Email">
+      <NuiFormField v-slot="{ field }" :form="form" name="email" label="Email">
         <NuiInput v-bind="field" type="email" autocomplete="email" />
       </NuiFormField>
-      <NuiFormField v-slot="{ field }" :form="form" :name="(v) => v.phone" label="Phone">
+      <NuiFormField v-slot="{ field }" :form="form" name="phone" label="Phone">
         <NuiInput v-bind="field" type="tel" mask="(###) ###-####" autocomplete="tel" />
       </NuiFormField>
     </NuiForm>
