@@ -5,7 +5,7 @@
         v-slot="{ field }"
         :form="form"
         name="name"
-        :rules="nameRules"
+        :rules="[required()]"
         label="Name"
         required
       >
@@ -44,8 +44,6 @@ const productWith = async (sku: string) => {
 
   return products.find((product) => product.sku === sku);
 };
-
-const nameRules = [required()];
 
 const skuRules = [
   required(),

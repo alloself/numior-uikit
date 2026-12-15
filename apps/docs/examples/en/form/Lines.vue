@@ -19,7 +19,7 @@
             v-slot="{ field }"
             :form="row.form"
             name="sku"
-            :rules="productRules"
+            :rules="[required()]"
             label="Product"
           >
             <NuiSelect v-bind="field" :options="productOptions" placeholder="Choose a product" />
@@ -28,7 +28,7 @@
             v-slot="{ field }"
             :form="row.form"
             name="quantity"
-            :rules="quantityRules"
+            :rules="[required()]"
             label="Quantity"
           >
             <NuiNumberField v-bind="field" :min="1" />
@@ -50,8 +50,6 @@ interface Line {
 }
 
 const productOptions = products.map((product) => ({ value: product.sku, label: product.name }));
-const productRules = [required()];
-const quantityRules = [required()];
 
 const lines: Line[] = [
   { sku: 'S-101', quantity: 1 },
