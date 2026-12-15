@@ -14,6 +14,11 @@ type ViewState =
   | { readonly view: typeof NuiCalendarView.Months }
   | { readonly view: typeof NuiCalendarView.Years; readonly page: number | undefined };
 
+export interface YearSpan {
+  readonly first: number;
+  readonly last: number;
+}
+
 export interface CalendarView {
   readonly view: ComputedRef<NuiCalendarView>;
   readonly month: ComputedRef<string>;
@@ -36,9 +41,13 @@ const LAST_YEAR = yearOfKey(MAX_ISO_DATE);
 
 const pageOf = (year: number): number => Math.floor(year / YEARS_PER_PAGE) * YEARS_PER_PAGE;
 
+export const yearSpan = (page: number): YearSpan => ({
+  first: Math.max(page, FIRST_YEAR),
+  last: Math.min(page + YEARS_PER_PAGE - 1, LAST_YEAR),
+});
+
 export const yearsOn = (page: number): number[] => {
-  const first = Math.max(page, FIRST_YEAR);
-  const last = Math.min(page + YEARS_PER_PAGE - 1, LAST_YEAR);
+  const { first, last } = yearSpan(page);
 
   return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
 };

@@ -80,14 +80,14 @@ const calendar = {
     'Today',
   ),
   previousLabel: dictionary(
-    'Подпись кнопки предыдущего месяца для экранных дикторов',
-    'Previous month button label for screen readers',
+    'Подпись кнопки предыдущего месяца для экранных дикторов. В видах месяцев и лет стрелки берут из словаря «Предыдущий год» и «Предыдущие 12 лет»',
+    'Previous month button label for screen readers. In the month and year views the arrows take "Previous year" and "Previous 12 years" from the dictionary',
     'Предыдущий месяц',
     'Previous month',
   ),
   nextLabel: dictionary(
-    'Подпись кнопки следующего месяца для экранных дикторов',
-    'Next month button label for screen readers',
+    'Подпись кнопки следующего месяца для экранных дикторов. В видах месяцев и лет стрелки берут из словаря «Следующий год» и «Следующие 12 лет»',
+    'Next month button label for screen readers. In the month and year views the arrows take "Next year" and "Next 12 years" from the dictionary',
     'Следующий месяц',
     'Next month',
   ),

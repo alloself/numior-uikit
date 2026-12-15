@@ -5,6 +5,7 @@ import {
   formatDateText,
   formatDayNumber,
   formatMonthLabel,
+  formatYearRange,
   monthLabels,
   parseDateText,
   weekStartOf,
@@ -49,6 +50,9 @@ describe('date locale helpers', () => {
     expect(formatMonthLabel('2026-09', 'en-US')).toBe('September 2026');
     expect(formatDayNumber(5, 'en-US')).toBe('5');
     expect(formatDayNumber(5, 'ar-EG')).toBe('٥');
+    expect(formatYearRange(2016, 2027, 'ru-RU')).toBe('2016–2027');
+    expect(formatYearRange(2016, 2027, 'ja-JP')).toBe('2016年～2027年');
+    expect(formatYearRange(2016, 2027, 'ar-EG')).toBe('٢٠١٦–٢٠٢٧');
   });
 });
 

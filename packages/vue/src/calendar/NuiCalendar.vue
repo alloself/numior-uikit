@@ -144,6 +144,20 @@ const calendarView = useCalendarView({
   months: () => months,
 });
 
+const arrows = computed(() => {
+  switch (calendarView.view.value) {
+    case NuiCalendarView.Years:
+      return { previous: messages.value.previousYears, next: messages.value.nextYears };
+    case NuiCalendarView.Months:
+      return { previous: messages.value.previousYear, next: messages.value.nextYear };
+    default:
+      return {
+        previous: previousLabel ?? messages.value.previous,
+        next: nextLabel ?? messages.value.next,
+      };
+  }
+});
+
 const selection = useCalendarSelection({
   model,
   mode: () => mode,
@@ -302,8 +316,8 @@ provideCalendar({
   fixedWeeks: () => fixedWeeks,
   showOutsideDays: () => showOutsideDays,
   labels: () => ({
-    previous: previousLabel ?? messages.value.previous,
-    next: nextLabel ?? messages.value.next,
+    previous: arrows.value.previous,
+    next: arrows.value.next,
     month: monthLabel ?? messages.value.month,
     year: yearLabel ?? messages.value.year,
     week: weekLabel ?? messages.value.week,

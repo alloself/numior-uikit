@@ -177,5 +177,11 @@ export const formatDateLabel = (
 export const formatMonthLabel = (monthKey: string, locale: string): string =>
   formatDateLabel(`${monthKey}-01`, locale, { month: 'long', year: 'numeric' });
 
+export const formatYearRange = (first: number, last: number, locale: string): string =>
+  formatterFor(locale, { year: 'numeric' }).formatRange(
+    toUtc({ year: first, month: 1, day: 1 }),
+    toUtc({ year: last, month: 1, day: 1 }),
+  );
+
 export const formatDayNumber = (day: number, locale: string): string =>
   formatNumber(day, locale, { useGrouping: false });

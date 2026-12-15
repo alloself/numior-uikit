@@ -120,6 +120,8 @@ describe('NuiCalendar', () => {
     expect(calendar.view).toBe('months');
     expect(calendar.options).toHaveLength(12);
     expect(calendar.focusedOption).toBe('2026-09');
+    expect(calendar.navLabel('previous')).toBe('Предыдущий год');
+    expect(calendar.navLabel('next')).toBe('Следующий год');
 
     await calendar.press('ArrowRight');
     expect(calendar.focusedOption).toBe('2026-10');
@@ -134,9 +136,19 @@ describe('NuiCalendar', () => {
     expect(calendar.view).toBe('years');
     expect(calendar.options[0]).toBe('2016');
     expect(calendar.focusedOption).toBe('2026');
+    expect(calendar.captions).toEqual(['2016–2027']);
+    expect(calendar.navLabel('previous')).toBe('Предыдущие 12 лет');
+    expect(calendar.navLabel('next')).toBe('Следующие 12 лет');
 
     await calendar.press('PageDown');
     expect(calendar.options[0]).toBe('2028');
+    expect(calendar.captions).toEqual(['2028–2039']);
+
+    await calendar.clickNav('next');
+    expect(calendar.captions).toEqual(['2040–2051']);
+
+    await calendar.clickNav('previous');
+    expect(calendar.captions).toEqual(['2028–2039']);
 
     await calendar.clickOption('2028');
     expect(calendar.view).toBe('months');
@@ -394,6 +406,29 @@ describe('NuiCalendar', () => {
     expect(english.todayButton.text()).toBe('Now');
   });
 
+  it('keeps label props on the month arrows and names the year arrows from the dictionary', async () => {
+    const calendar = CalendarDriver.mount({
+      modelValue: '2026-09-24',
+      props: { locale: 'en-GB', previousLabel: 'Back', nextLabel: 'Forward' },
+    });
+
+    expect(calendar.navLabel('previous')).toBe('Back');
+
+    await calendar.clickTitle('month');
+    expect(calendar.navLabel('previous')).toBe('Previous year');
+    expect(calendar.navLabel('next')).toBe('Next year');
+
+    await calendar.clickTitle('year');
+    expect(calendar.captions).toEqual(['2016\u2009–\u20092027']);
+    expect(calendar.navLabel('next')).toBe('Next 12 years');
+
+    await calendar.clickTitle('year');
+    expect(calendar.view).toBe('days');
+    expect(calendar.navLabel('next')).toBe('Forward');
+
+    calendar.unmount();
+  });
+
   it('shows the last month of the calendar and stops at its last day', async () => {
     const calendar = CalendarDriver.mount({ modelValue: '9999-12-31', props: { months: 2 } });
 
@@ -419,6 +454,7 @@ describe('NuiCalendar', () => {
     await calendar.clickTitle('year');
 
     expect(calendar.options).toEqual(['9996', '9997', '9998', '9999']);
+    expect(calendar.captions).toEqual(['9996–9999']);
 
     await calendar.press('PageDown');
 
