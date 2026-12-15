@@ -56,6 +56,7 @@ describe('NuiEditor', () => {
     expect(editor.classes).toContain('nui-editor--empty');
     expect(editor.attribute('role')).toBe('textbox');
     expect(editor.attribute('aria-placeholder')).toBe('Напишите заметку');
+    expect(editor.placeholder).toBe('"Напишите заметку"');
     expect(editor.attribute('contenteditable')).toBe('true');
 
     await editor.type('Hi');

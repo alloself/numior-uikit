@@ -12,7 +12,7 @@
           'nui-editor--bounded': maxHeight !== undefined,
         },
       ]"
-      :style="bounds"
+      :style="rootStyle"
       ref="frame"
       @focusin="onFrameFocusin"
       @focusout="overlays.onFocusout"
@@ -256,6 +256,7 @@ import { createNodeViewHost } from '../blocks/node-view-host';
 import { createNodeViews } from '../blocks/node-views';
 import NuiEditorNodeViews from '../blocks/NuiEditorNodeViews.vue';
 import { afterIdle, afterPaint } from './after-paint';
+import { cssString } from './css-string';
 import NuiEditorBubble from '../bubble/NuiEditorBubble.vue';
 import NuiEditorLinkPanel from '../link/NuiEditorLinkPanel.vue';
 import NuiEditorToolbar from '../toolbar/NuiEditorToolbar.vue';
@@ -627,9 +628,10 @@ const empty = ref(isEmptyDoc(initial));
 
 const editable = computed(() => !isDisabled.value && !isReadonly.value);
 
-const bounds = computed(() =>
-  maxHeight === undefined ? undefined : { '--_max-height': maxHeight },
-);
+const rootStyle = computed(() => ({
+  '--_max-height': maxHeight,
+  '--_placeholder': placeholder === undefined ? undefined : cssString(placeholder),
+}));
 
 const spotsByBlock = computed(() => spotsInBlocks(peerSpotsOf(current.value)));
 

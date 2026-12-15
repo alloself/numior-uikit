@@ -75,6 +75,8 @@ export const KeyCode = { K: 'KeyK' } as const;
 
 export const CssDisplay = { ListItem: 'list-item' } as const;
 
+export const CssPosition = { Absolute: 'absolute', Fixed: 'fixed' } as const;
+
 export const DomAttr = { Class: 'class', ContentEditable: 'contenteditable' } as const;
 
 export const PlayState = { Running: 'running' } as const;

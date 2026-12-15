@@ -490,6 +490,61 @@ test.describe('editor', () => {
     await expect.poll(async () => (await editor.blockTexts()).length).toBe(4);
   });
 
+  test('puts the block handle on the axis of the first line of each block', async ({
+    playground,
+    editor,
+  }) => {
+    await openEditor(playground);
+    test.skip(!(await editor.hasFinePointer()), 'the handle follows a mouse');
+
+    await editor.placeAtEnd();
+    await editor.pressEnter();
+    await editor.typeText('# Первый');
+    await editor.pressEnter();
+    await editor.typeText('### Обивка');
+    await editor.pressEnter();
+    await editor.typeText('###### Мелкий');
+
+    const ownLine = [
+      editor.heading(1, 'Первый'),
+      editor.block(0),
+      editor.heading(3, 'Обивка'),
+      editor.heading(6, 'Мелкий'),
+      editor.block(1),
+    ];
+
+    for (const block of ownLine) {
+      await expect.poll(() => editor.handleLineGap(block)).toBeLessThanOrEqual(0.5);
+    }
+
+    for (const block of [editor.item('Собрать отзывы'), editor.blockOf('callout')]) {
+      await expect
+        .poll(() => editor.handleLineGap(block, block.locator('p').first()))
+        .toBeLessThanOrEqual(0.5);
+    }
+
+    await expect
+      .poll(() => editor.handleHeaderGap(editor.blockOf('code')))
+      .toBeLessThanOrEqual(0.5);
+
+    const toggle = editor.blockOf('toggle');
+
+    await expect
+      .poll(() => editor.handleLineGap(toggle.locator('p').first()))
+      .toBeLessThanOrEqual(0.5);
+
+    await expect.poll(() => editor.chevronLineGap(toggle)).toBeLessThanOrEqual(0.5);
+  });
+
+  test('keeps the hint of an empty document on its paragraph', async ({ playground, editor }) => {
+    await openEditor(playground);
+    await editor.clear();
+
+    await expect
+      .poll(() => editor.emptyHint())
+      .toEqual({ content: 'none', paragraph: '"Начните писать…"' });
+  });
+
   test('reorders list items by their handle', async ({ playground, editor }) => {
     await openEditor(playground);
 
