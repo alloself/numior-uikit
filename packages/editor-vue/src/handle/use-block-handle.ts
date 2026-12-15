@@ -16,6 +16,7 @@ import {
   BLOCK,
   deepestSlot,
   elementOf,
+  firstLineMiddle,
   lineStart,
   paddingBox,
   sameSlot,
@@ -161,6 +162,15 @@ export const useBlockHandle = (options: BlockHandleOptions): BlockHandle => {
     glide(element, coming);
   };
 
+  const lineTop = (target: HTMLElement, element: Element): number => {
+    const view = options.view();
+    const middle = view === undefined ? undefined : firstLineMiddle(view, element);
+
+    return middle === undefined
+      ? element.getBoundingClientRect().top
+      : middle - target.offsetHeight / 2;
+  };
+
   const place = (element: Element | undefined, beside: boolean): void => {
     const target = options.handle.value;
     const frame = paddingBox(options.frame.value);
@@ -169,7 +179,7 @@ export const useBlockHandle = (options: BlockHandleOptions): BlockHandle => {
       push(undefined);
       return;
     }
-    target.style.top = `${String(element.getBoundingClientRect().top - frame.top)}px`;
+    target.style.top = `${String(lineTop(target, element) - frame.top)}px`;
 
     const wasPushed = beside && element.classList.contains(PUSHED);
 

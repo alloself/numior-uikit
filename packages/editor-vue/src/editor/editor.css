@@ -98,9 +98,12 @@
   .nui-editor--readonly .nui-editor__content {
     @apply cursor-default;
   }
-  .nui-editor--empty .nui-editor__content::before {
-    @apply absolute inset-bs-3 inset-x-(--_padding) text-muted-foreground pointer-events-none;
-    @apply content-[attr(aria-placeholder)];
+  .nui-editor--empty .nui-editor__content > .nui-editor__chunk:first-child > :first-child {
+    @apply relative;
+  }
+  .nui-editor--empty .nui-editor__content > .nui-editor__chunk:first-child > :first-child::before {
+    @apply absolute inset-bs-0 inset-x-0 text-muted-foreground pointer-events-none;
+    @apply content-(--_placeholder);
   }
   .nui-editor__selected {
     @apply rounded-sm outline-2 outline-solid outline-ring outline-offset-2;

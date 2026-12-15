@@ -3,12 +3,18 @@ import {
   ContentNodeKind,
   holdsSlots,
   isSlot,
+  textPosition,
   type ChildSlot,
   type EditorState,
   type ElementNode,
 } from '@numior/editor-core';
-import type { EditorView } from '@numior/editor-core/view';
-import { CssDisplay } from '../editor/editor.types';
+import type { CaretRect, EditorView } from '@numior/editor-core/view';
+import { CssDisplay, CssPosition } from '../editor/editor.types';
+
+interface FirstLine {
+  readonly box: HTMLElement;
+  readonly caret: CaretRect;
+}
 
 export const BLOCK = '.nui-editor__chunk > *';
 
@@ -52,6 +58,63 @@ export const markerSpace = (element: Element): number => {
   return parent === null || getComputedStyle(element).display !== CssDisplay.ListItem
     ? 0
     : Number.parseFloat(getComputedStyle(parent).paddingInlineStart) || 0;
+};
+
+const firstLineOf = (view: EditorView, element: Element): FirstLine | undefined => {
+  if (!view.dom.contains(element)) {
+    return undefined;
+  }
+
+  const pos = textPosition(view.state.doc, view.posAtDOM(element, 0), 1);
+  const box = pos === undefined ? undefined : view.nodeDOM(view.state.doc.resolve(pos).parent.id);
+
+  if (pos === undefined || box === undefined || !element.contains(box)) {
+    return undefined;
+  }
+
+  const caret = view.coordsAtPos(pos);
+
+  return caret === undefined ? undefined : { box, caret };
+};
+
+const headerAbove = (element: Element, lineTop: number): DOMRect | undefined => {
+  const widget = element.querySelector(`:scope > ${WIDGET}`);
+
+  if (widget === null) {
+    return undefined;
+  }
+
+  const rect = widget.getBoundingClientRect();
+  const { position } = getComputedStyle(widget);
+  const inFlow = position !== CssPosition.Absolute && position !== CssPosition.Fixed;
+
+  return inFlow && rect.height > 0 && rect.bottom <= lineTop ? rect : undefined;
+};
+
+export const firstLineMiddle = (view: EditorView, element: Element): number | undefined => {
+  const line = firstLineOf(view, element);
+
+  if (line === undefined) {
+    return undefined;
+  }
+
+  const header = headerAbove(element, line.caret.top);
+
+  if (header !== undefined) {
+    return (header.top + header.bottom) / 2;
+  }
+
+  const style = getComputedStyle(line.box);
+  const height = Number.parseFloat(style.lineHeight);
+
+  const top =
+    line.box.getBoundingClientRect().top +
+    line.box.clientTop +
+    (Number.parseFloat(style.paddingBlockStart) || 0);
+
+  const caret = (line.caret.top + line.caret.bottom) / 2;
+
+  return caret >= top && caret <= top + height ? top + height / 2 : caret;
 };
 
 export const paddingBox = (element: HTMLElement | null): DOMRect | undefined => {

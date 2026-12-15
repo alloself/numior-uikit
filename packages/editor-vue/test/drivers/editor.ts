@@ -238,6 +238,10 @@ export class EditorDriver {
     return this.root.style.getPropertyValue('--_max-height');
   }
 
+  get placeholder(): string {
+    return this.root.style.getPropertyValue('--_placeholder');
+  }
+
   get documents(): readonly DocJSON[] {
     this.api.flush();
 

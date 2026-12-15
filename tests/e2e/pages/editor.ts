@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { boxOf } from '../helpers/geometry';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
 import { motionOf, slowMotion } from '../helpers/motion';
+import { lineAxis } from '../helpers/text-line';
 import {
   isNumber,
   isString,
@@ -482,6 +483,52 @@ export class EditorSection {
 
   grip(): Locator {
     return this.root.locator('.nui-editor-handle--shown .nui-editor-handle__grip');
+  }
+
+  heading(level: number, text: string): Locator {
+    return this.content.locator(`h${String(level)}`, { hasText: text });
+  }
+
+  blockOf(kind: 'callout' | 'toggle' | 'code'): Locator {
+    return this.content.locator(`:scope > .nui-editor__chunk > .nui-content__${kind}`).first();
+  }
+
+  async handleLineGap(block: Locator, line: Locator = block): Promise<number> {
+    await this.hoverStart(block);
+
+    const [grip, axis] = await Promise.all([boxOf(this.grip()), line.evaluate(lineAxis)]);
+
+    return Math.abs(grip.y + grip.height / 2 - axis);
+  }
+
+  async handleHeaderGap(block: Locator): Promise<number> {
+    await this.hoverStart(block);
+
+    const [grip, header] = await Promise.all([
+      boxOf(this.grip()),
+      boxOf(block.locator(':scope > .nui-editor__widget')),
+    ]);
+
+    return Math.abs(grip.y + grip.height / 2 - (header.y + header.height / 2));
+  }
+
+  async chevronLineGap(toggle: Locator): Promise<number> {
+    const [chevron, axis] = await Promise.all([
+      boxOf(toggle.locator(':scope > .nui-editor__widget > *').first()),
+      toggle.locator('p').first().evaluate(lineAxis),
+    ]);
+
+    return Math.abs(chevron.y + chevron.height / 2 - axis);
+  }
+
+  emptyHint(): Promise<{ readonly content: string; readonly paragraph: string }> {
+    return this.content.evaluate((root) => ({
+      content: getComputedStyle(root, '::before').content,
+      paragraph: getComputedStyle(
+        root.querySelector(':scope > .nui-editor__chunk > :first-child') ?? root,
+        '::before',
+      ).content,
+    }));
   }
 
   block(index: number): Locator {
