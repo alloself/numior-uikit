@@ -51,6 +51,13 @@ test.describe('dates', () => {
     await dates.calendar.getByRole('button', { name: /^сент/ }).click();
     await expect.poll(() => dates.captionText(dates.calendar)).toBe('сентябрь 2026');
     await expect.poll(async () => (await dates.readOutput()).month).toBe('2026-09');
+
+    await dates.calendar.getByRole('button', { name: 'Выбрать год' }).click();
+    await expect.poll(() => dates.captionText(dates.calendar)).toBe('2016–2027');
+
+    await dates.calendar.getByRole('button', { name: 'Следующие 12 лет' }).click();
+    await expect.poll(() => dates.captionText(dates.calendar)).toBe('2028–2039');
+    await expect(dates.calendar.getByRole('group', { name: 'Выбрать год' })).toContainText('2039');
   });
 
   test('range calendar picks by taps', async ({ playground, dates, isMobile }) => {

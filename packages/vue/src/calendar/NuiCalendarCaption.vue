@@ -46,11 +46,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatDateLabel } from '@numior/primitives';
+import { formatDateLabel, formatYearRange } from '@numior/primitives';
 import NuiButton from '../button/NuiButton.vue';
 import NuiIcon from '../icon/NuiIcon.vue';
 import { useCalendar } from './calendar-context';
 import { NuiCalendarView, type CalendarPickerKind } from './calendar.types';
+import { yearSpan } from './use-calendar-view';
 
 interface TitlePart {
   readonly view: CalendarPickerKind;
@@ -69,18 +70,32 @@ const calendar = useCalendar();
 const labels = computed(() => calendar.labels());
 const pickerId = computed(() => `${calendar.id.value}-${month}-picker`);
 
-const parts = computed<TitlePart[]>(() => [
-  {
-    view: NuiCalendarView.Months,
-    label: labels.value.month,
-    text: formatDateLabel(`${month}-01`, calendar.locale.value, { month: 'long' }),
-  },
-  {
+const yearsPart = computed<TitlePart>(() => {
+  const { first: from, last: to } = yearSpan(calendar.yearPage.value);
+
+  return {
     view: NuiCalendarView.Years,
     label: labels.value.year,
-    text: formatDateLabel(`${month}-01`, calendar.locale.value, { year: 'numeric' }),
-  },
-]);
+    text: formatYearRange(from, to, calendar.locale.value),
+  };
+});
+
+const parts = computed<TitlePart[]>(() =>
+  calendar.view.value === NuiCalendarView.Years
+    ? [yearsPart.value]
+    : [
+        {
+          view: NuiCalendarView.Months,
+          label: labels.value.month,
+          text: formatDateLabel(`${month}-01`, calendar.locale.value, { month: 'long' }),
+        },
+        {
+          view: NuiCalendarView.Years,
+          label: labels.value.year,
+          text: formatDateLabel(`${month}-01`, calendar.locale.value, { year: 'numeric' }),
+        },
+      ],
+);
 
 const toggleView = (view: NuiCalendarView): void => {
   calendar.setView(calendar.view.value === view ? NuiCalendarView.Days : view);

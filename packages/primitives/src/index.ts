@@ -112,6 +112,7 @@ export {
   formatDateLabel,
   formatDayNumber,
   formatMonthLabel,
+  formatYearRange,
   monthLabels,
   weekStartOf,
   weekStartOfRegion,
