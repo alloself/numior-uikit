@@ -1,4 +1,4 @@
-type Leaf =
+export type Leaf =
   | string
   | number
   | boolean
@@ -60,11 +60,22 @@ type Child<T, K extends string> = T extends unknown
       : never
   : never;
 
-export type FormPathValue<T, P extends string> = string extends P | FormPath<T>
+export type FormRulePath<T> =
+  FormPath<T> extends infer P extends string ? P | RowPattern<P> : never;
+
+type RowPattern<P extends string> = P extends `${infer Head}.${infer Rest}`
+  ? `${RowStep<Head>}.${RowPattern<Rest>}`
+  : RowStep<P>;
+
+type RowStep<S extends string> = Place extends S ? typeof PathToken.Wildcard : S;
+
+export type FormPathValue<T, P extends string> = string extends P
   ? unknown
-  : P extends `${infer Head}.${infer Rest}`
-    ? FormPathValue<NonNullable<Child<T, Head>>, Rest>
-    : Child<T, P>;
+  : [KeysOf<T>] extends [never]
+    ? unknown
+    : P extends `${infer Head}.${infer Rest}`
+      ? FormPathValue<NonNullable<Child<T, Head>>, Rest>
+      : Child<T, P>;
 
 export type DeepPartial<T> = T extends Leaf | readonly unknown[]
   ? T

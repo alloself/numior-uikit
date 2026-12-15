@@ -6,8 +6,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue';
-import { useField, type AnyFieldRule, type FieldArrayRow } from '../../src';
+import { computed, onBeforeUnmount } from 'vue';
+import { useField, type AnyFieldRule, type FieldArrayRow, type FormBranch } from '../../src';
 import type { Contact, RowProbes, Team } from './scenes.types';
 
 const {
@@ -24,7 +24,9 @@ const {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-const field = useField('name', { form: () => row.form, rules, keepValue: () => keepValue });
+const branch = computed((): FormBranch<Team, Partial<Contact>> => row.form);
+
+const field = useField('name', { form: branch, rules, keepValue: () => keepValue });
 
 const { value, errorMessage } = field;
 const { key } = row;

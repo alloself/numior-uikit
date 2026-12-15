@@ -1,3 +1,5 @@
+import { pathOf } from '../paths/paths';
+
 export interface StandardPathSegment {
   readonly key: PropertyKey;
 }
@@ -36,7 +38,7 @@ const isNamed = (key: PropertyKey): key is string | number => typeof key !== 'sy
 
 const issuePath = (issue: StandardIssue): string => {
   const keys = (issue.path ?? []).map(keyOf);
-  return keys.every(isNamed) ? keys.map(String).join('.') : '';
+  return keys.every(isNamed) ? pathOf(keys) : '';
 };
 
 const toFormIssue = (issue: StandardIssue): FormIssue => ({

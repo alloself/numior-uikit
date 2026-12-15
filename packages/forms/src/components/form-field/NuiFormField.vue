@@ -27,7 +27,7 @@ import { computed, useTemplateRef } from 'vue';
 import { provideDraftCommits } from '@numior/primitives';
 import { NuiField } from '@numior/vue';
 import { useField } from '../../field/use-field';
-import type { BranchKey, BranchValue } from '../../form/branch.types';
+import type { BranchInput, BranchKey, BranchValue } from '../../form/branch.types';
 import { useFormScope } from '../form/form-scope';
 import { focusControl } from './focus-control';
 import type { FieldScopeBinding, NuiFormFieldProps } from './form-field.types';
@@ -81,7 +81,7 @@ const scope = computed(() => ({
     name: control.path.value,
     modelValue: control.value.value,
     'onUpdate:modelValue': control.binding['onUpdate:modelValue'],
-  } satisfies FieldScopeBinding<BranchValue<B, K>>,
+  } satisfies FieldScopeBinding<BranchValue<B, K>, BranchInput<B, K>>,
   value: control.value.value,
   setValue: control.binding['onUpdate:modelValue'],
   error: control.errorMessage.value,

@@ -13,7 +13,7 @@ import {
   type NuiControlRegistry,
 } from '@numior/primitives';
 import { ValidateOn, type FieldRule } from '../../core/form.types';
-import { joinPath } from '../../paths/paths';
+import { childPath } from '../../paths/paths';
 import { adaptRule } from '../../rules/adapt-rule';
 import type { AnyFieldRule } from '../../rules/async-rule';
 import { email, max, min, pattern, required } from '../../rules/rules';
@@ -157,7 +157,7 @@ const conditionOf = <S extends object>(spec: FormJsonCondition): NuiSmartFormCon
 };
 
 const jsonRowAt = (values: object, path: string, index: number): JsonRow | undefined => {
-  const value = getAt(values, joinPath(path, index));
+  const value = getAt(values, childPath(path, index));
   return isRecord(value) ? value : undefined;
 };
 

@@ -17,7 +17,7 @@ export interface SmartFormDriverOptions<V extends object> {
   readonly fields?: readonly NuiSmartFormEntry<V>[];
   readonly steps?: readonly NuiSmartFormStep<V>[];
   readonly step?: string;
-  readonly onSubmit?: SubmitHandler<V, unknown>;
+  readonly onSubmit?: SubmitHandler<V>;
   readonly layout?: string;
   readonly inline?: boolean | NuiSmartFormInline;
   readonly readonly?: boolean;

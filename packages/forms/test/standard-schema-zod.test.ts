@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
-import type { SubmitHelpers, SubmittedValues } from '../src';
+import type { SchemaSubmitHelpers, SubmittedValues } from '../src';
 import { FormHarness } from './harness/form';
 
 interface Signup {
@@ -21,7 +21,10 @@ const blank: Signup = { email: '', age: '', tags: [] };
 
 const collectOutput =
   (sink: (SignupOutput | undefined)[]) =>
-  (_values: SubmittedValues<Signup>, helpers: SubmitHelpers<Signup, SignupOutput>) => {
+  (
+    _values: SubmittedValues<Signup>,
+    helpers: SchemaSubmitHelpers<Signup, SignupOutput | undefined>,
+  ) => {
     sink.push(helpers.output);
   };
 

@@ -42,7 +42,7 @@
       </fieldset>
       <div v-else class="nui-smart-form__cell" :style="cellStyle(item)">
         <NuiFieldArray
-          :form="listFor(item.path)"
+          :form="listFor(item.path, item.entry)"
           :name="splitPath(item.path).key"
           :label="item.entry.label"
           :description="item.entry.description"
@@ -82,7 +82,11 @@ import { declareEntries, isShown } from './declarations';
 import { itemOf, type SmartItem } from './items';
 import { listScope, splitPath } from './scope';
 import { orderByArea, planLayout } from './layout';
-import { NuiSmartFormEntryKind, type NuiSmartFormEntriesProps } from './smart-form.types';
+import {
+  NuiSmartFormEntryKind,
+  type NuiSmartFormArray,
+  type NuiSmartFormEntriesProps,
+} from './smart-form.types';
 
 const {
   form,
@@ -115,13 +119,13 @@ const gridStyle = computed(() =>
     : { '--_areas': plan.value.areas, '--_layout-columns': String(plan.value.columns) },
 );
 
-const listFor = (path: string): FormBranch<T, ListHost<string>> => {
+const listFor = (path: string, entry: NuiSmartFormArray<T>): FormBranch<T, ListHost<string>> => {
   const known = listScopes.get(path);
 
   if (known !== undefined) {
     return known;
   }
-  const created = listScope(form, splitPath(path));
+  const created = listScope(form, path, entry);
 
   listScopes.set(path, created);
   return created;

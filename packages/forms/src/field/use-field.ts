@@ -9,13 +9,13 @@ import {
 import type { FieldFlush, FieldMeta, FieldValidation, ValidateOn } from '../core/form.types';
 import type { KeepValue } from '../paths/paths.types';
 import { childLens } from '../form/branch';
-import type { BranchKey, BranchValue } from '../form/branch.types';
+import type { BranchInput, BranchKey, BranchValue } from '../form/branch.types';
 import { FORM_HOST, FORM_LENS, type FormBranch } from '../form/form-context';
 import { createRuleSet, type RuleSource } from './rule-set';
 import { inertOf } from '../core/inert';
 import { EntryKind } from '../core/core.types';
 
-export interface UseFieldOptions<F extends object, B, R> {
+export interface UseFieldOptions<F extends object, B, R, W = R> {
   readonly form: MaybeRefOrGetter<FormBranch<F, B>>;
   readonly rules?: RuleSource<R, F>;
   readonly validateOn?: MaybeRefOrGetter<ValidateOn | undefined>;
@@ -24,35 +24,35 @@ export interface UseFieldOptions<F extends object, B, R> {
   readonly label?: MaybeRefOrGetter<string | undefined>;
   readonly element?: MaybeRefOrGetter<HTMLElement | null | undefined>;
   readonly focus?: (() => void) | undefined;
-  readonly flush?: FieldFlush<R> | undefined;
+  readonly flush?: FieldFlush<W> | undefined;
   readonly active?: MaybeRefOrGetter<boolean | undefined>;
   readonly disabled?: MaybeRefOrGetter<boolean | undefined>;
   readonly readonly?: MaybeRefOrGetter<boolean | undefined>;
 }
 
-export interface FieldBinding<R> {
+export interface FieldBinding<R, W = R> {
   readonly modelValue: R;
-  readonly 'onUpdate:modelValue': (value: R) => void;
+  readonly 'onUpdate:modelValue': (value: W) => void;
   readonly onBlur: () => void;
 }
 
-export interface FormField<R> {
+export interface FormField<R, W = R> {
   readonly path: ComputedRef<string>;
   readonly value: ComputedRef<R>;
   readonly errorMessage: ComputedRef<string | undefined>;
   readonly errors: ComputedRef<readonly string[]>;
   readonly meta: FieldMeta;
-  readonly binding: FieldBinding<R>;
-  setValue(value: R): Promise<void>;
+  readonly binding: FieldBinding<R, W>;
+  setValue(value: W): Promise<void>;
   handleBlur(): Promise<void>;
   validate(): Promise<FieldValidation>;
-  guard(): (value: R) => boolean;
+  guard(): (value: W) => boolean;
 }
 
 export const useField = <F extends object, B, K extends BranchKey<B>>(
   name: MaybeRefOrGetter<K>,
-  options: UseFieldOptions<F, B, BranchValue<B, K>>,
-): FormField<BranchValue<B, K>> => {
+  options: UseFieldOptions<F, B, BranchValue<B, K>, BranchInput<B, K>>,
+): FormField<BranchValue<B, K>, BranchInput<B, K>> => {
   const host = toValue(options.form)[FORM_HOST];
   const { engine } = host;
   const lens = computed(() => childLens(toValue(options.form)[FORM_LENS], toValue(name)));
@@ -72,6 +72,11 @@ export const useField = <F extends object, B, K extends BranchKey<B>>(
     focus: options.focus,
     flush: options.flush,
     value: () => value.value,
+    prepare: () => {
+      lens.value.ensure(engine.values, (place, next) => {
+        engine.setValue(place, next);
+      });
+    },
     check: (context) => rules.check(lens.value.read(context.values), context),
     checkAsync: (context) => rules.checkAsync(lens.value.read(context.values), context),
     hasAsync: () => rules.hasAsync(),
@@ -87,7 +92,7 @@ export const useField = <F extends object, B, K extends BranchKey<B>>(
 
   const errors = computed(() => state.errors.value);
 
-  const update = (next: BranchValue<B, K>): Promise<void> => host.change(entry, next);
+  const update = (next: BranchInput<B, K>): Promise<void> => host.change(entry, next);
   const handleBlur = (): Promise<void> => host.blur(entry);
 
   onBeforeUnmount(() => {

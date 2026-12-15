@@ -1,7 +1,7 @@
 import { getCurrentScope, nextTick, watch } from 'vue';
 import type { EntryState, FormEngine } from '../engine/engine.types';
 import type { Relocation } from '../engine/places';
-import { isUnder } from '../paths/paths';
+import { isUnder, parentPath } from '../paths/paths';
 import { getAt } from '../values/access';
 import { cloneValue } from '../values/clone';
 import { isEqualValue } from '../values/equal';
@@ -31,6 +31,7 @@ export interface EntrySpec<V extends object> {
   readonly focus: (() => void) | undefined;
   readonly flush: FieldFlush | undefined;
   readonly value: () => unknown;
+  readonly prepare?: (() => void) | undefined;
   readonly check: (context: FieldRuleContext<V>) => string | undefined;
   readonly checkAsync: (context: AsyncRuleContext<V>) => Promise<string | undefined>;
   readonly hasAsync: () => boolean;
@@ -79,7 +80,7 @@ export const createHost = <V extends object, O>(
   };
 
   const containerExists = (path: string): boolean =>
-    getAt(core.engine.values, path.split('.').slice(0, -1).join('.')) !== undefined;
+    getAt(core.engine.values, parentPath(path)) !== undefined;
 
   const restore = (entry: Entry<V>): void => {
     const saved = core.retained.get(entry.path());
@@ -130,6 +131,7 @@ export const createHost = <V extends object, O>(
       if (epoch !== core.session.epoch || fieldEpoch !== entry.fieldEpoch) {
         return false;
       }
+      entry.prepare?.();
       core.engine.setValue(entry.path(), value);
       return true;
     };
@@ -191,6 +193,7 @@ export const createHost = <V extends object, O>(
       release(entry);
     },
     change: (entry, value) => {
+      entry.prepare?.();
       core.engine.setValue(entry.path(), value);
       return revalidate([entry]);
     },

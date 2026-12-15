@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { min, required } from '../src';
 import { FieldArrayDriver } from './drivers/field-array';
+import { TagsDriver } from './drivers/tags';
 import { issue, probeSchema, type SchemaValues } from './harness/schema';
 
 const contactIssues = (values: SchemaValues) => {
@@ -22,6 +23,19 @@ describe('NuiFieldArray', () => {
     expect(list.names).toEqual(['Ann', 'Bob', '']);
     expect(list.focused).toBe('name:2');
     expect(list.live).toBe('Row 3 added.');
+  });
+
+  it('edits and checks a list of plain values by the index of a row', async () => {
+    const tagged = TagsDriver.mount(['new', 'sale']);
+
+    expect(tagged.shown).toEqual(['new', 'sale']);
+
+    await tagged.type(1, 'hit');
+    expect(tagged.tags).toEqual(['new', 'hit']);
+
+    await tagged.type(0, '');
+    await tagged.submit();
+    expect(Object.keys(tagged.errors)).toEqual(['tags.0']);
   });
 
   it('moves focus to the next row, then the previous one, then the add button on removal', async () => {

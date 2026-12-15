@@ -7,8 +7,9 @@ import type {
   NuiControlRegistry,
 } from '@numior/primitives';
 import { groupAt, rowAt } from '../../form/branch';
-import type { GroupHost, ListHost } from '../../form/branch.types';
+import type { Gap, GroupHost, ListHost } from '../../form/branch.types';
 import type { KeepValue } from '../../paths/paths.types';
+import { childPath } from '../../paths/paths';
 import { adaptRule } from '../../rules/adapt-rule';
 import type { AnyFieldRule } from '../../rules/async-rule';
 import { groupScope, liftEntry, rowScope } from './lift';
@@ -22,6 +23,8 @@ import {
 } from './smart-form.types';
 
 type Accepts<V, Accepted> = [V] extends [Accepted] ? unknown : { readonly acceptsValue: Accepted };
+
+type GroupEmpty<T, G> = [T & Gap] extends [never] ? [empty?: undefined] : [empty: () => G];
 
 export interface SmartFieldConfig<S, R, C, M extends string = 'modelValue'> extends Omit<
   NuiSmartFormField<S>,
@@ -53,8 +56,8 @@ export type ControlFieldConfig<
 > = SmartFieldConfig<S, V, ControlOf<R, K>['component'], ControlOf<R, K>['model']>;
 
 const fieldEntry = <S, K extends keyof S & string>(
-  component: Component,
   name: K,
+  component: Component,
   config: SmartFieldConfig<S, S[K], Component, string>,
   model?: string,
 ): NuiSmartFormField<S> => {
@@ -65,7 +68,7 @@ const fieldEntry = <S, K extends keyof S & string>(
     kind: NuiSmartFormEntryKind.Field,
     component,
     ...(model === undefined ? {} : { model }),
-    name,
+    name: childPath('', name),
     rules: rules?.map((rule) =>
       adaptRule(rule, (_value: unknown, values: S) => [values[name], values] as const),
     ),
@@ -91,13 +94,13 @@ export const formConfig = <S, R extends NuiControlRegistry = NuiControlRegistry>
   options: FormConfigOptions<R> = {},
 ) => ({
   field: <K extends keyof S & string, C extends Component, M extends string = 'modelValue'>(
+    name: K,
     component: C & EmitsInto<C, S[K], M> & Accepts<S[K], ControlValue<C, M>>,
-    name: K,
     config: SmartFieldConfig<S, S[K], C, M> = {},
-  ): NuiSmartFormField<S> => fieldEntry(component, name, config),
-  control: <C extends keyof R & string, K extends keyof S & string>(
-    key: C & Accepts<S[K], ControlOf<R, C>['value']>,
+  ): NuiSmartFormField<S> => fieldEntry(name, component, config),
+  control: <K extends keyof S & string, C extends keyof R & string>(
     name: K,
+    key: C & Accepts<S[K], ControlOf<R, C>['value']>,
     config: ControlFieldConfig<S, R, C, S[K]> = {},
   ): NuiSmartFormField<S> => {
     const control: C = key;
@@ -106,27 +109,28 @@ export const formConfig = <S, R extends NuiControlRegistry = NuiControlRegistry>
     if (entry === undefined) {
       throw new Error(`formConfig({ controls }) has no control named "${control}"`);
     }
-    return fieldEntry(entry.component, name, config, entry.model);
+    return fieldEntry(name, entry.component, config, entry.model);
   },
   section: (config: Omit<NuiSmartFormSection<S>, 'kind'>): NuiSmartFormSection<S> => ({
     ...config,
     kind: NuiSmartFormEntryKind.Section,
   }),
-  array: <K extends string, Row>(
+  array: <K extends keyof S & string, Row>(
     name: K,
     config: SmartArrayConfig<S, Row>,
   ): NuiSmartFormArray<S & ListHost<K, Row>> =>
-    smartArray(name, config, (values: S & ListHost<K, Row>, index) =>
+    smartArray(childPath('', name), config, (values: S & ListHost<K, Row>, index) =>
       rowAt<ListHost<K, Row>, K>(values, name, index),
     ),
-  group: <K extends string, G>(
+  group: <K extends keyof S & string, G>(
     name: K,
     fields: readonly NuiSmartFormEntry<G>[],
+    ...[empty]: GroupEmpty<S[K], G>
   ): readonly NuiSmartFormEntry<S & GroupHost<K, G>>[] =>
     fields.map((entry) =>
       liftEntry(
         entry,
-        groupScope(name, (values: S & GroupHost<K, G>) => groupAt<K, G>(values, name)),
+        groupScope(name, (values: S & GroupHost<K, G>) => groupAt<K, G>(values, name), empty),
       ),
     ),
 });

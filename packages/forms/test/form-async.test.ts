@@ -262,6 +262,23 @@ describe('asynchronous checks', () => {
     expect(check.calls).toEqual(['ann']);
   });
 
+  it('tells that checks are running until the last answer arrives', async () => {
+    const check = new LoginCheck(['ann']);
+    const form = mountLogin(check);
+
+    await form.type('login', 'bob');
+    expect(form.meta.validating).toBe(false);
+
+    const validation = form.startValidate({ silent: true });
+
+    await form.wait(50);
+    expect(form.meta).toMatchObject({ validating: true, pending: false });
+
+    await form.wait(100);
+    await validation;
+    expect(form.meta).toMatchObject({ validating: false, valid: true });
+  });
+
   it('checks a value that changed while its submit check ran before delivering it', async () => {
     const check = new CodeCheck();
 

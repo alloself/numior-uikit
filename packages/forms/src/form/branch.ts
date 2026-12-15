@@ -1,5 +1,6 @@
+import { once } from 'lodash-es';
 import type { FormHost } from '../core/host';
-import { joinPath } from '../paths/paths';
+import { childPath } from '../paths/paths';
 import type {
   BranchKey,
   BranchValue,
@@ -59,17 +60,62 @@ export const childLens = <R, V, K extends BranchKey<V>>(
   lens: FormLens<R, V>,
   key: K,
 ): FormLens<R, BranchValue<V, K>> => ({
-  path: () => joinPath(lens.path(), key),
+  path: () => childPath(lens.path(), key),
   read: (values) => readKey(lens.read(values), key),
+  ensure: lens.ensure,
+});
+
+const noEmpty = (): never => {
+  throw new Error('A value that may be missing needs an empty value: form.at(key, () => empty)');
+};
+
+const filledLens = <R, V>(
+  lens: FormLens<R, V>,
+  empty: () => NonNullable<V> = noEmpty,
+): FormLens<R, NonNullable<V>> => {
+  const blank = once(empty);
+
+  return {
+    path: lens.path,
+    read: (values) => lens.read(values) ?? blank(),
+    ensure: (values, write) => {
+      lens.ensure(values, write);
+
+      if (!isGap(lens.read(values))) {
+        return;
+      }
+
+      write(lens.path(), empty());
+    },
+  };
+};
+
+const narrowLens = <R, V, S extends V>(
+  lens: FormLens<R, V>,
+  is: (value: V) => value is S,
+): FormLens<R, S | undefined> => ({
+  ...lens,
+  read: (values) => {
+    const value = lens.read(values);
+    return is(value) ? value : undefined;
+  },
+});
+
+export const rootLens = <V>(): FormLens<V, V> => ({
+  path: () => '',
+  read: (values) => values,
+  ensure: () => undefined,
 });
 
 export const rowLens = <R, V extends ListHost<K> | Gap, K extends string>(
   lens: FormLens<R, V>,
   key: K,
   index: number,
-): FormLens<R, ListRow<V, K> | undefined> => ({
-  path: () => joinPath(lens.path(), key, index),
-  read: (values) => rowAt(lens.read(values), key, index),
+  row: ListRow<V, K>,
+): FormLens<R, ListRow<V, K>> => ({
+  path: () => childPath(lens.path(), key, index),
+  read: (values) => rowAt(lens.read(values), key, index) ?? row,
+  ensure: lens.ensure,
 });
 
 export const createBranch = <R extends object, V>(
@@ -80,5 +126,6 @@ export const createBranch = <R extends object, V>(
   [FORM_HOST]: host,
   [FORM_LENS]: lens,
   [FORM_ROOT]: root,
-  at: (key) => createBranch(host, root, childLens(lens, key)),
+  at: (key, ...[empty]) => createBranch(host, root, filledLens(childLens(lens, key), empty)),
+  narrow: (is, empty) => createBranch(host, root, filledLens(narrowLens(lens, is), empty)),
 });

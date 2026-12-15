@@ -1,4 +1,6 @@
-import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
+import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
+import { useForm } from '../src';
+import type { Names } from './fixtures/scenes.types';
 import { contextOutsideForm, TwoFormsHarness } from './harness/context';
 import { FormHarness } from './harness/form';
 import { issue, probeSchema, type SchemaValues } from './harness/schema';
@@ -20,6 +22,16 @@ describe('form context', () => {
     await harness.field.setValue('changed');
     expect(first.values).toEqual({ name: 'changed' });
     expect(second.values).toEqual({ name: 'second' });
+  });
+
+  it('works without a component and without a submit handler, and warns about nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const form = useForm<Names>({ initialValues: { name: 'Ann' } });
+
+    expect(await form.submit()).toMatchObject({ status: 'submitted' });
+    expect(warn).not.toHaveBeenCalled();
+
+    warn.mockRestore();
   });
 
   it('has no context outside a form', () => {

@@ -15,7 +15,7 @@
       v-if="steps"
       ref="stepPanels"
       :form="form"
-      :steps="steps"
+      :steps="stepList"
       :current="currentIndex"
       :statuses="statuses"
       :live="stepText"
@@ -50,6 +50,7 @@ import { NuiButton, NuiStepperStatus } from '@numior/vue';
 import { SubmitStatus, type SubmitResult } from '../../core/form.types';
 import NuiForm from '../form/NuiForm.vue';
 import { formMessages } from '../form/form.messages';
+import { FORM_HOST, FORM_ROOT } from '../../form/form-context';
 import { FOCUSABLE } from '../form-field/focus-control';
 import NuiSmartFormEntries from './NuiSmartFormEntries.vue';
 import NuiSmartFormSteps from './NuiSmartFormSteps.vue';
@@ -96,8 +97,10 @@ const direction = shallowRef<StepDirection | undefined>(undefined);
 const navigations = shallowRef(0);
 const stepFocus = createIntent<StepFocus>();
 
+const { values } = form[FORM_HOST].engine;
+
 const entries = computed(() => fields ?? []);
-const stepList = computed(() => steps ?? []);
+const stepList = computed(() => (steps ?? []).filter((item) => item.when?.(values) ?? true));
 const stepPathList = computed(() => stepList.value.map((item) => stepPaths(item.fields)));
 
 const currentIndex = computed(() =>
@@ -131,7 +134,7 @@ const stepText = computed(() => {
 
 const statuses = computed(() =>
   stepPathList.value.map((paths) =>
-    paths.some((path) => form.hasErrors(path)) ? NuiStepperStatus.Error : undefined,
+    paths.some((path) => form[FORM_ROOT]().hasErrors(path)) ? NuiStepperStatus.Error : undefined,
   ),
 );
 
@@ -158,7 +161,9 @@ const STEP_TARGETS: Readonly<Record<StepFocus, string>> = {
 };
 
 const advance = async (): Promise<SubmitResult> => {
-  const summary = await form.validate({ paths: stepPathList.value[currentIndex.value] ?? [] });
+  const summary = await form[FORM_ROOT]().validate({
+    paths: stepPathList.value[currentIndex.value] ?? [],
+  });
 
   if (summary.valid) {
     goTo(currentIndex.value + 1, StepFocus.Control);
@@ -226,8 +231,8 @@ watch(
 
 declareEntries(form, entries.value);
 
-for (const item of stepList.value) {
-  declareEntries(form, item.fields);
+for (const item of steps ?? []) {
+  declareEntries(form, item.fields, undefined, () => item.when?.(values) ?? true);
 }
 
 defineExpose({

@@ -7,26 +7,31 @@ import type {
   FormField,
   FormMessage,
   FormMeta,
+  PlainFormOptions,
   ResetOptions,
+  SchemaSubmitHandler,
+  SchemaFormOptions,
   SubmitResult,
   UseFormOptions,
   ValidateOptions,
   ValidationSummary,
   SubmittedValues,
 } from '../../src';
+import { FORM_ROOT } from '../../src/form/form-context';
 import FieldProbesForm from '../fixtures/FieldProbesForm.vue';
 import type { FieldProbes, FieldSpec, FieldView } from '../fixtures/scenes.types';
 
 export type { FieldSpec } from '../fixtures/scenes.types';
 
 export interface FormHarnessOptions<V extends object, O> extends Omit<
-  UseFormOptions<V, O>,
-  'onSubmit'
+  PlainFormOptions<V>,
+  'onSubmit' | 'schema'
 > {
+  readonly schema?: SchemaFormOptions<V, O>['schema'];
   readonly fields: readonly (string | FieldSpec)[];
   readonly hidden?: readonly string[];
   readonly config?: NuiConfigOptions;
-  readonly onSubmit?: UseFormOptions<V, O>['onSubmit'];
+  readonly onSubmit?: SchemaSubmitHandler<V, O | undefined>;
 }
 
 const specOf = (input: string | FieldSpec): FieldSpec =>
@@ -34,7 +39,7 @@ const specOf = (input: string | FieldSpec): FieldSpec =>
 
 export class FormHarness<V extends object> {
   static mount<V extends object, O = V>(options: FormHarnessOptions<V, O>): FormHarness<V> {
-    const { fields, hidden = [], config, onSubmit, ...rest } = options;
+    const { fields, hidden = [], config, schema, onSubmit, ...rest } = options;
     const submissions: SubmittedValues<V>[] = [];
 
     const view: FieldView = reactive({
@@ -43,13 +48,18 @@ export class FormHarness<V extends object> {
       disabled: new Set<string>(),
     });
 
-    const formOptions: UseFormOptions<V, O> = {
-      ...rest,
-      onSubmit: (values, helpers) => {
-        submissions.push(values);
-        return onSubmit?.(values, helpers);
-      },
+    const deliver: SchemaSubmitHandler<V, O | undefined> = (values, helpers) => {
+      submissions.push(values);
+      return onSubmit?.(values, helpers);
     };
+
+    const formOptions: UseFormOptions<V, O> =
+      schema === undefined
+        ? {
+            ...rest,
+            onSubmit: (values, helpers) => deliver(values, { ...helpers, output: undefined }),
+          }
+        : { ...rest, schema, onSubmit: deliver };
 
     const wrapper = mount(FieldProbesForm<V, O>, {
       props: {
@@ -125,7 +135,7 @@ export class FormHarness<V extends object> {
   }
 
   dirty(path: string): boolean {
-    return this.form.isFieldDirty(path);
+    return this.form[FORM_ROOT]().isFieldDirty(path);
   }
 
   async type(path: string, text: string): Promise<void> {
@@ -173,11 +183,11 @@ export class FormHarness<V extends object> {
   }
 
   startValidate(options?: ValidateOptions): Promise<ValidationSummary> {
-    return this.form.validate(options);
+    return this.form[FORM_ROOT]().validate(options);
   }
 
   async validate(options?: ValidateOptions): Promise<ValidationSummary> {
-    const summary = await this.form.validate(options);
+    const summary = await this.form[FORM_ROOT]().validate(options);
 
     await nextTick();
     return summary;

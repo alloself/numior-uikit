@@ -7,7 +7,7 @@ export interface PathField<V extends object> {
 }
 
 export const pathField = <V extends object>(form: FormContext<V>, path: string): PathField<V> => {
-  const { parent, key } = splitPath(path);
+  const { key } = splitPath(path);
 
-  return { form: recordScope(form, parent), name: key };
+  return { form: recordScope(form, path, { name: path }), name: key };
 };

@@ -1,4 +1,4 @@
-import { isIndexSegment, joinPath, normalizePath, segmentsOf } from '../../paths/paths';
+import { joinPath, normalizePath, pathOf, segmentsOf } from '../../paths/paths';
 import { areaName } from './layout';
 import {
   NuiSmartFormEntryKind,
@@ -30,9 +30,7 @@ export type SmartItem<T> =
     });
 
 export const slotNameOf = (path: string): string =>
-  segmentsOf(path)
-    .filter((segment) => !isIndexSegment(segment))
-    .join('.');
+  pathOf(segmentsOf(path).filter((segment) => typeof segment !== 'number'));
 
 export const entryPath = <T>(
   prefix: string,

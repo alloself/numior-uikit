@@ -23,9 +23,9 @@ const signup = formConfig<Signup>();
 const isCompany = (values: Signup): boolean => values.kind === 'company';
 
 const SIGNUP_FIELDS = [
-  signup.field(NuiInput, 'name', { label: 'Name' }),
-  signup.field(NuiInput, 'email', { label: 'Email' }),
-  signup.field(NuiInput, 'company', { label: 'Company', when: isCompany }),
+  signup.field('name', NuiInput, { label: 'Name' }),
+  signup.field('email', NuiInput, { label: 'Email' }),
+  signup.field('company', NuiInput, { label: 'Company', when: isCompany }),
 ];
 
 const renderSmart = () =>
@@ -44,12 +44,12 @@ const WIZARD_STEPS = [
   {
     value: 'who',
     label: 'Who',
-    fields: [signup.field(NuiInput, 'name', { label: 'Name' })],
+    fields: [signup.field('name', NuiInput, { label: 'Name' })],
   },
   {
     value: 'reach',
     label: 'Reach',
-    fields: [signup.field(NuiInput, 'email', { label: 'Email' })],
+    fields: [signup.field('email', NuiInput, { label: 'Email' })],
   },
 ];
 

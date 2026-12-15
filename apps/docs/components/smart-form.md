@@ -28,7 +28,8 @@ import { NuiSmartForm, formConfig, useForm } from '@numior/kit/forms';
 Форма собирается из трёх частей:
 
 - `useForm<Values>()` хранит значения, проверку и отправку;
-- `formConfig<Values>()` выдаёт функции `field`, `section` и `array`, которыми вы описываете поля;
+- `formConfig<Values>()` выдаёт функции `field`, `section`, `array` и `group`, которыми вы
+  описываете поля;
 - `NuiSmartForm` получает форму в `form` и описание в `fields` и выводит их.
 
 ```vue
@@ -48,13 +49,13 @@ interface Profile {
 const { field } = formConfig<Profile>();
 
 const fields = [
-  field(NuiInput, 'name', { label: 'Имя', rules: [required()] }),
-  field(NuiInput, 'email', { label: 'Почта', rules: [required(), email()] }),
+  field('name', NuiInput, { label: 'Имя', rules: [required()] }),
+  field('email', NuiInput, { label: 'Почта', rules: [required(), email()] }),
 ];
 
 const form = useForm<Profile>({
   initialValues: { name: '', email: '' },
-  onSubmit: (values) => saveProfile(values),
+  onSubmit: (_values, { snapshot }) => saveProfile(snapshot),
 });
 </script>
 ```
@@ -81,7 +82,9 @@ const form = useForm<Profile>({
 пройденным шагам можно вернуться кликом по степперу. Открытый шаг хранится в `v-model:step`.
 
 Кнопка последнего шага отправляет форму. Если при отправке ошибка нашлась на другом шаге, форма
-откроет этот шаг. Экранный диктор объявляет каждый новый шаг, например «Шаг 2 из 3: Доставка».
+откроет этот шаг. Шаг с `when: (values) => …` виден, пока условие возвращает `true`.
+
+Экранный диктор объявляет каждый новый шаг, например «Шаг 2 из 3: Доставка».
 
 ### Фильтры в строку
 
@@ -94,7 +97,7 @@ const form = useForm<Profile>({
 
 ## Конфигурация
 
-Поле описывает `field(Component, 'email', options)`: компонент, ключ значения в форме и
+Поле описывает `field('email', Component, options)`: ключ значения в форме, компонент и
 настройки. Настройки повторяют свойства `NuiFormField`, такие как `label`,
 `description`, `required` и `rules`, и добавляют `props`, `when`, `area` и `model`.
 
@@ -112,6 +115,10 @@ const form = useForm<Profile>({
 строки описывает отдельный `formConfig<Row>()`.
 
 Поля вложенного объекта описывает `group('address', fields)` с полями из `formConfig<Address>()`.
+Если объекта может не быть, третьим аргументом передайте функцию с его пустым значением.
+
+Список простых значений, например `tags: string[]`, описывает одно поле с контролом на весь список:
+`field('tags', NuiCombobox, { model: 'values', props: { multiple: true, options } })`.
 
 ## Условия и раскладка
 
@@ -177,7 +184,7 @@ if (parsed.kind === FormConfigResultKind.Ok) {
 Правило `pattern`, у которого `source` — не регулярное выражение, тоже попадает в `issues`.
 Путь ведёт до самого правила, например `fields.0.rules.1`.
 
-`formConfig({ controls }).control('select', (v) => v.country, { props })` берёт компонент из
+`formConfig({ controls }).control('country', 'select', { props })` берёт компонент из
 набора по ключу, и TypeScript знает типы его `props`. Значения полей из JSON имеют тип `unknown`,
 потому что их форму определяет присланная конфигурация. Подробнее — в
 [useControls](/composables/controls).

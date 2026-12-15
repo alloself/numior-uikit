@@ -4,10 +4,10 @@ import type { FormBranch } from '../../form/form-context';
 import type { KeepValue } from '../../paths/paths.types';
 import type { AnyFieldRule } from '../../rules/async-rule';
 
-export interface FieldScopeBinding<R> {
+export interface FieldScopeBinding<R, W = R> {
   readonly name: string;
   readonly modelValue: R;
-  readonly 'onUpdate:modelValue': (value: R) => void;
+  readonly 'onUpdate:modelValue': (value: W) => void;
 }
 
 export interface NuiFormFieldProps<F extends object, B, K extends BranchKey<B>> {

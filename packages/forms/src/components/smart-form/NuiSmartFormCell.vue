@@ -40,7 +40,7 @@ const { values } = form[FORM_HOST].engine;
 
 const split = computed(() => splitPath(path));
 
-const scope = computed(() => recordScope(form, split.value.parent));
+const scope = computed(() => recordScope(form, path, entry));
 
 const slotName = computed(() => slotNameOf(path));
 

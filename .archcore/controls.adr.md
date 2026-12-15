@@ -63,12 +63,12 @@ date: 2026-09-28
 ## Consequences
 
 `@numior/primitives` экспортирует гарды и реестр, `@numior/vue/controls` — `kitControls`, `NuiRadioGroup`
-принимает `options`. Формы получают `formConfig({ controls }).control('select', selector, config)`
+принимает `options`. Формы получают `formConfig({ controls }).control('country', 'select', config)`
 (отдельный строитель вместо перегрузки `field`: перегрузки стрелочных функций через интерфейс с
 двумя сигнатурами не сходятся с обобщёнными правилами без приведения типов) и
 `parseFormConfig(json, { controls })`: JSON проверяется гардами (`kind`, `type`, `name`, `props`,
-`when: { path, equals | in }`, `rules: required | min | max | email | pattern`), поля строятся с
-`byPath`-селекторами и значениями `unknown`, а неизвестный тип, отклонённые props и непонятные
+`when: { path, equals | in }`, `rules: required | min | max | email | pattern`), поля строятся по
+путям из `name` со значениями `unknown`, а неизвестный тип, отклонённые props и непонятные
 записи собираются в `issues` с кодом (`unknown-type`, `rejected-props`, `not-a-list`,
 `invalid-entry`, `invalid-pattern` для `source`, который не разбирается как регулярное выражение,
 с путём до правила `fields.0.rules.1`) и путём `fields.2.props` — без текстов: диагностику показывает приложение. Грид получит `editor: 'select'` из того же

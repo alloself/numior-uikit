@@ -1,16 +1,16 @@
 import type { Relocation } from '../engine/places';
-import { isIndexSegment, isUnder, joinPath, segmentsOf } from '../paths/paths';
+import { childPath, isUnder, segmentsOf } from '../paths/paths';
 
 const rowPath = (path: string, list: string, relocate: Relocation): string | undefined => {
-  const [index = '', ...rest] = segmentsOf(path.slice(list.length + 1));
+  const [index, ...rest] = segmentsOf(path).slice(segmentsOf(list).length);
 
-  if (!isIndexSegment(index)) {
+  if (typeof index !== 'number') {
     return path;
   }
 
-  const next = relocate(Number(index));
+  const next = relocate(index);
 
-  return next === undefined ? undefined : joinPath(list, next, ...rest);
+  return next === undefined ? undefined : childPath(list, next, ...rest);
 };
 
 export const isInside = (path: string, list: string): boolean =>

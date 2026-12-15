@@ -2,9 +2,9 @@ import { inject, provide, type ComputedRef, type InjectionKey, type MaybeRefOrGe
 import type { FormHost } from '../core/host';
 import type { EntryKind } from '../core/core.types';
 import type { FormRules } from '../core/rules';
-import type { SubmitHandler } from '../core/submit';
+import type { SchemaSubmitHandler, SubmitHandler } from '../core/submit';
 import type { DeepPartial, FormPath, FormPathValue } from '../paths/paths.types';
-import type { BranchKey, BranchValue, FormLens } from './branch.types';
+import type { BranchChild, BranchEmpty, BranchKey, FormLens } from './branch.types';
 import type {
   CheckErrorHandler,
   FieldValidation,
@@ -21,15 +21,25 @@ import type { FormEngineFactory } from '../engine/engine.types';
 import type { AnyFieldRule } from '../rules/async-rule';
 import type { StandardSchema } from '../schema/standard';
 
-export interface UseFormOptions<V extends object, O = V> {
+interface FormOptions<V extends object> {
   readonly initialValues: V;
-  readonly schema?: StandardSchema<unknown, O> | undefined;
   readonly rules?: FormRules<V> | undefined;
   readonly validateOn?: ValidateOn | undefined;
   readonly engine?: FormEngineFactory | undefined;
   readonly onCheckError?: CheckErrorHandler | undefined;
-  readonly onSubmit: SubmitHandler<V, O>;
 }
+
+export interface PlainFormOptions<V extends object> extends FormOptions<V> {
+  readonly schema?: undefined;
+  readonly onSubmit?: SubmitHandler<V> | undefined;
+}
+
+export interface SchemaFormOptions<V extends object, O = V> extends FormOptions<V> {
+  readonly schema: StandardSchema<{ readonly [K in keyof V]?: unknown }, O>;
+  readonly onSubmit?: SchemaSubmitHandler<V, O> | undefined;
+}
+
+export type UseFormOptions<V extends object, O = V> = PlainFormOptions<V> | SchemaFormOptions<V, O>;
 
 export interface RegisterOptions<V> {
   readonly kind?: EntryKind | undefined;
@@ -81,7 +91,11 @@ export interface FormBranch<R extends object, V> {
   readonly [FORM_HOST]: FormHost<R>;
   readonly [FORM_LENS]: FormLens<R, V>;
   readonly [FORM_ROOT]: () => FormHandle;
-  at<K extends BranchKey<V>>(key: K): FormBranch<R, BranchValue<V, K>>;
+  at<K extends BranchKey<V>>(key: K, ...empty: BranchEmpty<V, K>): FormBranch<R, BranchChild<V, K>>;
+  narrow<S extends V>(
+    is: (value: V) => value is S,
+    empty: () => NoInfer<NonNullable<S>>,
+  ): FormBranch<R, NonNullable<S>>;
 }
 
 export interface FormContext<V extends object> extends FormHandle, FormBranch<V, V> {
@@ -89,6 +103,15 @@ export interface FormContext<V extends object> extends FormHandle, FormBranch<V,
   register(path: MaybeRefOrGetter<string>, options?: RegisterOptions<V>): FieldRegistration;
   setFieldValue<P extends FormPath<V>>(path: P, value: FormPathValue<V, P>): Promise<void>;
   setValues(values: DeepPartial<V>): Promise<void>;
+  setFieldError(path: FormPath<V>, message: string | readonly string[] | undefined): void;
+  isFieldDirty(path: FormPath<V>): boolean;
+  isFieldTouched(path: FormPath<V>): boolean;
+  focusField(path: FormPath<V>): boolean;
+  hasErrors(prefix?: FormPath<V>): boolean;
+  errorsUnder(prefix: FormPath<V>): Readonly<Record<string, readonly string[]>>;
+  firstInvalidPath(prefix?: FormPath<V>): string | undefined;
+  validate(options?: ValidateOptions<FormPath<V>>): Promise<ValidationSummary>;
+  validateField(path: FormPath<V>): Promise<FieldValidation>;
   resetForm(options?: ResetOptions<V>): void;
 }
 

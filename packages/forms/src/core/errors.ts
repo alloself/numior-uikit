@@ -1,5 +1,4 @@
-import { normalizePath } from '../paths/paths';
-import { getAt } from '../values/access';
+import { getAt, locatePath } from '../values/access';
 import { cloneValue } from '../values/clone';
 import type { FormCore } from './form-core';
 import { unique, writeErrors } from './messages';
@@ -41,7 +40,7 @@ export const createErrorControls = <V extends object, O>(core: FormCore<V, O>): 
 
   return {
     setFieldError: (rawPath, messages) => {
-      const target = targetOf(normalizePath(rawPath), core.registry.index());
+      const target = targetOf(locatePath(core.engine.raw, rawPath), core.registry.index());
 
       if (target.kind === IssueTargetKind.Owner) {
         setOwnerError(target.entry, messages);

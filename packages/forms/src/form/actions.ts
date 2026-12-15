@@ -8,7 +8,7 @@ import { inScope, summarize } from '../core/summary';
 import type { Validation } from '../core/validation';
 import { createRuleSet } from '../field/rule-set';
 import { normalizePath } from '../paths/paths';
-import { getAt } from '../values/access';
+import { getAt, locatePath } from '../values/access';
 import type { FormContext } from './form-context';
 import { inertOf } from '../core/inert';
 import { EntryKind } from '../core/core.types';
@@ -68,7 +68,7 @@ export const createActions = <V extends object, O>(
     }
     return { id: entry.id, unregister };
   },
-  setFieldValue: (path, value) => host.write(normalizePath(path), value),
+  setFieldValue: (path, value) => host.write(locatePath(core.engine.raw, path), value),
   setValues: (values) => {
     for (const entry of core.registry.all()) {
       entry.fieldEpoch += 1;
@@ -88,7 +88,7 @@ export const createActions = <V extends object, O>(
     errors.setFormErrors(messages);
   },
   validate: async (options = {}) => {
-    const scope = options.paths?.map(normalizePath);
+    const scope = options.paths?.map((path) => locatePath(core.engine.raw, path));
     const entries = core.registry.active().filter((entry) => inScope(entry.path(), scope));
 
     await host.flush(entries);
@@ -102,7 +102,7 @@ export const createActions = <V extends object, O>(
     return summarize(await validation.validateFully(entries), scope);
   },
   validateField: (rawPath) => {
-    const path = normalizePath(rawPath);
+    const path = locatePath(core.engine.raw, rawPath);
     const entry = core.registry.index().byPath.get(path)?.at(-1);
 
     return entry ? host.validateEntry(entry) : Promise.resolve({ valid: true, errors: [] });

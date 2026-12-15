@@ -43,7 +43,7 @@
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { createIntent, useMessages } from '@numior/primitives';
 import { NuiBanner, NuiButton } from '@numior/vue';
-import { FORM_HOST, provideForm } from '../../form/form-context';
+import { FORM_HOST, FORM_ROOT, provideForm } from '../../form/form-context';
 import { focusAfter, type FormFocus } from './focus-after';
 import { provideFormScope } from './form-scope';
 import { formMessages } from './form.messages';
@@ -138,7 +138,7 @@ watch(
 
     switch (target?.kind) {
       case FormFocusKind.Field:
-        form.focusField(target.path);
+        form[FORM_ROOT]().focusField(target.path);
         break;
       case FormFocusKind.Errors:
         errorsBox.value?.focus();

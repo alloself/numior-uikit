@@ -1,16 +1,18 @@
-import { joinPath } from '../../paths/paths';
+import { childPath, joinPath } from '../../paths/paths';
 import { adaptRule } from '../../rules/adapt-rule';
 import type { AnyFieldRule } from '../../rules/async-rule';
 import {
   NuiSmartFormEntryKind,
   type NuiSmartFormCondition,
   type NuiSmartFormEntry,
+  type NuiSmartFormParent,
   type NuiSmartFormPropsFactory,
   type SmartRow,
 } from './smart-form.types';
 
 export interface LiftScope<S, Inner> {
   readonly key: string;
+  readonly empty?: (() => unknown) | undefined;
   readonly read: (values: S) => Inner | undefined;
   readonly row: (given: SmartRow | undefined) => SmartRow | undefined;
 }
@@ -47,6 +49,18 @@ const liftRule = <S, Inner>(
     return inner === undefined ? undefined : ([value, inner] as const);
   });
 
+const nameOf = (key: string, name: string): string =>
+  key === '' ? name : joinPath(childPath('', key), name);
+
+const liftParents = <S, Inner>(
+  parents: readonly NuiSmartFormParent[] = [],
+  { key, empty }: LiftScope<S, Inner>,
+): readonly NuiSmartFormParent[] => {
+  const inner = parents.map((parent) => ({ ...parent, name: nameOf(key, parent.name) }));
+
+  return empty === undefined ? inner : [{ name: childPath('', key), empty }, ...inner];
+};
+
 export const liftEntry = <S, Inner>(
   entry: NuiSmartFormEntry<Inner>,
   scope: LiftScope<S, Inner>,
@@ -57,7 +71,8 @@ export const liftEntry = <S, Inner>(
     case NuiSmartFormEntryKind.Field:
       return {
         ...entry,
-        name: joinPath(scope.key, entry.name),
+        name: nameOf(scope.key, entry.name),
+        parents: liftParents(entry.parents, scope),
         props: liftProps(entry.props, scope),
         when,
         rules: entry.rules?.map((rule) => liftRule(rule, scope)),
@@ -67,7 +82,8 @@ export const liftEntry = <S, Inner>(
     case NuiSmartFormEntryKind.Array:
       return {
         ...entry,
-        name: joinPath(scope.key, entry.name),
+        name: nameOf(scope.key, entry.name),
+        parents: liftParents(entry.parents, scope),
         when,
         rows: (inner) => entry.rows(inner).map((child) => liftEntry(child, scope)),
       };
@@ -89,8 +105,10 @@ export const rowScope = <S, Row>(
 export const groupScope = <S, G>(
   key: string,
   read: (values: S) => G | undefined,
+  empty: (() => G) | undefined,
 ): LiftScope<S, G> => ({
   key,
-  read,
+  empty,
+  read: (values) => read(values) ?? empty?.(),
   row: (given) => given,
 });

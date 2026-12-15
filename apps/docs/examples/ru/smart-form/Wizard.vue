@@ -36,14 +36,14 @@ const steps = [
     label: 'Покупатель',
     layout: '"name name" "email phone"',
     fields: [
-      field(NuiInput, 'name', { label: 'Имя', required: true, rules: [required()] }),
-      field(NuiInput, 'email', {
+      field('name', NuiInput, { label: 'Имя', required: true, rules: [required()] }),
+      field('email', NuiInput, {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, 'phone', {
+      field('phone', NuiInput, {
         label: 'Телефон',
         props: { type: 'tel', mask: '+7 ### ###-##-##' },
       }),
@@ -54,13 +54,13 @@ const steps = [
     label: 'Доставка',
     layout: '"delivery delivery" "city address"',
     fields: [
-      field(NuiRadioGroup, 'delivery', {
+      field('delivery', NuiRadioGroup, {
         label: 'Способ',
         group: true,
         props: { options: deliveries, orientation: 'horizontal' },
       }),
-      field(NuiInput, 'city', { label: 'Город', required: true, rules: [required()] }),
-      field(NuiInput, 'address', {
+      field('city', NuiInput, { label: 'Город', required: true, rules: [required()] }),
+      field('address', NuiInput, {
         label: 'Адрес',
         required: true,
         when: needsAddress,
@@ -72,12 +72,12 @@ const steps = [
     value: 'confirm',
     label: 'Подтверждение',
     fields: [
-      field(NuiRadioGroup, 'payment', {
+      field('payment', NuiRadioGroup, {
         label: 'Оплата',
         group: true,
         props: { options: payments },
       }),
-      field(NuiTextarea, 'comment', {
+      field('comment', NuiTextarea, {
         label: 'Комментарий для курьера',
         props: { rows: 3 },
       }),
@@ -99,8 +99,8 @@ const form = useForm<Checkout>({
     payment: 'card',
     comment: '',
   },
-  onSubmit: (values) => {
-    placed.value = values.email ?? '';
+  onSubmit: (_values, { snapshot }) => {
+    placed.value = snapshot.email;
   },
 });
 </script>

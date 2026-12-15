@@ -25,6 +25,10 @@ export interface Contacts {
   contacts: Contact[];
 }
 
+export interface Tagged {
+  tags: string[];
+}
+
 export interface RowProbes {
   readonly rows: Map<string, FormField<string | undefined>>;
   readonly work: Map<string, Promise<void>>;
@@ -82,10 +86,20 @@ export interface OrderLine {
   sku: string;
 }
 
+export interface Campaign {
+  'utm.source': string;
+  prices?: Record<string, number>;
+  tags: string[];
+  contacts: Contact[];
+  payment: Payment;
+}
+
+export type Payment = { kind: 'card'; number: string } | { kind: 'cash'; amount: number };
+
 export interface Order {
   email: string;
   billing: { city: string };
-  shipping?: { city: string };
+  shipping?: { city: string; zip: string };
   note: { text: string } | null;
   lines: OrderLine[];
 }

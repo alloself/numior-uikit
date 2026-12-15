@@ -15,10 +15,10 @@ const { field, group } = formConfig<Profile>();
 const place = formConfig<Profile['address']>();
 
 const ENTRIES = [
-  field(NuiInput, 'bio'),
-  field(NuiInput, 'email'),
-  ...group('address', [place.field(NuiInput, 'city')]),
-  field(NuiInput, 'name'),
+  field('bio', NuiInput),
+  field('email', NuiInput),
+  ...group('address', [place.field('city', NuiInput)]),
+  field('name', NuiInput),
 ];
 
 const items = ENTRIES.map((entry) => itemOf(entry, ''));
@@ -57,15 +57,15 @@ describe('smart form layout', () => {
   });
 
   it('turns a nested path into a valid area name unless an area is given', () => {
-    const [city] = group('address', [place.field(NuiInput, 'city')]);
-    const [named] = group('address', [place.field(NuiInput, 'city', { area: 'city' })]);
+    const [city] = group('address', [place.field('city', NuiInput)]);
+    const [named] = group('address', [place.field('city', NuiInput, { area: 'city' })]);
 
     expect(city === undefined ? undefined : itemOf(city, '').area).toBe('address-city');
     expect(named === undefined ? undefined : itemOf(named, '').area).toBe('city');
   });
 
   it('names row fields by their place inside the row', () => {
-    const row = itemOf(formConfig<{ phone: string }>().field(NuiInput, 'phone'), 'contacts.0');
+    const row = itemOf(formConfig<{ phone: string }>().field('phone', NuiInput), 'contacts.0');
 
     expect(row.kind === 'field' ? row.path : undefined).toBe('contacts.0.phone');
     expect([row.key, row.area]).toEqual(['field:phone', 'phone']);

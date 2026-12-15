@@ -38,7 +38,7 @@ const {
   listRules?: readonly AnyFieldRule<readonly Contact[], Team>[] | undefined;
   rowRules?: readonly AnyFieldRule<string | undefined, Team>[] | undefined;
   rowKeepValue?: boolean | undefined;
-  schema?: StandardSchema<unknown, unknown> | undefined;
+  schema?: StandardSchema<never, unknown> | undefined;
   onSubmit?: ((values: SubmittedValues<Team>) => unknown) | undefined;
   active?: boolean | undefined;
 }>();
@@ -49,7 +49,7 @@ const probes: RowProbes = { rows: new Map(), work: new Map() };
 const form = useForm<Team, unknown>({
   initialValues,
   schema,
-  onSubmit: (values) => {
+  onSubmit: (values: SubmittedValues<Team>) => {
     submissions.push(values);
     return onSubmit?.(values);
   },

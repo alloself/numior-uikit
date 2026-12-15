@@ -1,4 +1,4 @@
-import { joinPath } from '../paths/paths';
+import { childPath, isIndexText, type PathSegment } from '../paths/paths';
 import { getAt } from './access';
 import { isEqualValue } from './equal';
 import { isTraversable } from './kinds';
@@ -13,6 +13,9 @@ interface Child {
   readonly proxy: object;
 }
 
+const segmentOf = (target: object, key: string): PathSegment =>
+  Array.isArray(target) && isIndexText(key) ? Number(key) : key;
+
 const recorder = <T extends object>(target: T, prefix: string, paths: Set<string>): T => {
   const children = new Map<string, Child>();
 
@@ -24,7 +27,7 @@ const recorder = <T extends object>(target: T, prefix: string, paths: Set<string
         return value;
       }
 
-      const path = joinPath(prefix, key);
+      const path = childPath(prefix, segmentOf(object, key));
 
       if (isTraversable(value)) {
         const known = children.get(key);
@@ -43,7 +46,7 @@ const recorder = <T extends object>(target: T, prefix: string, paths: Set<string
     },
     has: (object, key) => {
       if (typeof key === 'string') {
-        paths.add(joinPath(prefix, key));
+        paths.add(childPath(prefix, segmentOf(object, key)));
       }
       return Reflect.has(object, key);
     },

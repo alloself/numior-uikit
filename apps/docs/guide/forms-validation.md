@@ -16,6 +16,9 @@
 Ошибка с путём выводится у своего поля, ошибка без пути — в блоке ошибок формы. Если ошибок
 нет, `onSubmit` получает результат схемы в `output`, уже с типом схемы.
 
+Ошибка схемы на скрытом или отключённом поле отправку не блокирует. Тогда `output` равен
+`undefined`, поэтому такие поля делайте в схеме необязательными.
+
 ## Правила
 
 Используйте правила, если схемы нет или проверка зависит от других полей. Встроенные правила:
@@ -37,7 +40,10 @@ const form = useForm({
 словаре `formRules`.
 
 Правила формы задаются по пути поля. Для строк списка пишите `*` вместо индекса:
-`'lines.*.quantity'`. Правила одного поля можно передать и в свойство `rules` у `NuiFormField`.
+`'lines.*.quantity'`. Опечатку в пути находит TypeScript.
+
+Правила одного поля передайте в свойство `rules` у `NuiFormField`: там `value` получает тип поля. В
+`useForm({ rules })` тип `value` — `unknown`, а типизированные значения лежат в `values`.
 
 Чтобы проверить значение без формы, вызовите `runRules(rules, value, context)`. Функция вернёт
 текст первой ошибки или `undefined`. Так таблица проверяет правку ячейки теми же правилами.
@@ -73,8 +79,8 @@ const form = useForm({
 `NuiFormError({ email: 'Адрес занят' })` или вызовите `setErrors`:
 
 ```ts
-onSubmit: async (values, { setErrors }) => {
-  const response = await api.register(values);
+onSubmit: async (_values, { snapshot, setErrors }) => {
+  const response = await api.register(snapshot);
 
   if (response.status === 422) {
     setErrors(response.errors);

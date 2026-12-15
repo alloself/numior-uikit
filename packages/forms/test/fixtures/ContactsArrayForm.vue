@@ -14,7 +14,7 @@
       <template #default="{ row }">
         <NuiFormField :form="row.form" name="name" label="Name" :rules="rowRules">
           <template #default="{ field }">
-            <NuiInput v-bind="field" :model-value="field.modelValue ?? ''" />
+            <NuiInput v-bind="field" />
           </template>
         </NuiFormField>
       </template>
@@ -53,9 +53,9 @@ const {
   reorderable?: boolean | undefined;
   readonly?: boolean | undefined;
   addable?: boolean | undefined;
-  rowRules?: readonly AnyFieldRule<string | undefined, Contacts>[] | undefined;
+  rowRules?: readonly AnyFieldRule<string, Contacts>[] | undefined;
   listRules?: readonly AnyFieldRule<readonly Contact[], Contacts>[] | undefined;
-  schema?: StandardSchema<unknown, unknown> | undefined;
+  schema?: StandardSchema<never, unknown> | undefined;
   engine?: FormEngineFactory | undefined;
 }>();
 

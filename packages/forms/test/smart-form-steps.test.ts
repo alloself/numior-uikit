@@ -19,19 +19,19 @@ const STEPS = [
     value: 'account',
     label: 'Account',
     fields: [
-      field(NuiInput, 'email', { label: 'Email', rules: [required()] }),
-      field(NuiInput, 'password', { label: 'Password', rules: [required()] }),
+      field('email', NuiInput, { label: 'Email', rules: [required()] }),
+      field('password', NuiInput, { label: 'Password', rules: [required()] }),
     ],
   },
   {
     value: 'profile',
     label: 'Profile',
-    fields: [field(NuiInput, 'name', { label: 'Name', rules: [required()] })],
+    fields: [field('name', NuiInput, { label: 'Name', rules: [required()] })],
   },
   {
     value: 'confirm',
     label: 'Confirm',
-    fields: [field(NuiCheckbox, 'terms', { label: 'I accept the terms' })],
+    fields: [field('terms', NuiCheckbox, { label: 'I accept the terms' })],
   },
 ];
 
@@ -111,6 +111,28 @@ describe('NuiSmartForm steps', () => {
     await form.reset();
     expect(form.currentStep).toBe('Account');
     expect(form.actions).toEqual(['Next']);
+  });
+
+  it('leaves out a step whose condition fails, together with its values', async () => {
+    const [account, profile, confirm] = STEPS;
+
+    const form = SmartFormDriver.mount<Signup>({
+      initialValues: { ...blank, email: 'ann@example.com', password: 'secret' },
+      steps: [
+        ...(account ? [account] : []),
+        ...(profile ? [{ ...profile, when: (values: Signup) => values.terms }] : []),
+        ...(confirm ? [confirm] : []),
+      ],
+    });
+
+    expect(form.stepStatuses).toHaveLength(2);
+
+    await form.submit();
+    expect(form.currentStep).toBe('Confirm');
+
+    await form.submit();
+    expect(form.submissions).toHaveLength(1);
+    expect(form.submissions[0]).not.toHaveProperty('name');
   });
 
   it('hands the step state to a custom actions slot', () => {

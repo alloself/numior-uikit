@@ -14,7 +14,7 @@ import type { ValidateOn } from '../core/form.types';
 import { createBranch, rowLens, rowsOf } from '../form/branch';
 import type { Gap, ListHost, ListRow } from '../form/branch.types';
 import { FORM_HOST, FORM_LENS, FORM_ROOT, type FormBranch } from '../form/form-context';
-import { joinPath } from '../paths/paths';
+import { childPath } from '../paths/paths';
 import { createRuleSet, type RuleSource } from './rule-set';
 import { inertOf } from '../core/inert';
 import { EntryKind } from '../core/core.types';
@@ -29,7 +29,7 @@ export interface FieldArrayRowState<Row> {
 }
 
 export interface FieldArrayRow<F extends object, Row> extends FieldArrayRowState<Row> {
-  readonly form: FormBranch<F, Row | undefined>;
+  readonly form: FormBranch<F, Row>;
 }
 
 export interface UseFieldArrayOptions<F extends object, B, Row> {
@@ -66,7 +66,7 @@ export const useFieldArray = <F extends object, B extends ListHost<K> | Gap, K e
   const host = toValue(options.form)[FORM_HOST];
   const { engine } = host;
   const lens = computed(() => toValue(options.form)[FORM_LENS]);
-  const path = computed(() => joinPath(lens.value.path(), toValue(name)));
+  const path = computed(() => childPath(lens.value.path(), toValue(name)));
   const array = engine.array(() => path.value);
   const state = createOwnerState();
   const rules = createRuleSet(options.rules);
@@ -105,6 +105,10 @@ export const useFieldArray = <F extends object, B extends ListHost<K> | Gap, K e
   ): Promise<void> => {
     const relocate = relocation(items(engine.raw).length);
 
+    lens.value.ensure(engine.values, (place, value) => {
+      engine.setValue(place, value);
+    });
+
     change();
     host.reshape(path.value, relocate);
     return host.revalidate([entry], 'own');
@@ -123,12 +127,12 @@ export const useFieldArray = <F extends object, B extends ListHost<K> | Gap, K e
       return rows.map((value, index) => ({
         key: String(keys[index] ?? `${path.value}.${index}`),
         index,
-        path: joinPath(path.value, index),
+        path: childPath(path.value, index),
         value,
         form: createBranch(
           host,
           toValue(options.form)[FORM_ROOT],
-          rowLens(lens.value, toValue(name), index),
+          rowLens(lens.value, toValue(name), index, value),
         ),
         isFirst: index === 0,
         isLast: index === rows.length - 1,
@@ -171,6 +175,6 @@ export const useFieldArray = <F extends object, B extends ListHost<K> | Gap, K e
         () => droppedPlaces,
         () => array.replace(values),
       ),
-    update: (index, value) => host.write(joinPath(path.value, index), value),
+    update: (index, value) => host.write(childPath(path.value, index), value),
   };
 };

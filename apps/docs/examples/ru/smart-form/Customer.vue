@@ -34,19 +34,19 @@ const fields = [
     title: 'Клиент',
     layout: '"kind kind" "name email" "company company"',
     fields: [
-      field(NuiRadioGroup, 'kind', {
+      field('kind', NuiRadioGroup, {
         label: 'Тип клиента',
         group: true,
         props: { orientation: 'horizontal' },
       }),
-      field(NuiInput, 'name', { label: 'Имя', required: true, rules: [required()] }),
-      field(NuiInput, 'email', {
+      field('name', NuiInput, { label: 'Имя', required: true, rules: [required()] }),
+      field('email', NuiInput, {
         label: 'Почта',
         required: true,
         rules: [required(), email()],
         props: { type: 'email' },
       }),
-      field(NuiInput, 'company', {
+      field('company', NuiInput, {
         label: 'Компания',
         required: true,
         when: isCompany,
@@ -67,8 +67,8 @@ const fields = [
         rowLabel: contactLabel,
         newRow: () => ({ name: '', phone: '' }),
         fields: [
-          row.field(NuiInput, 'name', { label: 'Имя', rules: [required()] }),
-          row.field(NuiInput, 'phone', {
+          row.field('name', NuiInput, { label: 'Имя', rules: [required()] }),
+          row.field('phone', NuiInput, {
             label: 'Телефон',
             rules: [required()],
             props: { type: 'tel', mask: '+7 ### ###-##-##' },

@@ -18,8 +18,8 @@ const form = useForm<Order>({
 
 const email = useField('email', { form });
 const billingCity = useField('city', { form: form.at('billing') });
-const shippingCity = useField('city', { form: form.at('shipping') });
-const noteText = useField('text', { form: form.at('note') });
+const shippingCity = useField('city', { form: form.at('shipping', () => ({ city: '', zip: '' })) });
+const noteText = useField('text', { form: form.at('note', () => ({ text: '' })) });
 const lines = useFieldArray('lines', { form });
 
 defineExpose({ form, email, billingCity, shippingCity, noteText, lines });

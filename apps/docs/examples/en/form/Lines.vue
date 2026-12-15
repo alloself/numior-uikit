@@ -31,7 +31,7 @@
             :rules="quantityRules"
             label="Quantity"
           >
-            <NuiNumberField v-bind="field" :model-value="field.modelValue ?? null" :min="1" />
+            <NuiNumberField v-bind="field" :min="1" />
           </NuiFormField>
         </div>
       </div>

@@ -1,5 +1,12 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
-import { NuiFormError, type FieldFlush, type SubmitHelpers, type SubmittedValues } from '../src';
+import {
+  NuiFormError,
+  required,
+  type FieldFlush,
+  type SchemaSubmitHelpers,
+  type SubmittedValues,
+} from '../src';
+import { FORM_ROOT } from '../src/form/form-context';
 import { Deferred } from './harness/deferred';
 import { FormHarness } from './harness/form';
 import { transformSchema, type SchemaValues } from './harness/schema';
@@ -17,8 +24,8 @@ const waitFor = (gate: Deferred, entered?: Deferred) => () => {
 const rejectWith = (failure: Error) => () => Promise.reject(failure);
 
 const keepHelpers =
-  (sink: SubmitHelpers<Values, unknown>[], gate?: Deferred, entered?: Deferred) =>
-  (_values: SubmittedValues<Values>, helpers: SubmitHelpers<Values, unknown>) => {
+  (sink: SchemaSubmitHelpers<Values, unknown>[], gate?: Deferred, entered?: Deferred) =>
+  (_values: SubmittedValues<Values>, helpers: SchemaSubmitHelpers<Values, unknown>) => {
     sink.push(helpers);
     entered?.resolve();
     return gate?.promise;
@@ -27,8 +34,8 @@ const keepHelpers =
 const saved: Values = { email: 'saved@example.com', password: 'long enough' };
 
 const resetToSaved =
-  (sink: SubmitHelpers<Values, unknown>[], gate: Deferred, entered: Deferred) =>
-  (_values: SubmittedValues<Values>, helpers: SubmitHelpers<Values, unknown>) => {
+  (sink: SchemaSubmitHelpers<Values, unknown>[], gate: Deferred, entered: Deferred) =>
+  (_values: SubmittedValues<Values>, helpers: SchemaSubmitHelpers<Values, unknown>) => {
     helpers.resetForm({ values: saved });
     sink.push(helpers);
     entered.resolve();
@@ -216,7 +223,7 @@ describe('submit', () => {
   });
 
   it('passes the schema output only when nothing failed', async () => {
-    const helpers: SubmitHelpers<Values, unknown>[] = [];
+    const helpers: SchemaSubmitHelpers<Values, unknown>[] = [];
 
     const form = FormHarness.mount({
       initialValues: { ...filled, email: ' ann@example.com ' },
@@ -233,7 +240,7 @@ describe('submit', () => {
   it('aborts the signal of a pending submit on reset', async () => {
     const gate = new Deferred();
     const entered = new Deferred();
-    const helpers: SubmitHelpers<Values, unknown>[] = [];
+    const helpers: SchemaSubmitHelpers<Values, unknown>[] = [];
 
     const form = FormHarness.mount({
       initialValues: filled,
@@ -254,7 +261,7 @@ describe('submit', () => {
   it('finishes as submitted when the handler resets the form to the saved values', async () => {
     const gate = new Deferred();
     const entered = new Deferred();
-    const helpers: SubmitHelpers<Values, unknown>[] = [];
+    const helpers: SchemaSubmitHelpers<Values, unknown>[] = [];
 
     const form = FormHarness.mount({
       initialValues: filled,
@@ -277,7 +284,7 @@ describe('submit', () => {
   it('still aborts a submit whose handler reset the form when the form is reset from outside', async () => {
     const gate = new Deferred();
     const entered = new Deferred();
-    const helpers: SubmitHelpers<Values, unknown>[] = [];
+    const helpers: SchemaSubmitHelpers<Values, unknown>[] = [];
 
     const form = FormHarness.mount({
       initialValues: filled,
@@ -296,12 +303,42 @@ describe('submit', () => {
     expect(form.meta).toMatchObject({ submitted: false, pending: false });
   });
 
+  it('tells before any attempt whether the form would pass, and shows no message for it', async () => {
+    const form = FormHarness.mount({
+      initialValues: { email: '', password: 'secret' },
+      fields: [{ path: 'email', rules: [required()] }, 'password'],
+    });
+
+    expect(form.meta.valid).toBe(false);
+    expect(form.error('email')).toBeUndefined();
+
+    await form.type('email', 'ann@example.com');
+    expect(form.meta.valid).toBe(true);
+  });
+
+  it('hands over the whole document of the form type next to the submitted values', async () => {
+    const snapshots: Values[] = [];
+
+    const form = FormHarness.mount<Values>({
+      initialValues: filled,
+      fields: ['email', 'password'],
+      onSubmit: (_values, { snapshot }) => {
+        snapshots.push(snapshot);
+      },
+    });
+
+    await form.hide('password');
+    await form.submit();
+    expect(form.submissions[0]).not.toHaveProperty('password');
+    expect(snapshots).toEqual([filled]);
+  });
+
   it('moves focus to a field by its path', async () => {
     const form = FormHarness.mount({ initialValues: filled, fields: ['email', 'password'] });
 
     expect(form.form.focusField('password')).toBe(true);
     expect(form.focusedPath).toBe('password');
-    expect(form.form.focusField('missing')).toBe(false);
+    expect(form.form[FORM_ROOT]().focusField('missing')).toBe(false);
 
     form.unmount();
   });

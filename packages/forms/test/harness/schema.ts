@@ -11,7 +11,7 @@ interface ProbeOptions {
   readonly async?: boolean;
 }
 
-export interface ProbeSchema<O> extends StandardSchema<unknown, O> {
+export interface ProbeSchema<O> extends StandardSchema<never, O> {
   readonly inputs: readonly SchemaValues[];
 }
 

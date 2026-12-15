@@ -33,6 +33,7 @@ export interface FormMeta {
   readonly dirty: boolean;
   readonly touched: boolean;
   readonly pending: boolean;
+  readonly validating: boolean;
   readonly submitCount: number;
   readonly submitted: boolean;
 }
@@ -53,8 +54,8 @@ export interface SubmitResult {
   readonly formErrors: readonly FormMessage[];
 }
 
-export interface ValidateOptions {
-  readonly paths?: readonly string[] | undefined;
+export interface ValidateOptions<P extends string = string> {
+  readonly paths?: readonly P[] | undefined;
   readonly silent?: boolean | undefined;
 }
 

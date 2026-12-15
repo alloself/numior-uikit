@@ -50,7 +50,7 @@ const nameRules = [required()];
 const skuRules = [
   required(),
   pattern(/^[A-Z]-\d{3}$/, { message: 'Например, S-112' }),
-  customAsync<string>(async (value) => {
+  customAsync(async (value: string) => {
     const product = await productWith(value);
 
     return product === undefined ? undefined : `Артикул занят: ${product.name}`;
@@ -61,8 +61,8 @@ const saved = ref('');
 
 const form = useForm({
   initialValues: { name: 'Кресло «Осло», серое', sku: 'S-101' },
-  onSubmit: (values) => {
-    saved.value = values.sku ?? '';
+  onSubmit: (_values, { snapshot }) => {
+    saved.value = snapshot.sku;
   },
 });
 </script>
