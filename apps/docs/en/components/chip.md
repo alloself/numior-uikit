@@ -26,6 +26,12 @@ Add `removable` and take the value out of your list in the `remove` handler.
 
 <Example name="chip/Removable" />
 
+### Icons and your own content
+
+Add an icon before the text with `icon` or after it with `iconEnd`, and your own content with the `leading` and `trailing` slots.
+
+<Example name="chip/Icons" />
+
 ## Accessibility
 
 A screen reader reads every remove button as "Remove". Put the value into `removeLabel`, such as

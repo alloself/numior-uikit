@@ -19,6 +19,10 @@ const docs: DocsMap = {
         ru: 'Иконка перед текстом.',
         en: 'Icon to display before the text.',
       },
+      iconEnd: {
+        ru: 'Иконка после текста, перед кнопкой удаления.',
+        en: 'Icon to display after the text, before the remove button.',
+      },
       removable: {
         ru: 'Показывает кнопку удаления. Нажатие вызывает событие `remove`.',
         en: 'Shows a remove button. Pressing it fires the `remove` event.',
@@ -42,7 +46,17 @@ const docs: DocsMap = {
         en: 'Fires when the remove button is pressed.',
       },
     },
-    slots: { default: { ru: 'Текст чипа.', en: 'Chip text.' } },
+    slots: {
+      default: { ru: 'Текст чипа.', en: 'Chip text.' },
+      leading: {
+        ru: 'Своё содержимое перед текстом, например точка статуса. Заменяет `icon`.',
+        en: 'Your own content before the text, such as a status dot. Replaces `icon`.',
+      },
+      trailing: {
+        ru: 'Своё содержимое после текста, например счётчик. Заменяет `iconEnd`, кнопка удаления остаётся последней.',
+        en: 'Your own content after the text, such as a count. Replaces `iconEnd`; the remove button stays last.',
+      },
+    },
     configurator: {
       props: ['tone', 'variant', 'size', 'removable', 'disabled'],
       content: { ru: 'Новинка', en: 'New' },

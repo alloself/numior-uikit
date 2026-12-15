@@ -38,6 +38,27 @@ describe('NuiChip', () => {
     expect(off.removeButton.element.disabled).toBe(true);
   });
 
+  it('puts icons around the text, lets the leading and trailing slots replace them and keeps the remove button last', () => {
+    const icons = ChipDriver.mount({
+      props: { icon: 'check', iconEnd: 'chevron-down', removable: true },
+    });
+
+    expect(icons.parts).toEqual(['icon', 'label', 'icon', 'remove']);
+
+    const slotted = ChipDriver.mount({
+      props: { icon: 'check', iconEnd: 'chevron-down', removable: true },
+      leading: '<span>А</span>',
+      trailing: '<span>3</span>',
+    });
+
+    expect(slotted.parts).toEqual(['А', 'label', '3', 'remove']);
+    expect(slotted.hasIcon).toBe(false);
+
+    const ending = ChipDriver.mount({ props: { iconEnd: 'chevron-down' } });
+
+    expect(ending.parts).toEqual(['label', 'icon']);
+  });
+
   it('names the remove button in the configured language unless removeLabel is given', () => {
     const english = ChipDriver.mount({ props: { removable: true } });
     const russian = ChipDriver.mount({ props: { removable: true }, config: { locale: 'ru-RU' } });
