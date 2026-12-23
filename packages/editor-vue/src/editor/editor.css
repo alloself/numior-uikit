@@ -142,14 +142,13 @@
     background: color-mix(in oklab, var(--color-warning) 36%, transparent);
   }
   .nui-editor__content .nui-editor__gap {
-    position: relative;
+    @apply relative;
   }
   .nui-editor__content .nui-editor__gap::after {
-    @apply bg-foreground opacity-0 pointer-events-none content-[''] rounded-[1px];
-    position: absolute;
+    @apply absolute inline-[2px] bg-foreground opacity-0 pointer-events-none content-[''];
+    @apply rounded-[1px];
     inset-block-start: var(--_gap-top);
     inset-inline-start: var(--_gap-start);
-    inline-size: 2px;
     block-size: var(--_gap-size);
   }
   .nui-editor__content:focus .nui-editor__gap::after {

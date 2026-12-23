@@ -37,29 +37,20 @@
   }
 
   .nui-collab-carets {
-    @apply overflow-clip pointer-events-none;
-    position: absolute;
-    inset: 0;
+    @apply absolute inset-0 overflow-clip pointer-events-none;
     direction: ltr;
   }
 
   .nui-collab-carets__caret {
-    @apply box-border bg-(--_colour) opacity-0 rounded-[1px] transition-opacity duration-fast;
-    @apply ease-nui;
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    inline-size: 2px;
+    @apply absolute inset-bs-0 inset-s-0 box-border inline-[2px] bg-(--_colour) opacity-0;
+    @apply rounded-[1px] transition-opacity duration-fast ease-nui;
     block-size: var(--_height, 1em);
   }
 
   .nui-collab-carets__flag {
-    @apply box-border py-0 px-1 overflow-hidden text-foreground text-(length:--text-xs);
-    @apply leading-control text-ellipsis whitespace-nowrap rounded-sm max-inline-[12rem];
-    @apply transition-[transform] duration-fast ease-nui;
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: 0;
+    @apply absolute inset-be-full inset-s-0 box-border py-0 px-1 overflow-hidden text-foreground;
+    @apply text-(length:--text-xs) leading-control text-ellipsis whitespace-nowrap rounded-sm;
+    @apply max-inline-[12rem] transition-[transform] duration-fast ease-nui;
     background: color-mix(in oklab, var(--_colour) 24%, var(--color-surface));
     transform: translate(var(--_flag-x, 0), var(--_flag-shift, 0));
   }
@@ -69,20 +60,15 @@
   }
 
   .nui-collab-comment-layer {
-    @apply pointer-events-none;
-    position: absolute;
-    inset: 0;
+    @apply absolute inset-0 pointer-events-none;
   }
 
   .nui-collab-comment-layer__range {
-    position: absolute;
+    @apply absolute;
   }
 
   .nui-collab-comment-layer__anchor {
-    @apply block max-block-[50dvh];
-    position: sticky;
-    inset-block-start: --spacing(4);
-    block-size: 100%;
+    @apply sticky inset-bs-4 block block-full max-block-[50dvh];
   }
 
   .nui-collab-comment-popover {

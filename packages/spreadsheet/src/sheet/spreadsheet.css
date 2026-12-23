@@ -90,9 +90,8 @@
     @apply flex-none flex items-center px-1 block-[calc(var(--spacing-control-sm)_-_2px)];
   }
   .nui-spreadsheet__ref {
-    @apply box-border pointer-events-none border-2 border-solid border-(color:--_tone);
+    @apply absolute box-border pointer-events-none border-2 border-solid border-(color:--_tone);
     @apply rounded-[2px] transition-[inset,inline-size,block-size] duration-fast ease-nui;
-    position: absolute;
     background-color: color-mix(in oklab, var(--_tone) 12%, transparent);
   }
   .nui-spreadsheet--dragging .nui-spreadsheet__ref {
@@ -308,8 +307,7 @@
   }
   .nui-spreadsheet__fill,
   .nui-spreadsheet__fill-preview {
-    @apply box-border pointer-events-none;
-    position: absolute;
+    @apply absolute box-border pointer-events-none;
   }
   .nui-spreadsheet__fill {
     @apply opacity-0 invisible transition-[opacity,visibility];
@@ -325,8 +323,7 @@
     @apply border border-dashed border-muted-foreground;
   }
   .nui-spreadsheet__fill-clear {
-    @apply box-border pointer-events-none;
-    position: absolute;
+    @apply absolute box-border pointer-events-none;
     background-color: color-mix(in oklab, var(--color-foreground) 14%, transparent);
   }
   .nui-spreadsheet__fill-grip {
@@ -359,12 +356,9 @@
     }
   }
   .nui-spreadsheet__editor {
-    @apply box-border flex items-center min-block-control-sm text-inherit font-sans;
-    @apply text-(length:--text-control-sm) leading-tight;
+    @apply relative box-border flex items-center inline-full block-full min-block-control-sm;
+    @apply text-inherit font-sans text-(length:--text-control-sm) leading-tight;
     @apply px-[calc(var(--spacing-field-pad-sm)_+_1px)];
-    position: relative;
-    inline-size: 100%;
-    block-size: 100%;
     text-align: inherit;
   }
   .nui-spreadsheet__editor-mirror {

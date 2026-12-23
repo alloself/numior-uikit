@@ -1,12 +1,10 @@
 @layer components {
   .nui-spreadsheet__anchor {
-    @apply pointer-events-none;
-    position: absolute;
+    @apply absolute pointer-events-none;
   }
   .nui-spreadsheet__lit {
-    @apply box-border border-2 border-solid border-primary pointer-events-none;
+    @apply absolute box-border border-2 border-solid border-primary pointer-events-none;
     @apply transition-opacity duration-fast ease-nui;
-    position: absolute;
     background: color-mix(in oklab, var(--color-primary) 12%, transparent);
 
     @starting-style {
