@@ -18,10 +18,17 @@ export interface PaintedArea {
   readonly delta: number;
 }
 
+export interface ScrollbarPaint {
+  readonly thumb: Rgb;
+  readonly clearTrack: boolean;
+}
+
 interface PixelCounts {
   readonly ink: number;
   readonly tinted: number;
 }
+
+const CLEAR = 'rgba(0, 0, 0, 0)';
 
 export const rgbOf = (locator: Locator, property: string): Promise<Rgb> => {
   return locator.evaluate((element, prop) => {
@@ -66,14 +73,14 @@ export const expectRgb = async (
     .toBe('match');
 };
 
-export const tokenRgbIn = async (locator: Locator, token: string): Promise<Rgb> => {
-  await locator.evaluate((element, name) => {
+const colourRgbIn = async (locator: Locator, colour: string): Promise<Rgb> => {
+  await locator.evaluate((element, background) => {
     const probe = document.createElement('span');
 
     probe.className = 'e2e-token-probe';
-    probe.style.background = name;
+    probe.style.background = background;
     element.append(probe);
-  }, tokenValueOf(token));
+  }, colour);
 
   const probe = locator.locator('.e2e-token-probe');
   const rgb = await rgbOf(probe, 'background-color');
@@ -83,6 +90,20 @@ export const tokenRgbIn = async (locator: Locator, token: string): Promise<Rgb> 
   });
 
   return rgb;
+};
+
+export const tokenRgbIn = (locator: Locator, token: string): Promise<Rgb> =>
+  colourRgbIn(locator, tokenValueOf(token));
+
+export const scrollbarOf = async (locator: Locator): Promise<ScrollbarPaint> => {
+  const [thumb = '', track = ''] = await locator.evaluate(
+    (element) =>
+      getComputedStyle(element)
+        .getPropertyValue('scrollbar-color')
+        .match(/[^\s(]*\([^)]*\)|[^\s(]+/gu) ?? [],
+  );
+
+  return { thumb: await colourRgbIn(locator, thumb), clearTrack: track === CLEAR };
 };
 
 const readBottomPixel = async (base64: string): Promise<Rgb> => {

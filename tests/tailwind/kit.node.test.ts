@@ -4,6 +4,7 @@ import { KitBuild, kitCss } from './drivers/kit-build';
 const ROOT = ':root, :host';
 const VIOLET = 'oklch(0.5 0.2 300)';
 const COMPACT = '.nui-theme--density-compact';
+const EVERY_BOX = '*, ::before, ::after';
 const BROKEN_VARIABLE = /var\(--\s/;
 
 describe('@numior/tailwind', () => {
@@ -62,6 +63,17 @@ describe('@numior/tailwind', () => {
     expect(kit.selectorsDeclaring('--color-primary-soft')).toEqual([]);
     expect(css).not.toMatch(/\[data-/);
     expect(css).not.toMatch(/--([a-z0-9-]+):\s*var\(--\1\)/);
+  });
+
+  it('paints every scrollbar with the strong border colour over a transparent track', async () => {
+    const kit = new KitBuild(await kitCss({ classes: ['scrollbar-thumb-primary'] }));
+
+    expect(kit.valueOf(EVERY_BOX, 'scrollbar-color')).toBe(
+      'var(--color-border-strong) transparent',
+    );
+
+    expect(kit.layersOf(EVERY_BOX)).toEqual(['base']);
+    expect(kit.overrides('.scrollbar-thumb-primary', EVERY_BOX)).toBe(true);
   });
 
   it('follows the nearest scheme scope in the dark variant', async () => {
