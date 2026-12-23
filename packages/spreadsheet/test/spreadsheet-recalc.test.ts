@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises } from '@vue/test-utils';
 import {
   createCalculator,
@@ -13,6 +13,7 @@ import {
 } from '../src/core';
 import type { LimitationsReport } from '../src/xlsx';
 import { SpreadsheetDriver } from './drivers/spreadsheet';
+import { stubPopovers } from './support/top-layer';
 
 interface SlowRuns {
   readonly calculator: Calculator;
@@ -23,6 +24,8 @@ interface SlowRuns {
 }
 
 const mounted: SpreadsheetDriver[] = [];
+
+const restorers: Array<() => void> = [];
 
 const bookWith = (): Workbook => {
   const book = createWorkbook();
@@ -112,9 +115,17 @@ const sheetOf = (...args: Parameters<typeof SpreadsheetDriver.mount>): Spreadshe
   return driver;
 };
 
+beforeEach(() => {
+  restorers.push(stubPopovers());
+});
+
 afterEach(() => {
   for (const driver of mounted.splice(0)) {
     driver.unmount();
+  }
+
+  for (const restore of restorers.splice(0)) {
+    restore();
   }
 
   vi.useRealTimers();
@@ -228,13 +239,53 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
       }),
     });
 
+    expect([sheet.reportBadge, sheet.reportTone, sheet.reportInFileBar]).toEqual([
+      'Limitations: 1',
+      'info',
+      false,
+    ]);
+
     expect([sheet.reportTitle, sheet.reportStale, sheet.reportLines]).toEqual([
       'Some parts of the book are not fully supported',
       '3 formulas show their values saved in the file',
-      ['Comments: 2 (Sales)'],
+      ['Comments: 2 (sheet Sales)'],
     ]);
 
+    expect(sheet.reportSpoken).toBe('Some parts of the book are not fully supported');
     expect(sheet.formulaReadonly).toBe(false);
+  });
+
+  it('opens the report from its badge and closes it when another book arrives', async () => {
+    const sheet = sheetOf({
+      book: bookWith(),
+      label: 'Sales',
+      fileBar: true,
+      report: report({
+        staleFormulas: 300_000,
+        items: [
+          { code: 'external-tables', severity: 'info', count: 1, sheets: ['Linked'], names: [] },
+        ],
+      }),
+    });
+
+    expect([sheet.reportOpen, sheet.reportInFileBar]).toEqual([false, true]);
+
+    await sheet.openReport();
+
+    expect(sheet.reportOpen).toBe(true);
+
+    expect([sheet.reportStale, sheet.reportLines]).toEqual([
+      '300,000 formulas show their values saved in the file',
+      ['Tables of other books show the values saved in the file: sheet Linked'],
+    ]);
+
+    await sheet.show({ report: report({ staleFormulas: 1 }) });
+
+    expect([sheet.reportOpen, sheet.reportBadge, sheet.reportSpoken]).toEqual([
+      false,
+      'Values from the file',
+      '1 formula shows its value saved in the file',
+    ]);
   });
 
   it('opens a read-only book with the reasons and refuses edits', async () => {
@@ -256,14 +307,15 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
       }),
     });
 
-    expect([sheet.reportTitle, sheet.reportTone]).toEqual([
-      'The book is open read-only',
+    expect([sheet.reportBadge, sheet.reportTone, sheet.reportTitle]).toEqual([
+      'Read-only',
       'warning',
+      'The book is open read-only',
     ]);
 
     expect(sheet.reportLines).toEqual([
       'Dates in the 1904 date system',
-      'Unsupported functions keep the values saved by Excel: 3 WEBSERVICE (Sales)',
+      'Unsupported functions keep the values saved by Excel: 3 WEBSERVICE (sheet Sales)',
     ]);
 
     expect(sheet.formulaReadonly).toBe(true);
@@ -272,10 +324,6 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
     await sheet.press('F2');
 
     expect(sheet.editing).toBe(false);
-
-    await sheet.dismissReport();
-
-    expect(sheet.reportTitle).toBeUndefined();
   });
 
   it('recalculates the values saved in the file on request', async () => {
@@ -302,7 +350,8 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
 
     await sheet.settle();
 
-    expect([sheet.reportTitle, sheet.reportTone, sheet.text(2, 3)]).toEqual([
+    expect([sheet.reportBadge, sheet.reportTitle, sheet.reportTone, sheet.text(2, 3)]).toEqual([
+      'Values from the file',
       '1 formula shows its value saved in the file',
       'info',
       '10',
@@ -311,7 +360,7 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
     await sheet.recalculateFromReport();
     await flushPromises();
 
-    expect([sheet.text(2, 3), sheet.reportTitle]).toEqual(['4', undefined]);
+    expect([sheet.text(2, 3), sheet.reportBadge, sheet.reportSpoken]).toEqual(['4', undefined, '']);
     expect(sheet.focusedCell).toEqual({ row: 1, col: 0 });
   });
 });

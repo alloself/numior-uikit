@@ -39,6 +39,10 @@ Show the file bar with `fileBar`.
 The bar holds the file name and Open and Save buttons. Once a file is read, the `open` event hands
 over the new book: pass it to `book`.
 
+When a part of the file is not supported, the bar shows a Limitations badge. It opens the list of
+such parts and a Recalculate button for the values saved in the file. A dialog names the reason a
+file did not open.
+
 Without `saveFile` the browser downloads the file. Pass `saveFile` to send it to a server.
 
 Parts of the file the component does not understand are saved unchanged. If an edit could affect

@@ -675,11 +675,32 @@ export class BookSection extends SheetKeys {
   }
 
   get report(): Locator {
-    return this.sheet.locator('.nui-banner:not(.nui-banner--closed)');
+    return this.sheet.locator('.nui-spreadsheet__report > button');
+  }
+
+  get reportPanel(): Locator {
+    return this.sheet.locator('.nui-spreadsheet__report > .nui-popover');
+  }
+
+  get reportSpoken(): Locator {
+    return this.sheet.locator('.nui-spreadsheet__report-live');
+  }
+
+  async openReport(): Promise<void> {
+    await this.report.click();
+  }
+
+  async openReportFromKeyboard(): Promise<void> {
+    await this.report.focus();
+    await this.page.keyboard.press('Enter');
+  }
+
+  async closeReportWithEscape(): Promise<void> {
+    await this.page.keyboard.press('Escape');
   }
 
   async recalculateReport(): Promise<void> {
-    await this.report.getByRole('button', { name: 'Пересчитать' }).click();
+    await this.reportPanel.getByRole('button', { name: 'Пересчитать' }).click();
   }
 
   get fileBar(): Locator {
@@ -699,11 +720,7 @@ export class BookSection extends SheetKeys {
   }
 
   get fileDialog(): Locator {
-    return this.sheet.locator('dialog.nui-dialog');
-  }
-
-  get fileFailure(): Locator {
-    return this.sheet.locator('.nui-banner--tone-error .nui-banner__title');
+    return this.sheet.locator('dialog.nui-dialog[open]');
   }
 
   async confirmFileDialog(name: string): Promise<void> {

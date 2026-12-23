@@ -435,10 +435,26 @@
   .nui-spreadsheet__status-progress {
     @apply flex-none inline-[6rem];
   }
+  .nui-spreadsheet__report {
+    @apply flex flex-none items-center;
+  }
+  .nui-spreadsheet__report-live {
+    @apply absolute inline-px block-px overflow-hidden whitespace-nowrap;
+    clip-path: inset(50%);
+  }
   .nui-spreadsheet__report-stale {
     @apply m-0;
   }
   .nui-spreadsheet__report-list {
-    @apply m-0 ps-[1.25em];
+    @apply m-0 ps-[1.25em] list-disc;
+  }
+  .nui-spreadsheet__report-panel {
+    @apply grid gap-2 max-inline-[22rem] text-(length:--text-sm) leading-normal;
+  }
+  .nui-spreadsheet__report-title {
+    @apply m-0 font-semibold;
+  }
+  .nui-spreadsheet__report-actions {
+    @apply flex justify-end;
   }
 }

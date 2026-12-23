@@ -203,12 +203,17 @@ describe('NuiSpreadsheet file', () => {
     await sheet.chooseFile(new File(['plain text'], 'notes.xlsx'));
 
     await vi.waitFor(() => {
-      expect(sheet.fileFailure).toBe('This file is not an XLSX book');
+      expect(sheet.fileDialogOpen).toBe(true);
     });
 
-    await sheet.dismissFileFailure();
+    expect([sheet.fileDialogTitle, sheet.fileDialogText]).toEqual([
+      'The file was not opened',
+      'This file is not an XLSX book',
+    ]);
 
-    expect(sheet.fileFailure).toBeUndefined();
+    await sheet.confirmFileDialog();
+
+    expect(sheet.fileDialogOpen).toBe(false);
   });
 
   it('asks before another file replaces unsaved edits', async () => {
@@ -288,8 +293,10 @@ describe('NuiSpreadsheet file', () => {
     await sheet.pressSaveFile();
 
     await vi.waitFor(() => {
-      expect(sheet.fileFailure).toBe('The book could not be saved');
+      expect(sheet.fileDialogOpen).toBe(true);
     });
+
+    expect(sheet.fileDialogTitle).toBe('The book could not be saved');
 
     expect(sheet.fileEdited).toBe(true);
   });
@@ -328,6 +335,6 @@ describe('NuiSpreadsheet file', () => {
     });
 
     expect(files).toHaveLength(0);
-    expect(sheet.fileFailure).toBeUndefined();
+    expect(sheet.fileDialogOpen).toBe(false);
   });
 });

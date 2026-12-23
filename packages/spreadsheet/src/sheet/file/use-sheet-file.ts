@@ -6,6 +6,7 @@ import {
   FileBusy,
   FileKey,
   type FileAsk,
+  type FileFailure,
   type NuiSpreadsheetSaveAdapter,
   type SheetFile,
   type SheetFileOptions,
@@ -44,7 +45,8 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
   const progress = ref(0);
   const edits = ref(0);
   const savedEdits = ref(0);
-  const failure = ref<string>();
+  const failure = shallowRef<FileFailure>();
+  const failed = ref(false);
   const ask = shallowRef<FileAsk>();
   const asking = ref(false);
 
@@ -59,12 +61,17 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
     asking.value = true;
   };
 
+  const fail = (title: string, description?: string): void => {
+    failure.value = { title, description };
+    failed.value = true;
+  };
+
   const write = async (lossy: boolean): Promise<boolean> => {
     const texts = options.messages.value;
     const editsAtStart = edits.value;
 
     busy.value = FileBusy.Saving;
-    failure.value = undefined;
+    failed.value = false;
 
     try {
       const { writeWorkbook } = await import('../../xlsx/write/write-workbook');
@@ -87,7 +94,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
       options.announce(texts.fileSaved({ name: saved.name }));
       return true;
     } catch {
-      failure.value = texts.fileSaveFailed;
+      fail(texts.fileSaveFailed);
       return false;
     } finally {
       busy.value = FileBusy.Idle;
@@ -101,7 +108,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
     reading = controller;
     busy.value = FileBusy.Reading;
     progress.value = 0;
-    failure.value = undefined;
+    failed.value = false;
 
     try {
       const { readWorkbook } = await import('../../xlsx/read/read-workbook');
@@ -118,7 +125,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
         return false;
       }
       if (result.kind === XlsxReadKind.Rejected) {
-        failure.value = texts.fileRejected({ reason: result.reason });
+        fail(texts.fileRefusedTitle, texts.fileRejected({ reason: result.reason }));
         return false;
       }
 
@@ -134,7 +141,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
       return true;
     } catch {
       if (!controller.signal.aborted) {
-        failure.value = texts.fileOpenFailed;
+        fail(texts.fileOpenFailed);
       }
       return false;
     } finally {
@@ -189,7 +196,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
   };
 
   const clearFailure = (): void => {
-    failure.value = undefined;
+    failed.value = false;
   };
 
   const noteEdit = (): void => {
@@ -222,6 +229,7 @@ export const useSheetFile = (options: SheetFileOptions): SheetFile => {
     progress,
     edited,
     failure,
+    failed,
     ask,
     asking,
     noteEdit,

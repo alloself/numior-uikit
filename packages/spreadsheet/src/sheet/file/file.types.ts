@@ -13,6 +13,11 @@ export type FileAsk =
   | { readonly kind: typeof FileAskKind.Losses; readonly losses: readonly XlsxLoss[] }
   | { readonly kind: typeof FileAskKind.Discard; readonly file: File };
 
+export interface FileFailure {
+  readonly title: string;
+  readonly description: string | undefined;
+}
+
 export interface NuiSpreadsheetFile {
   readonly fileName: string;
   readonly book: Workbook;
@@ -50,7 +55,8 @@ export interface SheetFile {
   readonly busy: Readonly<Ref<FileBusy>>;
   readonly progress: Readonly<Ref<number>>;
   readonly edited: ComputedRef<boolean>;
-  readonly failure: Readonly<Ref<string | undefined>>;
+  readonly failure: Readonly<ShallowRef<FileFailure | undefined>>;
+  readonly failed: Readonly<Ref<boolean>>;
   readonly ask: Readonly<ShallowRef<FileAsk | undefined>>;
   readonly asking: Readonly<Ref<boolean>>;
   noteEdit(): void;
