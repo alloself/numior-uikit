@@ -91,6 +91,19 @@ class on a table or a sidebar to make only them denser.
 
 <Example name="guide/Density" />
 
+## Scrollbars
+
+The preset paints scrollbars across the page: the thumb takes `--color-border-strong`, the track is
+transparent. The color follows the nearest theme class, so a dark part of a light page gets the
+thumb of its own scheme.
+
+The `scrollbar-thumb-<color>` class changes the thumb, and together with `scrollbar-track-<color>`
+the track too. `scrollbar-track-<color>` alone makes the thumb transparent. `scrollbar-color: auto`
+on an element brings the system look back.
+
+In Chrome and Edge a set `scrollbar-color` switches off `::-webkit-scrollbar` rules. If a project
+draws scrollbars with them, give that element `scrollbar-color: auto`.
+
 ## Tokens
 
 Keys in the `@theme inline` block of `theme.css` are derived: their value is computed from base

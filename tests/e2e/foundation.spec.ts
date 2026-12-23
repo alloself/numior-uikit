@@ -1,11 +1,21 @@
 import { expect, test } from './fixtures';
-import { expectRgb, liesBetween, paintedRgb, rgbDelta, rgbOf, tokenRgbIn } from './helpers/color';
+import {
+  expectRgb,
+  liesBetween,
+  paintedRgb,
+  rgbDelta,
+  rgbOf,
+  scrollbarOf,
+  tokenRgbIn,
+} from './helpers/color';
 import { boxOf } from './helpers/geometry';
 import type { Theme } from './pages/playground';
 
 const FLUID_DEMO_PARTS = /^nui-card(__media)? > |^nui-splitter__pane text/;
 
 const STATE_THEMES: readonly Theme[] = ['light', 'dark'];
+
+const SCHEME_GAP = 30;
 
 const sizedByKit = (part: string): boolean => !FLUID_DEMO_PARTS.test(part);
 
@@ -123,6 +133,38 @@ test('the dark variant follows the nearest scheme and the system one follows the
   await playground.emulate({ colorScheme: 'light' });
   await expectRgb(playground.variantSwatch, 'background-color', lightMuted);
   await expectRgb(playground.nestedVariant, 'background-color', darkPrimary);
+});
+
+test('a scrollbar takes the strong border colour of its own scheme over a clear track', async ({
+  playground,
+  table,
+}) => {
+  await playground.open();
+  await playground.setTheme('light');
+
+  const lightThumb = await tokenRgbIn(playground.nestedLight, '--color-border-strong');
+  const darkThumb = await tokenRgbIn(playground.nestedScope, '--color-border-strong');
+
+  expect(rgbDelta(lightThumb, darkThumb)).toBeGreaterThan(SCHEME_GAP);
+  expect(await scrollbarOf(table.viewport)).toEqual({ thumb: lightThumb, clearTrack: true });
+
+  expect(await scrollbarOf(playground.nestedScope)).toEqual({
+    thumb: darkThumb,
+    clearTrack: true,
+  });
+
+  expect(await scrollbarOf(playground.nestedLight)).toEqual({
+    thumb: lightThumb,
+    clearTrack: true,
+  });
+
+  await playground.setTheme('dark');
+  expect(await scrollbarOf(table.viewport)).toEqual({ thumb: darkThumb, clearTrack: true });
+
+  expect(await scrollbarOf(playground.nestedLight)).toEqual({
+    thumb: lightThumb,
+    clearTrack: true,
+  });
 });
 
 test('soft fills inside an overlay mix with the overlay surface, not the page', async ({

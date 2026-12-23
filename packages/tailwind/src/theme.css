@@ -6,6 +6,7 @@
   ::before,
   ::after {
     border-color: var(--color-border);
+    scrollbar-color: var(--color-border-strong) transparent;
   }
 }
 
