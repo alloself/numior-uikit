@@ -8,6 +8,7 @@ import type { TokenSection } from '../../.vitepress/theme/theme.types';
 import { tokenRowsOf } from '../../.vitepress/theme/token-sections';
 
 const SCHEME_CLASS = 'nui-theme--';
+const SWATCH = '[class*="nui-theme--"]';
 
 const narrowList = (): Pick<
   MediaQueryList,
@@ -97,9 +98,17 @@ export class TokenTableDriver {
 
   swatchSchemes(name: string): string[] {
     return this.sampleCell(name)
-      .findAll('[class*="nui-theme--"]')
+      .findAll(SWATCH)
       .flatMap((swatch) => swatch.classes().filter((value) => value.startsWith(SCHEME_CLASS)))
       .map((value) => value.slice(SCHEME_CLASS.length));
+  }
+
+  swatchBase(name: string): string {
+    return this.sampleCell(name).find(SWATCH).attributes('style') ?? '';
+  }
+
+  swatchFill(name: string): string {
+    return this.sampleCell(name).find(`${SWATCH} > span`).attributes('style') ?? '';
   }
 
   sampleStyle(name: string): string {

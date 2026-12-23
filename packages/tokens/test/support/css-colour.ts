@@ -7,6 +7,11 @@ export interface CssColour {
 
 export type ColourLookup = (name: string) => CssColour;
 
+export interface ColourScope {
+  readonly lookup: ColourLookup;
+  readonly dark: boolean;
+}
+
 type Channels = Readonly<Record<string, number>>;
 
 const TOKEN = /\s*(--[\w-]+|[a-z][a-z-]*|\d*\.?\d+%?|[-+*/(),])/y;
@@ -38,6 +43,8 @@ const applied = (name: string, values: readonly number[]): number => {
       return Math.sqrt(first);
     case 'max':
       return Math.max(first, second);
+    case 'min':
+      return Math.min(first, second);
     case 'clamp':
       return Math.min(Math.max(first, second), third);
     default:
@@ -48,13 +55,13 @@ const applied = (name: string, values: readonly number[]): number => {
 class ColourReader {
   private readonly tokens: readonly string[];
 
-  private readonly lookup: ColourLookup;
+  private readonly scope: ColourScope;
 
   private at = 0;
 
-  constructor(text: string, lookup: ColourLookup) {
+  constructor(text: string, scope: ColourScope) {
     this.tokens = tokensOf(text);
-    this.lookup = lookup;
+    this.scope = scope;
   }
 
   colour(): CssColour {
@@ -69,7 +76,9 @@ class ColourReader {
 
     switch (head) {
       case 'var':
-        return this.closed(this.lookup(this.take()));
+        return this.closed(this.scope.lookup(this.take()));
+      case 'light-dark':
+        return this.closed(this.schemed());
       case 'oklab':
         return this.closed(this.relative());
       case 'color-mix':
@@ -103,6 +112,16 @@ class ColourReader {
     this.expect(')');
 
     return value;
+  }
+
+  private schemed(): CssColour {
+    const light = this.colour();
+
+    this.expect(',');
+
+    const dark = this.colour();
+
+    return this.scope.dark ? dark : light;
   }
 
   private relative(): CssColour {
@@ -201,5 +220,5 @@ class ColourReader {
   }
 }
 
-export const readColour = (text: string, lookup: ColourLookup): CssColour =>
-  new ColourReader(text, lookup).colour();
+export const readColour = (text: string, scope: ColourScope): CssColour =>
+  new ColourReader(text, scope).colour();

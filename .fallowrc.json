@@ -412,7 +412,8 @@
       "**/*.messages.ts",
       "apps/docs/examples/**",
       "apps/docs/demo/**",
-      "apps/docs/guide/snippets/**"
+      "apps/docs/guide/snippets/**",
+      "packages/tokens/src/generated/**"
     ]
   },
   "health": {

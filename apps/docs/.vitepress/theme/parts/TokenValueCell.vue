@@ -3,6 +3,9 @@
     <template v-if="derivation.kind === TokenDerivationKind.Alias">
       {{ texts.tokenEquals }} <code>{{ derivation.source }}</code>
     </template>
+    <template v-else-if="derivation.kind === TokenDerivationKind.Step">
+      {{ texts.tokenStepOf }} <code>{{ derivation.source }}</code>
+    </template>
     <template v-else>
       {{ derivation.share }}{{ texts.tokenPercentOf }} <code>{{ derivation.source }}</code>
       {{ overText }} <code v-if="overToken !== undefined">{{ overToken }}</code>
@@ -52,9 +55,14 @@ const overText = computed(() => {
 
 const overToken = computed(() => (over.value === SURFACE ? undefined : over.value));
 
-const formula = computed(
-  () =>
-    row.derivation?.kind === TokenDerivationKind.Mix ||
-    row.light.trim() !== `var(${row.derivation?.source ?? ''})`,
-);
+const formula = computed(() => {
+  switch (row.derivation?.kind) {
+    case TokenDerivationKind.Mix:
+      return true;
+    case TokenDerivationKind.Alias:
+      return row.light.trim() !== `var(${row.derivation.source})`;
+    default:
+      return false;
+  }
+});
 </script>

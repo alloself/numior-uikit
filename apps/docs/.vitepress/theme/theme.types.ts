@@ -94,7 +94,13 @@ export interface TokenMix {
   readonly over: string | undefined;
 }
 
-export type TokenDerivation = TokenAlias | TokenMix;
+export interface TokenStep {
+  readonly kind: typeof TokenDerivationKind.Step;
+  readonly source: string;
+  readonly base: string;
+}
+
+export type TokenDerivation = TokenAlias | TokenMix | TokenStep;
 
 export interface TokenRow extends TokenReference {
   readonly sample: TokenSample;
@@ -177,6 +183,7 @@ export interface DocsTexts {
   readonly tokenPercentOf: string;
   readonly tokenOver: string;
   readonly tokenOverSurface: string;
+  readonly tokenStepOf: string;
   readonly tokenFormula: string;
   readonly icons: string;
   readonly iconSearch: string;
@@ -505,6 +512,7 @@ export const TokenSample = {
 export const TokenDerivationKind = {
   Alias: 'alias',
   Mix: 'mix',
+  Step: 'step',
 } as const;
 
 export const BlockViewport = {
@@ -516,6 +524,7 @@ export const BlockViewport = {
 export const TokenSection = {
   Surfaces: 'surfaces',
   Tones: 'tones',
+  Scale: 'scale',
   States: 'states',
   Shape: 'shape',
   Sizes: 'sizes',

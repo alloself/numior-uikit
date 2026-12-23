@@ -11,6 +11,8 @@ import {
   cyanDark,
   grass,
   grassDark,
+  gray,
+  grayDark,
   green,
   greenDark,
   indigo,
@@ -21,8 +23,12 @@ import {
   jadeDark,
   lime,
   limeDark,
+  mauve,
+  mauveDark,
   mint,
   mintDark,
+  olive,
+  oliveDark,
   orange,
   orangeDark,
   pink,
@@ -35,8 +41,14 @@ import {
   redDark,
   ruby,
   rubyDark,
+  sage,
+  sageDark,
+  sand,
+  sandDark,
   sky,
   skyDark,
+  slate,
+  slateDark,
   teal,
   tealDark,
   tomato,
@@ -52,9 +64,11 @@ import type { Oklab, Reference, ReferenceScale } from './scale.types.ts';
 
 type Palette = Readonly<Record<string, string>>;
 
+type Palettes = Readonly<Record<Scheme, Readonly<Record<string, Palette>>>>;
+
 const BASE_STEP = 9;
 
-const PALETTES: Readonly<Record<Scheme, Readonly<Record<string, Palette>>>> = {
+const PALETTES: Palettes = {
   light: {
     tomato,
     red,
@@ -134,10 +148,27 @@ const scaleOf = (name: string, palette: Palette): ReferenceScale => ({
   },
 });
 
-const scalesOf = (scheme: Scheme): ReferenceScale[] =>
-  Object.entries(PALETTES[scheme]).map(([name, palette]) => scaleOf(name, palette));
+const GREYS: Palettes = {
+  light: { gray, mauve, slate, sage, olive, sand },
+  dark: {
+    gray: grayDark,
+    mauve: mauveDark,
+    slate: slateDark,
+    sage: sageDark,
+    olive: oliveDark,
+    sand: sandDark,
+  },
+};
+
+const scalesOf = (palettes: Palettes, scheme: Scheme): ReferenceScale[] =>
+  Object.entries(palettes[scheme]).map(([name, palette]) => scaleOf(name, palette));
 
 export const radixReference = (): Reference => ({
-  light: scalesOf(Scheme.Light),
-  dark: scalesOf(Scheme.Dark),
+  light: scalesOf(PALETTES, Scheme.Light),
+  dark: scalesOf(PALETTES, Scheme.Dark),
+});
+
+export const radixGreyReference = (): Reference => ({
+  light: scalesOf(GREYS, Scheme.Light),
+  dark: scalesOf(GREYS, Scheme.Dark),
 });

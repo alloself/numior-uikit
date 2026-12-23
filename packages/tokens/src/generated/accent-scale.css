@@ -1,0 +1,104 @@
+:where(
+  .nui-theme--accent-indigo,
+  .nui-theme--accent-blue,
+  .nui-theme--accent-violet,
+  .nui-theme--accent-emerald,
+  .nui-theme--accent-teal,
+  .nui-theme--accent-rose,
+  .nui-theme--accent-orange,
+  .nui-theme--accent-amber,
+  .nui-theme--accent-slate
+) {
+  --nui-primary-data: oklab(
+    from var(--color-primary) calc(sqrt(max(a * a + b * b, 0.0004)) * 2)
+      calc(a / sqrt(max(a * a + b * b, 0.0004))) calc(b / sqrt(max(a * a + b * b, 0.0004))) / l
+  );
+  --nui-primary-1: light-dark(
+    color-mix(
+      in oklab,
+      color-mix(in oklab, white 98.146%, var(--nui-primary-5)) 98.18%,
+      var(--nui-primary-8)
+    ),
+    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-primary-5)) 87.83%, white)
+  );
+  --nui-primary-2: light-dark(
+    color-mix(
+      in oklab,
+      color-mix(in oklab, white 84.738%, var(--nui-primary-5)) 98.94%,
+      var(--nui-primary-8)
+    ),
+    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-primary-5)) 87.95%, white)
+  );
+  --nui-primary-3: light-dark(
+    color-mix(in oklab, white 56.85%, var(--nui-primary-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-primary-5) 64.633%, black) 94.929%, white)
+  );
+  --nui-primary-4: light-dark(
+    color-mix(in oklab, var(--nui-primary-5) 70.75%, white),
+    color-mix(in oklab, var(--nui-primary-5) 87.93%, black)
+  );
+  --nui-primary-5: light-dark(
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-light-5-l)) calc(var(--nui-scale-light-5-a))
+        calc(var(--nui-scale-light-5-b)) / 1
+    ),
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-5-l)) calc(var(--nui-scale-dark-5-a))
+        calc(var(--nui-scale-dark-5-b)) / 1
+    )
+  );
+  --nui-primary-6: light-dark(
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--nui-primary-5) 73.849%, var(--nui-primary-8)) 98.17%,
+      white
+    ),
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--nui-primary-5) 88.764%, var(--nui-primary-8)) 93.63%,
+      var(--nui-primary-11)
+    )
+  );
+  --nui-primary-7: light-dark(
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--nui-primary-8) 65.747%, var(--nui-primary-5)) 92.75%,
+      white
+    ),
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--nui-primary-5) 52.573%, var(--nui-primary-8)) 95.6%,
+      var(--nui-primary-12)
+    )
+  );
+  --nui-primary-8: light-dark(
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
+        calc(var(--nui-scale-light-8-b)) / 1
+    ),
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
+        calc(var(--nui-scale-dark-8-b)) / 1
+    )
+  );
+  --nui-primary-11: light-dark(
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-light-11-l))
+        calc(var(--nui-scale-light-11-a)) calc(var(--nui-scale-light-11-b)) / 1
+    ),
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
+        calc(var(--nui-scale-dark-11-b)) / 1
+    )
+  );
+  --nui-primary-12: light-dark(
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-light-12-l))
+        calc(var(--nui-scale-light-12-a)) calc(var(--nui-scale-light-12-b)) / 1
+    ),
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
+        calc(var(--nui-scale-dark-12-b)) / 1
+    )
+  );
+}

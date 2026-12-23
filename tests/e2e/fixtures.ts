@@ -20,6 +20,7 @@ export interface PageObjects {
   readonly themeLab: ThemeLab;
   readonly buttons: PlaygroundPage['buttons'];
   readonly typography: PlaygroundPage['typography'];
+  readonly scale: PlaygroundPage['scale'];
   readonly chrome: PlaygroundPage['chrome'];
   readonly forms: PlaygroundPage['forms'];
   readonly signup: PlaygroundPage['signup'];
@@ -79,6 +80,9 @@ export const test = base.extend<PageObjects>({
   },
   typography: async ({ playground }, use) => {
     await use(playground.typography);
+  },
+  scale: async ({ playground }, use) => {
+    await use(playground.scale);
   },
   chrome: async ({ playground }, use) => {
     await use(playground.chrome);

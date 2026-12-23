@@ -1,11 +1,14 @@
-import { max, min, minBy, round, sortBy } from 'lodash-es';
+import { max, mean, min, minBy, round, sortBy, sumBy } from 'lodash-es';
 import { chromaOf } from './oklab.ts';
 import { MIX_SOURCES, TERMS, featuresOf, sourcesOf } from './predict.ts';
 import { Channel, Term } from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
+  FittedStep,
   FormulaStep,
+  GreyLadder,
+  LadderStep,
   MixObservation,
   MixPart,
   MixShares,
@@ -219,7 +222,36 @@ const fitScheme = (scales: readonly ReferenceScale[], bounds: BaseBounds): Schem
   };
 };
 
-export const fitModel = (reference: Reference): ScaleModel => {
+const fitLadderStep = (step: FittedStep, scales: readonly ReferenceScale[]): LadderStep => {
+  const tint = sumBy(scales, ({ base }) => base.a * base.a + base.b * base.b);
+
+  return {
+    lightness: round(mean(scales.map(({ steps }) => steps[step].l)), DIGITS),
+    along: round(
+      sumBy(scales, ({ base, steps }) => steps[step].a * base.a + steps[step].b * base.b) / tint,
+      DIGITS,
+    ),
+    across: round(
+      sumBy(scales, ({ base, steps }) => steps[step].b * base.a - steps[step].a * base.b) / tint,
+      DIGITS,
+    ),
+  };
+};
+
+const fitLadder = (scales: readonly ReferenceScale[]): GreyLadder => ({
+  1: fitLadderStep(1, scales),
+  2: fitLadderStep(2, scales),
+  3: fitLadderStep(3, scales),
+  4: fitLadderStep(4, scales),
+  5: fitLadderStep(5, scales),
+  6: fitLadderStep(6, scales),
+  7: fitLadderStep(7, scales),
+  8: fitLadderStep(8, scales),
+  11: fitLadderStep(11, scales),
+  12: fitLadderStep(12, scales),
+});
+
+export const fitModel = (reference: Reference, greys: Reference): ScaleModel => {
   const base = boundsOf([...reference.light, ...reference.dark]);
 
   return {
@@ -227,6 +259,10 @@ export const fitModel = (reference: Reference): ScaleModel => {
     schemes: {
       light: fitScheme(reference.light, base),
       dark: fitScheme(reference.dark, base),
+    },
+    grey: {
+      light: fitLadder(greys.light),
+      dark: fitLadder(greys.dark),
     },
   };
 };

@@ -1,8 +1,12 @@
 import { expect, test } from '../fixtures';
 import { expectRgb } from '../helpers/color';
 import { boxOf } from '../helpers/geometry';
+import { stepGap } from '../helpers/scale';
 
 const SECTION_TOP = 80;
+const SAME_COLOUR = 0.0005;
+const KIT_PRIMARY = 'oklch(0.457 0.215 277.02)';
+const KIT_PRIMARY_DARK = 'oklch(0.785 0.104 274.71)';
 
 test('the sidebar navigates, marks the current page and the contents follow the scroll', async ({
   docs,
@@ -280,6 +284,21 @@ test('the tokens page shows a colour of the base theme in both schemes whatever 
   );
 
   await expectRgb(docs.tokenSwatches('--color-surface').nth(1), 'background-color', [24, 24, 27]);
+});
+
+test('the tokens page computes a step of the scale from the base colour of the kit in both schemes', async ({
+  docs,
+}) => {
+  await docs.open('/theme/tokens', 'dark');
+
+  await expect(docs.tokenRow('--color-primary-3')).toContainText(
+    'ступень шкалы от --color-primary',
+  );
+
+  const fills = await docs.tokenSwatchFills('--color-primary-3');
+
+  expect(stepGap(fills[0], KIT_PRIMARY, 'light', 3)).toBeLessThan(SAME_COLOUR);
+  expect(stepGap(fills[1], KIT_PRIMARY_DARK, 'dark', 3)).toBeLessThan(SAME_COLOUR);
 });
 
 test('the icon page finds an icon by its Lucide name and copies the name components use', async ({

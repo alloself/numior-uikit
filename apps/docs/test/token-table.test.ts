@@ -27,6 +27,12 @@ const TONES = [
   themeToken('soft-min-lightness', '0.26'),
 ];
 
+const SCALE = [
+  themeToken('color-primary', 'oklch(0.457 0.215 277.02)', 'oklch(0.785 0.104 274.71)'),
+  themeToken('color-primary-3', 'var(--nui-primary-3)'),
+  themeToken('color-primary-9', 'var(--color-primary)'),
+];
+
 describe('TokenTable', () => {
   it('shows a colour in both schemes with the value of the kit and marks a value shared by the schemes', () => {
     const table = TokenTableDriver.mount(TOKENS, TokenSection.Surfaces);
@@ -63,6 +69,27 @@ describe('TokenTable', () => {
     expect(table.formulaOf('color-primary-soft')).toBe(SOFT);
     expect(table.formulaButtonOf('color-primary-soft')).toBe('Формула');
     expect(table.formulaOf('color-primary-soft-foreground')).toBe(HOOKED);
+
+    table.unmount();
+  });
+
+  it('computes a step of the scale from the base colour of the kit and names that colour', () => {
+    const table = TokenTableDriver.mount(SCALE, TokenSection.Scale);
+
+    expect(table.rows.map(([, name, value]) => [name, value])).toEqual([
+      ['--color-primary-3', 'ступень шкалы от --color-primary'],
+      ['--color-primary-9', 'равен --color-primary'],
+    ]);
+
+    expect(table.formulaOf('color-primary-3')).toBe('');
+    expect(table.swatchSchemes('color-primary-3')).toEqual(['light', 'dark']);
+
+    expect(table.swatchBase('color-primary-3')).toContain(
+      '--color-primary: light-dark(oklch(0.457 0.215 277.02), oklch(0.785 0.104 274.71))',
+    );
+
+    expect(table.swatchFill('color-primary-3')).toContain('var(--nui-primary-3)');
+    expect(table.swatchBase('color-primary-9')).toBe('');
 
     table.unmount();
   });

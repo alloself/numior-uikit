@@ -6,6 +6,10 @@ export type Channel = (typeof Channel)[keyof typeof Channel];
 
 export type Paper = (typeof Paper)[keyof typeof Paper];
 
+export type Tone = (typeof Tone)[keyof typeof Tone];
+
+export type Axis = (typeof Axis)[keyof typeof Axis];
+
 export type FormulaStep = (typeof FORMULA_STEPS)[number];
 
 export type MixedStep = (typeof MIXED_STEPS)[number];
@@ -48,12 +52,22 @@ export interface SchemeModel {
   readonly mixes: Readonly<Record<MixedStep, MixShares>>;
 }
 
+export interface LadderStep {
+  readonly lightness: number;
+  readonly along: number;
+  readonly across: number;
+}
+
+export type GreyLadder = Readonly<Record<FittedStep, LadderStep>>;
+
 export interface ScaleModel {
   readonly base: BaseBounds;
   readonly schemes: Readonly<Record<Scheme, SchemeModel>>;
+  readonly grey: Readonly<Record<Scheme, GreyLadder>>;
 }
 
 export interface BaseFeatures {
+  readonly lightness: number;
   readonly reach: number;
   readonly u: number;
   readonly v: number;
@@ -91,9 +105,16 @@ export interface Sample {
   readonly weight: number;
 }
 
-export interface ScaleNames {
-  readonly data: string;
-  readonly step: (step: FittedStep) => string;
+export interface Declaration {
+  readonly name: string;
+  readonly value: string;
+}
+
+export interface ScaleSheet {
+  readonly registered: readonly string[];
+  readonly shared: readonly Declaration[];
+  readonly schemes: Readonly<Record<Scheme, readonly Declaration[]>>;
+  readonly accent: readonly Declaration[];
 }
 
 export const Scheme = { Light: 'light', Dark: 'dark' } as const;
@@ -113,6 +134,20 @@ export const Term = {
 export const Channel = { Lightness: 'lightness', Along: 'along', Across: 'across' } as const;
 
 export const Paper = { White: 'white', Black: 'black' } as const;
+
+export const Tone = {
+  Primary: 'primary',
+  Success: 'success',
+  Warning: 'warning',
+  Error: 'error',
+  Info: 'info',
+} as const;
+
+export const Axis = { L: 'l', A: 'a', B: 'b' } as const;
+
+export const GREY = 'gray';
+
+export const TEXT_STEPS: readonly FormulaStep[] = [11, 12];
 
 export const FORMULA_STEPS = [5, 8, 11, 12] as const;
 

@@ -1,3 +1,5 @@
+@import './generated/accent-scale.css';
+
 .nui-theme--accent-indigo {
   --color-primary: light-dark(oklch(0.457 0.215 277.02), oklch(0.785 0.104 274.71));
   --color-primary-foreground: light-dark(oklch(1 0 0), oklch(0.257 0.086 281.29));

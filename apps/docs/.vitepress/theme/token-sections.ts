@@ -29,6 +29,10 @@ const SECTION_RULES: readonly SectionRule[] = [
     pattern: /^color-(?:surface|backdrop|foreground|muted-foreground|subtle-foreground|border)/,
   },
   {
+    section: TokenSection.Scale,
+    pattern: /^color-(?:gray|(?:primary|success|warning|error|info|gray)-\d+)$/,
+  },
+  {
     section: TokenSection.Tones,
     pattern:
       /^(?:color-(?:primary|secondary|success|warning|error|info|neutral)|soft-|neutral-muted-mix$)/,
@@ -68,6 +72,7 @@ const TONE_PARTS = ['', '-foreground', '-soft', '-soft-foreground', '-muted', '-
 const COLOR_VALUE_RE = /^(?:oklch|oklab|rgb|hsl|color-mix|light-dark|#)/;
 const VAR_NAME_RE = /var\(\s*(--[\w-]+)/gu;
 const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*\)$/u;
+const STEP_RE = /^var\(\s*--nui-([a-z]+)-\d+\s*\)$/u;
 const MIX_RE = /^color-mix\(in oklab,\s*var\((--[\w-]+)\)\s+([^,]+),\s*(.+)\)$/u;
 const RELATIVE_PREFIX = 'oklab(from ';
 const TRANSPARENT = 'transparent';
@@ -78,7 +83,7 @@ const LINE_HEIGHT_SUFFIX = '--line-height';
 const shortName = (token: TokenReference): string => token.name.slice(PREFIX.length);
 
 const sampleOf = (token: TokenReference, value: string): TokenSample => {
-  if (COLOR_VALUE_RE.test(value)) {
+  if (COLOR_VALUE_RE.test(value) || STEP_RE.test(value)) {
     return TokenSample.Color;
   }
   const name = shortName(token);
@@ -200,6 +205,22 @@ const mixOf = (
   };
 };
 
+const stepOf = (
+  value: string,
+  byName: ReadonlyMap<string, TokenReference>,
+): TokenDerivation | undefined => {
+  const [, scale = ''] = STEP_RE.exec(value) ?? [];
+  const source = byName.get(`${PREFIX}color-${scale}`);
+
+  return source === undefined
+    ? undefined
+    : {
+        kind: TokenDerivationKind.Step,
+        source: source.name,
+        base: expanded(fullValueOf(source), byName, EXPANSION_DEPTH),
+      };
+};
+
 const derivationOf = (
   token: TokenReference,
   sample: TokenSample,
@@ -212,9 +233,11 @@ const derivationOf = (
   const value = mixCallOf(fallbackOf(token.light.trim(), byName));
   const [, alias = ''] = ALIAS_RE.exec(value) ?? [];
 
-  return byName.has(alias)
-    ? { kind: TokenDerivationKind.Alias, source: alias }
-    : mixOf(value, byName);
+  if (byName.has(alias)) {
+    return { kind: TokenDerivationKind.Alias, source: alias };
+  }
+
+  return stepOf(value, byName) ?? mixOf(value, byName);
 };
 
 const isLineHeight = (token: TokenReference, byName: ReadonlyMap<string, TokenReference>) =>

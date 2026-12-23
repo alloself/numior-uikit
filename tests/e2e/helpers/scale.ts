@@ -1,0 +1,96 @@
+import { max } from 'lodash-es';
+import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
+import { distance } from '../../../packages/tokens/scale/oklab.ts';
+import { greyScaleOf, scaleOf } from '../../../packages/tokens/scale/predict.ts';
+import { GREY } from '../../../packages/tokens/scale/scale.types.ts';
+import type {
+  FittedStep,
+  Oklab,
+  ScaleSteps,
+  Scheme,
+} from '../../../packages/tokens/scale/scale.types.ts';
+
+export interface ScaleReading {
+  readonly name: string;
+  readonly colours: readonly Oklab[];
+}
+
+const OKLAB = /^oklab\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
+const OKLCH = /^oklch\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
+const SHOWN_STEPS: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12];
+const BASE_AT = 8;
+const HALF_TURN = 180;
+
+const placeOf = (step: FittedStep): number => (step > BASE_AT ? step - 2 : step - 1);
+
+export const parseColour = (text: string): Oklab => {
+  const [, l, a, b] = OKLAB.exec(text) ?? [];
+
+  if (l !== undefined && a !== undefined && b !== undefined) {
+    return { l: Number(l), a: Number(a), b: Number(b) };
+  }
+
+  const [, lightness, chroma, hue] = OKLCH.exec(text) ?? [];
+
+  if (lightness === undefined || chroma === undefined || hue === undefined) {
+    throw new Error(`The colour is neither oklab() nor oklch(): ${text}`);
+  }
+
+  return {
+    l: Number(lightness),
+    a: Number(chroma) * Math.cos((Number(hue) * Math.PI) / HALF_TURN),
+    b: Number(chroma) * Math.sin((Number(hue) * Math.PI) / HALF_TURN),
+  };
+};
+
+const baseOf = ({ name, colours }: ScaleReading): Oklab => {
+  const base = colours[BASE_AT];
+
+  if (base === undefined) {
+    throw new Error(`The scale ${name} shows no base step`);
+  }
+
+  return base;
+};
+
+const expectedOf = (reading: ScaleReading, scheme: Scheme): ScaleSteps =>
+  reading.name === GREY
+    ? greyScaleOf(SCALE_MODEL, scheme, baseOf(reading))
+    : scaleOf(SCALE_MODEL, scheme, baseOf(reading));
+
+const gapOf = (reading: ScaleReading, scheme: Scheme): number => {
+  const expected = expectedOf(reading, scheme);
+
+  return (
+    max(
+      SHOWN_STEPS.map((step) => {
+        const shown = reading.colours[placeOf(step)];
+
+        return shown === undefined ? Infinity : distance(shown, expected[step]);
+      }),
+    ) ?? Infinity
+  );
+};
+
+export const stepGap = (
+  shown: string | undefined,
+  base: string,
+  scheme: Scheme,
+  step: FittedStep,
+): number =>
+  shown === undefined
+    ? Infinity
+    : distance(parseColour(shown), scaleOf(SCALE_MODEL, scheme, parseColour(base))[step]);
+
+export const gapToModel = (readings: readonly ScaleReading[], scheme: Scheme): number =>
+  max(readings.map((reading) => gapOf(reading, scheme))) ?? Infinity;
+
+export const baseOfScale = (readings: readonly ScaleReading[], name: string): Oklab => {
+  const reading = readings.find((entry) => entry.name === name);
+
+  if (reading === undefined) {
+    throw new Error(`No scale ${name} was read`);
+  }
+
+  return baseOf(reading);
+};
