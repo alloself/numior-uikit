@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { compileScript, parse as parseSfc } from 'vue/compiler-sfc';
+import { codeOf, globalReads, isMangled, isMapFile, linksMap } from './artifacts/bundle-guards.mjs';
 
 const artifactPaths = async (root, target) => {
   if (!target.includes('*')) {
@@ -24,6 +25,10 @@ const artifactPaths = async (root, target) => {
 };
 
 const DOCS_SITE = 'https://ui.numior.ru/';
+const PAGE_GLOBALS = ['document', 'window', 'navigator'];
+const SHIPPED_CODE = /\.(?:js|css)$/;
+
+const readCode = async (file) => codeOf(await readFile(file, 'utf8'));
 
 const assertPackagePage = async (name, root, manifest) => {
   if (manifest.private) {
@@ -85,7 +90,7 @@ const importBuild = async (name, expectedExports) => {
   for (const key of expectedExports) {
     assert.ok(module[key], `${name} must export ${key}`);
   }
-  return readFile(file, 'utf8');
+  return readCode(file);
 };
 
 await importBuild('primitives', [
@@ -203,9 +208,7 @@ const localImports = async (file, seen = new Set()) => {
   }
   seen.add(file);
 
-  for (const [, specifier] of (await readFile(file, 'utf8')).matchAll(
-    /from ['"](\.{1,2}\/[^'"]+)['"]/g,
-  )) {
+  for (const [, specifier] of (await readCode(file)).matchAll(/from ['"](\.{1,2}\/[^'"]+)['"]/g)) {
     await localImports(resolve(dirname(file), specifier), seen);
   }
   return seen;
@@ -227,7 +230,7 @@ assert.equal(
 
 for (const file of await localImports(tableEngineFile)) {
   assert.doesNotMatch(
-    await readFile(file, 'utf8'),
+    await readCode(file),
     /from ['"](?:vue|@vueuse\/[\w-]+|@numior\/[\w-]+)['"]/,
     `the table engine must stay free of Vue and UI packages: ${file}`,
   );
@@ -256,7 +259,7 @@ assert.equal(
 for (const entry of ['index.js', 'fixtures.js', 'view.js']) {
   for (const file of await localImports(resolve('packages/editor-core/dist', entry))) {
     assert.doesNotMatch(
-      await readFile(file, 'utf8'),
+      await readCode(file),
       /from ['"](?:vue|@vueuse\/[\w-]+|@numior\/[\w-]+)['"]/,
       `editor-core must stay free of Vue and UI packages: ${file}`,
     );
@@ -265,9 +268,9 @@ for (const entry of ['index.js', 'fixtures.js', 'view.js']) {
 
 for (const entry of ['index.js', 'fixtures.js']) {
   for (const file of await localImports(resolve('packages/editor-core/dist', entry))) {
-    assert.doesNotMatch(
-      await readFile(file, 'utf8'),
-      /\b(?:document|window|navigator|Node)\.|\bResizeObserver\b/,
+    assert.deepEqual(
+      globalReads(await readCode(file), [...PAGE_GLOBALS, 'Node', 'ResizeObserver']),
+      [],
       `editor-core must not touch the DOM outside its view entry: ${file}`,
     );
   }
@@ -284,7 +287,7 @@ assert.equal(
 );
 
 for (const file of await localImports(resolve('packages/spreadsheet/dist/core/index.js'))) {
-  const source = await readFile(file, 'utf8');
+  const source = await readCode(file);
 
   assert.doesNotMatch(
     source,
@@ -292,9 +295,9 @@ for (const file of await localImports(resolve('packages/spreadsheet/dist/core/in
     `spreadsheet/core must stay free of Vue, UI packages and the zip codec: ${file}`,
   );
 
-  assert.doesNotMatch(
-    source,
-    /\b(?:document|window|navigator)\.|\bResizeObserver\b/,
+  assert.deepEqual(
+    globalReads(source, [...PAGE_GLOBALS, 'ResizeObserver']),
+    [],
     `spreadsheet/core must not touch the DOM: ${file}`,
   );
 }
@@ -312,7 +315,7 @@ assert.deepEqual(
 );
 
 for (const file of await localImports(resolve('packages/spreadsheet/dist/xlsx/index.js'))) {
-  const source = await readFile(file, 'utf8');
+  const source = await readCode(file);
 
   assert.doesNotMatch(
     source,
@@ -320,9 +323,9 @@ for (const file of await localImports(resolve('packages/spreadsheet/dist/xlsx/in
     `spreadsheet/xlsx must stay free of Vue, UI packages and third-party zip code: ${file}`,
   );
 
-  assert.doesNotMatch(
-    source,
-    /\b(?:document|window|navigator)\.|\bDOMParser\b/,
+  assert.deepEqual(
+    globalReads(source, [...PAGE_GLOBALS, 'DOMParser']),
+    [],
     `spreadsheet/xlsx must not touch the DOM: ${file}`,
   );
 }
@@ -341,7 +344,7 @@ await importBuild('offline', ['openOfflineStore', 'deleteOfflineDocument']);
 
 for (const file of await localImports(resolve('packages/offline/dist/index.js'))) {
   assert.doesNotMatch(
-    await readFile(file, 'utf8'),
+    await readCode(file),
     /from ['"](?:vue|@vueuse\/[\w-]+)['"]/,
     `offline must stay free of Vue: ${file}`,
   );
@@ -371,7 +374,7 @@ assert.equal(
 
 for (const file of await localImports(resolve('packages/collaboration/dist/index.js'))) {
   assert.doesNotMatch(
-    await readFile(file, 'utf8'),
+    await readCode(file),
     /from ['"](?:(?:vue|yjs|ws|@vueuse\/[\w-]+)['"]|@numior\/(?!editor-core['"/]))/,
     `collaboration must reach nothing but the editor core from its root entry: ${file}`,
   );
@@ -431,7 +434,7 @@ const chartsCore = await import(pathToFileURL(resolve('packages/charts/dist/core
 assert.equal(typeof chartsCore.layoutChart, 'function', 'charts/core must export the layout');
 
 for (const file of await localImports(resolve('packages/charts/dist/core/index.js'))) {
-  const source = await readFile(file, 'utf8');
+  const source = await readCode(file);
 
   assert.doesNotMatch(
     source,
@@ -439,9 +442,9 @@ for (const file of await localImports(resolve('packages/charts/dist/core/index.j
     `charts/core must stay free of Vue and UI packages: ${file}`,
   );
 
-  assert.doesNotMatch(
-    source,
-    /\b(?:document|window|navigator)\./,
+  assert.deepEqual(
+    globalReads(source, PAGE_GLOBALS),
+    [],
     `charts/core must not touch the DOM: ${file}`,
   );
 }
@@ -466,7 +469,7 @@ assert.match(
 );
 
 for (const file of await localImports(resolve('packages/content/dist/index.js'))) {
-  const bundle = await readFile(file, 'utf8');
+  const bundle = await readCode(file);
 
   assert.doesNotMatch(
     bundle,
@@ -483,13 +486,13 @@ for (const file of await localImports(resolve('packages/content/dist/index.js'))
 
 for (const file of await localImports(resolve('packages/content/dist/index.js'))) {
   assert.doesNotMatch(
-    await readFile(file, 'utf8'),
+    await readCode(file),
     /from ['"]@numior\/table['"]/,
     `content must leave the table view to its table entry: ${file}`,
   );
 }
 
-const contentTable = await readFile('packages/content/dist/table.js', 'utf8');
+const contentTable = await readCode('packages/content/dist/table.js');
 
 assert.match(
   contentTable,
@@ -497,7 +500,7 @@ assert.match(
   'content/table must keep @numior/table external',
 );
 
-const contentCodeView = await readFile('packages/content/dist/code.js', 'utf8');
+const contentCodeView = await readCode('packages/content/dist/code.js');
 
 assert.match(
   contentCodeView,
@@ -505,7 +508,7 @@ assert.match(
   'content/code must keep @numior/vue external',
 );
 
-const contentMediaView = await readFile('packages/content/dist/media.js', 'utf8');
+const contentMediaView = await readCode('packages/content/dist/media.js');
 
 assert.match(
   contentMediaView,
@@ -546,10 +549,17 @@ assert.match(
 
 for (const name of await readdir('packages')) {
   const dist = resolve('packages', name, 'dist');
+  const shipped = existsSync(dist) ? await readdir(dist, { recursive: true }) : [];
+  const declarations = shipped.filter((file) => file.endsWith('.d.ts'));
 
-  const declarations = existsSync(dist)
-    ? (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.d.ts'))
-    : [];
+  assert.deepEqual(shipped.filter(isMapFile), [], `${name} must ship no source maps`);
+
+  for (const file of shipped.filter((entry) => SHIPPED_CODE.test(entry))) {
+    const source = await readFile(resolve(dist, file), 'utf8');
+
+    assert.ok(!linksMap(source), `${name}: ${file} links a source map that is not shipped`);
+    assert.ok(!isMangled(source), `${name}: ${file} must ship readable code, not minified`);
+  }
 
   for (const file of declarations) {
     const path = resolve(dist, file);
@@ -571,7 +581,7 @@ const nuxtModule = await import(pathToFileURL(resolve('packages/kit/dist/nuxt/mo
 
 assert.equal(typeof nuxtModule.default, 'function', 'nuxt must export the module');
 
-const nuxtPlugin = await readFile('packages/kit/dist/nuxt/runtime/plugin.js', 'utf8');
+const nuxtPlugin = await readCode('packages/kit/dist/nuxt/runtime/plugin.js');
 
 assert.match(nuxtPlugin, /from ['"]nuxt\/app['"]/, 'the nuxt plugin must keep nuxt/app external');
 
@@ -595,7 +605,7 @@ for (const key of ['createNumiorServer', 'checkUsage', 'parseData']) {
   assert.equal(typeof mcpModule[key], 'function', `mcp must export ${key}`);
 }
 
-const mcpMain = await readFile('packages/mcp/dist/main.js', 'utf8');
+const mcpMain = await readCode('packages/mcp/dist/main.js');
 
 assert.match(mcpMain, /^#!\/usr\/bin\/env node\n/, 'the mcp binary must start with a node shebang');
 
@@ -620,7 +630,7 @@ assert.ok(
 const mcpChunks = [];
 
 for await (const file of glob('packages/mcp/dist/*.js')) {
-  mcpChunks.push(await readFile(file, 'utf8'));
+  mcpChunks.push(await readCode(file));
 }
 
 for (const external of [
@@ -757,7 +767,7 @@ const narrowedProps = async () => {
   const found = [];
 
   for await (const file of glob('packages/*/src/**/*.vue')) {
-    const source = withoutUndefined(await readFile(file, 'utf8'));
+    const source = withoutUndefined(await readCode(file));
     const { descriptor } = parseSfc(source, { filename: resolve(file) });
 
     if (!descriptor.scriptSetup) {

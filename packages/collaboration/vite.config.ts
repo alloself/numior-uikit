@@ -23,6 +23,6 @@ export default defineConfig({
     rolldownOptions: {
       external: [/^vue$/, /^@numior\//, /^@vueuse\/core$/, /^yjs$/],
     },
-    sourcemap: true,
+    minify: false,
   },
 });
