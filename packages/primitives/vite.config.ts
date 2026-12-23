@@ -15,7 +15,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,
     },
-    sourcemap: true,
+    minify: false,
     rolldownOptions: { external: ['vue', '@floating-ui/dom', '@vueuse/core', /^shiki(\/|$)/] },
   },
 });

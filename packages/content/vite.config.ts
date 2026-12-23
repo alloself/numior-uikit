@@ -19,7 +19,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,
     },
-    sourcemap: true,
+    minify: false,
     rolldownOptions: {
       external: [/^vue(?:\/server-renderer)?$/, /^@numior\/(editor-core|primitives|table|vue)$/],
     },

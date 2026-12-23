@@ -17,6 +17,6 @@ export default defineConfig({
     rolldownOptions: {
       external: [/^lodash-es(\/|$)/],
     },
-    sourcemap: true,
+    minify: false,
   },
 });

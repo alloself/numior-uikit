@@ -35,6 +35,7 @@ export default defineConfig({
           include: [
             'apps/docs/test/**/*.node.test.ts',
             'packages/**/*.node.test.ts',
+            'scripts/artifacts/*.node.test.mjs',
             'scripts/eslint/*.node.test.mjs',
             'scripts/styles/*.node.test.mjs',
             'tests/parity/*.node.test.ts',
@@ -51,6 +52,7 @@ export default defineConfig({
       include: [
         'packages/{primitives,vue,forms,table,editor-core,content,editor-vue,spreadsheet,charts,collaboration,offline,mcp}/src/**/*.{ts,vue}',
         'apps/docs/.vitepress/{content,examples,markdown,reference,theme}/**/*.{ts,vue}',
+        'scripts/artifacts/*.mjs',
         'scripts/eslint/*.mjs',
         'scripts/styles/*.mjs',
         'tests/parity/{compare,css-rules,css-specificity,css-values,png,store}.ts',

@@ -15,6 +15,6 @@ export default defineConfig({
     rolldownOptions: {
       external: [/^@numior\//],
     },
-    sourcemap: true,
+    minify: false,
   },
 });
