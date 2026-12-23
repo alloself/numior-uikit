@@ -14,13 +14,16 @@
     @pointerup="onPointerup"
     @pointercancel="onPointercancel"
   >
-    <NuiSpreadsheetFile ref="fileView" :file="file" :bar="fileBar" :messages="messages" />
-    <NuiSpreadsheetReport
-      :report="report"
-      :messages="messages"
-      :recalculated="importedDone"
-      @recalculate="recalculateImported"
-    />
+    <NuiSpreadsheetFile ref="fileView" :file="file" :bar="fileBar" :messages="messages">
+      <template #status>
+        <NuiSpreadsheetReport
+          :report="report"
+          :messages="messages"
+          :recalculated="importedDone"
+          @recalculate="recalculateImported"
+        />
+      </template>
+    </NuiSpreadsheetFile>
     <div
       v-if="formulaBar"
       ref="bar"

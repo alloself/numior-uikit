@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 import { boxOf } from './helpers/geometry';
-import { ordersXlsx, rightToLeftXlsx } from './helpers/xlsx';
+import { ordersXlsx, pricesXlsx, rightToLeftXlsx } from './helpers/xlsx';
 import type { Theme } from './pages/playground';
 
 const NOT_A_BOOK = {
@@ -143,13 +143,29 @@ test.describe('book accessibility', () => {
       await book.sheet.scrollIntoViewIfNeeded();
       await book.openFile(NOT_A_BOOK);
 
-      await expect(book.fileFailure).toBeVisible();
+      await expect(book.fileDialog).toBeVisible();
       expect(await playground.wcagViolations(BOOK)).toEqual([]);
 
+      await book.confirmFileDialog('Понятно');
       await book.enter('1', 0, 'Правка');
       await book.openFile(await ordersXlsx());
 
       await expect(book.fileDialog).toBeVisible();
+      expect(await playground.wcagViolations(BOOK)).toEqual([]);
+    });
+
+    test(`passes axe with the limitations report open in the ${theme} theme`, async ({
+      playground,
+      book,
+    }) => {
+      await playground.emulate({ reducedMotion: 'reduce' });
+      await playground.open();
+      await playground.setTheme(theme);
+      await book.sheet.scrollIntoViewIfNeeded();
+      await book.openFile(await pricesXlsx());
+      await book.openReport();
+
+      await expect(book.reportPanel).toBeVisible();
       expect(await playground.wcagViolations(BOOK)).toEqual([]);
     });
 

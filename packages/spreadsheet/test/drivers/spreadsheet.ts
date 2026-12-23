@@ -114,6 +114,10 @@ const tokensIn = (scope: DOMWrapper<Element>): string[] =>
 
 const FORMAT_ITEM = '.nui-spreadsheet-format .nui-toggle-group__item';
 
+const REPORT_BADGE = '.nui-spreadsheet__report > button';
+
+const OPEN_DIALOG = 'dialog.nui-dialog[open]';
+
 const LINE_LOOKS: Readonly<Record<string, string>> = {
   underline: 'underline',
   'line-through': 'strike',
@@ -1463,14 +1467,32 @@ export class SpreadsheetDriver {
     await nextTick();
   }
 
-  get reportTitle(): string | undefined {
-    const alert = this.wrapper.find('.nui-banner:not(.nui-banner--closed)');
+  get reportBadge(): string | undefined {
+    const badge = this.wrapper.find(REPORT_BADGE);
 
-    return alert.exists() ? alert.find('.nui-banner__title').text() : undefined;
+    return badge.exists() ? badge.text() : undefined;
   }
 
   get reportTone(): string {
-    return toneOf(this.wrapper.find('.nui-banner').classes(), 'nui-banner--tone-');
+    return toneOf(this.wrapper.find(REPORT_BADGE).classes(), 'nui-button--tone-');
+  }
+
+  get reportInFileBar(): boolean {
+    return this.wrapper.find('.nui-spreadsheet__file .nui-spreadsheet__report').exists();
+  }
+
+  get reportOpen(): boolean {
+    return this.wrapper.find(REPORT_BADGE).attributes('aria-expanded') === 'true';
+  }
+
+  get reportSpoken(): string {
+    return this.wrapper.find('.nui-spreadsheet__report-live').text();
+  }
+
+  get reportTitle(): string | undefined {
+    const title = this.wrapper.find('.nui-spreadsheet__report-title');
+
+    return title.exists() ? title.text() : undefined;
   }
 
   get reportStale(): string | undefined {
@@ -1521,18 +1543,16 @@ export class SpreadsheetDriver {
     return this.wrapper.find('.nui-spreadsheet__file-progress').exists();
   }
 
-  get fileFailure(): string | undefined {
-    const alert = this.wrapper.find('.nui-banner--tone-error .nui-banner__title');
-
-    return alert.exists() ? alert.text() : undefined;
-  }
-
   get fileDialogOpen(): boolean {
-    return this.wrapper.find('dialog.nui-dialog').attributes('open') !== undefined;
+    return this.wrapper.find(OPEN_DIALOG).exists();
   }
 
   get fileDialogTitle(): string {
-    return this.wrapper.find('dialog.nui-dialog .nui-dialog__title').text();
+    return this.wrapper.find(`${OPEN_DIALOG} .nui-dialog__title`).text();
+  }
+
+  get fileDialogText(): string {
+    return this.wrapper.find(`${OPEN_DIALOG} .nui-dialog__description`).text();
   }
 
   get fileDialogLines(): string[] {
@@ -1556,20 +1576,13 @@ export class SpreadsheetDriver {
 
   async confirmFileDialog(): Promise<void> {
     await this.wrapper
-      .findAll('dialog.nui-dialog .nui-dialog__footer button')
+      .findAll(`${OPEN_DIALOG} .nui-dialog__footer button`)
       .at(-1)
       ?.trigger('click');
   }
 
   async dismissFileDialog(): Promise<void> {
-    await this.wrapper
-      .findAll('dialog.nui-dialog .nui-dialog__footer button')
-      .at(0)
-      ?.trigger('click');
-  }
-
-  async dismissFileFailure(): Promise<void> {
-    await this.wrapper.find('.nui-banner--tone-error .nui-banner__close').trigger('click');
+    await this.wrapper.findAll(`${OPEN_DIALOG} .nui-dialog__footer button`).at(0)?.trigger('click');
   }
 
   async pressPrevented(key: string, options: KeyChord): Promise<boolean> {
@@ -1587,12 +1600,13 @@ export class SpreadsheetDriver {
     return event.defaultPrevented;
   }
 
-  async recalculateFromReport(): Promise<void> {
-    await this.pressFocused('.nui-banner__actions button');
+  async openReport(): Promise<void> {
+    this.wrapper.find<HTMLElement>('.nui-spreadsheet__report > .nui-popover').element.showPopover();
+    await nextTick();
   }
 
-  async dismissReport(): Promise<void> {
-    await this.wrapper.find('.nui-banner__close').trigger('click');
+  async recalculateFromReport(): Promise<void> {
+    await this.pressFocused('.nui-spreadsheet__report-actions button');
   }
 
   get status(): string | undefined {

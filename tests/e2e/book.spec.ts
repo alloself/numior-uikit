@@ -481,7 +481,12 @@ test.describe('book', () => {
       buffer: Buffer.from('plain text'),
     });
 
-    await expect(book.fileFailure).toHaveText('Этот файл не является книгой XLSX');
+    await expect(book.fileDialog.locator('.nui-dialog__title')).toHaveText('Файл не открыт');
+    await expect(book.fileDialog).toContainText('Этот файл не является книгой XLSX');
+
+    await book.confirmFileDialog('Понятно');
+
+    await expect(book.fileDialog).toHaveCount(0);
     await expect(book.cell('1', 0)).not.toHaveText('plain text');
   });
 
@@ -498,13 +503,46 @@ test.describe('book', () => {
     await book.openFile(await pricesXlsx());
     await expect(book.cell('2', 1)).toHaveText('42');
 
-    await expect(book.report.locator('.nui-banner__title')).toHaveText(
+    await expect(book.report).toHaveText('Значения из файла');
+    await expect(book.reportPanel).toBeHidden();
+
+    await expect(book.reportSpoken).toHaveText(
+      '1 формула показывает значение, сохранённое в файле',
+    );
+
+    await book.openReport();
+
+    await expect(book.reportPanel).toContainText(
       '1 формула показывает значение, сохранённое в файле',
     );
 
     await book.recalculateReport();
+
     await expect(book.report).toHaveCount(0);
+    await expect(book.reportSpoken).toHaveText('');
     await expect(book.cell('2', 1)).toHaveText('42');
+  });
+
+  test('opens the limitations report from the keyboard and gives the focus back', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.openFile(await pricesXlsx());
+
+    await expect(book.report).toHaveAttribute('aria-expanded', 'false');
+
+    await book.openReportFromKeyboard();
+
+    await expect(book.reportPanel).toBeVisible();
+    await expect(book.report).toHaveAttribute('aria-expanded', 'true');
+
+    await book.closeReportWithEscape();
+
+    await expect(book.reportPanel).toBeHidden();
+    await expect(book.report).toBeFocused();
   });
 
   test('adds, renames and deletes sheets from the tabs and undoes it', async ({

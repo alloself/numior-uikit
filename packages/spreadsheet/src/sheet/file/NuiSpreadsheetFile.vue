@@ -11,6 +11,7 @@
       </template>
       {{ file.name.value }}
     </NuiTooltip>
+    <slot name="status" />
     <span v-if="reading" class="nui-spreadsheet__file-progress">
       <NuiProgress size="sm" :value="percent" :max="100" :label="messages.fileReading" />
       <NuiButton size="xs" variant="ghost" tone="neutral" @click="file.cancel">
@@ -42,14 +43,18 @@
       @change="onChosen"
     />
   </div>
-  <NuiBanner
-    v-if="file.failure.value !== undefined"
-    tone="error"
-    :title="file.failure.value"
-    closable
-    :close-label="messages.reportDismiss"
-    @update:open="file.clearFailure"
-  />
+  <slot v-else name="status" />
+  <NuiDialog
+    :open="file.failed.value"
+    :title="file.failure.value?.title"
+    :description="file.failure.value?.description"
+    size="sm"
+    @update:open="onFailure"
+  >
+    <template #footer>
+      <NuiButton @click="file.clearFailure">{{ messages.fileGotIt }}</NuiButton>
+    </template>
+  </NuiDialog>
   <NuiDialog
     :open="file.asking.value"
     :title="dialog.title"
@@ -75,7 +80,6 @@
 <script setup lang="ts">
 import { FolderOpen, Save } from '@lucide/vue';
 import {
-  NuiBanner,
   NuiButton,
   NuiDialog,
   NuiIcon,
@@ -164,6 +168,14 @@ const onDialog = (open: boolean): void => {
   }
 
   file.dismiss();
+};
+
+const onFailure = (open: boolean): void => {
+  if (open) {
+    return;
+  }
+
+  file.clearFailure();
 };
 
 defineExpose<SheetFileViewExposed>({ pick });

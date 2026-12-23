@@ -23,7 +23,7 @@
     @apply hidden;
   }
   .nui-spreadsheet__file-losses {
-    @apply m-0 ps-[1.25em];
+    @apply m-0 ps-[1.25em] list-disc;
   }
   @keyframes nui-spreadsheet-file-in {
     from {
