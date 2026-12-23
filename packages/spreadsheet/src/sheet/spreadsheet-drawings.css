@@ -1,8 +1,7 @@
 @layer components {
   .nui-spreadsheet__drawing {
-    @apply box-border flex flex-col overflow-hidden pointer-events-auto;
+    @apply absolute box-border flex flex-col overflow-hidden pointer-events-auto;
     @apply transition-[inset,inline-size,block-size] duration-fast ease-nui;
-    position: absolute;
   }
 
   .nui-spreadsheet__drawing--kind-chart {
@@ -46,13 +45,12 @@
   }
 
   .nui-spreadsheet__drawing-frame {
-    @apply box-border invisible opacity-0 pointer-events-none border border-solid;
+    @apply absolute box-border invisible opacity-0 pointer-events-none border border-solid;
     @apply border-(color:--color-primary);
     @apply transition-[inset,inline-size,block-size,opacity,visibility];
     @apply duration-[var(--transition-duration-fast),var(--transition-duration-fast),var(--transition-duration-fast),var(--transition-duration-fast),0s];
     @apply ease-[var(--ease-nui),var(--ease-nui),var(--ease-nui),var(--ease-nui),linear];
     @apply delay-[0s,0s,0s,0s,var(--transition-duration-fast)];
-    position: absolute;
   }
 
   .nui-spreadsheet__drawing-frame--selected {

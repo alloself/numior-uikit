@@ -2,6 +2,7 @@ const COMMENT = /\/\*[\s\S]*?\*\//gu;
 const SKIPPED_BLOCK = /^@(?:keyframes|property|font-face|theme|utility|custom-variant)\b/u;
 const WHOLE_VARIABLE = /^var\(\s*--[\w-]+\s*(?:,[\s\S]*)?\)$/u;
 const PRIVATE_VARIABLE = /^var\(\s*--_[\w-]+\s*(?:,[\s\S]*)?\)$/u;
+const READS_VARIABLE = /var\(\s*--/u;
 const MIXED_COLOUR = /\bcolor-mix\(|\(\s*from\s/u;
 const FLEX_ALIGNED = /^(?:align-items|align-content|align-self|justify-content|justify-self)$/u;
 const START_OR_END = /^(?:start|end)$/u;
@@ -87,19 +88,19 @@ const ENGINE_GEOMETRY = [
   [/\.nui-table__viewport > \.nui-table__lane::(?:before|after)/u, /^inline-size$/u],
   [
     /\.nui-table__viewport > \.nui-table__lane(?: > \.nui-table__grid)?(?![\w:-])/u,
-    /^(?:position|inset(?:-.*)?)$/u,
+    /^inset(?:-.*)?$/u,
   ],
   [
     /\.nui-spreadsheet__(?:ref|fill|fill-preview|fill-clear|drawing|drawing-frame|anchor|lit|editor)(?![\w-])/u,
-    /^(?:position|inset(?:-.*)?|inline-size|block-size|translate)$/u,
+    /^(?:inset(?:-.*)?|inline-size|block-size|translate)$/u,
   ],
   [
     /\.nui-editor__(?:range|anchor|drop|ghost|gap)(?![\w-])|\.nui-editor-handle(?![\w-])/u,
-    /^(?:position|inset(?:-.*)?|inline-size|block-size|translate|transform)$/u,
+    /^(?:inset(?:-.*)?|inline-size|block-size|translate|transform)$/u,
   ],
   [
     /\.nui-collab-carets(?:__caret|__flag)?(?![\w-])|\.nui-collab-comment-layer(?:__range|__anchor)?(?![\w-])/u,
-    /^(?:position|inset(?:-.*)?|inline-size|block-size|translate|transform)$/u,
+    /^(?:inset(?:-.*)?|inline-size|block-size|translate|transform)$/u,
   ],
 ];
 
@@ -209,7 +210,8 @@ const layeredImage = (value) =>
 
 const borderShorthand = (property) => BORDER_SHORTHAND.test(property) || property === 'outline';
 
-const engineGeometry = ({ selector, property }) =>
+const engineGeometry = ({ selector, property, value }) =>
+  READS_VARIABLE.test(value) &&
   ENGINE_GEOMETRY.some(([rule, properties]) => rule.test(selector) && properties.test(property));
 
 const shapeException = ({ property, value }) => {

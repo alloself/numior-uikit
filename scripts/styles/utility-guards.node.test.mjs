@@ -157,12 +157,26 @@ describe('utility guards of check:styles', () => {
   });
 
   it('keeps the geometry an engine sets in its special zone', () => {
-    const caret = { property: 'inset-block-start', value: '0', index: 0 };
+    const top = { property: 'inset-block-start', value: 'calc(var(--_top) - 1px)', index: 0 };
 
-    expect(exceptionOf({ ...caret, selector: '.nui-collab-carets__caret' }, '')).toBe(
+    expect(exceptionOf({ ...top, selector: '.nui-collab-carets__caret' }, '')).toBe(
       UtilityException.EngineGeometry,
     );
 
-    expect(exceptionOf({ ...caret, selector: '.nui-collab-carets__label' }, '')).toBeUndefined();
+    expect(exceptionOf({ ...top, selector: '.nui-collab-carets__label' }, '')).toBeUndefined();
+  });
+
+  it('sends a constant inside an engine zone to a utility', () => {
+    const caret = { selector: '.nui-collab-carets__caret', index: 0 };
+    const lane = { selector: '.nui-table__viewport > .nui-table__lane', index: 0 };
+
+    expect(exceptionOf({ ...caret, property: 'position', value: 'absolute' }, '')).toBeUndefined();
+
+    expect(
+      exceptionOf({ ...caret, property: 'inset-block-start', value: '0' }, ''),
+    ).toBeUndefined();
+
+    expect(exceptionOf({ ...caret, property: 'inline-size', value: '2px' }, '')).toBeUndefined();
+    expect(exceptionOf({ ...lane, property: 'position', value: 'sticky' }, '')).toBeUndefined();
   });
 });

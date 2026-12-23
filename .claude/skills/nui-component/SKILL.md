@@ -127,9 +127,12 @@ const {
   (soft colours, `--color-ring`, `--color-hover`, radii) only through utilities or
   `--theme(--x inline)`, never `var()`. A scale step inside an expression is `--spacing(N)`.
 - `@keyframes` and `@property` stay as written. An animation is
-  `animate-[name_duration_easing_infinite]` with `animation-play-state` as a declaration. The
-  geometry of the virtual windows in the table, book and editor (spacers, the sticky window,
-  `overflow-anchor`) and of the engine overlays stays declarations.
+  `animate-[name_duration_easing_infinite]` with `animation-play-state` as a declaration. In
+  the engine zones of the table, book, editor and collaboration (selectors of `ENGINE_GEOMETRY`
+  in `scripts/styles/utility-guards.mjs`) a geometry value that reads a variable the engine
+  writes stays a declaration (`block-size: var(--_window-lead)`); a constant goes into
+  `@apply` like anywhere else (`absolute`, `sticky`, `inset-0`). `overflow-anchor` has no
+  utility and stays a declaration.
 - The block root and every part with padding or a border declare `box-sizing: border-box`;
   never rely on a page reset. The playground has none, so a missing declaration shows up in
   e2e sizes and screenshots.

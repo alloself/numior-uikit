@@ -172,7 +172,7 @@
     --_window-lead: initial;
     --_window-rest: initial;
 
-    position: sticky;
+    @apply sticky;
     inset-block: calc(var(--_window-clamp-start) - var(--_head-lap)) var(--_window-clamp-end);
   }
   .nui-table:not(.nui-table--auto)
@@ -199,10 +199,8 @@
     --_window-inline-lead: initial;
     --_window-inline-rest: initial;
 
-    position: sticky;
+    @apply sticky inset-bs-0;
     inset-inline: var(--_window-inline-clamp-start) var(--_window-inline-clamp-end);
-
-    @apply inset-bs-0;
   }
   .nui-table:not(.nui-table--auto)
     > .nui-table__frame

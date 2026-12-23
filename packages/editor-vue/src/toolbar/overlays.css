@@ -1,13 +1,10 @@
 @layer components {
   .nui-editor__range {
-    @apply pointer-events-none;
-    position: absolute;
+    @apply absolute pointer-events-none;
   }
   .nui-editor__anchor {
-    @apply block max-block-[50dvh];
-    position: sticky;
+    @apply sticky block block-full max-block-[50dvh];
     inset-block-start: calc(var(--_bar, 0px) + var(--spacing-control-sm) + --spacing(6));
-    block-size: 100%;
   }
   .nui-editor-bubble__bar {
     @apply flex items-center gap-[2px];
@@ -93,36 +90,30 @@
     --_fill: var(--nui-content-highlight-red);
   }
   .nui-editor-handle {
-    @apply z-1 opacity-0 pointer-events-none transition-opacity duration-fast;
-    position: absolute;
-    inline-size: var(--_grip);
+    @apply absolute z-1 inline-(--_grip) opacity-0 pointer-events-none transition-opacity;
+    @apply duration-fast;
   }
   .nui-editor-handle--shown {
     @apply opacity-100 pointer-events-auto;
   }
   .nui-editor__drop {
-    @apply z-3 bg-primary opacity-0 pointer-events-none rounded-[1px] transition-opacity;
-    @apply duration-fast;
-    position: absolute;
-    inset-inline-start: var(--_padding);
-    inline-size: calc(100% - var(--_padding) * 2);
-    block-size: 2px;
-    translate: 0 -1px;
+    @apply absolute inset-s-(--_padding) z-3 inline-[calc(100%_-_var(--_padding)_*_2)];
+    @apply block-[2px] bg-primary opacity-0 pointer-events-none rounded-[1px] translate-x-0;
+    @apply -translate-y-px transition-opacity duration-fast;
   }
   .nui-editor__drop--shown {
     @apply opacity-100;
   }
   .nui-editor__drop--side {
-    @apply -translate-x-px inline-[2px];
+    @apply -translate-x-px translate-y-0 inline-[2px];
   }
   .nui-editor .nui-editor__ghost {
     --_size: var(--_text);
     --_inset: --spacing(2);
 
-    @apply z-2 box-border py-1 px-(--_inset) overflow-hidden border border-border rounded-sm;
-    @apply bg-surface-elevated opacity-0 pointer-events-none max-block-[12rem] shadow-md;
+    @apply absolute z-2 box-border py-1 px-(--_inset) overflow-hidden border border-border;
+    @apply rounded-sm bg-surface-elevated opacity-0 pointer-events-none max-block-[12rem] shadow-md;
     @apply transition-opacity duration-fast;
-    position: absolute;
     inset-block-start: calc(var(--_ghost-top, 0px) - var(--spacing) - 1px);
     inset-inline-start: calc(var(--_ghost-start, 0px) - var(--_inset) - 1px);
     inline-size: calc(var(--_ghost-width, 0px) + var(--_inset) * 2 + 2px);
