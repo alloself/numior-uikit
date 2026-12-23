@@ -21,8 +21,8 @@ const docs: DocsMap = {
         en: 'The `id` attribute of the search input. Generated when omitted.',
       },
       items: {
-        ru: 'Команды или группы команд. У команды есть `label`, `value`, `shortcut` и `keywords` для поиска.',
-        en: 'Commands or command groups. A command has `label`, `value`, `shortcut` and search `keywords`.',
+        ru: 'Команды или группы команд. У команды есть `label`, `value`, `shortcut`, `keywords` для поиска и `attrs` с HTML-атрибутами строки.',
+        en: 'Commands or command groups. A command has `label`, `value`, `shortcut`, search `keywords` and `attrs` with HTML attributes of the row.',
       },
       selected: {
         ru: 'Значение текущей команды. Она отмечена галочкой и выделена, пока запрос пуст. Выбор другой команды его не меняет.',
@@ -130,8 +130,8 @@ const docs: DocsMap = {
         en: 'The `id` attribute of the search input. Generated when omitted.',
       },
       items: {
-        ru: 'Команды или группы команд. У команды есть `label`, `value`, `shortcut` и `keywords` для поиска.',
-        en: 'Commands or command groups. A command has `label`, `value`, `shortcut` and search `keywords`.',
+        ru: 'Команды или группы команд. У команды есть `label`, `value`, `shortcut`, `keywords` для поиска и `attrs` с HTML-атрибутами строки.',
+        en: 'Commands or command groups. A command has `label`, `value`, `shortcut`, search `keywords` and `attrs` with HTML attributes of the row.',
       },
       selected: {
         ru: 'Значение текущей команды. Она отмечена галочкой и выделена, пока запрос пуст. Выбор другой команды его не меняет.',

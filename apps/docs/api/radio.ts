@@ -28,8 +28,8 @@ const docs: DocsMap = {
         en: 'Lays out the radios in a column or a row.',
       },
       options: {
-        ru: 'Варианты выбора. Радиокнопки строятся из них вместо слота.',
-        en: 'Options to choose from. The radios are built from them instead of the slot.',
+        ru: 'Варианты выбора. Радиокнопки строятся из них вместо слота. Поле `attrs` варианта ставит `class` и `style` на его `<label>`, остальные атрибуты — на `<input>`.',
+        en: 'Options to choose from. The radios are built from them instead of the slot. The `attrs` field of an option puts `class` and `style` on its `<label>` and other attributes on the `<input>`.',
       },
       getKey: {
         ru: 'Функция, которая возвращает ключ значения-объекта: по ключу ищется выбранная радиокнопка. Без неё ключом служит JSON значения.',

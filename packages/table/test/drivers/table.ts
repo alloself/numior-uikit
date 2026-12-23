@@ -861,6 +861,14 @@ export class TableDriver<T> {
     return this.selectInput(position)?.checked ?? false;
   }
 
+  rowAttr(position: number, name: string): string | undefined {
+    return this.row(position)?.getAttribute(name) ?? undefined;
+  }
+
+  rowClasses(position: number): string[] {
+    return Array.from(this.row(position)?.classList ?? []);
+  }
+
   rowPinned(position: number): boolean {
     return this.row(position)?.classList.contains('nui-table__row--pinned') ?? false;
   }

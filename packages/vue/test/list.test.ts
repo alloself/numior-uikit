@@ -239,6 +239,51 @@ describe('NuiList', () => {
     labelled.unmount();
   });
 
+  it('puts the attrs of an item on its row and hands the rest to its link or button', () => {
+    const list = ListDriver.mount({
+      props: {
+        items: [
+          { label: 'Docs', href: '/docs', attrs: { class: 'promo', rel: 'help', itemprop: 'url' } },
+          { label: 'Plain', attrs: { class: 'note', lang: 'en', itemprop: 'name' } },
+        ],
+      },
+    });
+
+    expect(list.item('Docs').classes()).toContain('promo');
+    expect(list.item('Docs').attributes('rel')).toBeUndefined();
+    expect(list.inner('Docs').attributes('rel')).toBe('help');
+    expect(list.inner('Docs').attributes('itemprop')).toBe('url');
+    expect(list.inner('Docs').attributes('href')).toBe('/docs');
+
+    expect(list.item('Plain').classes()).toContain('note');
+    expect(list.item('Plain').attributes('lang')).toBe('en');
+    expect(list.item('Plain').attributes('itemprop')).toBe('name');
+
+    list.unmount();
+  });
+
+  it('keeps the role, the id and the selection state of an option over its attrs', () => {
+    const list = ListDriver.mount({
+      props: {
+        selectable: 'single',
+        items: [
+          {
+            label: 'Go',
+            value: 'go',
+            attrs: { role: 'button', id: 'mine', 'aria-selected': 'true', title: 'Compiled' },
+          },
+        ],
+      },
+    });
+
+    expect(list.item('Go').attributes('role')).toBe('option');
+    expect(list.item('Go').attributes('id')).not.toBe('mine');
+    expect(list.item('Go').attributes('aria-selected')).toBe('false');
+    expect(list.item('Go').attributes('title')).toBe('Compiled');
+
+    list.unmount();
+  });
+
   it('puts a leading part from the slot before every item from items', () => {
     const list = ListDriver.mount({
       props: { items: [{ label: 'Анна' }, { label: 'Борис', icon: 'user' }] },

@@ -1,4 +1,4 @@
-import type { IconSource } from '@numior/primitives';
+import type { AttrRecord, IconSource } from '@numior/primitives';
 import type { Component } from 'vue';
 import type { NuiRouteLocation } from '../shared/destination';
 import type { NuiSize } from '../shared/scale.types';
@@ -20,6 +20,7 @@ export interface NuiTabLinkDescriptor {
   readonly label: string;
   readonly icon?: IconSource | undefined;
   readonly disabled?: boolean | undefined;
+  readonly attrs?: AttrRecord | undefined;
 }
 
 export type NuiTabLinkKey = (to: NuiRouteLocation) => string;

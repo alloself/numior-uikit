@@ -4,7 +4,7 @@
     :ref="setRoot"
     class="nui-list-item"
     :class="classes()"
-    v-bind="{ ...roleAttrs(), ...rootAttrs() }"
+    v-bind="{ ...rootAttrs(), ...roleAttrs() }"
     @click="onClick"
   >
     <component :is="innerIs()" :ref="bindAction" class="nui-list-item__inner" v-bind="innerAttrs()">

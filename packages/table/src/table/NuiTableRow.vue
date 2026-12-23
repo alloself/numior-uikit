@@ -1,5 +1,6 @@
 <template>
   <tr
+    v-bind="given"
     class="nui-table__row"
     :class="rowClass"
     role="row"
@@ -107,6 +108,7 @@ const {
   frozen,
   head,
   plainText,
+  rowAttrs,
 } = defineProps<NuiTableRowProps>();
 
 const emit = defineEmits<{
@@ -170,6 +172,10 @@ const drawn = versionOf(() => (revision ?? 0) + ownRevision.value);
 
 const paints = computed(() =>
   position === undefined ? undefined : drawn.read(() => paint?.(position, spans)),
+);
+
+const given = computed(() =>
+  position === undefined ? undefined : drawn.read(() => rowAttrs?.(position)),
 );
 
 const plainTexts = computed((): ReadonlyMap<string, string> | undefined =>

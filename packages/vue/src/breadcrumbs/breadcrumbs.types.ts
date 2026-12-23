@@ -18,6 +18,7 @@ export interface NuiBreadcrumbsProps {
   label?: string | undefined;
   moreLabel?: string | undefined;
   as?: string | Component | undefined;
+  microdata?: boolean | undefined;
 }
 
 export interface NuiBreadcrumbsItemSlot {

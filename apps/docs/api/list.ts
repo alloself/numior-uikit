@@ -45,8 +45,8 @@ const docs: DocsMap = {
         en: 'Gap between rows in pixels. Defaults to 2, and to 0 in the `divided` and `outline` variants.',
       },
       items: {
-        ru: 'Пункты и группы списка массивом вместо слота.',
-        en: 'Items and groups as an array instead of the slot.',
+        ru: 'Пункты и группы списка массивом вместо слота. Поле `attrs` пункта задаёт его HTML-атрибуты. `class` и `style` получает строка, остальные — ссылка или кнопка пункта, а без них строка.',
+        en: 'Items and groups as an array instead of the slot. The `attrs` field of an item sets its HTML attributes. `class` and `style` go to the row, the rest to its link or button, else to the row.',
       },
       selectable: {
         ru: 'Включает выбор пунктов: `single` — одного, `multiple` — нескольких.',

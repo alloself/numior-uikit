@@ -37,6 +37,8 @@ export type {
   NuiTableEvents,
   NuiTableColumnFit,
   NuiTableColumnResize,
+  NuiTableRowAttrs,
+  NuiTableRowRef,
   NuiTableRowResize,
   NuiTableReorderEvent,
   NuiTableRowHeaders,

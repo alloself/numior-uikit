@@ -20,7 +20,7 @@ status: accepted
 зависимость от `@nuxt/kit` добавила бы каждому приложению на Vite 79 пакетов и 81 МБ установки.
 
 - Опции `numior` в `nuxt.config` только сериализуемые (`locale`, `dir`, `colorScheme`,
-  `toasts`, флаги `css`, `components`, `composables`); они попадают в
+  `toasts`, `microdata`, флаги `css`, `components`, `composables`); они попадают в
   `runtimeConfig.public.numior`. Код (словарь `messages`, `translate`, реестр иконок, свой
   компонент ссылки) живёт в `app.config.ts` под ключом `numior`, потому что app config
   бандлится и допускает несериализуемые значения. Плагин читает `locale`, `dir` и `messages`

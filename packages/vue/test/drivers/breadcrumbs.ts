@@ -13,7 +13,14 @@ export interface BreadcrumbsMountOptions {
   readonly viaRouter?: boolean;
   readonly dir?: 'ltr' | 'rtl';
   readonly label?: string;
+  readonly microdata?: boolean;
   readonly config?: NuiConfigOptions;
+}
+
+export interface BreadcrumbTrailEntry {
+  readonly position: string | undefined;
+  readonly name: string | undefined;
+  readonly item: string | undefined;
 }
 
 const PATH: readonly NuiBreadcrumbItem[] = [
@@ -23,6 +30,20 @@ const PATH: readonly NuiBreadcrumbItem[] = [
   { label: 'Settings', href: '/projects/numior/settings' },
   { label: 'Billing' },
 ];
+
+const shown = (node: DOMWrapper<Element>): boolean => node.element.closest('[hidden]') === null;
+
+const textOf = (node: DOMWrapper<Element>): string | undefined =>
+  node.exists() ? node.text() : undefined;
+
+const attributeOf = (node: DOMWrapper<Element>, name: string): string | undefined =>
+  node.exists() ? node.attributes(name) : undefined;
+
+const trailEntry = (entry: DOMWrapper<Element>): BreadcrumbTrailEntry => ({
+  position: attributeOf(entry.find('[itemprop="position"]'), 'content'),
+  name: textOf(entry.find('[itemprop="name"]')),
+  item: attributeOf(entry.find('[itemprop="item"]'), 'href'),
+});
 
 export class BreadcrumbsDriver extends ComponentDriver {
   protected readonly block = 'nui-breadcrumbs';
@@ -34,13 +55,14 @@ export class BreadcrumbsDriver extends ComponentDriver {
     viaRouter = false,
     dir = 'ltr',
     label,
+    microdata,
     config,
   }: BreadcrumbsMountOptions = {}) {
     const stubs = new TopLayerStubs();
 
     return new BreadcrumbsDriver(
       mount(BreadcrumbsScene, {
-        props: { items, maxItems, customItems, viaRouter, dir, label },
+        props: { items, maxItems, customItems, viaRouter, dir, label, microdata },
         attachTo: document.body,
         global: { plugins: configPlugins(config) },
       }),
@@ -70,7 +92,25 @@ export class BreadcrumbsDriver extends ComponentDriver {
   get crumbs(): string[] {
     return this.wrapper
       .findAll('.nui-breadcrumbs__link, .nui-breadcrumbs__current')
-      .map((crumb) => crumb.text());
+      .flatMap((crumb) => (shown(crumb) ? [crumb.text()] : []));
+  }
+
+  get listType(): string | undefined {
+    return this.wrapper.find('ol').attributes('itemtype');
+  }
+
+  get trail(): BreadcrumbTrailEntry[] {
+    return this.wrapper.findAll('[itemprop="itemListElement"]').map(trailEntry);
+  }
+
+  get hiddenTrailNames(): Array<string | undefined> {
+    return this.wrapper.findAll('[itemprop="itemListElement"][hidden]').map((entry) => {
+      return trailEntry(entry).name;
+    });
+  }
+
+  get markedCount(): number {
+    return this.wrapper.findAll('[itemscope], [itemprop], [itemtype]').length;
   }
 
   get hrefs(): Array<string | undefined> {

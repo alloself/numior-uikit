@@ -75,6 +75,20 @@ describe('NuiCheckboxGroup', () => {
     expect(group.emittedModels.at(-1)).toEqual(['a']);
   });
 
+  it('gives a checkbox the attrs of its option and keeps its own name and state', () => {
+    const group = CheckboxGroupDriver.mount({
+      props: { name: 'channels' },
+      modelValue: ['a'],
+      optionAttrs: { a: { class: 'app-channel', lang: 'en', name: 'other', checked: false } },
+    });
+
+    expect(group.boxAttr(0, 'lang')).toBe('en');
+    expect(group.boxClasses(0)).toEqual(expect.arrayContaining(['app-channel', 'nui-checkbox']));
+    expect(group.boxAttr(1, 'lang')).toBeUndefined();
+    expect(group.names).toEqual(['channels', 'channels', 'channels']);
+    expect(group.checked).toEqual(['a']);
+  });
+
   it('names its checkboxes after the group and keeps disabled options out of reach', () => {
     const group = CheckboxGroupDriver.mount({
       props: { name: 'channels' },

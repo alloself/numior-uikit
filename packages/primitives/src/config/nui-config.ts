@@ -9,6 +9,7 @@ import { DIRECTION_KEY, provideDirection } from '../direction/direction-context'
 import type { Direction } from '../direction/direction.types';
 import { ICONS_KEY, provideIcons, type IconRegistry } from '../icons/icon-registry';
 import { LINK_KEY, provideLink, type NuiLinkComponent } from '../link/link-context';
+import { MICRODATA_KEY, provideMicrodata } from '../microdata/microdata-context';
 import { DEFAULT_LOCALE, LOCALE_KEY, provideLocale } from '../locale/locale-context';
 import {
   MESSAGES_KEY,
@@ -33,6 +34,7 @@ export interface NuiConfigOptions {
   readonly translate?: NuiTranslate | undefined;
   readonly colorScheme?: ColorSchemeOptions | undefined;
   readonly link?: NuiLinkComponent | undefined;
+  readonly microdata?: MaybeRefOrGetter<boolean | undefined> | undefined;
   readonly controls?: NuiControlRegistry | undefined;
   readonly highlighter?: NuiHighlighter | false | undefined;
 }
@@ -61,6 +63,9 @@ export const provideNuiConfig = (options: NuiConfigOptions): void => {
   }
   if (options.link !== undefined) {
     provideLink(options.link);
+  }
+  if (options.microdata !== undefined) {
+    provideMicrodata(options.microdata);
   }
   if (options.controls !== undefined) {
     provideControls(options.controls);
@@ -108,6 +113,14 @@ export const createNuiConfig = (options: NuiConfigOptions): Plugin => ({
     }
     if (options.link !== undefined) {
       app.provide(LINK_KEY, options.link);
+    }
+    if (options.microdata !== undefined) {
+      const microdata = options.microdata;
+
+      app.provide(
+        MICRODATA_KEY,
+        computed(() => toValue(microdata)),
+      );
     }
     if (options.controls !== undefined) {
       app.provide(CONTROLS_KEY, options.controls);

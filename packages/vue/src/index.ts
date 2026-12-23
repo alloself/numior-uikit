@@ -362,6 +362,7 @@ export {
   useDirection,
   useLocale,
   useMediaQuery,
+  useMicrodata,
   usePopover,
   useRadioGroup,
   useScrollSpy,
@@ -370,6 +371,7 @@ export {
   useWebOtp,
 } from '@numior/primitives';
 export type {
+  AttrRecord,
   ClipboardControl,
   ClipboardOptions,
   ClipboardPayload,

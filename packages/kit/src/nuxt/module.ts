@@ -88,6 +88,7 @@ const runtimeOptionsOf = (options: NuiNuxtOptions): NuiRuntimeOptions => ({
   ...(options.dir === undefined ? {} : { dir: options.dir }),
   ...(options.colorScheme === false ? {} : { colorScheme: colorSchemeOf(options) }),
   ...(options.toasts === undefined ? {} : { toasts: options.toasts }),
+  ...(options.microdata === undefined ? {} : { microdata: options.microdata }),
 });
 
 const addHead = (nuxt: Nuxt, scheme: NuiNuxtColorScheme | undefined): void => {

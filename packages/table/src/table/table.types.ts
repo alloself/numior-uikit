@@ -2,6 +2,7 @@ import type { Component } from 'vue';
 import type { FieldRule } from '@numior/forms';
 import type {
   AriaValue,
+  AttrRecord,
   Guard,
   IconSource,
   NuiControlRegistry,
@@ -173,6 +174,7 @@ export interface NuiTableProps<T> {
   hasChildren?: ((row: T) => boolean) | undefined;
   hasDetail?: ((row: T) => boolean) | undefined;
   cellStyle?: NuiTableCellStyler<T> | undefined;
+  rowAttrs?: NuiTableRowAttrs<T> | undefined;
   merges?: readonly NuiTableRange[] | undefined;
   gridlines?: boolean | undefined;
   rowHeaders?: NuiTableRowHeaders<T> | boolean | undefined;
@@ -238,6 +240,16 @@ export interface NuiTableCellRef<T> {
   readonly position: number;
   readonly pinned: boolean;
 }
+
+export interface NuiTableRowRef<T> {
+  readonly row: T;
+  readonly position: number;
+  readonly pinned: boolean;
+}
+
+export type NuiTableRowAttrs<T> = (row: NuiTableRowRef<T>) => AttrRecord | undefined;
+
+export type TableRowAttrsReader = (position: number) => AttrRecord | undefined;
 
 export interface NuiTableCellBorders {
   readonly top?: string | undefined;
@@ -1055,6 +1067,7 @@ export interface NuiTableRowProps {
   frozen?: number | undefined;
   head?: ((key: string) => TableHeadState | undefined) | undefined;
   plainText?: ((position: number, key: string) => string | undefined) | undefined;
+  rowAttrs?: TableRowAttrsReader | undefined;
 }
 
 export interface TableRowRead {

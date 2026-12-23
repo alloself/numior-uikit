@@ -69,6 +69,15 @@ describe('@numior/kit/nuxt', () => {
     await host.close();
   });
 
+  it('hands the microdata switch over to the runtime options', async () => {
+    const host = new NuxtHost(await installModule({ numior: { microdata: true } }));
+
+    expect(host.runtime).toMatchObject({ locale: 'ru-RU', microdata: true });
+    expect(host.runtimeKeys).toContain('microdata');
+
+    await host.close();
+  });
+
   it('writes one Tailwind entry for the kit theme and the kit styles', () => {
     expect(kitEntry().split('\n')).toEqual([
       '@layer theme, base, components, utilities;',

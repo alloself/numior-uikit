@@ -4,7 +4,6 @@
     :ref="list.group.items.ref(linkKey)"
     class="nui-tab"
     :class="{ 'nui-tab--selected': selected, 'nui-tab--disabled': disabled }"
-    :aria-current="selected ? 'page' : undefined"
     v-bind="linkAttrs"
     @click="onClick"
   >
@@ -33,11 +32,17 @@ list.group.join({ key: () => linkKey, disabled: () => false });
 const disabled = computed(() => link.disabled === true);
 const selected = computed(() => tabs.modelValue.value === linkKey);
 
-const linkAttrs = computed(() =>
+const ownAttrs = computed(() =>
   disabled.value
     ? { 'aria-disabled': 'true', tabindex: -1 }
     : destinationAttrs(undefined, link.to, tag.value),
 );
+
+const linkAttrs = computed(() => ({
+  ...link.attrs,
+  'aria-current': selected.value ? 'page' : undefined,
+  ...ownAttrs.value,
+}));
 
 const onClick = (event: MouseEvent): void => {
   if (disabled.value) {

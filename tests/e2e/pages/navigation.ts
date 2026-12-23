@@ -231,6 +231,23 @@ export class NavigationSection {
     return crumbs.locator('[aria-current="page"]');
   }
 
+  markedTrail(crumbs: Locator): Promise<string[]> {
+    return crumbs.locator('[itemprop="itemListElement"]').evaluateAll((steps) =>
+      steps.map((step) => {
+        const position = step.querySelector('meta[itemprop="position"]')?.getAttribute('content');
+        const name = step.querySelector('[itemprop="name"]')?.textContent.trim();
+
+        return `${position ?? '?'} ${name ?? '?'}`;
+      }),
+    );
+  }
+
+  markedLinks(crumbs: Locator): Promise<string[]> {
+    return crumbs
+      .locator('a[itemprop="item"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+  }
+
   get moreButton(): Locator {
     return this.crumbs.getByRole('button', { name: 'Показать путь' });
   }

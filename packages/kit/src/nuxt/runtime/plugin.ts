@@ -21,6 +21,7 @@ export default defineNuxtPlugin({
         icons: own().icons,
         toasts: runtime.toasts,
         colorScheme: runtime.colorScheme,
+        microdata: runtime.microdata,
         link: own().link ?? NuxtLink,
       }),
     );

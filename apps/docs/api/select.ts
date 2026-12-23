@@ -23,8 +23,8 @@ const docs: DocsMap = {
     },
     props: {
       options: {
-        ru: 'Варианты и группы списка. С `children` или `lazy` у вариантов список становится деревом.',
-        en: 'Options and groups of the list. Options with `children` or `lazy` turn the list into a tree.',
+        ru: 'Варианты и группы списка. С `children` или `lazy` у вариантов список становится деревом. Поле `attrs` ставит HTML-атрибуты на строку варианта.',
+        en: 'Options and groups of the list. Options with `children` or `lazy` turn the list into a tree. The `attrs` field sets HTML attributes on the row of an option.',
       },
       multiple: {
         ru: 'Включает выбор нескольких значений. Список не закрывается после выбора.',

@@ -49,6 +49,7 @@ import AccordionScene from './fixtures/ssr/AccordionScene.vue';
 import ControlGroupsScene from './fixtures/ssr/ControlGroupsScene.vue';
 import AvatarGroupScene from './fixtures/ssr/AvatarGroupScene.vue';
 import CardScene from './fixtures/ssr/CardScene.vue';
+import DataItemsScene from './fixtures/ssr/DataItemsScene.vue';
 import DisabledControlsForm from './fixtures/ssr/DisabledControlsForm.vue';
 import FieldScene from './fixtures/ssr/FieldScene.vue';
 import LayoutScene from './fixtures/ssr/LayoutScene.vue';
@@ -755,6 +756,56 @@ describe('server rendering', () => {
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain('role="menuitem"');
     expect(html).toContain('href="/p"');
+  });
+
+  it('renders the breadcrumb microdata on the server when it is asked for', async () => {
+    const items = [
+      { label: 'Home', href: '/' },
+      { label: 'Projects', href: '/p' },
+      { label: 'Numior' },
+    ];
+
+    const plain = await renderToString(NuiBreadcrumbs, { props: { items } });
+    const marked = await renderToString(NuiBreadcrumbs, { props: { items, microdata: true } });
+
+    expect(plain).not.toContain('itemscope');
+    expect(plain).not.toContain('itemprop');
+
+    expect(marked).toContain('itemscope itemtype="https://schema.org/BreadcrumbList"');
+    expect(marked.match(/itemtype="https:\/\/schema\.org\/ListItem"/g)).toHaveLength(3);
+    expect(marked.match(/itemprop="item"/g)).toHaveLength(2);
+    expect(marked).toContain('<span itemprop="name">Numior</span>');
+    expect(marked).toContain('<meta itemprop="position" content="3">');
+    expect(marked).not.toContain('undefined');
+  });
+
+  it('renders the attrs of data items into the server markup', async () => {
+    const html = await renderToString(DataItemsScene);
+
+    expect(await renderToString(DataItemsScene)).toBe(html);
+
+    expect(html.match(/rel="help"/g)).toHaveLength(2);
+    expect(html.match(/from-link/g)).toHaveLength(2);
+    expect(html.match(/ lang="en"/g)).toHaveLength(2);
+    expect(html).toContain('title="Sources"');
+    expect(html.match(/from-step/g)).toHaveLength(1);
+    expect(html).toContain('itemprop="step"');
+    expect(html).toContain('hreflang="en"');
+    expect(html).toContain('itemprop="author"');
+    expect(html.match(/from-radio/g)).toHaveLength(1);
+    expect(html.match(/autocomplete="off"/g)).toHaveLength(1);
+    expect(html.match(/from-box/g)).toHaveLength(1);
+    expect(html.match(/translate="no"/g)).toHaveLength(1);
+    expect(html).not.toContain('undefined');
+  });
+
+  it('carries microdata written on the card tags to their root elements', async () => {
+    const html = await renderToString(DataItemsScene);
+
+    expect(html).toMatch(/<div[^>]*class="nui-card[^>]*itemtype="https:\/\/schema\.org\/Product"/);
+    expect(html).toMatch(/<div[^>]*class="nui-card[^>]* itemscope/);
+    expect(html).toMatch(/<h3[^>]*itemprop="name"[^>]*>(?:<!--[^>]*-->)*Orion chair/);
+    expect(html).toMatch(/<p[^>]*itemprop="description"[^>]*>(?:<!--[^>]*-->)*A swivel chair\./);
   });
 
   it('renders a select as a closed combobox with its value in a hidden input', async () => {

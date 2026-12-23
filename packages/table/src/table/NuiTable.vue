@@ -98,6 +98,7 @@
                 :position="item.index"
                 :wraps="!windowed"
                 :paint="pinnedPaint"
+                :row-attrs="pinnedAttrs"
                 :active="focus.activeIn(item.index)"
                 :revision="revision.stamp"
                 :selected="item.selected"
@@ -275,6 +276,7 @@ import { useHeaderArea } from './areas/header-area';
 import { useKeysArea } from './areas/keys-area';
 import { useOverlayArea } from './areas/overlay-area';
 import { usePaintArea } from './areas/paint-area';
+import { useRowAttrsArea } from './areas/row-attrs-area';
 import { useRowMovesArea } from './areas/row-moves-area';
 import { useViewsArea } from './areas/views-area';
 import { useWindowsArea } from './areas/windows-area';
@@ -337,6 +339,7 @@ const {
   hasChildren,
   hasDetail,
   cellStyle,
+  rowAttrs,
   merges = [],
   gridlines = false,
   rowHeaders = undefined,
@@ -789,6 +792,11 @@ const { bodyPaint, pinnedPaint } = usePaintArea(table, {
   measure: textMeasure,
 });
 
+const { bodyAttrs, pinnedAttrs } = useRowAttrsArea(table, {
+  rowAttrs: () => rowAttrs,
+  pinned: () => pinnedRows,
+});
+
 const { clipboard, exporter } = useClipboardArea(table, {
   position: activeData,
   serialize: () => clipboardHooks?.serialize,
@@ -952,6 +960,7 @@ const {
   editor: () => editorProps.value,
   update: onEditorUpdate,
   paint: () => bodyPaint.value,
+  rowAttrs: () => bodyAttrs.value,
   activeIn: (position) => focus.activeIn(position),
   revisionOf: (position) => revisionOf(position),
   segmentsOf: (row) => rangeSelect.segmentsOf(row),

@@ -73,7 +73,7 @@ in `@theme static`; the derived keys follow them:
 ```
 
 In `nuxt.config.ts` you can set `locale`, `dir`, `colorScheme` (`storageKey`, `initial` or
-`false`) and `toasts`. The `css`, `components` and `composables` flags turn off the styles and
+`false`), `toasts` and `microdata`. The `css`, `components` and `composables` flags turn off the styles and
 auto-imports; they are on by default.
 
 Set the dictionary, `translate`, your own icons and the link component in `app.config.ts`: they

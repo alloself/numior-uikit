@@ -73,7 +73,7 @@ export default defineNuxtConfig({
 ```
 
 В `nuxt.config.ts` можно задать `locale`, `dir`, `colorScheme` (`storageKey`, `initial` или
-`false`) и `toasts`. Флаги `css`, `components` и `composables` выключают стили и автоимпорт, по
+`false`), `toasts` и `microdata`. Флаги `css`, `components` и `composables` выключают стили и автоимпорт, по
 умолчанию они включены.
 
 Словарь, `translate`, свои иконки и компонент ссылки задайте в `app.config.ts`: это код, а

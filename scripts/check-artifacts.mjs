@@ -101,6 +101,7 @@ await importBuild('primitives', [
   'useMessages',
   'plural',
   'useDirection',
+  'useMicrodata',
   'monthGrid',
   'parseDateText',
   'useFloating',

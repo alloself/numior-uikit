@@ -19,6 +19,28 @@ describe('NuiStepper', () => {
     expect(stepper.summaryLabel).toBe('Profile');
   });
 
+  it('puts the class of a step on its item and its other attrs on the trigger', async () => {
+    const stepper = StepperDriver.mount({
+      steps: [
+        {
+          value: 'account',
+          label: 'Account',
+          attrs: { class: 'intro', title: 'Start here', type: 'submit', 'aria-current': 'page' },
+        },
+        { value: 'profile', label: 'Profile' },
+      ],
+    });
+
+    await stepper.ready();
+
+    expect(stepper.itemClasses(0)).toContain('intro');
+    expect(stepper.stepAttr(0, 'class')).not.toContain('intro');
+    expect(stepper.stepAttr(0, 'title')).toBe('Start here');
+    expect(stepper.stepAttr(0, 'type')).toBe('button');
+    expect(stepper.stepAttr(0, 'aria-current')).toBeUndefined();
+    expect(stepper.stepAttr(1, 'title')).toBeUndefined();
+  });
+
   it('goes back through a completed step and ignores the current and future steps when linear', async () => {
     const stepper = StepperDriver.mount({ modelValue: 'plan' });
 

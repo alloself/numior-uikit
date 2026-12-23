@@ -33,11 +33,15 @@ const docs: DocsMap = {
         ru: 'Компонент ссылки для шагов с `to`. Без него берётся роутер приложения или ссылка из конфига.',
         en: 'Link component for steps with `to`. Without it the app router or the configured link is used.',
       },
+      microdata: {
+        ru: 'Выдаёт микроразметку schema.org `BreadcrumbList`. По умолчанию берётся ключ `microdata` из конфига, без него разметки нет.',
+        en: 'Emits schema.org `BreadcrumbList` microdata. Defaults to the `microdata` key of the config; without it there is no markup.',
+      },
     },
     slots: {
       item: {
-        ru: 'Свой шаг пути. Получает `item`, `index` и `current` — последний ли это шаг.',
-        en: 'Custom path step. Receives `item`, `index` and `current`, whether it is the last step.',
+        ru: 'Свой шаг пути. Получает `item`, `index` и `current` — последний ли это шаг. При микроразметке `itemprop="name"` и `itemprop="item"` в своём шаге ставите вы.',
+        en: 'Custom path step. Receives `item`, `index` and `current`, whether it is the last step. With microdata on, you set `itemprop="name"` and `itemprop="item"` in your own step.',
       },
     },
     keyboard: [

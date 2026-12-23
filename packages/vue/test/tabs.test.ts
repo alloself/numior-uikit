@@ -367,6 +367,31 @@ describe('NuiTabs', () => {
     tabs.unmount();
   });
 
+  it('puts the attrs of a link on its anchor and keeps its address and current mark', async () => {
+    const tabs = TabsDriver.mount({
+      links: [
+        {
+          to: '#overview',
+          label: 'Overview',
+          attrs: { class: 'wide', rel: 'help', href: '#elsewhere', 'aria-current': 'false' },
+        },
+        { to: '#orders', label: 'Orders' },
+      ],
+      modelValue: '#overview',
+    });
+
+    await tabs.ready();
+
+    expect(tabs.link('Overview').classes()).toContain('wide');
+    expect(tabs.link('Overview').classes()).toContain('nui-tab--selected');
+    expect(tabs.link('Overview').attributes('rel')).toBe('help');
+    expect(tabs.link('Overview').attributes('href')).toBe('#overview');
+    expect(tabs.link('Overview').attributes('aria-current')).toBe('page');
+    expect(tabs.link('Orders').attributes('rel')).toBeUndefined();
+
+    tabs.unmount();
+  });
+
   it('follows a plain click on a link but not a modified click or a disabled link', async () => {
     const tabs = TabsDriver.mount({ links: SECTIONS, modelValue: '#overview' });
 

@@ -23,8 +23,8 @@ const docs: DocsMap = {
     props: {
       ...fieldControl,
       options: {
-        ru: 'Варианты списка, можно с группами.',
-        en: 'List options, optionally in groups.',
+        ru: 'Варианты списка, можно с группами. Поле `attrs` ставит HTML-атрибуты на строку варианта.',
+        en: 'List options, optionally in groups. The `attrs` field sets HTML attributes on the row of an option.',
       },
       multiple: {
         ru: 'Разрешает выбрать несколько значений. Список не закрывается после выбора.',

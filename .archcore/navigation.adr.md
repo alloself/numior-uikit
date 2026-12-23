@@ -147,7 +147,9 @@ status: accepted
   знает: приложение связывает модель с маршрутом само (`:model-value="route.path"`).
 - `NuiBreadcrumbs` — `<nav aria-label>` + `<ol>`, `aria-current="page"` у последнего, `maxItems`
   сворачивает середину в icon-only кнопку с `NuiMenu :items`; ссылки не ниже 24px (WCAG
-  2.5.8 для отдельно стоящих целей).
+  2.5.8 для отдельно стоящих целей). Свойство `microdata` (или ключ конфига) выдаёт
+  `BreadcrumbList`, по умолчанию выключено (@.archcore/component-conventions.adr.md,
+  «Микроразметка и атрибуты элементов данных»).
 - `NuiLink` — `<a>` или компонент через `as`; `to` побеждает `href`, чтобы роутер владел
   адресом; тот же контракт у пунктов меню и крошек. Реестр иконок получает `chevron-right`,
   `chevron-left`, `chevrons-left`, `chevrons-right`, `ellipsis`, `external-link`.

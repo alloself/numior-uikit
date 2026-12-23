@@ -43,6 +43,7 @@ export type { NuiConfigOptions } from './config/nui-config';
 export { DEFAULT_LOCALE, LOCALE_KEY, provideLocale, useLocale } from './locale/locale-context';
 export { DIRECTION_KEY, provideDirection, useDirection } from './direction/direction-context';
 export { LINK_KEY, provideLink, useConfiguredLink } from './link/link-context';
+export { MICRODATA_KEY, provideMicrodata, useMicrodata } from './microdata/microdata-context';
 export type { NuiLinkComponent } from './link/link-context';
 export { useMessages } from './messages/messages';
 export { plural } from './messages/plural';
@@ -193,8 +194,8 @@ export type {
   UploadState,
 } from './upload/upload.types';
 export { UploadReason, UploadStatus } from './upload/upload.types';
-export { useSplitAttrs } from './attrs/useSplitAttrs';
-export type { AttrRecord, SplitAttrs } from './attrs/useSplitAttrs';
+export { splitAttrs, useSplitAttrs } from './attrs/useSplitAttrs';
+export type { AttrParts, AttrRecord, SplitAttrs } from './attrs/useSplitAttrs';
 export { useFloating } from './floating/useFloating';
 export type { FloatingOptions, FloatingSize } from './floating/useFloating';
 export {

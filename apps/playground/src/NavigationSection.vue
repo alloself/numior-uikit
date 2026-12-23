@@ -88,7 +88,7 @@
       label="Страницы раздела"
       data-testid="nav-tabs-links"
     />
-    <NuiBreadcrumbs :items="path" :max-items="3" label="Путь" data-testid="nav-crumbs" />
+    <NuiBreadcrumbs :items="path" :max-items="3" label="Путь" microdata data-testid="nav-crumbs" />
     <NuiBreadcrumbs
       :items="path.slice(0, 3)"
       label="Короткий путь"
