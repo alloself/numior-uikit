@@ -19,6 +19,7 @@ export interface NuiListProps<T, E extends NuiListEntry<T> = NuiListEntry<T>> {
   as?: NuiListTag | undefined;
   variant?: NuiListVariant | undefined;
   size?: NuiSize | undefined;
+  gap?: number | undefined;
   items?: NuiListSource<E> | undefined;
   selectable?: NuiListSelectable | undefined;
   getKey?: NuiOptionKey<T> | undefined;

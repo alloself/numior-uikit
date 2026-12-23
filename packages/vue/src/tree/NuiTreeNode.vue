@@ -13,6 +13,7 @@
       'nui-tree__item--expanded': node.open,
       'nui-tree__item--loading': node.loading,
       'nui-tree__item--revealing': revealing,
+      'nui-tree__item--last': last,
     }"
     :style="style"
   >
@@ -67,7 +68,7 @@ import NuiIcon from '../icon/NuiIcon.vue';
 import NuiListItem from '../list/NuiListItem.vue';
 import { NuiCheckState, type NuiTreeNodeProps } from './tree.types';
 
-const { node, id, checked, icon, folder, revealing } = defineProps<NuiTreeNodeProps<T>>();
+const { node, id, checked, icon, folder, revealing, last } = defineProps<NuiTreeNodeProps<T>>();
 
 const style = computed(() => ({ '--_level': String(node.level) }));
 </script>

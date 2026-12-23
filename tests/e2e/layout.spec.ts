@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import { channelSumOf, rgbDelta } from './helpers/color';
 import { boxOf } from './helpers/geometry';
 import { motionOf, slowMotion } from './helpers/motion';
+import { expectOwnedGap } from './helpers/row-gap';
 
 const GUTTER = 24;
 
@@ -44,6 +45,25 @@ test.describe('layout', () => {
     await layout.gotoReport.click();
     await expect(layout.subToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(layout.heading).toHaveText('Отчёт: команда');
+  });
+
+  test('sidebar items stand 2 px apart, and the pointer in the gap belongs to the item below', async ({
+    playground,
+    layout,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await layout.root.scrollIntoViewIfNeeded();
+
+    await expectOwnedGap(layout.item('overview'), layout.item('calendar'), 2);
+
+    await layout.subToggle.click();
+    await expect(layout.item('report-sales')).toBeVisible();
+
+    await expectOwnedGap(layout.subToggle, layout.item('report-sales'), 2);
+    await expectOwnedGap(layout.item('report-team'), layout.item('docs'), 2);
   });
 
   test('the top bar keeps the content gutter, puts the trigger icon on the text line and its trigger in the rail column over an icon rail', async ({

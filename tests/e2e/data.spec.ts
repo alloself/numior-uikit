@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 import { motionOf, slowMotion } from './helpers/motion';
 import { boxOf, rowFillInsets } from './helpers/geometry';
+import { expectOwnedGap } from './helpers/row-gap';
 
 test.describe('data display', () => {
   test('badge caps its count, a status dot exposes its label and a floating badge sits on its host', async ({
@@ -243,6 +244,28 @@ test.describe('data display', () => {
     await option.hover();
 
     expect(await motionOf(option, 'background-color')).toBeNull();
+  });
+
+  test('a list takes its row gap from the prop, and the pointer in the gap or on a divider belongs to the row below', async ({
+    playground,
+    data,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+
+    await expectOwnedGap(
+      data.action(data.gapList, 'Импорт'),
+      data.action(data.gapList, 'Экспорт'),
+      6,
+    );
+
+    await expectOwnedGap(
+      data.action(data.list, 'Документация'),
+      data.action(data.list, 'Репозиторий'),
+      1,
+    );
   });
 
   test('list items render as links or buttons and an emptied list shows the empty state', async ({

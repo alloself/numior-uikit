@@ -44,6 +44,7 @@
         :icon="iconFor(entry.node)"
         :folder="folderFor(entry.node)"
         :revealing="revealing.has(entry.node.key)"
+        :last="entry.index === lastIndex"
       >
         <template v-if="$slots.item" #default="slot"><slot name="item" v-bind="slot" /></template>
       </NuiTreeNode>
@@ -101,6 +102,7 @@ import {
 } from './tree.types';
 import { useTreeNavigation } from './use-tree-navigation';
 import { ListContextKind } from '../list/list.types';
+import { rowGapOf, rowGapStyle } from '../list/row-gap';
 
 interface RenderedNode {
   readonly node: TreeNode<T>;
@@ -139,6 +141,7 @@ const {
   getKey,
   variant = NuiTreeVariant.Plain,
   size = NuiSize.Md,
+  gap,
   selectable = undefined,
   checkable = false,
   icons = true,
@@ -223,10 +226,13 @@ const activeNodeId = computed(() => {
 
 const activeDescendant = computed(() => (mounted.value ? activeNodeId.value : undefined));
 const rowSize = computed(() => itemHeight ?? ROW_SIZES[size] * rowScale.value);
+const rowGap = computed(() => rowGapOf(gap, variant === NuiTreeVariant.Divided));
+const rowStride = computed(() => rowSize.value + rowGap.value);
+const lastIndex = computed(() => visible.value.length - 1);
 
 const windowing = useVirtualList(root, {
   count: () => visible.value.length,
-  itemSize: () => rowSize.value,
+  itemSize: () => rowStride.value,
   enabled: () => virtual,
   pinned: () => (activeIndex.value >= 0 ? activeIndex.value : undefined),
   inset: () => framePadding.value,
@@ -245,6 +251,7 @@ const rendered = computed<RenderedNode[]>(() =>
 
 const rootStyle = computed(() => ({
   '--_height': height,
+  ...rowGapStyle(rowGap.value),
   ...(itemHeight === undefined ? {} : { '--_row': `${itemHeight}px` }),
   ...windowFrame.canvasStyle.value,
 }));
@@ -443,7 +450,7 @@ const navigation = useTreeNavigation<T>({
   loop: () => loop,
   typeahead: () => typeahead,
   pageSize: () =>
-    virtual ? Math.max(1, Math.floor(windowing.viewport.value / rowSize.value)) : 10,
+    virtual ? Math.max(1, Math.floor(windowing.viewport.value / rowStride.value)) : 10,
   onExpand: expandNode,
   onCollapse: collapseNode,
   onExpandSiblings: expandSiblings,

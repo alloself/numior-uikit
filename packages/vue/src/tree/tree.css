@@ -60,15 +60,17 @@
   .nui-tree .nui-list-item {
     --_min-size: var(--_row);
 
-    @apply block-(--_row) rounded-sm overflow-hidden transition-[opacity,block-size];
-    @apply duration-normal;
-    @apply ease-nui;
+    @apply grid-rows-1 block-(--_row) mbs-0 mbe-(--_row-gap) rounded-sm;
+    @apply transition-[opacity,block-size,margin] duration-normal ease-nui;
+  }
+  .nui-tree .nui-tree__item--last {
+    @apply mbe-0;
   }
   .nui-tree .nui-list-item__inner {
-    @apply min-block-0 pbs-0 pbe-(--_divider-size);
+    @apply min-block-0 pbs-0 pbe-(--_divider-size) overflow-hidden;
   }
   .nui-tree .nui-tree__item--folded {
-    @apply block-0 opacity-0;
+    @apply block-0 mbe-0 opacity-0;
   }
   .nui-tree .nui-tree__item--leaving {
     @apply pointer-events-none;

@@ -8,6 +8,7 @@ import {
   type Guarded,
 } from '../../../packages/primitives/test/support/guards';
 import { sectionScope } from '../helpers/axe';
+import type { Point } from '../helpers/geometry';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
 
 export type TreeOutput = Guarded<typeof isTreeOutput>;
@@ -43,10 +44,29 @@ export class TreeSection {
   }
 
   item(tree: Locator, label: string): Locator {
-    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return tree.locator('[role="treeitem"]:not(.nui-tree__item--leaving)', {
-      has: tree.page().locator('.nui-row__title', { hasText: new RegExp(`^${escaped}$`) }),
+      has: this.titled(label),
     });
+  }
+
+  foldingItem(tree: Locator, label: string): Locator {
+    return tree.locator('.nui-tree__item--leaving', { has: this.titled(label) });
+  }
+
+  movingPartsOf(item: Locator): Promise<string[]> {
+    return item.evaluate((row) =>
+      row
+        .getAnimations()
+        .flatMap((running) =>
+          running instanceof CSSTransition ? [running.transitionProperty] : [],
+        ),
+    );
+  }
+
+  private titled(label: string): Locator {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    return this.page.locator('.nui-row__title', { hasText: new RegExp(`^${escaped}$`) });
   }
 
   toggleOf(item: Locator): Locator {
@@ -114,6 +134,32 @@ export class TreeSection {
 
   async typeIn(tree: Locator, key: string): Promise<void> {
     await tree.dispatchEvent('keydown', { key });
+  }
+
+  async clickBetweenRows(point: Point): Promise<void> {
+    await this.page.mouse.click(point.x, point.y);
+  }
+
+  async scrollToEnd(tree: Locator): Promise<void> {
+    await tree.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+  }
+
+  spaceBelow(item: Locator): Promise<number> {
+    return item.evaluate((row) => {
+      const scroller = row.closest('.nui-tree');
+
+      if (!(scroller instanceof HTMLElement)) {
+        throw new Error('The row is outside a tree');
+      }
+
+      const padding = Number.parseFloat(getComputedStyle(scroller).paddingBlockEnd);
+      const box = scroller.getBoundingClientRect();
+      const end = box.top + scroller.clientTop + scroller.clientHeight - padding;
+
+      return Math.round((end - row.getBoundingClientRect().bottom) * 100) / 100;
+    });
   }
 
   renderedCount(tree: Locator): Promise<number> {

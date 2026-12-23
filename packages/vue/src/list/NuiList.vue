@@ -12,6 +12,7 @@
         'nui-layer': variant === NuiListVariant.Floating,
       },
     ]"
+    :style="rowStyle"
     v-bind="rootAria"
     @keydown="onKeydown"
     @focusin="onFocusin"
@@ -82,6 +83,7 @@ import NuiListEntries from './NuiListEntries.vue';
 import { provideList, provideListItems, useListItems } from './list-context';
 import { createListItems, titleOf } from './list-items';
 import { listMessages } from './list.messages';
+import { rowGapOf, rowGapStyle } from './row-gap';
 import {
   ListContextKind,
   NuiListSelectable,
@@ -96,6 +98,7 @@ const {
   as = NuiListTag.Ul,
   variant = NuiListVariant.Plain,
   size = NuiSize.Md,
+  gap,
   items,
   selectable,
   getKey,
@@ -121,6 +124,12 @@ const messages = useMessages(listMessages);
 const loadingText = computed(() => loadingLabel ?? messages.value.loading);
 const emptyText = computed(() => emptyLabel ?? messages.value.empty);
 const naming = computed(() => ({ 'aria-label': label, 'aria-labelledby': labelledBy }));
+
+const rowStyle = computed(() =>
+  rowGapStyle(
+    rowGapOf(gap, variant === NuiListVariant.Divided || variant === NuiListVariant.Outline),
+  ),
+);
 
 const rootAria = computed(() =>
   selectable

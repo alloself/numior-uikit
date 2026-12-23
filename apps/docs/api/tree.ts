@@ -4,7 +4,7 @@ const docs: DocsMap = {
   NuiTree: {
     configurator: {
       scene: 'tree/Example',
-      props: ['variant', 'size', 'checkable', 'icons', 'loop', 'label'],
+      props: ['variant', 'size', 'gap', 'checkable', 'icons', 'loop', 'label'],
       choices: { variant: ['plain', 'divided', 'outline'] },
       values: { variant: 'outline', label: { ru: 'Категории', en: 'Categories' } },
     },
@@ -52,6 +52,10 @@ const docs: DocsMap = {
       size: {
         ru: 'Высота строк: `sm`, `md` или `lg`.',
         en: 'Height of the rows: `sm`, `md` or `lg`.',
+      },
+      gap: {
+        ru: 'Зазор между строками в пикселях. По умолчанию 2, в варианте `divided` — 0.',
+        en: 'Gap between rows in pixels. Defaults to 2, and to 0 in the `divided` variant.',
       },
       loop: {
         ru: 'С последнего узла стрелка переходит на первый и обратно.',

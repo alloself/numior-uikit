@@ -23,6 +23,7 @@ export interface NuiTreeProps<T> {
   getKey?: NuiOptionKey<T> | undefined;
   variant?: NuiTreeVariant | undefined;
   size?: NuiSize | undefined;
+  gap?: number | undefined;
   selectable?: NuiTreeSelectable | false | undefined;
   checkable?: boolean | undefined;
   icons?: boolean | undefined;
@@ -54,6 +55,7 @@ export interface NuiTreeNodeProps<T> {
   icon?: IconSource | undefined;
   folder: boolean;
   revealing?: boolean | undefined;
+  last?: boolean | undefined;
 }
 
 export const NuiTreeSelectable = {

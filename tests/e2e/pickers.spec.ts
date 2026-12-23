@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 import { paintedRgb, rgbDelta } from './helpers/color';
 import { boxOf } from './helpers/geometry';
+import { expectOwnedGap } from './helpers/row-gap';
 
 test.describe('pickers', () => {
   test('select opens a listbox as wide as its trigger, picks by keyboard and clears', async ({
@@ -43,6 +44,20 @@ test.describe('pickers', () => {
     await pickers.clearButton(trigger).click();
     await expect(trigger).toHaveText('Выберите страну');
     await expect.poll(async () => (await pickers.readOutput()).country).toBeNull();
+  });
+
+  test('select options stand 2 px apart, and the pointer in the gap belongs to the option below', async ({
+    playground,
+    pickers,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await pickers.countryTrigger.click();
+    await expect(pickers.option('Австрия')).toBeFocused();
+
+    await expectOwnedGap(pickers.option('Австрия'), pickers.option('Бельгия'), 2);
   });
 
   test('select opened with a click, Enter or Space takes the keyboard into its list', async ({

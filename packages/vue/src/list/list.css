@@ -60,10 +60,6 @@
     --_indent: 0px;
     --_group-gap: var(--spacing);
   }
-  .nui-list--variant-nav .nui-list__items,
-  .nui-list--variant-nav .nui-list__group-items {
-    @apply grid gap-[2px];
-  }
   .nui-list--variant-nav .nui-list-item {
     --_min-size: 2.25rem;
     --_divider-size: 0px;
@@ -76,8 +72,13 @@
   .nui-list--variant-floating .nui-list__items {
     @apply box-border flex-auto min-block-0 p-layout-layer-inset overflow-y-auto scrollbar-thin;
   }
+  .nui-list__items > :not(.nui-list-item, :first-child),
+  .nui-list__group-items > :not(.nui-list-item, :first-child) {
+    @apply mbs-(--_row-gap);
+  }
   .nui-list__group + .nui-list__group {
-    @apply mbs-(--_group-gap) pbs-(--_group-gap) border-bs border-bs-(--_divider);
+    @apply mbs-[calc(var(--_group-gap)_+_var(--_row-gap,0px))] pbs-(--_group-gap);
+    @apply border-bs border-bs-(--_divider);
   }
   .nui-list--variant-floating .nui-list__group + .nui-list__group {
     @apply border-bs-border;
@@ -127,11 +128,14 @@
     --_row-weight: 500;
     --_row-description-size: var(--text-sm);
     --_row-fade: 0s;
+    --_row-lead: var(--_row-gap, 0px);
 
-    @apply box-border relative grid grid-cols-1 border-bs-(length:--_divider-size);
-    @apply border-bs-(--_divider) bg-clip-padding;
+    @apply box-border relative grid grid-cols-1 mbs-(--_row-lead);
+    @apply border-bs-(length:--_divider-size) border-bs-(--_divider) bg-clip-padding;
   }
   .nui-list-item:first-child {
+    --_row-lead: 0px;
+
     @apply border-bs-transparent;
   }
   .nui-list-item--size-sm {
@@ -157,6 +161,10 @@
     @apply box-border flex items-center gap-(--_gap) min-inline-0 min-block-(--_min-size);
     @apply py-[var(--_row-padding,max(var(--spacing),calc((var(--_min-size)_-_1lh)_/_2)))];
     @apply px-(--_padding-inline);
+  }
+  .nui-list-item:not(.nui-list-item--mode-plain) > .nui-list-item__inner::before {
+    @apply absolute inset-x-0 inset-be-full content-[''];
+    @apply block-[calc(var(--_row-lead)_+_var(--_divider-size,0px))];
   }
   .nui-list-item__action {
     @apply rounded-none text-[color:var(--_row-color,inherit)] text-start cursor-pointer;

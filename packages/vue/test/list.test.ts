@@ -14,6 +14,18 @@ describe('NuiList', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it('keeps rows 2 px apart, leaves rows with dividers flush and takes another gap from the prop', () => {
+    expect(ListDriver.rowGapWith({})).toBe('2px');
+    expect(ListDriver.rowGapWith({ variant: 'nav' })).toBe('2px');
+    expect(ListDriver.rowGapWith({ variant: 'floating' })).toBe('2px');
+    expect(ListDriver.rowGapWith({ variant: 'divided' })).toBe('0px');
+    expect(ListDriver.rowGapWith({ variant: 'outline' })).toBe('0px');
+    expect(ListDriver.rowGapWith({ variant: 'outline', gap: 4 })).toBe('4px');
+    expect(ListDriver.rowGapWith({ gap: 0 })).toBe('0px');
+    expect(ListDriver.rowGapWith({ gap: -3 })).toBe('0px');
+    expect(ListDriver.rowGapWith({ gap: Number.NaN })).toBe('2px');
+  });
+
   it('renders a plain semantic list from parts with leading, description and trailing content', () => {
     const list = ListDriver.mount({
       parts: [

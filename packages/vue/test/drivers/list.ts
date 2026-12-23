@@ -78,6 +78,15 @@ export class ListDriver extends ComponentDriver {
     return new ListDriver(scene, props.selectable === 'multiple');
   }
 
+  static rowGapWith(props: Partial<NuiListProps<unknown>>): string {
+    const list = ListDriver.mount({ props });
+    const gap = list.rowGap;
+
+    list.unmount();
+
+    return gap;
+  }
+
   private constructor(
     private readonly scene: VueWrapper<InstanceType<typeof ListScene>>,
     private readonly multiple: boolean,
@@ -95,6 +104,10 @@ export class ListDriver extends ComponentDriver {
 
   get tag(): string {
     return this.root.find('.nui-list__items').element.tagName.toLowerCase();
+  }
+
+  get rowGap(): string {
+    return this.root.element.style.getPropertyValue('--_row-gap');
   }
 
   get role(): string | undefined {

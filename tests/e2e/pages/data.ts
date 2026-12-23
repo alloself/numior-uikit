@@ -55,6 +55,7 @@ export class DataSection {
   readonly selectList: Locator;
   readonly singleList: Locator;
   readonly tasksList: Locator;
+  readonly gapList: Locator;
   readonly listToggle: Locator;
   readonly empty: Locator;
   readonly output: Locator;
@@ -77,6 +78,7 @@ export class DataSection {
     this.selectList = page.getByTestId('data-list-select');
     this.singleList = page.getByTestId('data-list-single');
     this.tasksList = page.getByTestId('data-list-tasks');
+    this.gapList = page.getByTestId('data-list-gap');
     this.listToggle = page.getByTestId('data-list-toggle');
     this.empty = page.getByTestId('data-empty');
     this.output = page.getByTestId('data-output');

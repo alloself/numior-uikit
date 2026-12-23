@@ -1092,6 +1092,7 @@ describe('server rendering', () => {
     });
 
     expect(html).toContain('role="listbox"');
+    expect(html).toContain('--_row-gap:2px');
     expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
     expect(html.match(/tabindex="0"/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Languages"');
@@ -1130,8 +1131,9 @@ describe('server rendering', () => {
 
     expect(windowed.match(/role="treeitem"/g)).toHaveLength(20);
     expect(windowed).toContain('--_window-lead:0px');
-    expect(windowed).toContain('--_window-rest:17280px');
-    expect(windowed).toContain('--_window-clamp-start:-720px');
+    expect(windowed).toContain('--_row-gap:2px');
+    expect(windowed).toContain('--_window-rest:18240px');
+    expect(windowed).toContain('--_window-clamp-start:-760px');
   });
 
   it('renders a checkable parent checked on the server when the model holds all its children', async () => {

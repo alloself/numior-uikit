@@ -145,6 +145,7 @@
           data-testid="data-list-tasks"
         />
       </div>
+      <NuiList :gap="6" :items="exchangeItems" data-testid="data-list-gap" />
     </div>
     <NuiEmpty
       title="Пока пусто"
@@ -221,6 +222,16 @@ const linkItems: NuiListSource<NuiListEntry<string>> = [
       },
     ],
   },
+];
+
+const countRun = (): void => {
+  runs.value += 1;
+};
+
+const exchangeItems: NuiListEntry<string>[] = [
+  { label: 'Импорт', onClick: countRun },
+  { label: 'Экспорт', onClick: countRun },
+  { label: 'Печать', onClick: countRun },
 ];
 
 const languageItems: NuiListEntry<string>[] = [
