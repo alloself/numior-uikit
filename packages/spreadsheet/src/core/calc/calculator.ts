@@ -109,7 +109,6 @@ export interface Calculator {
   shiftNames(change: LineChange): readonly ShiftedName[];
   setName(name: string, scope: Sheet | undefined, ast: FormulaNode | undefined): void;
   setTable(name: string, table: SheetTable | undefined, rewrite?: UserRewrite): void;
-  hasFormulaIn(sheet: Sheet, range: CellRange): boolean;
   formulaAt(sheet: Sheet, row: number, col: number): FormulaCell | undefined;
   spillOf(sheet: Sheet, row: number, col: number): CellRange | undefined;
   recalculate(options?: RecalcOptions): Recalculation;
@@ -1539,14 +1538,6 @@ export const createCalculator = (
 
         visit(record.sheet, record.row, record.col, record.cell.ast);
       });
-    },
-    hasFormulaIn: (sheet, range) => {
-      for (const cell of positions.get(sheet.id)?.keys() ?? []) {
-        if (containsCell(range, Math.floor(cell / MAX_COLS), cell % MAX_COLS)) {
-          return true;
-        }
-      }
-      return false;
     },
     forEachFormula: (visit) => {
       formulas.forEach((record) => {
