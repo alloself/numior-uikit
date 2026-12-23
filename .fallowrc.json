@@ -54,6 +54,7 @@
     "packages/mcp/src/index.ts",
     "packages/mcp/src/main.ts",
     "packages/mcp/scripts/build-data.ts",
+    "packages/tokens/scripts/scale.ts",
     "packages/table/bench/engine.bench.ts",
     "packages/editor-core/bench/core.bench.ts",
     "packages/spreadsheet/bench/core.bench.ts",

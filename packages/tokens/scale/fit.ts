@@ -1,0 +1,232 @@
+import { max, min, minBy, round, sortBy } from 'lodash-es';
+import { chromaOf } from './oklab.ts';
+import { MIX_SOURCES, TERMS, featuresOf, sourcesOf } from './predict.ts';
+import { Channel, Term } from './scale.types.ts';
+import type {
+  BaseBounds,
+  BaseFeatures,
+  FormulaStep,
+  MixObservation,
+  MixPart,
+  MixShares,
+  MixedStep,
+  Observation,
+  Range,
+  Reference,
+  ReferenceScale,
+  ScaleModel,
+  SchemeModel,
+  StepFormula,
+  TermWeights,
+} from './scale.types.ts';
+import { convexShares, leastSquares } from './solve.ts';
+
+const CHROMA_FLOOR = 0.02;
+const RIDGE = 1e-4;
+const WEAK_TERM = 0.005;
+const MIX_PARTS = 3;
+const SMALL_SHARE = 0.002;
+const DIGITS = 4;
+
+const rangeOf = (values: readonly number[]): Range => ({
+  min: round(min(values) ?? 0, DIGITS),
+  max: round(max(values) ?? 0, DIGITS),
+});
+
+const boundsOf = (scales: readonly ReferenceScale[]): BaseBounds => ({
+  chromaFloor: CHROMA_FLOOR,
+  lightness: rangeOf(scales.map((scale) => scale.base.l)),
+  chroma: rangeOf(scales.map((scale) => chromaOf(scale.base))),
+});
+
+const targetOf = (
+  channel: Channel,
+  scale: ReferenceScale,
+  features: BaseFeatures,
+  step: FormulaStep,
+): number => {
+  const colour = scale.steps[step];
+
+  switch (channel) {
+    case Channel.Lightness:
+      return colour.l;
+    case Channel.Along:
+      return (colour.a * features.u + colour.b * features.v) / features.reach;
+    case Channel.Across:
+      return (colour.b * features.u - colour.a * features.v) / features.reach;
+  }
+};
+
+const solveTerms = (
+  channel: Channel,
+  step: FormulaStep,
+  terms: readonly Term[],
+  observations: readonly Observation[],
+): TermWeights => {
+  const solution = leastSquares(
+    observations.map(({ scale, features }) => ({
+      row: terms.map((term) => features.terms[term]),
+      target: targetOf(channel, scale, features, step),
+      weight: channel === Channel.Lightness ? 1 : features.reach / 2,
+    })),
+    terms.length,
+    RIDGE,
+  );
+
+  return terms.reduce<TermWeights>(
+    (weights, term, index) => ({ ...weights, [term]: solution[index] ?? 0 }),
+    {},
+  );
+};
+
+const spanOf = (
+  channel: Channel,
+  term: Term,
+  weight: number,
+  observations: readonly Observation[],
+  widest: number,
+): number => {
+  if (term === Term.One) {
+    return channel === Channel.Across ? Math.abs(weight) * widest : Infinity;
+  }
+
+  const moves = observations.map(({ features }) => features.terms[term] * weight);
+
+  return ((max(moves) ?? 0) - (min(moves) ?? 0)) * (channel === Channel.Lightness ? 1 : widest);
+};
+
+const tidy = (weights: TermWeights): TermWeights =>
+  TERMS.reduce<TermWeights>((kept, term) => {
+    const value = round(weights[term] ?? 0, DIGITS);
+
+    return value === 0 ? kept : { ...kept, [term]: value };
+  }, {});
+
+const fitChannel = (
+  channel: Channel,
+  step: FormulaStep,
+  observations: readonly Observation[],
+  widest: number,
+): TermWeights => {
+  let terms = TERMS;
+  let weights = solveTerms(channel, step, terms, observations);
+
+  for (let pass = 0; pass < TERMS.length; pass += 1) {
+    const held = weights;
+
+    const weakest = minBy(terms, (term) =>
+      spanOf(channel, term, held[term] ?? 0, observations, widest),
+    );
+
+    const settled =
+      weakest === undefined ||
+      spanOf(channel, weakest, held[weakest] ?? 0, observations, widest) >= WEAK_TERM;
+
+    if (settled) {
+      break;
+    }
+
+    terms = terms.filter((term) => term !== weakest);
+    weights = solveTerms(channel, step, terms, observations);
+  }
+
+  return tidy(weights);
+};
+
+const fitFormula = (
+  step: FormulaStep,
+  observations: readonly Observation[],
+  widest: number,
+): StepFormula => ({
+  lightness: fitChannel(Channel.Lightness, step, observations, widest),
+  along: fitChannel(Channel.Along, step, observations, widest),
+  across: fitChannel(Channel.Across, step, observations, widest),
+});
+
+const columnOf = (part: MixPart, observations: readonly MixObservation[]): number[] =>
+  observations.flatMap(({ sources }) => {
+    const colour = sources[part.source];
+
+    return [colour.l, colour.a, colour.b];
+  });
+
+const sharesOf = (
+  parts: readonly MixPart[],
+  observations: readonly MixObservation[],
+  target: readonly number[],
+): MixPart[] => {
+  const shares = convexShares(
+    parts.map((part) => columnOf(part, observations)),
+    target,
+  );
+
+  return parts.map((part, index) => ({ source: part.source, share: shares[index] ?? 0 }));
+};
+
+const fitMix = (step: MixedStep, observations: readonly MixObservation[]): MixShares => {
+  const target = observations.flatMap(({ scale }) => {
+    const colour = scale.steps[step];
+
+    return [colour.l, colour.a, colour.b];
+  });
+
+  const every = MIX_SOURCES.map((source) => ({ source, share: 0 }));
+
+  const strongest = sortBy(sharesOf(every, observations, target), (part) => -part.share).slice(
+    0,
+    MIX_PARTS,
+  );
+
+  const fitted = sharesOf(strongest, observations, target);
+
+  return MIX_SOURCES.reduce<MixShares>((kept, source) => {
+    const share = fitted.find((part) => part.source === source)?.share ?? 0;
+
+    return share > SMALL_SHARE ? { ...kept, [source]: round(share, DIGITS) } : kept;
+  }, {});
+};
+
+const fitScheme = (scales: readonly ReferenceScale[], bounds: BaseBounds): SchemeModel => {
+  const observations = scales.map((scale) => ({
+    scale,
+    features: featuresOf(scale.base, bounds),
+  }));
+
+  const widest = max(observations.map(({ features }) => features.reach)) ?? 0;
+
+  const formulas = {
+    5: fitFormula(5, observations, widest),
+    8: fitFormula(8, observations, widest),
+    11: fitFormula(11, observations, widest),
+    12: fitFormula(12, observations, widest),
+  };
+
+  const mixed = observations.map(({ scale, features }) => ({
+    scale,
+    sources: sourcesOf(formulas, features),
+  }));
+
+  return {
+    formulas,
+    mixes: {
+      1: fitMix(1, mixed),
+      2: fitMix(2, mixed),
+      3: fitMix(3, mixed),
+      4: fitMix(4, mixed),
+      6: fitMix(6, mixed),
+      7: fitMix(7, mixed),
+    },
+  };
+};
+
+export const fitModel = (reference: Reference): ScaleModel => {
+  const base = boundsOf([...reference.light, ...reference.dark]);
+
+  return {
+    base,
+    schemes: {
+      light: fitScheme(reference.light, base),
+      dark: fitScheme(reference.dark, base),
+    },
+  };
+};
