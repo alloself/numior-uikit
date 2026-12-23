@@ -55,6 +55,10 @@ list is a single Tab stop, and the arrow keys or the first letters of a label mo
 [Select](/en/components/select) and [Combobox](/en/components/combobox) open the same list with
 the `floating` variant.
 
+Rows stand 2 px apart. The `divided` and `outline` variants separate rows with a line, so they
+have no gap. The `gap` prop sets the gap in pixels, and a pointer in the gap belongs to the row
+below.
+
 <KeyboardReference name="NuiList" />
 
 ## API

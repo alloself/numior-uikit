@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { boxOf } from './helpers/geometry';
+import { expectOwnedGap } from './helpers/row-gap';
 
 test.describe('navigation', () => {
   test('menu opens by click and keyboard, walks items with arrows and typeahead, and restores focus on Escape', async ({
@@ -35,6 +36,22 @@ test.describe('navigation', () => {
     await navigation.closeMenu();
     await expect(navigation.menu).toBeHidden();
     await expect(navigation.menuTrigger).toBeFocused();
+  });
+
+  test('menu items stand 2 px apart, and the pointer in the gap belongs to the item below', async ({
+    playground,
+    navigation,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await navigation.menuTrigger.click();
+    await expect(navigation.menu).toBeVisible();
+
+    await expectOwnedGap(navigation.item('Переименовать'), navigation.item('Дублировать'), 2);
+    await expectOwnedGap(navigation.item('Сетка'), navigation.item('По имени'), 2);
+    await expectOwnedGap(navigation.subTrigger, navigation.item('Удалить'), 2);
   });
 
   test('menu opened with Enter, Space or a click takes the keyboard and rings only the item reached by keys', async ({

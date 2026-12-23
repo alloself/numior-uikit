@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
-import { boxOf, rowFillInsets } from './helpers/geometry';
+import { boxOf, gapBetween, rowFillInsets } from './helpers/geometry';
 import { motionOf, slowMotion } from './helpers/motion';
+import { expectOwnedGap } from './helpers/row-gap';
 
 test.describe('tree', () => {
   test('expands on the chevron without selecting, selects on click and loads lazy children', async ({
@@ -126,6 +127,79 @@ test.describe('tree', () => {
     expect(await motionOf(row, 'background-color')).toBeNull();
   });
 
+  test('tree rows stand 2 px apart, and the pointer in the gap belongs to the row below', async ({
+    playground,
+    tree,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+
+    const sources = tree.item(tree.tree, 'Исходники');
+    const docs = tree.item(tree.tree, 'Документация');
+
+    await sources.scrollIntoViewIfNeeded();
+
+    const middle = await expectOwnedGap(sources, docs, 2);
+
+    await tree.clickBetweenRows(middle);
+    await expect(docs).toHaveAttribute('aria-selected', 'true');
+
+    await tree.toggleOf(sources).click();
+    await expect(sources).toHaveAttribute('aria-expanded', 'true');
+    expect(await gapBetween(sources, tree.item(tree.tree, 'Компоненты'))).toBe(2);
+    expect(await gapBetween(tree.item(tree.tree, 'index.ts'), docs)).toBe(2);
+
+    await tree.toggleOf(sources).click();
+    await expect(sources).toHaveAttribute('aria-expanded', 'false');
+    expect(await gapBetween(sources, docs)).toBe(2);
+  });
+
+  test('a folding tree row closes its gap together with its height', async ({
+    playground,
+    tree,
+  }) => {
+    await playground.open();
+
+    const sources = tree.item(tree.tree, 'Исходники');
+
+    await tree.toggleOf(sources).click();
+    await expect(tree.item(tree.tree, 'index.ts')).toBeVisible();
+
+    await slowMotion(tree.tree, '--transition-duration-normal');
+    await tree.toggleOf(sources).click();
+    await expect(sources).toHaveAttribute('aria-expanded', 'false');
+
+    await expect
+      .poll(() => tree.movingPartsOf(tree.foldingItem(tree.tree, 'index.ts')))
+      .toEqual(expect.arrayContaining(['height', 'margin-bottom', 'opacity']));
+  });
+
+  test('virtual tree keeps the gap between windowed rows and ends flush with its last row', async ({
+    playground,
+    tree,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await expect(tree.item(tree.virtualTree, 'Узел 1')).toBeVisible();
+
+    expect(
+      await gapBetween(
+        tree.item(tree.virtualTree, 'Узел 2'),
+        tree.item(tree.virtualTree, 'Узел 3'),
+      ),
+    ).toBe(2);
+
+    await tree.scrollToEnd(tree.virtualTree);
+
+    const last = tree.item(tree.virtualTree, 'Узел 10000');
+
+    await expect(last).toBeVisible();
+    expect(await gapBetween(tree.item(tree.virtualTree, 'Узел 9999'), last)).toBe(2);
+    expect(await tree.spaceBelow(last)).toBe(0);
+  });
+
   test('virtual tree renders a window of ten thousand nodes and keeps the active node rendered', async ({
     playground,
     tree,
@@ -172,7 +246,7 @@ test.describe('tree', () => {
     await playground.open();
     await expect(tree.item(tree.virtualTree, 'Узел 1')).toBeVisible();
     expect(await tree.rowsInViewAfterJump(tree.virtualTree, 200_000)).toBeGreaterThan(3);
-    await expect(tree.item(tree.virtualTree, 'Узел 5556')).toBeVisible();
+    await expect(tree.item(tree.virtualTree, 'Узел 5264')).toBeVisible();
     expect(await tree.rowsInViewAfterJump(tree.virtualTree, 0)).toBeGreaterThan(3);
     await expect(tree.item(tree.virtualTree, 'Узел 1')).toBeVisible();
   });

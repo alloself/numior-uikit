@@ -358,8 +358,8 @@
   .nui-sidebar-sub__list:has(.nui-row__leading) .nui-list-item__inner {
     @apply ps-1;
   }
-  .nui-sidebar-sub__list > .nui-list__items {
-    @apply pbs-[2px];
+  .nui-sidebar-sub__list > .nui-list__items > .nui-list-item:first-child {
+    --_row-lead: var(--_row-gap);
   }
   .nui-sidebar-sub .nui-sidebar-sub__list .nui-list-item {
     --_min-size: 2rem;

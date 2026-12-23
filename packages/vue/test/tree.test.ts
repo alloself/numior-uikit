@@ -601,10 +601,66 @@ describe('NuiTree', () => {
     tree.unmount();
   });
 
-  it('windows long trees, keeps the active row rendered and pages by the viewport', async () => {
+  it('keeps rows 2 px apart, leaves divided rows flush and ends the last visible row without a gap', async () => {
+    const tree = TreeDriver.mount();
+
+    expect(tree.rowGap).toBe('2px');
+    expect(tree.lastLabels).toEqual(['Дизайн']);
+
+    await tree.clickToggle('Дизайн');
+    expect(tree.lastLabels).toEqual(['logo.svg']);
+
+    tree.unmount();
+
+    const divided = TreeDriver.mount({ props: { variant: 'divided' } });
+    const outline = TreeDriver.mount({ props: { variant: 'outline' } });
+    const wide = TreeDriver.mount({ props: { variant: 'divided', gap: 6 } });
+
+    expect([divided.rowGap, outline.rowGap, wide.rowGap]).toEqual(['0px', '2px', '6px']);
+
+    divided.unmount();
+    outline.unmount();
+    wide.unmount();
+  });
+
+  it('counts the gap of every row in the window of a long tree', async () => {
     const tree = TreeDriver.mount({
       items: manyNodes(2000),
       props: { virtual: true, height: '160px', itemHeight: 32 },
+    });
+
+    await tree.setHeight(160);
+
+    expect(tree.windowFrame).toMatchObject({ lead: '0px', rest: `${1990 * 34}px` });
+
+    await tree.scrollTo(100 * 34);
+
+    expect(tree.labels).toContain('Узел 100');
+    expect(tree.windowFrame.lead).toBe(`${96 * 34}px`);
+
+    await tree.focus();
+    await tree.press('End');
+    expect(tree.lastLabels).toEqual(['Узел 1999']);
+
+    await tree.scrollTo(0);
+    expect(tree.labels).toContain('Узел 1999');
+    expect(tree.windowFrame).toMatchObject({ lead: '0px', rest: `${1989 * 34}px` });
+
+    await tree.press('Home');
+    await tree.scrollTo(100 * 34);
+    expect(tree.labels).toContain('Узел 0');
+    expect(tree.windowFrame.lead).toBe(`${95 * 34}px`);
+
+    await tree.press('PageDown');
+    expect(tree.activeLabel).toBe('Узел 4');
+
+    tree.unmount();
+  });
+
+  it('windows long trees, keeps the active row rendered and pages by the viewport', async () => {
+    const tree = TreeDriver.mount({
+      items: manyNodes(2000),
+      props: { virtual: true, height: '160px', itemHeight: 32, gap: 0 },
     });
 
     expect(tree.hasModifier('virtual')).toBe(true);
@@ -637,7 +693,7 @@ describe('NuiTree', () => {
 
     const tree = TreeDriver.mount({
       items: manyNodes(2000),
-      props: { virtual: true, height: '160px', itemHeight: 32 },
+      props: { virtual: true, height: '160px', itemHeight: 32, gap: 0 },
     });
 
     await tree.setHeight(160);
@@ -692,7 +748,7 @@ describe('NuiTree', () => {
   it('renders windowed rows instantly on scroll and fades in only rows revealed by expanding', async () => {
     const tree = TreeDriver.mount({
       items: manyNodes(2000),
-      props: { virtual: true, height: '160px', itemHeight: 32 },
+      props: { virtual: true, height: '160px', itemHeight: 32, gap: 0 },
     });
 
     await tree.setHeight(160);

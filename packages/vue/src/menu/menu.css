@@ -5,6 +5,8 @@
     --_shift-x: calc(-1 * var(--_side-x) * var(--spacing));
     --_shift-y: calc(-1 * var(--_side-y) * var(--spacing));
     --_ring: var(--focus-ring-width);
+    --_row-gap: 2px;
+    --_row-lead: 0px;
 
     @apply box-border fixed inset-auto m-0 p-layout-layer-inset border border-border border-solid rounded;
     @apply bg-surface-overlay text-foreground font-sans text-(length:--text-sm) overflow-y-auto;
@@ -37,6 +39,14 @@
     @apply select-none border-0 border-none outline-none transition-[background-color,color];
     @apply duration-fast ease-nui delay-0 transition-normal;
     font: inherit;
+  }
+  :is(.nui-menu-item, .nui-menu--sub, .nui-menu-group) + :is(.nui-menu-item, .nui-menu-group) {
+    --_row-lead: var(--_row-gap);
+
+    @apply mbs-(--_row-gap);
+  }
+  .nui-menu-item::before {
+    @apply absolute inset-x-0 inset-be-full block-(--_row-lead) content-[''];
   }
   .nui-menu-item--tone-error {
     --_tone: var(--color-error);

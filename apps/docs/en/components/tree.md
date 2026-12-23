@@ -79,6 +79,10 @@ the row selects it, and in a `checkable` tree checks it or clears the check.
 A node with `children: []` is a leaf and does not expand. Rows are never links: to open a page,
 listen to the `select` event.
 
+Rows stand 2 px apart, and the `divided` variant separates rows with a line and has no gap. The
+`gap` prop sets the gap in pixels. A pointer in the gap belongs to the row below, so the highlight
+never drops between rows.
+
 ## Accessibility
 
 The whole tree is one Tab stop, and the arrows move between the nodes. The focus stays on the tree

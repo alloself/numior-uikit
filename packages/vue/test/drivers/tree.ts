@@ -121,6 +121,16 @@ export class TreeDriver extends ComponentDriver {
     return this.nodes.length;
   }
 
+  get rowGap(): string {
+    return this.tree.element.style.getPropertyValue('--_row-gap');
+  }
+
+  get lastLabels(): string[] {
+    return this.wrapper
+      .findAll<HTMLElement>('.nui-tree__item--last')
+      .map((node) => textOf(node.element));
+  }
+
   get rowElements(): HTMLElement[] {
     return this.nodes.map((node) => node.element);
   }

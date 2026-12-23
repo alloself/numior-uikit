@@ -19,7 +19,7 @@ const docs: DocsMap = {
   NuiList: {
     configurator: {
       scene: 'list/Example',
-      props: ['variant', 'size', 'selectable', 'loading', 'loop', 'label'],
+      props: ['variant', 'size', 'gap', 'selectable', 'loading', 'loop', 'label'],
       choices: { variant: ['plain', 'divided', 'outline'] },
       values: { variant: 'outline', label: { ru: 'Команда', en: 'Team' } },
     },
@@ -39,6 +39,10 @@ const docs: DocsMap = {
       size: {
         ru: 'Высота строк: `sm`, `md` или `lg`.',
         en: 'Height of the rows: `sm`, `md` or `lg`.',
+      },
+      gap: {
+        ru: 'Зазор между строками в пикселях. По умолчанию 2, в вариантах `divided` и `outline` — 0.',
+        en: 'Gap between rows in pixels. Defaults to 2, and to 0 in the `divided` and `outline` variants.',
       },
       items: {
         ru: 'Пункты и группы списка массивом вместо слота.',
