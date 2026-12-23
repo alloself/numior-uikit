@@ -1,8 +1,8 @@
 import { isNumber, isObject, max, mean, min, sumBy } from 'lodash-es';
 import { fitModel } from '../../scale/fit.ts';
 import { chromaOf, distance } from '../../scale/oklab.ts';
-import { scaleOf } from '../../scale/predict.ts';
-import { radixReference } from '../../scale/reference.ts';
+import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
+import { radixGreyReference, radixReference } from '../../scale/reference.ts';
 import { FORMULA_STEPS, MIXED_STEPS, Scheme } from '../../scale/scale.types.ts';
 import type {
   FittedStep,
@@ -53,13 +53,20 @@ export class ScaleProbe {
 
   private readonly reference: Reference;
 
+  private readonly greys: Reference;
+
   constructor(model: ScaleModel) {
     this.model = model;
     this.reference = radixReference();
+    this.greys = radixGreyReference();
   }
 
   get scaleNames(): string[] {
     return this.reference.light.map((scale) => scale.name);
+  }
+
+  get greyNames(): string[] {
+    return this.greys.light.map((scale) => scale.name);
   }
 
   closeness(scheme: Scheme): Closeness {
@@ -72,8 +79,37 @@ export class ScaleProbe {
     return { mean: mean(gaps), worst: max(gaps) ?? 0 };
   }
 
+  greyCloseness(scheme: Scheme): Closeness {
+    const gaps = this.greys[scheme].flatMap((scale) => {
+      const made = greyScaleOf(this.model, scheme, scale.base);
+
+      return STEPS.map((step) => distance(made[step], scale.steps[step]) * DELTA_SCALE);
+    });
+
+    return { mean: mean(gaps), worst: max(gaps) ?? 0 };
+  }
+
+  textStepsLighterThanBase(scheme: Scheme): number {
+    return sumBy(gamutBases(), (base) => {
+      const steps = scaleOf(this.model, scheme, base);
+
+      return Math.max(steps[11].l, steps[12].l) > base.l ? 1 : 0;
+    });
+  }
+
+  textStepsOutOfOrder(scheme: Scheme): number {
+    return sumBy(gamutBases(), (base) => {
+      const steps = scaleOf(this.model, scheme, base);
+
+      const ordered =
+        scheme === Scheme.Light ? steps[12].l <= steps[11].l : steps[12].l >= steps[11].l;
+
+      return ordered ? 0 : 1;
+    });
+  }
+
   driftFromFit(): number {
-    const fitted = new Map(numbersOf(fitModel(this.reference), ''));
+    const fitted = new Map(numbersOf(fitModel(this.reference, this.greys), ''));
     const held = numbersOf(this.model, '');
 
     if (fitted.size !== held.length) {

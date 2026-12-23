@@ -26,6 +26,7 @@ import { BookSection } from './book';
 import { UploadSection } from './upload';
 import { WizardSection } from './wizard';
 import { LayoutSection } from './layout';
+import { ScaleSection } from './scale';
 import { TypographySection } from './typography';
 import { ChromeSection } from './chrome';
 import { EditorSection } from './editor';
@@ -213,6 +214,7 @@ export class PlaygroundPage {
   readonly skipLink: Locator;
   readonly formsTitle: Locator;
   readonly typography: TypographySection;
+  readonly scale: ScaleSection;
   readonly chrome: ChromeSection;
   readonly forms: FormsSection;
   readonly signup: SignupSection;
@@ -271,6 +273,7 @@ export class PlaygroundPage {
     this.formsTitle = page.locator('#forms-title');
 
     this.typography = new TypographySection(page);
+    this.scale = new ScaleSection(page);
     this.chrome = new ChromeSection(page);
     this.forms = new FormsSection(page);
     this.signup = new SignupSection(page);

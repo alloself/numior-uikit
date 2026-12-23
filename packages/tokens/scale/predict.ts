@@ -1,9 +1,10 @@
-import { clamp, sumBy } from 'lodash-es';
+import { clamp, mapValues, sumBy } from 'lodash-es';
 import { chromaOf } from './oklab.ts';
-import { FORMULA_STEPS, Paper, Term } from './scale.types.ts';
+import { FORMULA_STEPS, Paper, Scheme, TEXT_STEPS, Term } from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
+  LadderStep,
   MixShares,
   MixSource,
   MixSources,
@@ -11,7 +12,6 @@ import type {
   ScaleModel,
   ScaleSteps,
   SchemeFormulas,
-  Scheme,
   StepFormula,
   TermValues,
   TermWeights,
@@ -32,6 +32,7 @@ export const featuresOf = (base: Oklab, bounds: BaseBounds): BaseFeatures => {
   const reach = chroma * 2;
 
   return {
+    lightness: base.l,
     reach,
     u,
     v,
@@ -43,7 +44,7 @@ export const featuresOf = (base: Oklab, bounds: BaseBounds): BaseFeatures => {
       sin2: 2 * u * v,
       cos3: u * u * u - 3 * u * v * v,
       sin3: 3 * u * u * v - v * v * v,
-      light: clamp(base.l, bounds.lightness.min, bounds.lightness.max) * 2 - 1,
+      light: clamp(base.l, bounds.lightness.min, bounds.lightness.max),
       chroma: clamp(reach, bounds.chroma.min * 2, bounds.chroma.max * 2),
     },
   };
@@ -82,9 +83,33 @@ export const sourcesOf = (formulas: SchemeFormulas, features: BaseFeatures): Mix
   black: BLACK,
 });
 
+const published = (sources: MixSources, scheme: Scheme, features: BaseFeatures): MixSources => {
+  if (scheme === Scheme.Dark) {
+    return sources;
+  }
+
+  return TEXT_STEPS.reduce<MixSources>(
+    (capped, step) => ({
+      ...capped,
+      [step]: { ...capped[step], l: Math.min(capped[step].l, features.lightness) },
+    }),
+    sources,
+  );
+};
+
+const ladderColour = (step: LadderStep, base: Oklab): Oklab => ({
+  l: step.lightness,
+  a: step.along * base.a - step.across * base.b,
+  b: step.across * base.a + step.along * base.b,
+});
+
+export const greyScaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps =>
+  mapValues(model.grey[scheme], (step) => ladderColour(step, base));
+
 export const scaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps => {
   const { formulas, mixes } = model.schemes[scheme];
-  const sources = sourcesOf(formulas, featuresOf(base, model.base));
+  const features = featuresOf(base, model.base);
+  const sources = published(sourcesOf(formulas, features), scheme, features);
 
   return {
     1: mixColour(mixes[1], sources),

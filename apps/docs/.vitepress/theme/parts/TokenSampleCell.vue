@@ -4,6 +4,7 @@
       v-for="scheme in SCHEMES"
       :key="scheme"
       :class="`nui-theme--${scheme}`"
+      :style="scaleBase"
       class="block size-6 overflow-hidden rounded-sm border bg-surface"
     >
       <span class="block size-full" :style="{ backgroundColor: row.value }" />
@@ -35,11 +36,19 @@
 
 <script setup lang="ts">
 import { computed, type CSSProperties } from 'vue';
-import { TokenSample, type TokenSampleProps } from '../theme.types';
+import { TokenDerivationKind, TokenSample, type TokenSampleProps } from '../theme.types';
 
 const SCHEMES = ['light', 'dark'] as const;
 
 const { row } = defineProps<TokenSampleProps>();
+
+const scaleBase = computed(() => {
+  const derivation = row.derivation;
+
+  return derivation?.kind === TokenDerivationKind.Step
+    ? `${derivation.source}: ${derivation.base}`
+    : undefined;
+});
 
 const textStyle = computed<CSSProperties>(() => {
   switch (row.sample) {

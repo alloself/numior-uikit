@@ -4,6 +4,8 @@ import { ScaleProbe } from './drivers/scale-probe.ts';
 
 const MEAN_GAP = 0.9;
 const WORST_GAP = 3;
+const GREY_MEAN_GAP = 0.25;
+const GREY_WORST_GAP = 0.6;
 const ROUNDING = 0.00015;
 const HUE_TURN = 45;
 const GREY = 1e-9;
@@ -17,6 +19,30 @@ describe('colour scale model', () => {
     expect(probe.closeness('light').worst).toBeLessThan(WORST_GAP);
     expect(probe.closeness('dark').mean).toBeLessThan(MEAN_GAP);
     expect(probe.closeness('dark').worst).toBeLessThan(WORST_GAP);
+  });
+
+  it('follows the six Radix grey scales with a plain ladder', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.greyNames).toHaveLength(6);
+    expect(probe.greyCloseness('light').mean).toBeLessThan(GREY_MEAN_GAP);
+    expect(probe.greyCloseness('light').worst).toBeLessThan(GREY_WORST_GAP);
+    expect(probe.greyCloseness('dark').mean).toBeLessThan(GREY_MEAN_GAP);
+    expect(probe.greyCloseness('dark').worst).toBeLessThan(GREY_WORST_GAP);
+  });
+
+  it('never makes a text step lighter than the base colour in the light scheme', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.textStepsLighterThanBase('light')).toBe(0);
+    expect(probe.textStepsLighterThanBase('dark')).toBeGreaterThan(0);
+  });
+
+  it('keeps step twelve the strongest text step for every base colour of the gamut', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.textStepsOutOfOrder('light')).toBe(0);
+    expect(probe.textStepsOutOfOrder('dark')).toBe(0);
   });
 
   it('holds the numbers the fit of the Radix scales gives', () => {

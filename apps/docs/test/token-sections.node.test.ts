@@ -12,6 +12,8 @@ const THEME = parseThemeTokens(
   ),
 );
 
+const STEP_NAME = /-\d+$/;
+
 const rowOf = (section: TokenSection, name: string) =>
   tokenRowsOf(THEME, section).find((row) => row.name === name);
 
@@ -37,6 +39,39 @@ describe('token sections', () => {
     ]);
 
     expect(namesOf(TokenSection.Tones).at(-1)).toBe('--soft-min-lightness');
+  });
+
+  it('gives the colour scale a section of its own and leaves the tones as they were', () => {
+    const scale = namesOf(TokenSection.Scale);
+
+    expect(scale).toContain('--color-gray');
+    expect(scale).toContain('--color-primary-1');
+    expect(scale).toContain('--color-gray-12');
+    expect(namesOf(TokenSection.Tones).filter((name) => STEP_NAME.test(name))).toEqual([]);
+  });
+
+  it('reads a step of the scale as a colour computed from the base colour of its tone', () => {
+    expect(rowOf(TokenSection.Scale, '--color-primary-3')).toMatchObject({
+      sample: TokenSample.Color,
+      value: 'var(--nui-primary-3)',
+      derivation: {
+        kind: 'step',
+        source: '--color-primary',
+        base: rowOf(TokenSection.Tones, '--color-primary')?.value,
+      },
+    });
+
+    expect(rowOf(TokenSection.Scale, '--color-primary-9')?.derivation).toEqual({
+      kind: 'alias',
+      source: '--color-primary',
+    });
+
+    expect(rowOf(TokenSection.Scale, '--color-gray-11')?.derivation).toMatchObject({
+      kind: 'step',
+      source: '--color-gray',
+    });
+
+    expect(rowOf(TokenSection.Scale, '--color-gray')?.derivation).toBeUndefined();
   });
 
   it('keeps code colours out of the surfaces and the field ring with the states', () => {

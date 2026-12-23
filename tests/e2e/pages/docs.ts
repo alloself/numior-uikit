@@ -714,6 +714,12 @@ export class DocsSite {
     return this.tokenRow(name).locator(':is(.nui-theme--light, .nui-theme--dark) > span');
   }
 
+  tokenSwatchFills(name: string): Promise<string[]> {
+    return this.tokenSwatches(name).evaluateAll((swatches) =>
+      swatches.map((swatch) => getComputedStyle(swatch).backgroundColor),
+    );
+  }
+
   codeVariant(name: string): Locator {
     return this.article.getByRole('tab', { name, exact: true }).first();
   }

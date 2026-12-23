@@ -86,6 +86,7 @@
     </section>
 
     <TypographySection />
+    <ScaleSection />
     <ChromeSection />
     <FormsSection />
     <SignupSection />
@@ -178,6 +179,7 @@
 import { computed, ref, useTemplateRef } from 'vue';
 import { NuiButton, NuiDialog, NuiSkipLink, useColorScheme } from '@numior/vue';
 import TypographySection from './TypographySection.vue';
+import ScaleSection from './ScaleSection.vue';
 import BookSection from './BookSection.vue';
 import ChartsSection from './ChartsSection.vue';
 import ChromeSection from './ChromeSection.vue';

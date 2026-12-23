@@ -6,6 +6,9 @@ const VIOLET = 'oklch(0.5 0.2 300)';
 const COMPACT = '.nui-theme--density-compact';
 const EVERY_BOX = '*, ::before, ::after';
 const BROKEN_VARIABLE = /var\(--\s/;
+const LIGHT_SCOPES = ':root, .nui-theme--system, .nui-theme--light';
+const DARK_SCOPE = '.nui-theme--dark';
+const REGISTERED_STEP = /@property --nui-primary-3 \{\s*syntax: '<color>';\s*inherits: true;/;
 
 describe('@numior/tailwind', () => {
   it('builds the kit in the components layer, so a utility on a component wins', async () => {
@@ -63,6 +66,22 @@ describe('@numior/tailwind', () => {
     expect(kit.selectorsDeclaring('--color-primary-soft')).toEqual([]);
     expect(css).not.toMatch(/\[data-/);
     expect(css).not.toMatch(/--([a-z0-9-]+):\s*var\(--\1\)/);
+  });
+
+  it('computes the colour scale on the theme scopes and names its steps through utilities', async () => {
+    const css = await kitCss({ classes: ['bg-primary-3', 'text-gray-11', 'border-success-9'] });
+    const kit = new KitBuild(css);
+
+    expect(kit.valueOf('.bg-primary-3', 'background-color')).toBe('var(--nui-primary-3)');
+    expect(kit.valueOf('.text-gray-11', 'color')).toBe('var(--nui-gray-11)');
+    expect(kit.valueOf('.border-success-9', 'border-color')).toBe('var(--color-success)');
+
+    expect(kit.layersOf(LIGHT_SCOPES)).toEqual(['theme']);
+    expect(kit.valueOf(LIGHT_SCOPES, '--nui-primary-3')).toMatch(/^color-mix\(in oklab, white/);
+    expect(kit.valueOf(DARK_SCOPE, '--nui-primary-3')).toContain('black');
+    expect(kit.selectorsDeclaring('--color-primary-3')).toEqual([]);
+    expect(css).toMatch(REGISTERED_STEP);
+    expect(css).not.toContain('@property --nui-primary-data');
   });
 
   it('paints every scrollbar with the strong border colour over a transparent track', async () => {
