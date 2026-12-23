@@ -1,4 +1,4 @@
-import type { IconAlias } from '@numior/primitives';
+import { splitAttrs, type AttrParts, type IconAlias } from '@numior/primitives';
 import type { NuiStepperStatus, NuiStepperStepDescriptor } from './stepper.types';
 
 export interface StepTrigger {
@@ -13,6 +13,7 @@ export interface StepView {
   readonly clickable: boolean;
   readonly trigger: StepTrigger;
   readonly mark: IconAlias | undefined;
+  readonly attrs: AttrParts;
 }
 
 export interface StepViewOptions {
@@ -48,5 +49,6 @@ export const stepViews = (
       clickable,
       trigger: interactive ? BUTTON : TEXT,
       mark: MARKS[status],
+      attrs: splitAttrs(step.attrs),
     };
   });

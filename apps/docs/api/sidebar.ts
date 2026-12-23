@@ -71,8 +71,8 @@ const docs: DocsMap = {
         en: 'Heading of the group, such as "Projects".',
       },
       items: {
-        ru: 'Пункты группы массивом вместо слота.',
-        en: 'Items of the group as an array instead of the slot.',
+        ru: 'Пункты группы массивом вместо слота. Поле `attrs` работает как у пунктов списка.',
+        en: 'Items of the group as an array instead of the slot. The `attrs` field works as in list items.',
       },
       collapsible: {
         ru: 'Добавляет в заголовок кнопку, которая сворачивает группу.',

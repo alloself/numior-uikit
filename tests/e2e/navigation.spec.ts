@@ -362,6 +362,23 @@ test.describe('navigation', () => {
     await expect(navigation.crumbLinks(navigation.shortCrumbs)).toHaveCount(2);
     await expect(navigation.currentCrumb(navigation.shortCrumbs)).toHaveText('Numior');
 
+    expect(await navigation.markedTrail(navigation.crumbs)).toEqual([
+      '1 Главная',
+      '2 Проекты',
+      '3 Numior',
+      '4 Настройки',
+      '5 Оплата',
+    ]);
+
+    expect(await navigation.markedLinks(navigation.crumbs)).toEqual([
+      '#home',
+      '#projects',
+      '#numior',
+      '#settings',
+    ]);
+
+    expect(await navigation.markedTrail(navigation.shortCrumbs)).toEqual([]);
+
     await navigation.moreButton.click();
     await expect(navigation.moreMenu).toBeVisible();
     await expect(navigation.hiddenCrumb('Проекты')).toBeVisible();

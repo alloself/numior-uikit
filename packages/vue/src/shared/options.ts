@@ -1,5 +1,5 @@
 import type { NuiRouteLocation } from './destination';
-import type { IconSource } from '@numior/primitives';
+import type { AttrRecord, IconSource } from '@numior/primitives';
 
 export interface NuiListEntry<T = string> {
   readonly key?: string | undefined;
@@ -14,6 +14,7 @@ export interface NuiListEntry<T = string> {
   readonly badge?: string | number | undefined;
   readonly shortcut?: string | undefined;
   readonly onClick?: (() => void) | undefined;
+  readonly attrs?: AttrRecord | undefined;
 }
 
 export interface NuiOption<T = string> extends NuiListEntry<T> {

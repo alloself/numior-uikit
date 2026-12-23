@@ -14,8 +14,8 @@ const docs: DocsMap = {
         en: 'Id of the tree. Generated automatically by default.',
       },
       items: {
-        ru: 'Узлы дерева: поля пункта списка вроде `value`, `label` и `icon`, плюс вложенные `children` и `lazy`.',
-        en: 'Tree nodes: list item fields such as `value`, `label` and `icon`, plus nested `children` and `lazy`.',
+        ru: 'Узлы дерева: поля пункта списка вроде `value`, `label` и `icon`, плюс вложенные `children` и `lazy`. Поле `attrs` ставит HTML-атрибуты на строку узла.',
+        en: 'Tree nodes: list item fields such as `value`, `label` and `icon`, plus nested `children` and `lazy`. The `attrs` field sets HTML attributes on the row of a node.',
       },
       getKey: {
         ru: 'Функция, которая возвращает ключ для значения-объекта. Без неё ключом служит JSON значения.',

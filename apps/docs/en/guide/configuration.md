@@ -42,6 +42,7 @@ for 6 seconds, at most three at a time.
 | `link`        | `Component` or a component name. The link component for the `to` prop. Defaults to the app's `NuxtLink` or `RouterLink`.                                    |
 | `controls`    | `NuiControlRegistry`. Controls for JSON forms and editors, for example `kitControls`, see [useControls](/en/composables/controls).                          |
 | `highlighter` | `NuiHighlighter` or `false`. Code highlighting in `NuiCode`, the editor and published text, Shiki by default, see [Code](/en/components/code#highlighting). |
+| `microdata`   | `boolean`, ref or getter. Turns on schema.org microdata in components that emit it themselves, see [Microdata](/en/guide/microdata).                        |
 
 To make your own component render the same link as Numior UI components, get it through
 `useConfiguredLink()`. When the `link` option is not set, the function returns `null`.

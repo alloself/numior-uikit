@@ -7,25 +7,40 @@ export interface SplitAttrs {
   controlAttrs(): AttrRecord;
 }
 
+export interface AttrParts {
+  readonly root: AttrRecord;
+  readonly control: AttrRecord;
+}
+
 const ROOT_KEYS: ReadonlySet<string> = new Set(['class', 'style']);
+
+const pick = (attrs: AttrRecord, test: (key: string) => boolean): AttrRecord => {
+  const picked: Record<string, unknown> = {};
+
+  for (const key of Object.keys(attrs)) {
+    if (!test(key)) {
+      continue;
+    }
+
+    picked[key] = attrs[key];
+  }
+
+  return picked;
+};
+
+export const splitAttrs = (
+  attrs: AttrRecord = {},
+  rootKeys: ReadonlySet<string> = ROOT_KEYS,
+): AttrParts => ({
+  root: pick(attrs, (key) => rootKeys.has(key)),
+  control: pick(attrs, (key) => !rootKeys.has(key)),
+});
 
 export const useSplitAttrs = (rootKeys: ReadonlySet<string> = ROOT_KEYS): SplitAttrs => {
   const attrs = useAttrs();
 
-  const pick = (test: (key: string) => boolean): AttrRecord => {
-    const picked: Record<string, unknown> = {};
-    for (const key of Object.keys(attrs)) {
-      if (!test(key)) {
-        continue;
-      }
-
-      picked[key] = attrs[key];
-    }
-    return picked;
-  };
-
   return {
-    rootAttrs: () => pick((key) => rootKeys.has(key)),
-    controlAttrs: () => pick((key) => !rootKeys.has(key)),
+    rootAttrs: () => splitAttrs(attrs, rootKeys).root,
+    controlAttrs: () => splitAttrs(attrs, rootKeys).control,
   };
 };

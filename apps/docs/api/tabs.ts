@@ -37,8 +37,8 @@ const docs: DocsMap = {
         en: 'Tabs as an array instead of `NuiTabList` and `NuiTab`.',
       },
       links: {
-        ru: 'Вкладки-ссылки массивом: `to`, `label`, `icon`, `disabled`. Вместо списка вкладок рендерит `nav` со ссылками.',
-        en: 'Link tabs as an array of `to`, `label`, `icon` and `disabled`. Renders a `nav` of links instead of a tab list.',
+        ru: 'Вкладки-ссылки массивом: `to`, `label`, `icon`, `disabled` и `attrs` с HTML-атрибутами ссылки. Вместо списка вкладок рендерит `nav` со ссылками.',
+        en: 'Link tabs as an array of `to`, `label`, `icon`, `disabled` and `attrs` with HTML attributes of the link. Renders a `nav` of links instead of a tab list.',
       },
       getKey: {
         ru: 'Ключ вкладки-ссылки по её `to`. По умолчанию ключом служит сам строковый адрес.',

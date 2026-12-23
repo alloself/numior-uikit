@@ -8,6 +8,7 @@
     <template v-if="items">
       <NuiAvatar
         v-for="(item, index) in visibleItems"
+        v-bind="item.attrs"
         :key="item.key ?? index"
         :src="item.src"
         :alt="item.alt"

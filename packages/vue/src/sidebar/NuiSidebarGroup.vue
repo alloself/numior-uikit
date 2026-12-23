@@ -28,6 +28,7 @@
       >
         <NuiSidebarItem
           v-for="(entry, index) in items"
+          v-bind="entry.attrs"
           :key="entry.key ?? index"
           :label="entry.label"
           :icon="entry.icon"

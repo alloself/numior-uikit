@@ -31,8 +31,8 @@ const docs: DocsMap = {
     props: {
       ...fieldControl,
       options: {
-        ru: 'Варианты списком объектов с полями `value`, `label` и `disabled`.',
-        en: 'Choices as objects with `value`, `label` and `disabled`.',
+        ru: 'Варианты списком объектов с полями `value`, `label` и `disabled`. Поле `attrs` ставит `class` и `style` на `<label>` варианта, остальные атрибуты — на `<input>`.',
+        en: 'Choices as objects with `value`, `label` and `disabled`. The `attrs` field puts `class` and `style` on the `<label>` of a choice and other attributes on the `<input>`.',
       },
       name: {
         ru: 'Атрибут `name` всех флажков группы для отправки формы.',

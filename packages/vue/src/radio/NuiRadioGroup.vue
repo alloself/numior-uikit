@@ -24,6 +24,7 @@
       <slot>
         <NuiRadio
           v-for="option in options"
+          v-bind="option.attrs"
           :key="keyOf(option.value)"
           :value="option.value"
           :disabled="option.disabled || undefined"

@@ -18,6 +18,7 @@ export interface NuiNuxtOptions {
   readonly dir?: Direction | undefined;
   readonly colorScheme?: NuiNuxtColorScheme | false | undefined;
   readonly toasts?: ToastStoreOptions | undefined;
+  readonly microdata?: boolean | undefined;
   readonly css?: boolean | undefined;
   readonly components?: boolean | undefined;
   readonly composables?: boolean | undefined;
@@ -28,6 +29,7 @@ export interface NuiRuntimeOptions {
   readonly dir?: Direction | undefined;
   readonly colorScheme?: NuiNuxtColorScheme | undefined;
   readonly toasts?: ToastStoreOptions | undefined;
+  readonly microdata?: boolean | undefined;
 }
 
 export interface NuiAppConfig {

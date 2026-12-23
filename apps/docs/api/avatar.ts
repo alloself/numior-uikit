@@ -52,8 +52,8 @@ const docs: DocsMap = {
   NuiAvatarGroup: {
     props: {
       items: {
-        ru: 'Аватары списком объектов с полями `src`, `alt` и `name`.',
-        en: 'Avatars as a list of objects with `src`, `alt` and `name`.',
+        ru: 'Аватары списком объектов с полями `src`, `alt`, `name` и `attrs` — HTML-атрибутами аватара.',
+        en: 'Avatars as a list of objects with `src`, `alt`, `name` and `attrs`, the HTML attributes of the avatar.',
       },
       max: {
         ru: 'Сколько аватаров показать. Остальные заменяет счётчик «+N».',

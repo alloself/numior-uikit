@@ -14,6 +14,7 @@ export interface MoreEntry {
   readonly kind: typeof BreadcrumbEntryKind.More;
   readonly key: string;
   readonly menu: readonly NuiMenuEntry[];
+  readonly collapsed: readonly CrumbEntry[];
 }
 
 export type BreadcrumbEntry = CrumbEntry | MoreEntry;
@@ -49,12 +50,14 @@ export const layoutBreadcrumbs = (
   const tail = Math.max(1, maxItems - 2);
   const hidden = items.slice(1, count - tail);
   const first = items[0];
+
   return [
     ...(first === undefined ? [] : [crumb(first, 0, count)]),
     {
       kind: BreadcrumbEntryKind.More,
       key: 'more',
       menu: hidden.map((item) => toMenuEntry(item, as)),
+      collapsed: hidden.map((item, offset) => crumb(item, offset + 1, count)),
     },
     ...items.slice(count - tail).map((item, offset) => crumb(item, count - tail + offset, count)),
   ];

@@ -1,5 +1,6 @@
 <template>
   <NuiListItem
+    v-bind="node.item.attrs"
     :id="id"
     :value="node.item.value"
     :label="node.item.label"

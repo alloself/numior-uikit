@@ -67,6 +67,28 @@ describe('NuiRadioGroup and NuiRadio', () => {
     group.unmount();
   });
 
+  it('gives a radio the attrs of its option and keeps its own name, value and state', () => {
+    const group = RadioGroupDriver.mount({
+      props: {
+        name: 'plan',
+        options: [
+          { value: 'x', label: 'Ten', attrs: { class: 'app-plan', lang: 'en', name: 'other' } },
+          { value: 'y', label: 'Twenty', disabled: true, attrs: { disabled: false, value: 'q' } },
+        ],
+      },
+      modelValue: 'x',
+      values: [],
+    });
+
+    expect(group.radioAttr('x', 'lang')).toBe('en');
+    expect(group.radioClasses('x')).toEqual(expect.arrayContaining(['app-plan', 'nui-radio']));
+    expect(group.names).toEqual(['plan', 'plan']);
+    expect(group.radios.map((radio) => radio.element.value)).toEqual(['x', 'y']);
+    expect(group.disabledValues).toEqual(['y']);
+
+    group.unmount();
+  });
+
   it('builds its radios from options when no slot is given', async () => {
     const group = RadioGroupDriver.mount({
       props: {

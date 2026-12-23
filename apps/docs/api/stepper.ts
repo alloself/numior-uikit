@@ -9,8 +9,8 @@ const docs: DocsMap = {
     },
     props: {
       steps: {
-        ru: 'Список шагов с полями `value` и `label`, а также `description`, `status` и `disabled`.',
-        en: 'List of steps with `value` and `label`, plus optional `description`, `status` and `disabled`.',
+        ru: 'Список шагов с полями `value` и `label`, а также `description`, `status` и `disabled`. Поле `attrs` ставит `class` и `style` на пункт шага, остальные атрибуты — на его кнопку.',
+        en: 'List of steps with `value` and `label`, plus optional `description`, `status` and `disabled`. The `attrs` field puts `class` and `style` on the step item and other attributes on its button.',
       },
       orientation: {
         ru: 'Располагает шаги в ряд или столбцом. По умолчанию в ряд, с `readonly` — столбцом.',

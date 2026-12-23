@@ -23,6 +23,7 @@ const GUIDE: readonly NavGroup[] = [
       { link: '/guide/tailwind', title: 'Tailwind' },
       { link: '/guide/forms-validation', title: { ru: 'Валидация форм', en: 'Forms validation' } },
       { link: '/guide/accessibility', title: { ru: 'Доступность', en: 'Accessibility' } },
+      { link: '/guide/microdata', title: { ru: 'Микроразметка', en: 'Microdata' } },
       { link: '/guide/typescript', title: 'TypeScript' },
       { link: '/guide/ai', title: { ru: 'ИИ-ассистенты', en: 'AI assistants' } },
     ],
@@ -46,6 +47,7 @@ const COMPOSABLES: readonly NavGroup[] = [
       { link: '/composables/locale', title: 'useLocale' },
       { link: '/composables/messages', title: 'useMessages' },
       { link: '/composables/media-query', title: 'useMediaQuery' },
+      { link: '/composables/microdata', title: 'useMicrodata' },
     ],
   },
   {

@@ -42,6 +42,7 @@ createApp(App)
 | `link`        | `Component` или имя компонента. Компонент ссылки для свойства `to`. По умолчанию `NuxtLink` или `RouterLink` приложения.                                 |
 | `controls`    | `NuiControlRegistry`. Контролы для форм из JSON и редакторов, например `kitControls`, см. [useControls](/composables/controls).                          |
 | `highlighter` | `NuiHighlighter` или `false`. Подсветка кода в `NuiCode`, редакторе и опубликованном тексте, по умолчанию Shiki, см. [Code](/components/code#подсветка). |
+| `microdata`   | `boolean`, ref или геттер. Включает микроразметку schema.org у компонентов, которые выдают её сами, см. [Микроразметка](/guide/microdata).               |
 
 Чтобы ваш компонент выводил ту же ссылку, что и компоненты Numior UI, получите её через
 `useConfiguredLink()`. Если опция `link` не задана, функция вернёт `null`.

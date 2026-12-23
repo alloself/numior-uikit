@@ -30,6 +30,7 @@ import {
   type TableLeadSpan,
   type TablePinnedRow,
   type TableRowMode,
+  type TableRowAttrsReader,
   type TableRowPainter,
   type TableRowRanges,
   type TableRowSpan,
@@ -83,6 +84,7 @@ export interface ViewsAreaOptions<T> {
   readonly editor: () => NuiTableCellEditorProps | undefined;
   readonly update: (value: unknown) => void;
   readonly paint: () => TableRowPainter | undefined;
+  readonly rowAttrs: () => TableRowAttrsReader | undefined;
   readonly activeIn: (position: number) => number;
   readonly revisionOf: (position: number) => number;
   readonly segmentsOf: (row: number) => TableRowRanges | undefined;
@@ -411,6 +413,7 @@ export const useViewsArea = <T>(table: TableContext<T>, own: ViewsAreaOptions<T>
     sizable: moves.sizableOf(item),
     sizing: moves.rowResize.active.value === item.index,
     plainText: plainTextAt,
+    rowAttrs: own.rowAttrs(),
   });
 
   const bodyRowView = (item: TableBodyRow): TableBodyRowView<T> =>

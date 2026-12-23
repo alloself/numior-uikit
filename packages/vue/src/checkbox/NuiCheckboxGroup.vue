@@ -20,6 +20,7 @@
     >
       <NuiCheckbox
         v-for="option in options"
+        v-bind="option.attrs"
         :key="keyOf(option.value)"
         :size="size"
         :disabled="option.disabled || undefined"

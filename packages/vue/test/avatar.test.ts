@@ -106,6 +106,22 @@ describe('NuiAvatarGroup', () => {
     expect(all.overflowText).toBeUndefined();
   });
 
+  it('puts the attrs of an item on its avatar', () => {
+    const group = AvatarGroupDriver.mount({
+      props: {
+        items: [
+          { key: 'a', name: 'Alice Brown', attrs: { class: 'lead', itemprop: 'author' } },
+          { key: 'b', name: 'Bob Stone' },
+        ],
+      },
+    });
+
+    expect(group.avatars[0]?.classes()).toContain('lead');
+    expect(group.avatars[0]?.classes()).toContain('nui-avatar--grouped');
+    expect(group.avatars[0]?.attributes('itemprop')).toBe('author');
+    expect(group.avatars[1]?.attributes('itemprop')).toBeUndefined();
+  });
+
   it('slices slotted avatars the same way and lets a child keep its own size', () => {
     const children = PEOPLE.map(({ name }) => ({ name }));
 

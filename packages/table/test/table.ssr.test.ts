@@ -11,6 +11,7 @@ import {
   type NuiTableCellRef,
   type NuiTableCellStyle,
   type NuiTableColumnDef,
+  type NuiTableRowRef,
 } from '../src';
 import DossierDetail from './fixtures/DossierDetail.vue';
 import PeerFrames from './fixtures/PeerFrames.vue';
@@ -84,6 +85,23 @@ const renderPainted = (): Promise<string> =>
       rows: people(3),
       gridlines: true,
       cellStyle: paintName,
+    },
+  });
+
+const markPerson = ({ row, pinned }: NuiTableRowRef<Person>) => ({
+  itemscope: true,
+  itemtype: 'https://schema.org/Person',
+  class: pinned ? 'app-total' : `app-person-${row.id}`,
+  role: 'presentation',
+});
+
+const renderMarked = (): Promise<string> =>
+  renderToString(NuiTable<Person>, {
+    props: {
+      columns: PEOPLE_COLUMNS,
+      rows: people(3),
+      pinnedRows: people(5).slice(4),
+      rowAttrs: markPerson,
     },
   });
 
@@ -373,6 +391,18 @@ describe('NuiTable on the server', () => {
     expect(html.match(/nui-table__cell--edged/g)).toHaveLength(1);
     expect(html).toContain('--_fill:gold;--_edge-bottom:2px solid red;');
     expect(html.match(/nui-table__cell--align-end[^"]*nui-table__cell--filled/g)).toHaveLength(1);
+  });
+
+  it('renders the attrs of body and pinned rows on the server under the grid semantics', async () => {
+    const html = await renderMarked();
+
+    expect(html).toBe(await renderMarked());
+    expect(html.match(/itemtype="https:\/\/schema\.org\/Person"/g)).toHaveLength(4);
+    expect(html.match(/ itemscope/g)).toHaveLength(4);
+    expect(html.match(/app-person-\d/g)).toEqual(['app-person-0', 'app-person-1', 'app-person-2']);
+    expect(html.match(/app-total/g)).toHaveLength(1);
+    expect(html).not.toMatch(/<tr[^>]*role="presentation"/);
+    expect(html).not.toContain('undefined');
   });
 
   it('renders numbered row headers and the corner on the server', async () => {

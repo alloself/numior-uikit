@@ -74,6 +74,14 @@ export class RadioGroupDriver extends ComponentDriver {
     return this.wrapper.find('legend').text();
   }
 
+  radioAttr(value: string, name: string): string | undefined {
+    return this.radio(value).attributes(name);
+  }
+
+  radioClasses(value: string): string[] {
+    return Array.from(this.radio(value).element.closest('.nui-radio')?.classList ?? []);
+  }
+
   radio(value: string): DOMWrapper<HTMLInputElement> {
     const radio = this.radios.find((candidate) => candidate.element.value === value);
     if (!radio) {

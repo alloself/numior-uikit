@@ -1,3 +1,5 @@
+import type { AttrRecord } from '@numior/primitives';
+
 export type NuiStepperOrientation =
   (typeof NuiStepperOrientation)[keyof typeof NuiStepperOrientation];
 
@@ -9,6 +11,7 @@ export interface NuiStepperStepDescriptor {
   readonly description?: string | undefined;
   readonly status?: NuiStepperStatus | undefined;
   readonly disabled?: boolean | undefined;
+  readonly attrs?: AttrRecord | undefined;
 }
 
 export interface NuiStepperProps {

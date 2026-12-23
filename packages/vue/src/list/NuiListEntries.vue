@@ -1,6 +1,7 @@
 <template>
   <NuiListItem
     v-for="(entry, position) in entries"
+    v-bind="entry.attrs"
     :id="idFor(entry)"
     :key="entry.key ?? position"
     :value="entry.value"

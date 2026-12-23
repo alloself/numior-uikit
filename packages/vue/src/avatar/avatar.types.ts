@@ -1,4 +1,4 @@
-import type { IconSource } from '@numior/primitives';
+import type { AttrRecord, IconSource } from '@numior/primitives';
 
 export type NuiAvatarSize = (typeof NuiAvatarSize)[keyof typeof NuiAvatarSize];
 export type NuiAvatarShape = (typeof NuiAvatarShape)[keyof typeof NuiAvatarShape];
@@ -21,6 +21,7 @@ export interface NuiAvatarItem {
   readonly src?: string | undefined;
   readonly alt?: string | undefined;
   readonly name?: string | undefined;
+  readonly attrs?: AttrRecord | undefined;
 }
 
 export interface NuiAvatarGroupProps {

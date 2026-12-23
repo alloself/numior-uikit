@@ -67,6 +67,76 @@ describe('NuiBreadcrumbs', () => {
     crumbs.unmount();
   });
 
+  it('keeps the markup free of microdata until it is asked for', () => {
+    const crumbs = BreadcrumbsDriver.mount();
+
+    expect(crumbs.listType).toBeUndefined();
+    expect(crumbs.markedCount).toBe(0);
+
+    crumbs.unmount();
+  });
+
+  it('marks the trail up as a schema.org BreadcrumbList', () => {
+    const crumbs = BreadcrumbsDriver.mount({ microdata: true });
+
+    expect(crumbs.listType).toBe('https://schema.org/BreadcrumbList');
+
+    expect(crumbs.trail).toEqual([
+      { position: '1', name: 'Home', item: '/' },
+      { position: '2', name: 'Projects', item: '/projects' },
+      { position: '3', name: 'Numior', item: '/projects/numior' },
+      { position: '4', name: 'Settings', item: '/projects/numior/settings' },
+      { position: '5', name: 'Billing', item: undefined },
+    ]);
+
+    crumbs.unmount();
+  });
+
+  it('keeps collapsed crumbs in the marked list without showing them', () => {
+    const crumbs = BreadcrumbsDriver.mount({ microdata: true, maxItems: 3, viaRouter: true });
+
+    expect(crumbs.crumbs).toEqual(['Home', 'Billing']);
+    expect(crumbs.hiddenTrailNames).toEqual(['Projects', 'Numior', 'Settings']);
+
+    expect(crumbs.trail).toEqual([
+      { position: '1', name: 'Home', item: '/router/' },
+      { position: '2', name: 'Projects', item: '/router/projects' },
+      { position: '3', name: 'Numior', item: '/router/projects/numior' },
+      { position: '4', name: 'Settings', item: '/router/projects/numior/settings' },
+      { position: '5', name: 'Billing', item: undefined },
+    ]);
+
+    crumbs.unmount();
+  });
+
+  it('leaves the name and the link of a custom crumb to the item slot', () => {
+    const crumbs = BreadcrumbsDriver.mount({ microdata: true, customItems: true });
+
+    expect(crumbs.trail).toEqual([
+      { position: '1', name: undefined, item: undefined },
+      { position: '2', name: undefined, item: undefined },
+      { position: '3', name: undefined, item: undefined },
+      { position: '4', name: undefined, item: undefined },
+      { position: '5', name: undefined, item: undefined },
+    ]);
+
+    crumbs.unmount();
+  });
+
+  it('follows the kit settings and lets the prop turn the microdata off', () => {
+    const configured = BreadcrumbsDriver.mount({ config: { microdata: true } });
+
+    expect(configured.listType).toBe('https://schema.org/BreadcrumbList');
+
+    configured.unmount();
+
+    const silenced = BreadcrumbsDriver.mount({ microdata: false, config: { microdata: true } });
+
+    expect(silenced.markedCount).toBe(0);
+
+    silenced.unmount();
+  });
+
   it('names the trail and the collapsed part in the configured language unless labelled', () => {
     const russian = BreadcrumbsDriver.mount({ maxItems: 3, config: { locale: 'ru-RU' } });
     expect(russian.label).toBe('Навигационная цепочка');

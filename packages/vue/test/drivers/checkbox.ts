@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import {
   NuiCheckbox,
   NuiCheckboxGroup,
+  type AttrRecord,
   type NuiCheckboxGroupProps,
   type NuiCheckboxProps,
   type NuiFieldProps,
@@ -24,6 +25,7 @@ export interface CheckboxGroupMountOptions {
   readonly modelValue?: string[];
   readonly values?: readonly string[];
   readonly disabledValues?: readonly string[];
+  readonly optionAttrs?: Readonly<Record<string, AttrRecord>>;
   readonly field?: NuiFieldProps;
 }
 
@@ -106,12 +108,14 @@ export class CheckboxGroupDriver extends ComponentDriver {
     modelValue = [],
     values = ['a', 'b', 'c'],
     disabledValues = [],
+    optionAttrs = {},
     field,
   }: CheckboxGroupMountOptions = {}) {
     const options = values.map((value) => ({
       value,
       label: value.toUpperCase(),
       disabled: disabledValues.includes(value),
+      attrs: optionAttrs[value],
     }));
 
     return new CheckboxGroupDriver(
@@ -148,6 +152,14 @@ export class CheckboxGroupDriver extends ComponentDriver {
 
   get names(): Array<string | undefined> {
     return this.checkboxes.map((box) => box.attributes('name'));
+  }
+
+  boxAttr(index: number, name: string): string | undefined {
+    return this.checkboxes[index]?.attributes(name);
+  }
+
+  boxClasses(index: number): string[] {
+    return Array.from(this.checkboxes[index]?.element.closest('.nui-checkbox')?.classList ?? []);
   }
 
   async toggle(index: number): Promise<void> {

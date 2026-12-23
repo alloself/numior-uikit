@@ -82,6 +82,14 @@ export class StepperDriver extends ComponentDriver {
     return this.steps.map((step) => step.find('.nui-row__title').text());
   }
 
+  stepAttr(position: number, name: string): string | undefined {
+    return this.steps[position]?.attributes(name);
+  }
+
+  itemClasses(position: number): string[] {
+    return this.wrapper.findAll('.nui-stepper__item')[position]?.classes() ?? [];
+  }
+
   get tags(): string[] {
     return this.steps.map((step) => step.element.tagName.toLowerCase());
   }

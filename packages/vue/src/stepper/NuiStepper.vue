@@ -8,6 +8,7 @@
     <ol class="nui-stepper__list" role="list">
       <li
         v-for="(view, index) in views"
+        v-bind="view.attrs.root"
         :key="view.step.value"
         class="nui-stepper__item"
         :class="[
@@ -21,6 +22,7 @@
       >
         <component
           :is="view.trigger.tag"
+          v-bind="view.attrs.control"
           class="nui-stepper__step"
           :type="view.trigger.type"
           :aria-current="view.current ? 'step' : undefined"

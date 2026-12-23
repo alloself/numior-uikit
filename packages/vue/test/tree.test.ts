@@ -62,6 +62,26 @@ describe('NuiTree', () => {
     bare.unmount();
   });
 
+  it('puts the attrs of an item on its row and keeps the tree semantics over them', () => {
+    const tree = TreeDriver.mount({
+      props: { id: 'files', label: 'Files' },
+      items: [
+        {
+          value: 'docs',
+          label: 'docs',
+          attrs: { class: 'pinned', lang: 'en', role: 'row', id: 'mine' },
+        },
+      ],
+    });
+
+    expect(tree.attr('docs', 'class')).toContain('pinned');
+    expect(tree.attr('docs', 'lang')).toBe('en');
+    expect(tree.attr('docs', 'role')).toBe('treeitem');
+    expect(tree.attr('docs', 'id')).not.toBe('mine');
+
+    tree.unmount();
+  });
+
   it('moves the active descendant with arrows, Home, End and PageDown while skipping disabled nodes', async () => {
     const tree = TreeDriver.mount({ modelValue: 'readme' });
     await tree.focus();

@@ -81,6 +81,10 @@ const docs: DocsMap = {
         ru: 'Оформляет ячейки тела и закреплённых строк: функция получает `{ row, column, position, pinned }` и возвращает стиль ячейки или `undefined`. В стиле бывают `fill`, `color`, `align`, `wrap`, `overflow`, `borders`, `bar`, `icon`, `scheme`, `class` и `style`. Функция вызывается для каждой показанной ячейки и снова, когда меняется строка или данные, которые она читает.',
         en: 'Styles the cells of the body and of pinned rows: the function receives `{ row, column, position, pinned }` and returns a cell style or `undefined`. The style can hold `fill`, `color`, `align`, `wrap`, `overflow`, `borders`, `bar`, `icon`, `scheme`, `class` and `style`. The function runs for each shown cell and again when the row or the data it reads changes.',
       },
+      rowAttrs: {
+        ru: 'HTML-атрибуты строк тела и закреплённых строк: функция получает `{ row, position, pinned }` и возвращает атрибуты или `undefined`. `role`, `aria-*` и классы таблицы остаются за таблицей. Функция вызывается для каждой показанной строки и снова, когда меняется строка.',
+        en: 'HTML attributes of body rows and pinned rows: the function receives `{ row, position, pinned }` and returns attributes or `undefined`. The table keeps its own `role`, `aria-*` and classes. The function runs for each shown row and again when the row changes.',
+      },
       merges: {
         ru: 'Объединяет ячейки: каждый прямоугольник `{ from, to }` в координатах `v-model:ranges` становится одной ячейкой с содержимым и оформлением первой. Из двух пересекающихся прямоугольников остаётся первый. С группировкой, деревом и деталями объединения не работают.',
         en: 'Merges cells: each `{ from, to }` rectangle in `v-model:ranges` coordinates becomes one cell with the content and style of its first cell. Of two overlapping rectangles, the first one wins. Merges do not work with grouping, a tree or details.',
