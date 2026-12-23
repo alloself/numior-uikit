@@ -11,7 +11,7 @@ const MOVES = 30;
 const undoneAll = (desk: BookDesk): number => {
   let count = 0;
 
-  while (desk.history.undo() !== undefined) {
+  while (desk.history.undo()?.ok === true) {
     count += 1;
   }
 
@@ -21,7 +21,7 @@ const undoneAll = (desk: BookDesk): number => {
 const redoneAll = (desk: BookDesk): number => {
   let count = 0;
 
-  while (desk.history.redo() !== undefined) {
+  while (desk.history.redo()?.ok === true) {
     count += 1;
   }
 

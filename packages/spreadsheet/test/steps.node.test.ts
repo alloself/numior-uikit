@@ -393,6 +393,30 @@ describe('workbook steps and history', () => {
     });
   });
 
+  it('moves columns under an array that spills to the edge of the sheet and brings them back', () => {
+    const book = openBook();
+
+    book.type('B5', 'kept');
+    book.type('A1', '=5:5');
+
+    expect([book.shown('B1'), book.shown('XFD1')]).toEqual(['kept', '0']);
+
+    expect(
+      book.commit({ kind: 'deleteLines', sheet: 'Sheet1', axis: 'cols', at: 3, count: 1 }),
+    ).toMatchObject({ ok: true });
+
+    expect([book.shown('B1'), book.shown('XFD1')]).toEqual(['kept', '0']);
+
+    expect(book.history.undo()).toMatchObject({ ok: true });
+    expect([book.shown('B1'), book.shown('XFD1')]).toEqual(['kept', '0']);
+
+    expect(
+      book.commit({ kind: 'insertLines', sheet: 'Sheet1', axis: 'cols', at: 3, count: 2 }),
+    ).toMatchObject({ ok: true });
+
+    expect([book.shown('B1'), book.shown('XFD1')]).toEqual(['kept', '0']);
+  });
+
   it('inserts and deletes columns', () => {
     const book = openBook();
 

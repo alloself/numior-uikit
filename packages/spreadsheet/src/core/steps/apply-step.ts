@@ -253,23 +253,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     });
   };
 
-  const occupied = (sheet: Sheet, range: CellRange): boolean => {
-    let found = calculator.hasFormulaIn(sheet, range);
-
-    sheet.cells.forEachInRange(range, () => {
-      found = true;
-    });
-
-    sheet.formats.forEachInRange(range, () => {
-      found = true;
-    });
-
-    sheet.decorations.forEachInRange(range, () => {
-      found = true;
-    });
-
-    return found;
-  };
+  const occupied = (sheet: Sheet, range: CellRange): boolean => contentsIn(sheet, range).size > 0;
 
   const moveLines = (
     sheet: Sheet,
