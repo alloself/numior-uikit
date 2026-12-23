@@ -1,0 +1,119 @@
+export type Scheme = (typeof Scheme)[keyof typeof Scheme];
+
+export type Term = (typeof Term)[keyof typeof Term];
+
+export type Channel = (typeof Channel)[keyof typeof Channel];
+
+export type Paper = (typeof Paper)[keyof typeof Paper];
+
+export type FormulaStep = (typeof FORMULA_STEPS)[number];
+
+export type MixedStep = (typeof MIXED_STEPS)[number];
+
+export type FittedStep = FormulaStep | MixedStep;
+
+export type MixSource = FormulaStep | Paper;
+
+export interface Oklab {
+  readonly l: number;
+  readonly a: number;
+  readonly b: number;
+}
+
+export interface Range {
+  readonly min: number;
+  readonly max: number;
+}
+
+export type TermValues = Readonly<Record<Term, number>>;
+
+export type TermWeights = Readonly<Partial<TermValues>>;
+
+export type StepFormula = Readonly<Record<Channel, TermWeights>>;
+
+export type MixShares = Readonly<Partial<Record<MixSource, number>>>;
+
+export type MixSources = Readonly<Record<MixSource, Oklab>>;
+
+export interface BaseBounds {
+  readonly chromaFloor: number;
+  readonly lightness: Range;
+  readonly chroma: Range;
+}
+
+export type SchemeFormulas = Readonly<Record<FormulaStep, StepFormula>>;
+
+export interface SchemeModel {
+  readonly formulas: SchemeFormulas;
+  readonly mixes: Readonly<Record<MixedStep, MixShares>>;
+}
+
+export interface ScaleModel {
+  readonly base: BaseBounds;
+  readonly schemes: Readonly<Record<Scheme, SchemeModel>>;
+}
+
+export interface BaseFeatures {
+  readonly reach: number;
+  readonly u: number;
+  readonly v: number;
+  readonly terms: TermValues;
+}
+
+export type ScaleSteps = Readonly<Record<FittedStep, Oklab>>;
+
+export interface ReferenceScale {
+  readonly name: string;
+  readonly base: Oklab;
+  readonly steps: ScaleSteps;
+}
+
+export type Reference = Readonly<Record<Scheme, readonly ReferenceScale[]>>;
+
+export interface Observation {
+  readonly scale: ReferenceScale;
+  readonly features: BaseFeatures;
+}
+
+export interface MixObservation {
+  readonly scale: ReferenceScale;
+  readonly sources: MixSources;
+}
+
+export interface MixPart {
+  readonly source: MixSource;
+  readonly share: number;
+}
+
+export interface Sample {
+  readonly row: readonly number[];
+  readonly target: number;
+  readonly weight: number;
+}
+
+export interface ScaleNames {
+  readonly data: string;
+  readonly step: (step: FittedStep) => string;
+}
+
+export const Scheme = { Light: 'light', Dark: 'dark' } as const;
+
+export const Term = {
+  One: 'one',
+  Cos1: 'cos1',
+  Sin1: 'sin1',
+  Cos2: 'cos2',
+  Sin2: 'sin2',
+  Cos3: 'cos3',
+  Sin3: 'sin3',
+  Light: 'light',
+  Chroma: 'chroma',
+} as const;
+
+export const Channel = { Lightness: 'lightness', Along: 'along', Across: 'across' } as const;
+
+export const Paper = { White: 'white', Black: 'black' } as const;
+
+export const FORMULA_STEPS = [5, 8, 11, 12] as const;
+
+export const MIXED_STEPS = [1, 2, 3, 4, 6, 7] as const;

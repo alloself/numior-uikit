@@ -51,6 +51,7 @@ export default defineConfig({
       clean: false,
       include: [
         'packages/{primitives,vue,forms,table,editor-core,content,editor-vue,spreadsheet,charts,collaboration,offline,mcp}/src/**/*.{ts,vue}',
+        'packages/tokens/scale/*.ts',
         'apps/docs/.vitepress/{content,examples,markdown,reference,theme}/**/*.{ts,vue}',
         'scripts/artifacts/*.mjs',
         'scripts/eslint/*.mjs',
