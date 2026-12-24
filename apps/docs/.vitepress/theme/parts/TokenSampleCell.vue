@@ -45,9 +45,14 @@ const { row } = defineProps<TokenSampleProps>();
 const scaleBase = computed(() => {
   const derivation = row.derivation;
 
-  return derivation?.kind === TokenDerivationKind.Step
-    ? `${derivation.source}: ${derivation.base}`
-    : undefined;
+  switch (derivation?.kind) {
+    case TokenDerivationKind.Step:
+      return `${derivation.source}: ${derivation.base}`;
+    case TokenDerivationKind.Alpha:
+      return `${derivation.scale}: ${derivation.base}`;
+    default:
+      return undefined;
+  }
 });
 
 const textStyle = computed<CSSProperties>(() => {

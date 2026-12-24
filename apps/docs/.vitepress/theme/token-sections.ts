@@ -33,6 +33,10 @@ const SECTION_RULES: readonly SectionRule[] = [
     pattern: /^color-(?:gray|(?:primary|success|warning|error|info|gray)-\d+)$/,
   },
   {
+    section: TokenSection.Alphas,
+    pattern: /^color-(?:primary|success|warning|error|info|gray)-a\d+$/,
+  },
+  {
     section: TokenSection.States,
     pattern:
       /^(?:color-ring$|focus-|field-ring|opacity-disabled|state-|color-(?:[a-z]+-)?(?:hover|pressed)$)/,
@@ -69,7 +73,7 @@ const TONE_RE =
 const TONE_ORDER = ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'];
 const TONE_PARTS = ['', '-foreground', '-soft', '-soft-foreground', '-muted', '-muted-foreground'];
 
-const COLOR_VALUE_RE = /^(?:oklch|oklab|rgb|hsl|color-mix|light-dark|#)/;
+const COLOR_VALUE_RE = /^(?:oklch|oklab|rgb|hsl|color-mix|color\(|light-dark|#)/;
 const VAR_NAME_RE = /var\(\s*(--[\w-]+)/gu;
 const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*\)$/u;
 const STEP_RE = /^var\(\s*--nui-([a-z]+)-\d+\s*\)$/u;
@@ -77,6 +81,9 @@ const MIX_RE = /^color-mix\(in oklab,\s*var\((--[\w-]+)\)\s+([^,]+),\s*(.+)\)$/u
 
 const STATE_RE =
   /^oklab\(\s*from oklab\(from var\((--color-[a-z]+)\) var\(--nui-scale-data\)\) var\(--nui-scale-[a-z]+-(hover|pressed)\)\s*\)$/u;
+
+const ALPHA_NAME_RE = /^--color-([a-z]+)-a(\d+)$/u;
+const ALPHA_VALUE_RE = /^color\(\s*from color\(from var\(/u;
 
 const HOVER_STATE = 'hover';
 const RELATIVE_PREFIX = 'oklab(from ';
@@ -239,6 +246,26 @@ const stateOf = (token: TokenReference): TokenDerivation | undefined => {
   };
 };
 
+const alphaOf = (
+  token: TokenReference,
+  byName: ReadonlyMap<string, TokenReference>,
+): TokenDerivation | undefined => {
+  const [, scale = '', step = ''] = ALPHA_NAME_RE.exec(token.name) ?? [];
+  const base = byName.get(`${PREFIX}color-${scale}`);
+  const solid = byName.get(`${PREFIX}color-${scale}-${step}`);
+
+  if (base === undefined || solid === undefined || !ALPHA_VALUE_RE.test(token.light.trim())) {
+    return undefined;
+  }
+
+  return {
+    kind: TokenDerivationKind.Alpha,
+    source: solid.name,
+    scale: base.name,
+    base: expanded(fullValueOf(base), byName, EXPANSION_DEPTH),
+  };
+};
+
 const derivationOf = (
   token: TokenReference,
   sample: TokenSample,
@@ -255,7 +282,7 @@ const derivationOf = (
     return { kind: TokenDerivationKind.Alias, source: alias };
   }
 
-  return stepOf(value, byName) ?? mixOf(value, byName) ?? stateOf(token);
+  return stepOf(value, byName) ?? mixOf(value, byName) ?? stateOf(token) ?? alphaOf(token, byName);
 };
 
 const isLineHeight = (token: TokenReference, byName: ReadonlyMap<string, TokenReference>) =>

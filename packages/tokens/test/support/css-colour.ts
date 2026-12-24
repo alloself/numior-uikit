@@ -1,4 +1,5 @@
-import { clamp } from 'lodash-es';
+import { clamp, max, min } from 'lodash-es';
+import { oklabToSrgb, srgbToOklab } from '../../scale/oklab.ts';
 
 export interface CssColour {
   readonly l: number;
@@ -23,6 +24,7 @@ interface Token {
 
 const HALF = 0.5;
 const SHOWN = 24;
+const NUMBER = /^\d*\.?\d+$/;
 
 const TOKEN = /(\s*)(--[\w-]+|[a-z][a-z-]*|\d*\.?\d+%?|[-+*/(),])/y;
 
@@ -68,9 +70,9 @@ const applied = (name: string, values: readonly number[]): number => {
     case 'sqrt':
       return Math.sqrt(first);
     case 'max':
-      return Math.max(first, second);
+      return max(values) ?? 0;
     case 'min':
-      return Math.min(first, second);
+      return min(values) ?? 0;
     case 'clamp':
       return Math.max(first, Math.min(second, third));
     default:
@@ -107,6 +109,8 @@ class ColourReader {
         return this.closed(this.schemed());
       case 'oklab':
         return this.closed(this.relative());
+      case 'color':
+        return this.closed(this.relativeSrgb());
       case 'color-mix':
         return this.closed(this.mix());
       default:
@@ -163,9 +167,9 @@ class ColourReader {
 
     const origin = this.colour();
     const channels: Channels = { ...origin };
-    const l = this.unary(channels);
-    const a = this.unary(channels);
-    const b = this.unary(channels);
+    const l = this.slot(channels);
+    const a = this.slot(channels);
+    const b = this.slot(channels);
 
     if (this.peek() !== '/') {
       return { l: clamp(l, 0, 1), a, b, alpha: origin.alpha };
@@ -173,7 +177,32 @@ class ColourReader {
 
     this.expect('/');
 
-    return { l: clamp(l, 0, 1), a, b, alpha: clamp(this.unary(channels), 0, 1) };
+    return { l: clamp(l, 0, 1), a, b, alpha: clamp(this.slot(channels), 0, 1) };
+  }
+
+  private relativeSrgb(): CssColour {
+    this.expect('from');
+
+    const origin = this.colour();
+
+    this.expect('srgb');
+
+    const { red, green, blue } = oklabToSrgb(origin);
+    const channels: Channels = { r: red, g: green, b: blue, alpha: origin.alpha };
+
+    const colour = srgbToOklab({
+      red: this.slot(channels),
+      green: this.slot(channels),
+      blue: this.slot(channels),
+    });
+
+    if (this.peek() !== '/') {
+      return { ...colour, alpha: origin.alpha };
+    }
+
+    this.expect('/');
+
+    return { ...colour, alpha: clamp(this.slot(channels), 0, 1) };
   }
 
   private mix(): CssColour {
@@ -203,6 +232,26 @@ class ColourReader {
     }
 
     return Number.parseFloat(this.take()) / 100;
+  }
+
+  private slot(channels: Channels): number {
+    if (this.peek() === '(') {
+      throw new Error('CSS reads brackets in a channel only inside calc()');
+    }
+
+    if (this.peek() !== '-') {
+      return this.atom(channels);
+    }
+
+    this.take();
+
+    const glued = !(this.tokens[this.at]?.spaced ?? true);
+
+    if (!glued || !NUMBER.test(this.peek())) {
+      throw new Error('CSS reads a minus in a channel only in front of a number');
+    }
+
+    return -this.atom(channels);
   }
 
   private sum(channels: Channels): number {

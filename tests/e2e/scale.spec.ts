@@ -1,16 +1,26 @@
 import { difference } from 'lodash-es';
 import { distance } from '../../packages/tokens/scale/oklab.ts';
-import { FillState, Scheme } from '../../packages/tokens/scale/scale.types.ts';
+import { BASE_STEP, FillState, Scheme } from '../../packages/tokens/scale/scale.types.ts';
 import { NuiButtonVariant } from '../../packages/vue/src/button/button.types.ts';
 import { NuiTone } from '../../packages/vue/src/shared/scale.types.ts';
 import { expect, test } from './fixtures';
-import { baseOfScale, gapToModel, nearerTo, stateGap, stepOfScale } from './helpers/scale';
+import {
+  alphaGapToModel,
+  alphaOfScale,
+  baseOfScale,
+  gapToModel,
+  nearerTo,
+  stateGap,
+  stepOfScale,
+} from './helpers/scale';
 import type { IdleButton, StateScope } from './pages/scale';
 
 const SAME_COLOUR = 0.0005;
 const OTHER_COLOUR = 0.02;
 const SEEN_STEP = 0.015;
 const HOVER_STEP = 10;
+const SAME_ALPHA_LEVELS = 1.5;
+const OTHER_ALPHA = 0.05;
 const SCHEMES: readonly Scheme[] = Object.values(Scheme);
 const TONES: readonly NuiTone[] = Object.values(NuiTone);
 const LABEL_TONES: readonly NuiTone[] = [NuiTone.Secondary, NuiTone.Neutral];
@@ -111,6 +121,86 @@ test('a class with its own primary colour computes the primary scale from that c
   await playground.setTheme('dark');
   expect(gapToModel(await scale.read('own'), 'dark')).toBeLessThan(SAME_COLOUR);
 });
+
+test('the browser computes the alpha pair of every step in the light and the dark theme', async ({
+  playground,
+  scale,
+}) => {
+  await playground.open();
+  await playground.setTheme('light');
+
+  expect(
+    alphaGapToModel(await scale.read('page'), await scale.readAlphas('page'), 'light'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+
+  await playground.setTheme('dark');
+
+  expect(
+    alphaGapToModel(await scale.read('page'), await scale.readAlphas('page'), 'dark'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+});
+
+test('a nested scope computes the alpha steps of its own scheme', async ({ playground, scale }) => {
+  await playground.open();
+  await playground.setTheme('light');
+
+  expect(
+    alphaGapToModel(await scale.read('dark'), await scale.readAlphas('dark'), 'dark'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+
+  await playground.setTheme('dark');
+
+  expect(
+    alphaGapToModel(await scale.read('light'), await scale.readAlphas('light'), 'light'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+});
+
+test('the system theme takes the alpha steps of the scheme the system asks for', async ({
+  playground,
+  scale,
+}) => {
+  await playground.open();
+  await playground.setTheme('system');
+  await playground.emulate({ colorScheme: 'dark' });
+
+  expect(
+    alphaGapToModel(await scale.read('page'), await scale.readAlphas('page'), 'dark'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+
+  await playground.emulate({ colorScheme: 'light' });
+
+  expect(
+    alphaGapToModel(await scale.read('page'), await scale.readAlphas('page'), 'light'),
+  ).toBeLessThan(SAME_ALPHA_LEVELS);
+});
+
+for (const scheme of SCHEMES) {
+  test(`an accent and a class with its own colour take the alpha steps of their own scale in the ${scheme} theme`, async ({
+    playground,
+    scale,
+  }) => {
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const page = alphaOfScale(await scale.readAlphas('page'), 'primary', BASE_STEP);
+    const accent = await scale.readAlphas('accent');
+    const own = await scale.readAlphas('own');
+
+    expect(alphaGapToModel(await scale.read('accent'), accent, scheme)).toBeLessThan(
+      SAME_ALPHA_LEVELS,
+    );
+
+    expect(alphaGapToModel(await scale.read('own'), own, scheme)).toBeLessThan(SAME_ALPHA_LEVELS);
+
+    expect(Math.abs(alphaOfScale(accent, 'primary', BASE_STEP).green - page.green)).toBeGreaterThan(
+      OTHER_ALPHA,
+    );
+
+    expect(Math.abs(alphaOfScale(own, 'primary', BASE_STEP).green - page.green)).toBeGreaterThan(
+      OTHER_ALPHA,
+    );
+  });
+}
 
 for (const scheme of SCHEMES) {
   test(`a solid button moves away from its label to step ten of its scale under the pointer and to the pressed colour of the model in the ${scheme} theme`, async ({

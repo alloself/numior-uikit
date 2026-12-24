@@ -22,12 +22,24 @@ export type PolynomialStep = FormulaStep | ShiftedStep;
 
 export type FittedStep = FormulaStep | MixedStep | ShiftedStep;
 
+export type ScaleStep = FittedStep | typeof BASE_STEP;
+
 export type MixSource = FormulaStep | Paper;
 
 export interface Oklab {
   readonly l: number;
   readonly a: number;
   readonly b: number;
+}
+
+export interface Srgb {
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+}
+
+export interface AlphaColour extends Srgb {
+  readonly alpha: number;
 }
 
 export interface Range {
@@ -123,6 +135,7 @@ export interface ScaleSheet {
   readonly schemes: Readonly<Record<Scheme, readonly Declaration[]>>;
   readonly accent: readonly Declaration[];
   readonly states: readonly Declaration[];
+  readonly alphas: readonly Declaration[];
 }
 
 export type StateColours = Readonly<Record<FillState, Oklab>>;
@@ -166,6 +179,12 @@ export const FORMULA_STEPS = [5, 8, 11, 12] as const;
 export const MIXED_STEPS = [1, 2, 3, 4, 6, 7] as const;
 
 export const SHIFTED_STEP = 10;
+
+export const BASE_STEP = 9;
+
+export const ALPHA_PAPER: Readonly<Record<Scheme, number>> = { light: 1, dark: 17 / 255 };
+
+export const ALPHA_FLOOR = 0.0001;
 
 export const SWITCH_GAIN = 1_000_000_000;
 

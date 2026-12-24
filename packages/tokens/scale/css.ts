@@ -1,7 +1,10 @@
-import { round, sortBy } from 'lodash-es';
+import { ceil, round, sortBy } from 'lodash-es';
 import { MIX_SOURCES } from './predict.ts';
 import {
+  ALPHA_FLOOR,
+  ALPHA_PAPER,
   Axis,
+  BASE_STEP,
   CHROMA_SCALE,
   FORMULA_STEPS,
   FillState,
@@ -29,6 +32,7 @@ import type {
   PolynomialStep,
   ScaleModel,
   ScaleSheet,
+  ScaleStep,
   StepFormula,
   TermWeights,
 } from './scale.types.ts';
@@ -36,18 +40,23 @@ import type {
 const DIGITS = 4;
 const PERCENT_DIGITS = 3;
 const FLOOR_DIGITS = 8;
+const PAPER_DIGITS = 7;
 const TONES: readonly Tone[] = Object.values(Tone);
 const SCHEMES: readonly Scheme[] = Object.values(Scheme);
 const AXES: readonly Axis[] = Object.values(Axis);
 const FILL_STATES: readonly FillState[] = Object.values(FillState);
 const POLYNOMIAL_STEPS: readonly PolynomialStep[] = [...FORMULA_STEPS, SHIFTED_STEP];
 const STEPS: readonly FittedStep[] = sortBy([...MIXED_STEPS, ...POLYNOMIAL_STEPS]);
+const ALL_STEPS: readonly ScaleStep[] = [1, 2, 3, 4, 5, 6, 7, 8, BASE_STEP, 10, 11, 12];
+const SRGB_CHANNELS = ['r', 'g', 'b'] as const;
 const LIGHT_SCOPES = [':root', '.nui-theme--system', '.nui-theme--light'];
 const SYSTEM_DARK_SCOPES = [':root:not(.nui-theme--light)', '.nui-theme--system'];
 const DARK_SCOPES = ['.nui-theme--dark'];
 const DATA_CHANNELS = '--nui-scale-data';
 const TURN = '--nui-scale-turn';
 const DARK_TINT = '--nui-scale-dark-tint';
+const ALPHA_COVER = '--nui-scale-alpha-cover';
+const ALPHA_CHANNELS = '--nui-scale-alpha-channels';
 
 const OWN_CHANNELS: Readonly<Record<Axis, string>> = {
   l: 'alpha',
@@ -302,12 +311,49 @@ const greyValue = (rung: LadderStep, step: FittedStep): string => {
   return `oklab(from var(--color-${GREY}) ${lightness} calc(${a}) calc(${b}))`;
 };
 
+const alphaCover = (scheme: Scheme): string => {
+  if (scheme === Scheme.Light) {
+    return '1 - min(r, g, b)';
+  }
+
+  const paper = ceil(ALPHA_PAPER.dark, PAPER_DIGITS);
+  const rise = `max(r, g, b) - ${paper}`;
+
+  return `max((${rise}) / ${round(1 - ALPHA_PAPER.dark, PAPER_DIGITS)}, min((${paper} - min(r, g, b)) / ${paper}, 1 - ${SWITCH_GAIN} * (${rise})))`;
+};
+
+const alphaChannels = (scheme: Scheme): string => {
+  const paper = round(ALPHA_PAPER[scheme], PAPER_DIGITS);
+
+  return SRGB_CHANNELS.map(
+    (channel) => `calc(${paper} + (${channel} - ${paper}) / max(alpha, ${ALPHA_FLOOR}))`,
+  ).join(' ');
+};
+
+const alphaShared = (scheme: Scheme): Declaration[] => [
+  { name: ALPHA_COVER, value: alphaCover(scheme) },
+  { name: ALPHA_CHANNELS, value: alphaChannels(scheme) },
+];
+
+const solidOf = (scale: string, step: ScaleStep): string =>
+  step === BASE_STEP ? `var(--color-${scale})` : read(stepProperty(scale, step));
+
+const alphaValue = (solid: string): string =>
+  `color(from color(from ${solid} srgb r g b / calc(${read(ALPHA_COVER)})) srgb ${read(ALPHA_CHANNELS)})`;
+
+const alphasOf = (scale: string): Declaration[] =>
+  ALL_STEPS.map((step) => ({
+    name: `--color-${scale}-a${step}`,
+    value: alphaValue(solidOf(scale, step)),
+  }));
+
 const schemeOf = (model: ScaleModel, scheme: Scheme): Declaration[] => [
   ...TONES.flatMap((tone) => [dataOf(tone), ...toneSteps(model, scheme, tone)]),
   ...STEPS.map((step) => ({
     name: stepProperty(GREY, step),
     value: greyValue(model.grey[scheme][step], step),
   })),
+  ...alphaShared(scheme),
 ];
 
 const accentOf = (model: ScaleModel): Declaration[] => {
@@ -331,6 +377,7 @@ export const scaleSheet = (model: ScaleModel): ScaleSheet => ({
   },
   accent: accentOf(model),
   states: TONES.flatMap(statesOf),
+  alphas: [...TONES, GREY].flatMap(alphasOf),
 });
 
 const registration = (name: string): string =>

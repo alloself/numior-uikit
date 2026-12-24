@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { max, min, range } from 'lodash-es';
 import {
   accentSelectors,
@@ -30,17 +29,10 @@ import type {
 import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
 import { fromOklch, sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
+import { inlineThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
 
-const SOURCE = new URL('../../src/', import.meta.url);
 const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
 const TONES: readonly Tone[] = Object.values(Tone);
-const OKLCH = String.raw`oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)`;
-
-const KIT_COLOUR = new RegExp(
-  String.raw`--color-(?:${TONES.join('|')}):\s*light-dark\(\s*${OKLCH},\s*${OKLCH}\s*\)`,
-  'g',
-);
-
 const SAMPLE_EVERY = 29;
 const SAME_STEP = 0.00002;
 const SHARED_READ = /var\((--nui-scale-[a-z0-9-]+)\)/g;
@@ -55,25 +47,14 @@ const EDGE_BASES: readonly Oklab[] = [
 ];
 
 const BASE_KEY = /^--color-/;
-const SPACE = /\s+/g;
-const OPENED = /\(\s+/g;
-const CLOSED = /\s+\)/g;
-const THEME_INLINE = /@theme inline\s*\{([^}]*)\}/g;
-const DECLARATION = /(--[\w-]+):\s*([^;]+);/g;
-
 const ACCENT_SCOPES = /^:where\(([^)]*)\)/;
 
 const STATE_KEY = new RegExp(String.raw`^--color-([a-z]+)-(?:${FILL_STATES.join('|')})$`);
 const LABEL_TONES: readonly string[] = ['secondary', 'neutral'];
 
-const spaced = (text: string): string =>
-  text.replace(SPACE, ' ').replace(OPENED, '(').replace(CLOSED, ')').trim();
-
 const grey = (lightness: number): Oklab => ({ l: lightness, a: 0, b: 0 });
 
 const sweep = (): Oklab[] => range(SWEEP_STEPS).map((at) => grey(at / (SWEEP_STEPS - 1)));
-
-const sourceOf = (name: string): string => readFileSync(new URL(name, SOURCE), 'utf8');
 
 export class ScaleStyles {
   private readonly model: ScaleModel;
@@ -91,15 +72,7 @@ export class ScaleStyles {
     this.sheet = scaleSheet(model);
     this.shared = new Map(this.sheet.shared.map(({ name, value }) => [name, value]));
 
-    this.themeKeys = new Map(
-      Array.from(sourceOf('theme.css').matchAll(THEME_INLINE), ([, block = '']) => block).flatMap(
-        (block) =>
-          Array.from(block.matchAll(DECLARATION), ([, name = '', value = '']): [string, string] => [
-            name,
-            spaced(value),
-          ]),
-      ),
-    );
+    this.themeKeys = inlineThemeKeys();
   }
 
   get registered(): readonly string[] {
@@ -205,7 +178,7 @@ export class ScaleStyles {
   hoverGapToStepTen(scheme: Scheme): number {
     return (
       max(
-        this.kitColours(scheme).map((base) =>
+        kitColours(scheme).map((base) =>
           distance(
             this.state(Tone.Primary, FillState.Hover, scheme, base),
             scaleOf(this.model, scheme, base)[SHIFTED_STEP],
@@ -220,7 +193,7 @@ export class ScaleStyles {
   }
 
   shownHoverMovesOfKit(scheme: Scheme): number[] {
-    return this.kitColours(scheme).map((base) => this.shownMove(scheme, base).hover);
+    return kitColours(scheme).map((base) => this.shownMove(scheme, base).hover);
   }
 
   faintestHover(scheme: Scheme): number {
@@ -270,7 +243,7 @@ export class ScaleStyles {
 
     return (
       min(
-        this.kitColours(scheme).map((base) => {
+        kitColours(scheme).map((base) => {
           const hover = this.state(Tone.Primary, FillState.Hover, scheme, base);
           const pressed = this.state(Tone.Primary, FillState.Pressed, scheme, base);
 
@@ -283,7 +256,7 @@ export class ScaleStyles {
   pressedOutsideSrgb(scheme: Scheme): number {
     return (
       max(
-        this.kitColours(scheme).map((base) =>
+        kitColours(scheme).map((base) =>
           srgbExcess(this.state(Tone.Primary, FillState.Pressed, scheme, base)),
         ),
       ) ?? Infinity
@@ -318,7 +291,7 @@ export class ScaleStyles {
   stepTenOutsideSrgb(scheme: Scheme): number {
     return (
       max(
-        this.kitColours(scheme).map((base) =>
+        kitColours(scheme).map((base) =>
           srgbExcess(scaleOf(this.model, scheme, base)[SHIFTED_STEP]),
         ),
       ) ?? Infinity
@@ -376,21 +349,6 @@ export class ScaleStyles {
     this.expansions.set(text, full);
 
     return full;
-  }
-
-  private kitColours(scheme: Scheme): Oklab[] {
-    const accents = sourceOf('accents.css');
-    const at = scheme === Scheme.Dark ? 3 : 0;
-
-    const colours = Array.from(`${sourceOf('theme.css')}${accents}`.matchAll(KIT_COLOUR), (match) =>
-      fromOklch(Number(match[at + 1]), Number(match[at + 2]), Number(match[at + 3])),
-    );
-
-    if (colours.length !== TONES.length + accentSelectors(accents).length) {
-      throw new Error(`Read ${colours.length} kit colours from the theme and the accents`);
-    }
-
-    return colours;
   }
 
   private gapOf(

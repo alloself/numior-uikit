@@ -28,6 +28,18 @@ Set your own `--color-primary` in `@theme` and its scale follows. A block with i
 
 <TokenReference section="scale" />
 
+### Alpha steps
+
+Each step has a translucent pair: `--color-primary-a1…a12`, and the same for the other tones and gray. Over white in the light scheme and over `#111111` in the dark one it looks like the solid step. On any other background that background shows through, so alpha steps suit borders and fills on colored layers.
+
+The browser computes an alpha step from the solid step of its scope: `bg-primary-a3`, `border-gray-a6` or `--theme(--color-gray-a6)` in your own CSS. A block with its own `--color-primary` needs the `nui-theme--accent` class for it, as for the solid steps.
+
+In the dark scheme the pair lightens the background, and lightening cannot make a channel darker than `#111111`. An exact pair would be almost opaque. So some steps of saturated kit colors differ from the solid ones by up to 14 levels of 255, as in Radix alpha scales.
+
+The kit's dark surface `--color-surface` is lighter than `#111111`. Alpha steps look a few levels lighter there than the solid ones.
+
+<TokenReference section="alphas" />
+
 ## States
 
 The focus ring, the opacity of disabled elements, and the hover and press colors.

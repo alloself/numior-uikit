@@ -16,14 +16,9 @@
         <div class="flex text-xs text-muted-foreground">
           <span v-for="step in SCALE_STEPS" :key="step" class="flex-1 text-center">{{ step }}</span>
         </div>
-        <div
-          v-for="row in SCALE_ROWS"
-          :key="row.name"
-          class="flex"
-          :data-testid="`scale-${scope.name}-${row.name}`"
-        >
-          <span v-for="fill in row.fills" :key="fill" class="flex-1 h-8" :class="fill" />
-        </div>
+        <ScaleRows :rows="SCALE_ROWS" :prefix="`scale-${scope.name}`" />
+        <span class="text-sm text-muted-foreground">Альфа-ступени a1–a12</span>
+        <ScaleRows :rows="ALPHA_ROWS" :prefix="`scale-${scope.name}`" suffix="-alpha" />
       </div>
     </div>
     <h3 class="text-base font-medium">Наведение и нажатие залитых кнопок</h3>
@@ -75,7 +70,9 @@
 
 <script setup lang="ts">
 import { NuiButton } from '@numior/vue';
+import ScaleRows from './ScaleRows.vue';
 import {
+  ALPHA_ROWS,
   SCALE_ROWS,
   SCALE_SCOPES,
   SCALE_STEPS,

@@ -110,7 +110,20 @@ export interface TokenPressed {
   readonly source: string;
 }
 
-export type TokenDerivation = TokenAlias | TokenMix | TokenStep | TokenHover | TokenPressed;
+export interface TokenAlpha {
+  readonly kind: typeof TokenDerivationKind.Alpha;
+  readonly source: string;
+  readonly scale: string;
+  readonly base: string;
+}
+
+export type TokenDerivation =
+  | TokenAlias
+  | TokenMix
+  | TokenStep
+  | TokenHover
+  | TokenPressed
+  | TokenAlpha;
 
 export interface TokenRow extends TokenReference {
   readonly sample: TokenSample;
@@ -196,6 +209,7 @@ export interface DocsTexts {
   readonly tokenStepOf: string;
   readonly tokenHoverStepOf: string;
   readonly tokenPressedStepOf: string;
+  readonly tokenAlphaOf: string;
   readonly tokenFormula: string;
   readonly icons: string;
   readonly iconSearch: string;
@@ -527,6 +541,7 @@ export const TokenDerivationKind = {
   Step: 'step',
   Hover: 'hover',
   Pressed: 'pressed',
+  Alpha: 'alpha',
 } as const;
 
 export const BlockViewport = {
@@ -539,6 +554,7 @@ export const TokenSection = {
   Surfaces: 'surfaces',
   Tones: 'tones',
   Scale: 'scale',
+  Alphas: 'alphas',
   States: 'states',
   Shape: 'shape',
   Sizes: 'sizes',

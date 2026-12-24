@@ -1,10 +1,11 @@
 import { expect, test } from '../fixtures';
 import { expectRgb } from '../helpers/color';
 import { boxOf } from '../helpers/geometry';
-import { stepGap } from '../helpers/scale';
+import { alphaStepGap, stepGap } from '../helpers/scale';
 
 const SECTION_TOP = 80;
 const SAME_COLOUR = 0.0005;
+const SAME_ALPHA_LEVELS = 1.5;
 const KIT_PRIMARY = 'oklch(0.457 0.215 277.02)';
 const KIT_PRIMARY_DARK = 'oklch(0.785 0.104 274.71)';
 const HOVER_STEP = 10;
@@ -326,6 +327,21 @@ test('the tokens page computes a step of the scale from the base colour of the k
 
   expect(stepGap(fills[0], KIT_PRIMARY, 'light', 3)).toBeLessThan(SAME_COLOUR);
   expect(stepGap(fills[1], KIT_PRIMARY_DARK, 'dark', 3)).toBeLessThan(SAME_COLOUR);
+});
+
+test('the tokens page computes an alpha step as the translucent pair of its solid step in both schemes', async ({
+  docs,
+}) => {
+  await docs.open('/theme/tokens', 'dark');
+
+  await expect(docs.tokenRow('--color-primary-a3')).toContainText(
+    'прозрачная пара ступени --color-primary-3',
+  );
+
+  const fills = await docs.tokenSwatchFills('--color-primary-a3');
+
+  expect(alphaStepGap(fills[0], KIT_PRIMARY, 'light', 3)).toBeLessThan(SAME_ALPHA_LEVELS);
+  expect(alphaStepGap(fills[1], KIT_PRIMARY_DARK, 'dark', 3)).toBeLessThan(SAME_ALPHA_LEVELS);
 });
 
 test('the icon page finds an icon by its Lucide name and copies the name components use', async ({
