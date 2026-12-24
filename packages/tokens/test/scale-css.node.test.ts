@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { SCALE_MODEL } from '../scale/model.ts';
 import { ScaleStyles } from './drivers/scale-styles.ts';
+import { ROUNDED_MIX_DIGITS } from './support/css-colour.ts';
 
 const SAME_COLOUR = 0.00002;
 const STEP_PROPERTIES = 66;
+const TEXT_STAGES = 10;
 const INSIDE_SRGB = 0.005;
 const OWN_ACCENT = '.nui-theme--accent';
 
@@ -13,6 +15,13 @@ describe('colour scale CSS', () => {
 
     expect(styles.gapToModel('light')).toBeLessThan(SAME_COLOUR);
     expect(styles.gapToModel('dark')).toBeLessThan(SAME_COLOUR);
+  });
+
+  it('computes the colours of the model in an engine that rounds the alpha of a mix', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.gapToModel('light', ROUNDED_MIX_DIGITS)).toBeLessThan(SAME_COLOUR);
+    expect(styles.gapToModel('dark', ROUNDED_MIX_DIGITS)).toBeLessThan(SAME_COLOUR);
   });
 
   it('computes the same colours on an accent class in either scheme', () => {
@@ -29,16 +38,18 @@ describe('colour scale CSS', () => {
     expect(styles.accentScopes).toEqual([OWN_ACCENT, ...styles.accentPresets]);
   });
 
-  it('registers every step as a colour property and leaves the data colour a plain variable', () => {
+  it('registers every step as a colour property and leaves the colours that carry a number plain variables', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
-    expect(styles.registered).toHaveLength(STEP_PROPERTIES);
+    expect(styles.registered).toHaveLength(STEP_PROPERTIES + TEXT_STAGES);
     expect(styles.registered).not.toContain('--nui-primary-data');
+    expect(styles.registered).not.toContain('--nui-primary-11-goal');
+    expect(styles.registered).toContain('--nui-primary-11-near');
     expect(styles.registered).toContain('--nui-info-12');
     expect(styles.registered).toContain('--nui-gray-1');
   });
 
-  it('writes four steps as relative colours over the shared formulas', () => {
+  it('writes the formula steps as relative colours over the shared formulas', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
     expect(styles.valueOf('light', '--nui-primary-5')).toBe(
@@ -48,6 +59,39 @@ describe('colour scale CSS', () => {
     expect(styles.valueOf('dark', '--nui-error-12')).toBe(
       'oklab(from var(--nui-error-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a)) calc(var(--nui-scale-dark-12-b)) / 1)',
     );
+  });
+
+  it('takes the text step to the lightness that step five of its own tone asks for', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.valueOf('light', '--nui-info-11-goal')).toBe(
+      'color(from var(--nui-info-5) srgb-linear var(--nui-scale-light-ink-goal))',
+    );
+
+    expect(styles.valueOf('dark', '--nui-info-11-goal')).toBe(
+      'color(from var(--nui-info-5) srgb-linear var(--nui-scale-dark-ink-goal))',
+    );
+
+    expect(styles.valueOf('light', '--nui-info-11')).toBe(
+      'oklab(from color(from oklab(from color-mix(in oklab, var(--nui-info-11-near), var(--nui-info-11-goal)) var(--nui-scale-ink-split)) srgb-linear var(--nui-scale-light-ink-gap)) calc(l - 1.5 * alpha) a b / 1)',
+    );
+  });
+
+  it('shifts the lightness of a ready colour in the text step alone', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.stepsShiftingLightness).toEqual([
+      '--nui-primary-11-near',
+      '--nui-primary-11',
+      '--nui-success-11-near',
+      '--nui-success-11',
+      '--nui-warning-11-near',
+      '--nui-warning-11',
+      '--nui-error-11-near',
+      '--nui-error-11',
+      '--nui-info-11-near',
+      '--nui-info-11',
+    ]);
   });
 
   it('counts the lightness of step ten from the base colour, in the formulas and in the grey ladder', () => {
@@ -118,8 +162,7 @@ describe('colour scale CSS', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
     expect(styles.text).not.toMatch(/(?:oklch|lch|hsl|hwb)\(from/);
-    expect(styles.text).not.toMatch(/calc\(l ?[-+]/);
     expect(styles.text).not.toMatch(/NaN|Infinity|undefined/);
-    expect(styles.text).not.toMatch(/(?:sin|cos|atan2|pow|if)\(/);
+    expect(styles.text).not.toMatch(/(?:sin|cos|atan2|if)\(/);
   });
 });

@@ -1,8 +1,11 @@
 import { clamp, mapValues, sumBy } from 'lodash-es';
+import { inkOf } from './contrast.ts';
 import { chromaOf } from './oklab.ts';
 import {
   CHROMA_SCALE,
   FORMULA_STEPS,
+  INK_FILL_STEP,
+  INK_STEP,
   LABEL_STEP,
   MIDDLE_LIGHTNESS,
   PRESSED_STEP,
@@ -152,7 +155,7 @@ export const sourcesOf = (formulas: SchemeFormulas, features: BaseFeatures): Mix
   black: BLACK,
 });
 
-const published = (sources: MixSources, scheme: Scheme, features: BaseFeatures): MixSources => {
+const underBase = (sources: MixSources, scheme: Scheme, features: BaseFeatures): MixSources => {
   if (scheme === Scheme.Dark) {
     return sources;
   }
@@ -166,7 +169,12 @@ const published = (sources: MixSources, scheme: Scheme, features: BaseFeatures):
   );
 };
 
-const ladderColour = (step: LadderStep, base: Oklab, origin: number): Oklab => ({
+const readable = (sources: MixSources, scheme: Scheme, mixDigits?: number): MixSources => ({
+  ...sources,
+  [INK_STEP]: inkOf(scheme, sources[INK_STEP], sources[INK_FILL_STEP], mixDigits),
+});
+
+export const ladderColour = (step: LadderStep, base: Oklab, origin: number): Oklab => ({
   l: clamp(origin + step.lightness, 0, 1),
   a: step.along * base.a - step.across * base.b,
   b: step.across * base.a + step.along * base.b,
@@ -181,10 +189,20 @@ export const greyScaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): Sca
   };
 };
 
-export const scaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps => {
+export const scaleOf = (
+  model: ScaleModel,
+  scheme: Scheme,
+  base: Oklab,
+  mixDigits?: number,
+): ScaleSteps => {
   const { formulas, shift, mixes } = model.schemes[scheme];
   const features = featuresOf(base, model.base);
-  const sources = published(sourcesOf(formulas, features), scheme, features);
+
+  const sources = readable(
+    underBase(sourcesOf(formulas, features), scheme, features),
+    scheme,
+    mixDigits,
+  );
 
   return {
     1: mixColour(mixes[1], sources),

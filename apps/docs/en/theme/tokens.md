@@ -26,6 +26,10 @@ Each tone and gray has a scale modeled on Radix: the steps run from the backgrou
 
 Set your own `--color-primary` in `@theme` and its scale follows. A block with its own `--color-primary` on a class needs the `nui-theme--accent` class for that. The [Custom theme](/en/guide/custom-theme#theme-one-part-of-a-page) guide has an example.
 
+Take colored text from step 11. On steps 1–5 of its own tone its contrast is at least 4.5 by WCAG and Lc 60 by APCA. When the formula gives weaker text, the browser changes its lightness, and your own `--color-primary` follows the same rule.
+
+Gray text, `gray-11`, keeps the same thresholds on gray steps 1–5. So does your own `--color-gray` when it is a lightly tinted gray: OKLCH chroma up to 0.05.
+
 <TokenReference section="scale" />
 
 ### Alpha steps

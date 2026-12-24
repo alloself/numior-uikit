@@ -1,7 +1,8 @@
-import { max, mean, min, minBy, round, sortBy, sumBy } from 'lodash-es';
+import { ceil, floor, max, mean, min, minBy, range, round, sortBy, sumBy } from 'lodash-es';
+import { inkOf } from './contrast.ts';
 import { chromaOf } from './oklab.ts';
-import { MIX_SOURCES, TERMS, featuresOf, sourcesOf } from './predict.ts';
-import { Channel, SHIFTED_STEP, Term } from './scale.types.ts';
+import { MIX_SOURCES, TERMS, featuresOf, ladderColour, sourcesOf } from './predict.ts';
+import { Channel, INK_FILL_STEP, INK_STEP, SHIFTED_STEP, Scheme, Term } from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
@@ -13,6 +14,7 @@ import type {
   MixShares,
   MixedStep,
   Observation,
+  Oklab,
   PolynomialStep,
   Range,
   Reference,
@@ -30,6 +32,8 @@ const WEAK_TERM = 0.005;
 const MIX_PARTS = 3;
 const SMALL_SHARE = 0.002;
 const DIGITS = 4;
+const GREY_TINT = 0.05;
+const GREY_HUES = 24;
 
 const rangeOf = (values: readonly number[]): Range => ({
   min: round(min(values) ?? 0, DIGITS),
@@ -260,6 +264,31 @@ const fitLadder = (scales: readonly ReferenceScale[]): GreyLadder => ({
   12: fitLadderStep(12, scales),
 });
 
+const tintedGreys = (): Oklab[] =>
+  range(GREY_HUES).map((at) => {
+    const hue = (at / GREY_HUES) * 2 * Math.PI;
+
+    return { l: 0.5, a: GREY_TINT * Math.cos(hue), b: GREY_TINT * Math.sin(hue) };
+  });
+
+const readableLadder = (scheme: Scheme, ladder: GreyLadder): GreyLadder => {
+  const rung = ladder[INK_STEP];
+
+  const readable = tintedGreys().map((grey) => {
+    const text = ladderColour(rung, grey, 0);
+    const fill = ladderColour(ladder[INK_FILL_STEP], grey, 0);
+
+    return inkOf(scheme, text, fill).l;
+  });
+
+  const lightness =
+    scheme === Scheme.Light
+      ? floor(min(readable) ?? rung.lightness, DIGITS)
+      : ceil(max(readable) ?? rung.lightness, DIGITS);
+
+  return { ...ladder, [INK_STEP]: { ...rung, lightness } };
+};
+
 export const fitModel = (reference: Reference, greys: Reference): ScaleModel => {
   const base = boundsOf([...reference.light, ...reference.dark]);
 
@@ -270,8 +299,8 @@ export const fitModel = (reference: Reference, greys: Reference): ScaleModel => 
       dark: fitScheme(reference.dark, base),
     },
     grey: {
-      light: fitLadder(greys.light),
-      dark: fitLadder(greys.dark),
+      light: readableLadder(Scheme.Light, fitLadder(greys.light)),
+      dark: readableLadder(Scheme.Dark, fitLadder(greys.dark)),
     },
   };
 };

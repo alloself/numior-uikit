@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { sectionScope } from '../helpers/axe';
 import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
+import { ROUNDED_MIX_DIGITS } from '../../../packages/tokens/test/support/css-colour.ts';
 import { parseAlpha, parseColour, type AlphaReading, type ScaleReading } from '../helpers/scale';
 
 export type ScaleScope = 'page' | 'light' | 'dark' | 'accent' | 'own';
@@ -97,7 +98,13 @@ export class ScaleSection {
   private async readScale(scope: ScaleScope, name: string): Promise<ScaleReading> {
     const fills = await this.fillsOf(`scale-${scope}-${name}`);
 
-    return { name, colours: fills.map(parseColour) };
+    return { name, colours: fills.map(parseColour), mixDigits: this.mixDigits() };
+  }
+
+  private mixDigits(): number | undefined {
+    const engine = this.page.context().browser()?.browserType().name();
+
+    return engine === 'firefox' ? ROUNDED_MIX_DIGITS : undefined;
   }
 
   private async readAlphaScale(scope: ScaleScope, name: string): Promise<AlphaReading> {

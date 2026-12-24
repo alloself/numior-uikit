@@ -3,7 +3,7 @@ import { alphaOf, overPaper } from '../../../packages/tokens/scale/alpha.ts';
 import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
 import { distance, hexToOklab, oklabToSrgb } from '../../../packages/tokens/scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../../packages/tokens/scale/predict.ts';
-import { GREY } from '../../../packages/tokens/scale/scale.types.ts';
+import { GREY, INK_STEP } from '../../../packages/tokens/scale/scale.types.ts';
 import type {
   AlphaColour,
   FillState,
@@ -13,9 +13,12 @@ import type {
   Scheme,
   Srgb,
 } from '../../../packages/tokens/scale/scale.types.ts';
+import { contrastOn, lowestContrast } from '../../../packages/tokens/test/support/text-contrast.ts';
+import type { TextContrast } from '../../../packages/tokens/test/support/text-contrast.ts';
 
 export interface ScaleReading {
   readonly name: string;
+  readonly mixDigits?: number | undefined;
   readonly colours: readonly Oklab[];
 }
 
@@ -30,6 +33,7 @@ const OKLAB = /^oklab\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const OKLCH = /^oklch\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const HEX = /^#[\da-f]{6}$/i;
 const SHOWN_STEPS: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12];
+const TEXT_FILLS: readonly FittedStep[] = [1, 2, 3, 4, 5];
 const BASE_AT = 8;
 const HALF_TURN = 180;
 
@@ -79,7 +83,7 @@ const baseOf = ({ name, colours }: ScaleReading): Oklab => {
 const expectedOf = (reading: ScaleReading, scheme: Scheme): ScaleSteps =>
   reading.name === GREY
     ? greyScaleOf(SCALE_MODEL, scheme, baseOf(reading))
-    : scaleOf(SCALE_MODEL, scheme, baseOf(reading));
+    : scaleOf(SCALE_MODEL, scheme, baseOf(reading), reading.mixDigits);
 
 const gapOf = (reading: ScaleReading, scheme: Scheme): number => {
   const expected = expectedOf(reading, scheme);
@@ -134,6 +138,19 @@ export const stepOfScale = (
 
   return shown;
 };
+
+export const textContrast = (
+  readings: readonly ScaleReading[],
+  names: readonly string[],
+): TextContrast =>
+  lowestContrast(
+    names.map((name) =>
+      contrastOn(
+        stepOfScale(readings, name, INK_STEP),
+        TEXT_FILLS.map((fill) => stepOfScale(readings, name, fill)),
+      ),
+    ),
+  );
 
 export const stateGap = (shown: Oklab, base: Oklab, scheme: Scheme, state: FillState): number =>
   distance(shown, statesOf(SCALE_MODEL, scheme, base)[state]);

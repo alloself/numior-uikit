@@ -7,6 +7,7 @@ const LIGHTNESS_STEPS = [0.3, 0.42, 0.5, 0.55, 0.6, 0.65, 0.7, 0.76, 0.8, 0.85, 
 const CHROMA_STEPS = [0.005, 0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32];
 const GAMUT_SLACK = 0.0005;
 const HALF_TURN = 180;
+const GREY_TINT = 0.05;
 const LUMINANCE = [0.2126729, 0.7151522, 0.072175] as const;
 const TOE_END = 0.008856;
 const TOE_SLOPE = 903.3;
@@ -50,6 +51,9 @@ export const sampleBases = (every: number): Oklab[] =>
     (kept, base, index) => (index % every === 0 ? [...kept, base] : kept),
     [],
   );
+
+export const tintedGreys = (): Oklab[] =>
+  Array.from({ length: 360 / HUE_STEP }, (_, turn) => fromOklch(0.55, GREY_TINT, turn * HUE_STEP));
 
 export const greyBases = (): Oklab[] =>
   [0, 0.2, 0.6, 1].map((lightness) => fromOklch(lightness, 0, 0));
