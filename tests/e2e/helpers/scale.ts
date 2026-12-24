@@ -1,14 +1,17 @@
 import { max } from 'lodash-es';
+import { alphaOf, overPaper } from '../../../packages/tokens/scale/alpha.ts';
 import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
-import { distance, hexToOklab } from '../../../packages/tokens/scale/oklab.ts';
+import { distance, hexToOklab, oklabToSrgb } from '../../../packages/tokens/scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../../packages/tokens/scale/predict.ts';
 import { GREY } from '../../../packages/tokens/scale/scale.types.ts';
 import type {
+  AlphaColour,
   FillState,
   FittedStep,
   Oklab,
   ScaleSteps,
   Scheme,
+  Srgb,
 } from '../../../packages/tokens/scale/scale.types.ts';
 
 export interface ScaleReading {
@@ -16,6 +19,13 @@ export interface ScaleReading {
   readonly colours: readonly Oklab[];
 }
 
+export interface AlphaReading {
+  readonly name: string;
+  readonly colours: readonly AlphaColour[];
+}
+
+const SRGB = /^color\(srgb (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)(?: \/ (-?[\d.e-]+))?\)$/;
+const LEVELS = 255;
 const OKLAB = /^oklab\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const OKLCH = /^oklch\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const HEX = /^#[\da-f]{6}$/i;
@@ -41,6 +51,16 @@ export const parseColour = (text: string): Oklab => {
     a: Number(chroma) * Math.cos((Number(hue) * Math.PI) / HALF_TURN),
     b: Number(chroma) * Math.sin((Number(hue) * Math.PI) / HALF_TURN),
   };
+};
+
+export const parseAlpha = (text: string): AlphaColour => {
+  const [, red, green, blue, alpha = '1'] = SRGB.exec(text) ?? [];
+
+  if (red === undefined || green === undefined || blue === undefined) {
+    throw new Error(`The colour is not color(srgb …): ${text}`);
+  }
+
+  return { red: Number(red), green: Number(green), blue: Number(blue), alpha: Number(alpha) };
 };
 
 const writtenColour = (text: string): Oklab =>
@@ -120,3 +140,67 @@ export const stateGap = (shown: Oklab, base: Oklab, scheme: Scheme, state: FillS
 
 export const nearerTo = (target: Oklab, moved: Oklab, from: Oklab): number =>
   distance(from, target) - distance(moved, target);
+
+const channelGap = (one: Srgb, two: Srgb): number =>
+  Math.max(
+    Math.abs(one.red - two.red),
+    Math.abs(one.green - two.green),
+    Math.abs(one.blue - two.blue),
+  );
+
+const pairGap = (scheme: Scheme, shown: AlphaColour, solid: Oklab): number => {
+  const expected = alphaOf(scheme, oklabToSrgb(solid));
+
+  return (
+    Math.max(
+      channelGap(overPaper(scheme, shown), overPaper(scheme, expected)),
+      Math.abs(shown.alpha - expected.alpha),
+    ) * LEVELS
+  );
+};
+
+const alphaGapOf = (solids: ScaleReading, alphas: AlphaReading, scheme: Scheme): number =>
+  max(
+    solids.colours.map((solid, at) => {
+      const shown = alphas.colours[at];
+
+      return shown === undefined ? Infinity : pairGap(scheme, shown, solid);
+    }),
+  ) ?? Infinity;
+
+export const alphaStepGap = (
+  shown: string | undefined,
+  base: string,
+  scheme: Scheme,
+  step: FittedStep,
+): number =>
+  shown === undefined
+    ? Infinity
+    : pairGap(scheme, parseAlpha(shown), scaleOf(SCALE_MODEL, scheme, writtenColour(base))[step]);
+
+export const alphaGapToModel = (
+  solids: readonly ScaleReading[],
+  alphas: readonly AlphaReading[],
+  scheme: Scheme,
+): number =>
+  max(
+    solids.map((solid) => {
+      const pair = alphas.find((entry) => entry.name === solid.name);
+
+      return pair === undefined ? Infinity : alphaGapOf(solid, pair, scheme);
+    }),
+  ) ?? Infinity;
+
+export const alphaOfScale = (
+  readings: readonly AlphaReading[],
+  name: string,
+  step: number,
+): AlphaColour => {
+  const shown = readings.find((entry) => entry.name === name)?.colours[step - 1];
+
+  if (shown === undefined) {
+    throw new Error(`The scale ${name} shows no alpha step ${step}`);
+  }
+
+  return shown;
+};

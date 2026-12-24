@@ -49,6 +49,8 @@ const lead = computed(() => {
       return texts.tokenHoverStepOf;
     case TokenDerivationKind.Pressed:
       return texts.tokenPressedStepOf;
+    case TokenDerivationKind.Alpha:
+      return texts.tokenAlphaOf;
     default:
       return '';
   }
@@ -72,6 +74,7 @@ const formula = computed(() => {
     case TokenDerivationKind.Mix:
     case TokenDerivationKind.Hover:
     case TokenDerivationKind.Pressed:
+    case TokenDerivationKind.Alpha:
       return true;
     case TokenDerivationKind.Alias:
       return row.light.trim() !== `var(${row.derivation.source})`;

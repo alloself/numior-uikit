@@ -33,6 +33,15 @@ const SCALE = [
   themeToken('color-primary-9', 'var(--color-primary)'),
 ];
 
+const ALPHA =
+  'color(from color(from var(--nui-primary-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb var(--nui-scale-alpha-channels))';
+
+const ALPHAS = [
+  themeToken('color-primary', 'oklch(0.457 0.215 277.02)', 'oklch(0.785 0.104 274.71)'),
+  themeToken('color-primary-3', 'var(--nui-primary-3)'),
+  themeToken('color-primary-a3', ALPHA),
+];
+
 describe('TokenTable', () => {
   it('shows a colour in both schemes with the value of the kit and marks a value shared by the schemes', () => {
     const table = TokenTableDriver.mount(TOKENS, TokenSection.Surfaces);
@@ -90,6 +99,25 @@ describe('TokenTable', () => {
 
     expect(table.swatchFill('color-primary-3')).toContain('var(--nui-primary-3)');
     expect(table.swatchBase('color-primary-9')).toBe('');
+
+    table.unmount();
+  });
+
+  it('names the solid step an alpha step is the translucent pair of and keeps the formula in a tooltip', () => {
+    const table = TokenTableDriver.mount(ALPHAS, TokenSection.Alphas);
+
+    expect(table.rows.map(([, name, value]) => [name, value])).toEqual([
+      ['--color-primary-a3', 'прозрачная пара ступени --color-primary-3'],
+    ]);
+
+    expect(table.formulaOf('color-primary-a3')).toBe(ALPHA);
+    expect(table.swatchSchemes('color-primary-a3')).toEqual(['light', 'dark']);
+
+    expect(table.swatchBase('color-primary-a3')).toContain(
+      '--color-primary: light-dark(oklch(0.457 0.215 277.02), oklch(0.785 0.104 274.71))',
+    );
+
+    expect(table.swatchFill('color-primary-a3')).toContain('var(--nui-primary-3)');
 
     table.unmount();
   });

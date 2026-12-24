@@ -1,11 +1,22 @@
-import type { Oklab } from './scale.types.ts';
+import type { Oklab, Srgb } from './scale.types.ts';
 
-const LINEAR_KNEE = 0.04045;
+const ENCODED_KNEE = 0.04045;
+const LINEAR_KNEE = 0.0031308;
 
-const linear = (channel: number): number => {
-  const value = channel / 255;
+const decoded = (channel: number): number => {
+  const size = Math.abs(channel);
 
-  return value <= LINEAR_KNEE ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  return (
+    Math.sign(channel) * (size <= ENCODED_KNEE ? size / 12.92 : ((size + 0.055) / 1.055) ** 2.4)
+  );
+};
+
+const encoded = (channel: number): number => {
+  const size = Math.abs(channel);
+
+  return (
+    Math.sign(channel) * (size <= LINEAR_KNEE ? 12.92 * size : 1.055 * size ** (1 / 2.4) - 0.055)
+  );
 };
 
 export const linearToOklab = (red: number, green: number, blue: number): Oklab => {
@@ -20,14 +31,35 @@ export const linearToOklab = (red: number, green: number, blue: number): Oklab =
   };
 };
 
+export const oklabToLinear = (colour: Oklab): [number, number, number] => {
+  const long = (colour.l + 0.3963377774 * colour.a + 0.2158037573 * colour.b) ** 3;
+  const medium = (colour.l - 0.1055613458 * colour.a - 0.0638541728 * colour.b) ** 3;
+  const short = (colour.l - 0.0894841775 * colour.a - 1.291485548 * colour.b) ** 3;
+
+  return [
+    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+  ];
+};
+
+export const oklabToSrgb = (colour: Oklab): Srgb => {
+  const [red, green, blue] = oklabToLinear(colour);
+
+  return { red: encoded(red), green: encoded(green), blue: encoded(blue) };
+};
+
+export const srgbToOklab = (colour: Srgb): Oklab =>
+  linearToOklab(decoded(colour.red), decoded(colour.green), decoded(colour.blue));
+
 export const hexToOklab = (hex: string): Oklab => {
   const packed = Number.parseInt(hex.slice(1), 16);
 
-  return linearToOklab(
-    linear(Math.floor(packed / 65536)),
-    linear(Math.floor(packed / 256) % 256),
-    linear(packed % 256),
-  );
+  return srgbToOklab({
+    red: Math.floor(packed / 65536) / 255,
+    green: (Math.floor(packed / 256) % 256) / 255,
+    blue: (packed % 256) / 255,
+  });
 };
 
 export const chromaOf = (colour: Oklab): number => Math.hypot(colour.a, colour.b);

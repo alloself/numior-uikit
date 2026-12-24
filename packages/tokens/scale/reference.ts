@@ -59,14 +59,12 @@ import {
   yellowDark,
 } from '@radix-ui/colors';
 import { hexToOklab } from './oklab.ts';
-import { Scheme } from './scale.types.ts';
+import { BASE_STEP, Scheme } from './scale.types.ts';
 import type { Oklab, Reference, ReferenceScale } from './scale.types.ts';
 
 type Palette = Readonly<Record<string, string>>;
 
 type Palettes = Readonly<Record<Scheme, Readonly<Record<string, Palette>>>>;
-
-const BASE_STEP = 9;
 
 const PALETTES: Palettes = {
   light: {

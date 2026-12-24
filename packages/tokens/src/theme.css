@@ -194,6 +194,294 @@
   --color-gray-10: var(--nui-gray-10);
   --color-gray-11: var(--nui-gray-11);
   --color-gray-12: var(--nui-gray-12);
+  --color-primary-a1: color(
+    from color(from var(--nui-primary-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a2: color(
+    from color(from var(--nui-primary-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a3: color(
+    from color(from var(--nui-primary-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a4: color(
+    from color(from var(--nui-primary-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a5: color(
+    from color(from var(--nui-primary-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a6: color(
+    from color(from var(--nui-primary-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a7: color(
+    from color(from var(--nui-primary-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a8: color(
+    from color(from var(--nui-primary-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a9: color(
+    from color(from var(--color-primary) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a10: color(
+    from color(from var(--nui-primary-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a11: color(
+    from color(from var(--nui-primary-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-primary-a12: color(
+    from color(from var(--nui-primary-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a1: color(
+    from color(from var(--nui-success-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a2: color(
+    from color(from var(--nui-success-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a3: color(
+    from color(from var(--nui-success-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a4: color(
+    from color(from var(--nui-success-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a5: color(
+    from color(from var(--nui-success-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a6: color(
+    from color(from var(--nui-success-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a7: color(
+    from color(from var(--nui-success-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a8: color(
+    from color(from var(--nui-success-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a9: color(
+    from color(from var(--color-success) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a10: color(
+    from color(from var(--nui-success-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a11: color(
+    from color(from var(--nui-success-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-success-a12: color(
+    from color(from var(--nui-success-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a1: color(
+    from color(from var(--nui-warning-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a2: color(
+    from color(from var(--nui-warning-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a3: color(
+    from color(from var(--nui-warning-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a4: color(
+    from color(from var(--nui-warning-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a5: color(
+    from color(from var(--nui-warning-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a6: color(
+    from color(from var(--nui-warning-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a7: color(
+    from color(from var(--nui-warning-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a8: color(
+    from color(from var(--nui-warning-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a9: color(
+    from color(from var(--color-warning) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a10: color(
+    from color(from var(--nui-warning-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a11: color(
+    from color(from var(--nui-warning-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-warning-a12: color(
+    from color(from var(--nui-warning-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a1: color(
+    from color(from var(--nui-error-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a2: color(
+    from color(from var(--nui-error-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a3: color(
+    from color(from var(--nui-error-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a4: color(
+    from color(from var(--nui-error-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a5: color(
+    from color(from var(--nui-error-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a6: color(
+    from color(from var(--nui-error-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a7: color(
+    from color(from var(--nui-error-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a8: color(
+    from color(from var(--nui-error-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a9: color(
+    from color(from var(--color-error) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a10: color(
+    from color(from var(--nui-error-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a11: color(
+    from color(from var(--nui-error-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-error-a12: color(
+    from color(from var(--nui-error-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a1: color(
+    from color(from var(--nui-info-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a2: color(
+    from color(from var(--nui-info-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a3: color(
+    from color(from var(--nui-info-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a4: color(
+    from color(from var(--nui-info-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a5: color(
+    from color(from var(--nui-info-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a6: color(
+    from color(from var(--nui-info-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a7: color(
+    from color(from var(--nui-info-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a8: color(
+    from color(from var(--nui-info-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a9: color(
+    from color(from var(--color-info) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a10: color(
+    from color(from var(--nui-info-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a11: color(
+    from color(from var(--nui-info-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-info-a12: color(
+    from color(from var(--nui-info-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a1: color(
+    from color(from var(--nui-gray-1) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a2: color(
+    from color(from var(--nui-gray-2) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a3: color(
+    from color(from var(--nui-gray-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a4: color(
+    from color(from var(--nui-gray-4) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a5: color(
+    from color(from var(--nui-gray-5) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a6: color(
+    from color(from var(--nui-gray-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a7: color(
+    from color(from var(--nui-gray-7) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a8: color(
+    from color(from var(--nui-gray-8) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a9: color(
+    from color(from var(--color-gray) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a10: color(
+    from color(from var(--nui-gray-10) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a11: color(
+    from color(from var(--nui-gray-11) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
+  --color-gray-a12: color(
+    from color(from var(--nui-gray-12) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb
+      var(--nui-scale-alpha-channels)
+  );
   --color-primary-soft-foreground: var(--color-theme-soft-foreground, var(--color-primary));
   --color-secondary-soft-foreground: var(--color-foreground);
   --color-success-soft-foreground: var(--color-success);

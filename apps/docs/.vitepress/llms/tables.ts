@@ -8,6 +8,7 @@ import type {
   ReferenceKey,
   TokenReference,
 } from '../reference/reference.types.ts';
+import { TokenDerivationKind } from '../theme/theme.types.ts';
 import type { DocsTexts, TokenRow } from '../theme/theme.types.ts';
 
 type Row = readonly string[];
@@ -134,18 +135,23 @@ export const signatureBlock = (declaration: DeclarationReference): string[] => [
   '',
 ];
 
-const tokenCells = (token: TokenReference): string[] => [
+const tokenCells = (token: TokenReference, value = code(token.light)): string[] => [
   code(token.name),
-  code(token.light),
+  value,
   code(token.dark),
 ];
+
+const alphaWords = (row: TokenRow, texts: DocsTexts): string | undefined =>
+  row.derivation?.kind === TokenDerivationKind.Alpha
+    ? `${texts.tokenAlphaOf} ${code(row.derivation.source)}`
+    : undefined;
 
 export const tokenTable = (rows: readonly TokenRow[], texts: DocsTexts): string[] =>
   tableOf(
     [texts.tokenName, texts.tokenValue, texts.tokenDark],
     rows.flatMap((row) =>
       row.lineHeight === undefined
-        ? [tokenCells(row)]
+        ? [tokenCells(row, alphaWords(row, texts))]
         : [tokenCells(row), tokenCells(row.lineHeight)],
     ),
   );

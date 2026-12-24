@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { sectionScope } from '../helpers/axe';
 import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
-import { parseColour, type ScaleReading } from '../helpers/scale';
+import { parseAlpha, parseColour, type AlphaReading, type ScaleReading } from '../helpers/scale';
 
 export type ScaleScope = 'page' | 'light' | 'dark' | 'accent' | 'own';
 
@@ -35,6 +35,10 @@ export class ScaleSection {
 
   read(scope: ScaleScope): Promise<ScaleReading[]> {
     return Promise.all(SCALES.map((name) => this.readScale(scope, name)));
+  }
+
+  readAlphas(scope: ScaleScope): Promise<AlphaReading[]> {
+    return Promise.all(SCALES.map((name) => this.readAlphaScale(scope, name)));
   }
 
   button(scope: StateScope, tone: string): Locator {
@@ -81,14 +85,24 @@ export class ScaleSection {
     return button.evaluate((element) => getComputedStyle(element).backgroundColor);
   }
 
-  private async readScale(scope: ScaleScope, name: string): Promise<ScaleReading> {
-    const fills = await this.page
-      .getByTestId(`scale-${scope}-${name}`)
+  private fillsOf(row: string): Promise<string[]> {
+    return this.page
+      .getByTestId(row)
       .locator('span')
       .evaluateAll((swatches) =>
         swatches.map((swatch) => getComputedStyle(swatch).backgroundColor),
       );
+  }
+
+  private async readScale(scope: ScaleScope, name: string): Promise<ScaleReading> {
+    const fills = await this.fillsOf(`scale-${scope}-${name}`);
 
     return { name, colours: fills.map(parseColour) };
+  }
+
+  private async readAlphaScale(scope: ScaleScope, name: string): Promise<AlphaReading> {
+    const fills = await this.fillsOf(`scale-${scope}-${name}-alpha`);
+
+    return { name, colours: fills.map(parseAlpha) };
   }
 }

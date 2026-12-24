@@ -93,6 +93,15 @@ const BUNDLE: ReferenceBundle = {
   tokens: [
     { name: '--radius-md', group: 'radius', light: '0.5rem', dark: undefined },
     { name: '--color-surface', group: 'color', light: '#fff', dark: '#111' },
+    { name: '--color-primary', group: 'color', light: '#4f46e5', dark: '#a5b4fc' },
+    { name: '--color-primary-3', group: 'color', light: 'var(--nui-primary-3)', dark: undefined },
+    {
+      name: '--color-primary-a3',
+      group: 'color',
+      light:
+        'color(from color(from var(--nui-primary-3) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb var(--nui-scale-alpha-channels))',
+      dark: undefined,
+    },
   ],
   icons: [{ alias: 'copy', icon: 'Copy' }],
 };
@@ -214,5 +223,15 @@ describe('markdown twin of a page', () => {
     );
 
     expect(pageTwin('<IconReference />\n', contextOf())).toContain('| `copy` | `Copy` |');
+  });
+
+  it('writes an alpha step in words, as the page does, and not as its formula', () => {
+    const alphas = pageTwin('<TokenReference section="alphas" />\n', contextOf());
+
+    expect(alphas).toContain(
+      '| `--color-primary-a3` | прозрачная пара ступени `--color-primary-3` |  |',
+    );
+
+    expect(alphas).not.toContain('color(from');
   });
 });

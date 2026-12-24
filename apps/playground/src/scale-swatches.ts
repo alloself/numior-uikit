@@ -5,6 +5,12 @@ export interface ScaleRow {
   readonly fills: readonly string[];
 }
 
+export interface ScaleRowsProps {
+  rows: readonly ScaleRow[];
+  prefix: string;
+  suffix?: string;
+}
+
 export interface ScaleScope {
   readonly name: string;
   readonly label: string;
@@ -118,6 +124,111 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-gray-10',
       'bg-gray-11',
       'bg-gray-12',
+    ],
+  },
+];
+
+export const ALPHA_ROWS: readonly ScaleRow[] = [
+  {
+    name: 'primary',
+    fills: [
+      'bg-primary-a1',
+      'bg-primary-a2',
+      'bg-primary-a3',
+      'bg-primary-a4',
+      'bg-primary-a5',
+      'bg-primary-a6',
+      'bg-primary-a7',
+      'bg-primary-a8',
+      'bg-primary-a9',
+      'bg-primary-a10',
+      'bg-primary-a11',
+      'bg-primary-a12',
+    ],
+  },
+  {
+    name: 'success',
+    fills: [
+      'bg-success-a1',
+      'bg-success-a2',
+      'bg-success-a3',
+      'bg-success-a4',
+      'bg-success-a5',
+      'bg-success-a6',
+      'bg-success-a7',
+      'bg-success-a8',
+      'bg-success-a9',
+      'bg-success-a10',
+      'bg-success-a11',
+      'bg-success-a12',
+    ],
+  },
+  {
+    name: 'warning',
+    fills: [
+      'bg-warning-a1',
+      'bg-warning-a2',
+      'bg-warning-a3',
+      'bg-warning-a4',
+      'bg-warning-a5',
+      'bg-warning-a6',
+      'bg-warning-a7',
+      'bg-warning-a8',
+      'bg-warning-a9',
+      'bg-warning-a10',
+      'bg-warning-a11',
+      'bg-warning-a12',
+    ],
+  },
+  {
+    name: 'error',
+    fills: [
+      'bg-error-a1',
+      'bg-error-a2',
+      'bg-error-a3',
+      'bg-error-a4',
+      'bg-error-a5',
+      'bg-error-a6',
+      'bg-error-a7',
+      'bg-error-a8',
+      'bg-error-a9',
+      'bg-error-a10',
+      'bg-error-a11',
+      'bg-error-a12',
+    ],
+  },
+  {
+    name: 'info',
+    fills: [
+      'bg-info-a1',
+      'bg-info-a2',
+      'bg-info-a3',
+      'bg-info-a4',
+      'bg-info-a5',
+      'bg-info-a6',
+      'bg-info-a7',
+      'bg-info-a8',
+      'bg-info-a9',
+      'bg-info-a10',
+      'bg-info-a11',
+      'bg-info-a12',
+    ],
+  },
+  {
+    name: 'gray',
+    fills: [
+      'bg-gray-a1',
+      'bg-gray-a2',
+      'bg-gray-a3',
+      'bg-gray-a4',
+      'bg-gray-a5',
+      'bg-gray-a6',
+      'bg-gray-a7',
+      'bg-gray-a8',
+      'bg-gray-a9',
+      'bg-gray-a10',
+      'bg-gray-a11',
+      'bg-gray-a12',
     ],
   },
 ];

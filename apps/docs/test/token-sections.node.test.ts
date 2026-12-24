@@ -13,6 +13,8 @@ const THEME = parseThemeTokens(
 );
 
 const STEP_NAME = /-\d+$/;
+const ALPHA_NAME = /-a\d+$/;
+const ALPHA_STEPS = 72;
 const STATE_NAME = /-(?:hover|pressed)$/;
 
 const rowOf = (section: TokenSection, name: string) =>
@@ -73,6 +75,28 @@ describe('token sections', () => {
     });
 
     expect(rowOf(TokenSection.Scale, '--color-gray')?.derivation).toBeUndefined();
+  });
+
+  it('gives the alpha steps a section of their own and reads each as the translucent pair of its solid step', () => {
+    expect(namesOf(TokenSection.Alphas)).toHaveLength(ALPHA_STEPS);
+    expect(namesOf(TokenSection.Scale).filter((name) => ALPHA_NAME.test(name))).toEqual([]);
+    expect(namesOf(TokenSection.Tones).filter((name) => ALPHA_NAME.test(name))).toEqual([]);
+
+    expect(rowOf(TokenSection.Alphas, '--color-primary-a3')).toMatchObject({
+      sample: TokenSample.Color,
+      derivation: {
+        kind: 'alpha',
+        source: '--color-primary-3',
+        scale: '--color-primary',
+        base: rowOf(TokenSection.Tones, '--color-primary')?.value,
+      },
+    });
+
+    expect(rowOf(TokenSection.Alphas, '--color-gray-a9')?.derivation).toMatchObject({
+      kind: 'alpha',
+      source: '--color-gray-9',
+      scale: '--color-gray',
+    });
   });
 
   it('keeps code colours out of the surfaces and the field ring with the states', () => {
