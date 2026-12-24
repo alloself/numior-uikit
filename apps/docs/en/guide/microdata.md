@@ -122,15 +122,15 @@ const markPerson = () => ({ itemscope: true, itemtype: 'https://schema.org/Perso
 Attributes from `attrs` behave as if written on the tag of the item. The component sets the
 role, the state and its own classes itself, and `attrs` cannot change them.
 
-| Component                                                              | Source of the attributes       | Where they land                                                                             |
-| ---------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `NuiList`, `NuiSelect`, `NuiCombobox`, `NuiCommand`, `NuiSidebarGroup` | `attrs` of an item             | `class` and `style` on the row of the item, the rest on its link or button, else on the row |
-| `NuiTree`                                                              | `attrs` of a node              | The row of the node                                                                         |
-| `NuiStepper`                                                           | `attrs` of a step              | `class` and `style` on the step item, the rest on its button                                |
-| `NuiTabs`                                                              | `attrs` of a link from `links` | The tab link                                                                                |
-| `NuiAvatarGroup`                                                       | `attrs` of an avatar           | The root element of the avatar                                                              |
-| `NuiRadioGroup`, `NuiCheckboxGroup`                                    | `attrs` of an option           | `class` and `style` on the `<label>` of the option, the rest on the `<input>`               |
-| `NuiTable`                                                             | The `rowAttrs` function        | The `<tr>` of body rows and pinned rows                                                     |
+| Component                                                              | Which attributes and where they land                                                                            |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `NuiList`, `NuiSelect`, `NuiCombobox`, `NuiCommand`, `NuiSidebarGroup` | `attrs` of an item: `class` and `style` on the row of the item, the rest on its link or button, else on the row |
+| `NuiTree`                                                              | `attrs` of a node: on the row of the node                                                                       |
+| `NuiStepper`                                                           | `attrs` of a step: `class` and `style` on the step item, the rest on its button                                 |
+| `NuiTabs`                                                              | `attrs` of a link from `links`: on the tab link                                                                 |
+| `NuiAvatarGroup`                                                       | `attrs` of an avatar: on the root element of the avatar                                                         |
+| `NuiRadioGroup`, `NuiCheckboxGroup`                                    | `attrs` of an option: `class` and `style` on the `<label>` of the option, the rest on the `<input>`             |
+| `NuiTable`                                                             | Attributes from the `rowAttrs` function: on the `<tr>` of body rows and pinned rows                             |
 
 A table with a height and a windowed tree draw only the visible rows. Rows outside the window
 are not in the page markup.
