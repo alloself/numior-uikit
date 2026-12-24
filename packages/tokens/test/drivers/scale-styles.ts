@@ -82,6 +82,8 @@ export class ScaleStyles {
 
   private readonly themeKeys: ReadonlyMap<string, string>;
 
+  private readonly expansions = new Map<string, string>();
+
   constructor(model: ScaleModel) {
     this.model = model;
     this.sheet = scaleSheet(model);
@@ -160,15 +162,28 @@ export class ScaleStyles {
     }, []);
   }
 
+  get stateKeysOffPrimaryFormula(): string[] {
+    return TONES.flatMap((tone) =>
+      FILL_STATES.reduce<string[]>((off, state) => {
+        const renamed = this.stateText(tone, state).replaceAll(
+          `--color-${tone}`,
+          `--color-${Tone.Primary}`,
+        );
+
+        return renamed === this.stateText(Tone.Primary, state)
+          ? off
+          : [...off, `--color-${tone}-${state}`];
+      }, []),
+    );
+  }
+
   stateGapToModel(scheme: Scheme, state: FillState): number {
     return (
       max(
-        [...sampleBases(SAMPLE_EVERY), ...EDGE_BASES, ...sweep()].flatMap((base) =>
-          TONES.map((tone) =>
-            distance(
-              this.state(tone, state, scheme, base),
-              statesOf(this.model, scheme, base)[state],
-            ),
+        [...sampleBases(SAMPLE_EVERY), ...EDGE_BASES, ...sweep()].map((base) =>
+          distance(
+            this.state(Tone.Primary, state, scheme, base),
+            statesOf(this.model, scheme, base)[state],
           ),
         ),
       ) ?? Infinity
@@ -322,20 +337,33 @@ export class ScaleStyles {
     return { hover: hover - shownLightness(base), pressed: pressed - hover };
   }
 
-  private state(tone: Tone, state: FillState, scheme: Scheme, base: Oklab): CssColour {
+  private stateText(tone: Tone, state: FillState): string {
     const key = `--color-${tone}-${state}`;
-    const text = this.sheet.states.find(({ name }) => name === key)?.value ?? '';
 
-    return readColour(this.expanded(text), {
+    return this.sheet.states.find(({ name }) => name === key)?.value ?? '';
+  }
+
+  private state(tone: Tone, state: FillState, scheme: Scheme, base: Oklab): CssColour {
+    return readColour(this.expanded(this.stateText(tone, state)), {
       lookup: () => ({ ...base, alpha: 1 }),
       dark: scheme === Scheme.Dark,
     });
   }
 
   private expanded(text: string): string {
-    return text.replace(SHARED_READ, (_, shared: string) =>
+    const known = this.expansions.get(text);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const full = text.replace(SHARED_READ, (_, shared: string) =>
       this.expanded(this.shared.get(shared) ?? ''),
     );
+
+    this.expansions.set(text, full);
+
+    return full;
   }
 
   private kitColours(scheme: Scheme): Oklab[] {

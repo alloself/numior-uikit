@@ -31,6 +31,12 @@ describe('state colours of a solid fill', () => {
     expect(styles.stateGapToModel(Scheme.Dark, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
   });
 
+  it('writes the state keys of every tone as the primary formula over the colour of that tone', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.stateKeysOffPrimaryFormula).toEqual([]);
+  });
+
   it('gives every kit colour step ten of its scale as the hover colour', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 

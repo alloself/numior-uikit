@@ -31,7 +31,15 @@ const NAMED: Readonly<Record<string, CssColour>> = {
   black: { l: 0, a: 0, b: 0, alpha: 1 },
 };
 
-const tokensOf = (text: string): Token[] => {
+const READ_TEXTS = new Map<string, readonly Token[]>();
+
+const tokensOf = (text: string): readonly Token[] => {
+  const known = READ_TEXTS.get(text);
+
+  if (known !== undefined) {
+    return known;
+  }
+
   const tokens: Token[] = [];
   let read = 0;
 
@@ -45,6 +53,8 @@ const tokensOf = (text: string): Token[] => {
   if (text.slice(read).trim() !== '') {
     throw new Error(`Unreadable CSS at "${text.slice(read, read + SHOWN)}"`);
   }
+
+  READ_TEXTS.set(text, tokens);
 
   return tokens;
 };
