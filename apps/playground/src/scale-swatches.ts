@@ -9,7 +9,7 @@ export interface ScaleScope {
   readonly theme: string;
 }
 
-export const SCALE_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12];
+export const SCALE_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export const SCALE_ROWS: readonly ScaleRow[] = [
   {
@@ -24,6 +24,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-primary-7',
       'bg-primary-8',
       'bg-primary-9',
+      'bg-primary-10',
       'bg-primary-11',
       'bg-primary-12',
     ],
@@ -40,6 +41,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-success-7',
       'bg-success-8',
       'bg-success-9',
+      'bg-success-10',
       'bg-success-11',
       'bg-success-12',
     ],
@@ -56,6 +58,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-warning-7',
       'bg-warning-8',
       'bg-warning-9',
+      'bg-warning-10',
       'bg-warning-11',
       'bg-warning-12',
     ],
@@ -72,6 +75,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-error-7',
       'bg-error-8',
       'bg-error-9',
+      'bg-error-10',
       'bg-error-11',
       'bg-error-12',
     ],
@@ -88,6 +92,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-info-7',
       'bg-info-8',
       'bg-info-9',
+      'bg-info-10',
       'bg-info-11',
       'bg-info-12',
     ],
@@ -104,6 +109,7 @@ export const SCALE_ROWS: readonly ScaleRow[] = [
       'bg-gray-7',
       'bg-gray-8',
       'bg-gray-9',
+      'bg-gray-10',
       'bg-gray-11',
       'bg-gray-12',
     ],

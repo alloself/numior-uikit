@@ -143,6 +143,7 @@ const scaleOf = (name: string, palette: Palette): ReferenceScale => ({
     6: stepOf(name, palette, 6),
     7: stepOf(name, palette, 7),
     8: stepOf(name, palette, 8),
+    10: stepOf(name, palette, 10),
     11: stepOf(name, palette, 11),
     12: stepOf(name, palette, 12),
   },

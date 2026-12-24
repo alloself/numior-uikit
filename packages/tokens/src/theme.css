@@ -131,6 +131,7 @@
   --color-primary-7: var(--nui-primary-7);
   --color-primary-8: var(--nui-primary-8);
   --color-primary-9: var(--color-primary);
+  --color-primary-10: var(--nui-primary-10);
   --color-primary-11: var(--nui-primary-11);
   --color-primary-12: var(--nui-primary-12);
   --color-success-1: var(--nui-success-1);
@@ -142,6 +143,7 @@
   --color-success-7: var(--nui-success-7);
   --color-success-8: var(--nui-success-8);
   --color-success-9: var(--color-success);
+  --color-success-10: var(--nui-success-10);
   --color-success-11: var(--nui-success-11);
   --color-success-12: var(--nui-success-12);
   --color-warning-1: var(--nui-warning-1);
@@ -153,6 +155,7 @@
   --color-warning-7: var(--nui-warning-7);
   --color-warning-8: var(--nui-warning-8);
   --color-warning-9: var(--color-warning);
+  --color-warning-10: var(--nui-warning-10);
   --color-warning-11: var(--nui-warning-11);
   --color-warning-12: var(--nui-warning-12);
   --color-error-1: var(--nui-error-1);
@@ -164,6 +167,7 @@
   --color-error-7: var(--nui-error-7);
   --color-error-8: var(--nui-error-8);
   --color-error-9: var(--color-error);
+  --color-error-10: var(--nui-error-10);
   --color-error-11: var(--nui-error-11);
   --color-error-12: var(--nui-error-12);
   --color-info-1: var(--nui-info-1);
@@ -175,6 +179,7 @@
   --color-info-7: var(--nui-info-7);
   --color-info-8: var(--nui-info-8);
   --color-info-9: var(--color-info);
+  --color-info-10: var(--nui-info-10);
   --color-info-11: var(--nui-info-11);
   --color-info-12: var(--nui-info-12);
   --color-gray-1: var(--nui-gray-1);
@@ -186,6 +191,7 @@
   --color-gray-7: var(--nui-gray-7);
   --color-gray-8: var(--nui-gray-8);
   --color-gray-9: var(--color-gray);
+  --color-gray-10: var(--nui-gray-10);
   --color-gray-11: var(--nui-gray-11);
   --color-gray-12: var(--nui-gray-12);
   --color-primary-soft-foreground: var(--color-theme-soft-foreground, var(--color-primary));

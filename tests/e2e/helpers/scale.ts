@@ -17,11 +17,9 @@ export interface ScaleReading {
 
 const OKLAB = /^oklab\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const OKLCH = /^oklch\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
-const SHOWN_STEPS: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12];
+const SHOWN_STEPS: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12];
 const BASE_AT = 8;
 const HALF_TURN = 180;
-
-const placeOf = (step: FittedStep): number => (step > BASE_AT ? step - 2 : step - 1);
 
 export const parseColour = (text: string): Oklab => {
   const [, l, a, b] = OKLAB.exec(text) ?? [];
@@ -64,7 +62,7 @@ const gapOf = (reading: ScaleReading, scheme: Scheme): number => {
   return (
     max(
       SHOWN_STEPS.map((step) => {
-        const shown = reading.colours[placeOf(step)];
+        const shown = reading.colours[step - 1];
 
         return shown === undefined ? Infinity : distance(shown, expected[step]);
       }),

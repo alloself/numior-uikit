@@ -81,6 +81,16 @@
         calc(var(--nui-scale-dark-8-b)) / 1
     )
   );
+  --nui-primary-10: light-dark(
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-light-10-l))
+        calc(var(--nui-scale-light-10-a)) calc(var(--nui-scale-light-10-b)) / 1
+    ),
+    oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
+    )
+  );
   --nui-primary-11: light-dark(
     oklab(
       from var(--nui-primary-data) calc(var(--nui-scale-light-11-l))

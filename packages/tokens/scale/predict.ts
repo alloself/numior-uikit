@@ -1,6 +1,6 @@
 import { clamp, mapValues, sumBy } from 'lodash-es';
 import { chromaOf } from './oklab.ts';
-import { FORMULA_STEPS, Paper, Scheme, TEXT_STEPS, Term } from './scale.types.ts';
+import { FORMULA_STEPS, Paper, SHIFTED_STEP, Scheme, TEXT_STEPS, Term } from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
@@ -64,6 +64,12 @@ const formulaColour = (formula: StepFormula, features: BaseFeatures): Oklab => {
   };
 };
 
+const shiftedColour = (formula: StepFormula, features: BaseFeatures): Oklab => {
+  const colour = formulaColour(formula, features);
+
+  return { ...colour, l: clamp(features.lightness + colour.l, 0, 1) };
+};
+
 const mixColour = (shares: MixShares, sources: MixSources): Oklab => {
   const total = sumBy(MIX_SOURCES, (source) => shares[source] ?? 0);
 
@@ -97,17 +103,23 @@ const published = (sources: MixSources, scheme: Scheme, features: BaseFeatures):
   );
 };
 
-const ladderColour = (step: LadderStep, base: Oklab): Oklab => ({
-  l: step.lightness,
+const ladderColour = (step: LadderStep, base: Oklab, origin: number): Oklab => ({
+  l: clamp(origin + step.lightness, 0, 1),
   a: step.along * base.a - step.across * base.b,
   b: step.across * base.a + step.along * base.b,
 });
 
-export const greyScaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps =>
-  mapValues(model.grey[scheme], (step) => ladderColour(step, base));
+export const greyScaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps => {
+  const ladder = model.grey[scheme];
+
+  return {
+    ...mapValues(ladder, (step) => ladderColour(step, base, 0)),
+    [SHIFTED_STEP]: ladderColour(ladder[SHIFTED_STEP], base, base.l),
+  };
+};
 
 export const scaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSteps => {
-  const { formulas, mixes } = model.schemes[scheme];
+  const { formulas, shift, mixes } = model.schemes[scheme];
   const features = featuresOf(base, model.base);
   const sources = published(sourcesOf(formulas, features), scheme, features);
 
@@ -120,6 +132,7 @@ export const scaleOf = (model: ScaleModel, scheme: Scheme, base: Oklab): ScaleSt
     6: mixColour(mixes[6], sources),
     7: mixColour(mixes[7], sources),
     8: sources[8],
+    10: shiftedColour(shift, features),
     11: sources[11],
     12: sources[12],
   };

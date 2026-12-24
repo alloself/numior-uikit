@@ -2,7 +2,7 @@
   <section class="panel" aria-labelledby="scale-title">
     <div class="section-heading">
       <h2 id="scale-title">Шкала цвета</h2>
-      <span class="tag">ступени 1–9, 11, 12 · считает браузер</span>
+      <span class="tag">ступени 1–12 · считает браузер</span>
     </div>
     <div class="grid-auto-lg gap-4">
       <div

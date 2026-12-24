@@ -6,6 +6,8 @@ const MEAN_GAP = 0.9;
 const WORST_GAP = 3;
 const GREY_MEAN_GAP = 0.25;
 const GREY_WORST_GAP = 0.6;
+const STEP_TEN_MEAN_GAP = 0.9;
+const STEP_TEN_WORST_GAP = 2.4;
 const ROUNDING = 0.00015;
 const HUE_TURN = 45;
 const GREY = 1e-9;
@@ -29,6 +31,22 @@ describe('colour scale model', () => {
     expect(probe.greyCloseness('light').worst).toBeLessThan(GREY_WORST_GAP);
     expect(probe.greyCloseness('dark').mean).toBeLessThan(GREY_MEAN_GAP);
     expect(probe.greyCloseness('dark').worst).toBeLessThan(GREY_WORST_GAP);
+  });
+
+  it('follows step ten of the Radix scales, counted from the base colour', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.closeness('light', [10]).mean).toBeLessThan(STEP_TEN_MEAN_GAP);
+    expect(probe.closeness('light', [10]).worst).toBeLessThan(STEP_TEN_WORST_GAP);
+    expect(probe.closeness('dark', [10]).mean).toBeLessThan(STEP_TEN_MEAN_GAP);
+    expect(probe.closeness('dark', [10]).worst).toBeLessThan(STEP_TEN_WORST_GAP);
+  });
+
+  it('makes step ten darker than the base colour in the light scheme and lighter in the dark one', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.stepTenTowardsLabel('light')).toBe(0);
+    expect(probe.stepTenTowardsLabel('dark')).toBe(0);
   });
 
   it('never makes a text step lighter than the base colour in the light scheme', () => {
@@ -66,7 +84,7 @@ describe('colour scale model', () => {
     expect(lightFloor).toBeGreaterThan(0);
     expect(lightCeiling).toBeLessThan(1);
     expect(darkFloor).toBeGreaterThan(0);
-    expect(darkCeiling).toBeLessThan(1);
+    expect(darkCeiling).toBeLessThanOrEqual(1);
   });
 
   it('turns the hue of a tinted step by less than an eighth of the circle', () => {

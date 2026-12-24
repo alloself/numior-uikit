@@ -1,12 +1,11 @@
 import { max, mean, min, minBy, round, sortBy, sumBy } from 'lodash-es';
 import { chromaOf } from './oklab.ts';
 import { MIX_SOURCES, TERMS, featuresOf, sourcesOf } from './predict.ts';
-import { Channel, Term } from './scale.types.ts';
+import { Channel, SHIFTED_STEP, Term } from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
   FittedStep,
-  FormulaStep,
   GreyLadder,
   LadderStep,
   MixObservation,
@@ -14,6 +13,7 @@ import type {
   MixShares,
   MixedStep,
   Observation,
+  PolynomialStep,
   Range,
   Reference,
   ReferenceScale,
@@ -46,13 +46,13 @@ const targetOf = (
   channel: Channel,
   scale: ReferenceScale,
   features: BaseFeatures,
-  step: FormulaStep,
+  step: PolynomialStep,
 ): number => {
   const colour = scale.steps[step];
 
   switch (channel) {
     case Channel.Lightness:
-      return colour.l;
+      return step === SHIFTED_STEP ? colour.l - features.lightness : colour.l;
     case Channel.Along:
       return (colour.a * features.u + colour.b * features.v) / features.reach;
     case Channel.Across:
@@ -62,7 +62,7 @@ const targetOf = (
 
 const solveTerms = (
   channel: Channel,
-  step: FormulaStep,
+  step: PolynomialStep,
   terms: readonly Term[],
   observations: readonly Observation[],
 ): TermWeights => {
@@ -107,7 +107,7 @@ const tidy = (weights: TermWeights): TermWeights =>
 
 const fitChannel = (
   channel: Channel,
-  step: FormulaStep,
+  step: PolynomialStep,
   observations: readonly Observation[],
   widest: number,
 ): TermWeights => {
@@ -137,7 +137,7 @@ const fitChannel = (
 };
 
 const fitFormula = (
-  step: FormulaStep,
+  step: PolynomialStep,
   observations: readonly Observation[],
   widest: number,
 ): StepFormula => ({
@@ -211,6 +211,7 @@ const fitScheme = (scales: readonly ReferenceScale[], bounds: BaseBounds): Schem
 
   return {
     formulas,
+    shift: fitFormula(SHIFTED_STEP, observations, widest),
     mixes: {
       1: fitMix(1, mixed),
       2: fitMix(2, mixed),
@@ -226,7 +227,14 @@ const fitLadderStep = (step: FittedStep, scales: readonly ReferenceScale[]): Lad
   const tint = sumBy(scales, ({ base }) => base.a * base.a + base.b * base.b);
 
   return {
-    lightness: round(mean(scales.map(({ steps }) => steps[step].l)), DIGITS),
+    lightness: round(
+      mean(
+        scales.map(({ base, steps }) =>
+          step === SHIFTED_STEP ? steps[step].l - base.l : steps[step].l,
+        ),
+      ),
+      DIGITS,
+    ),
     along: round(
       sumBy(scales, ({ base, steps }) => steps[step].a * base.a + steps[step].b * base.b) / tint,
       DIGITS,
@@ -247,6 +255,7 @@ const fitLadder = (scales: readonly ReferenceScale[]): GreyLadder => ({
   6: fitLadderStep(6, scales),
   7: fitLadderStep(7, scales),
   8: fitLadderStep(8, scales),
+  10: fitLadderStep(10, scales),
   11: fitLadderStep(11, scales),
   12: fitLadderStep(12, scales),
 });
