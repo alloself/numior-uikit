@@ -3,9 +3,9 @@ import { sectionScope } from '../helpers/axe';
 import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
 import { parseColour, type ScaleReading } from '../helpers/scale';
 
-export type ScaleScope = 'page' | 'light' | 'dark' | 'accent';
+export type ScaleScope = 'page' | 'light' | 'dark' | 'accent' | 'own';
 
-export type StateScope = ScaleScope | 'own' | 'edge' | 'reverse';
+export type StateScope = ScaleScope | 'edge' | 'reverse';
 
 export type IdleButton = 'disabled' | 'link' | 'loading';
 

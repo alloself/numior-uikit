@@ -22,8 +22,9 @@ classes in the same CSS file after the preset, into the `theme` layer:
 @import '@numior/kit/accents.css' layer(theme);
 ```
 
-You need `accents.css` only if you change the accent color with a `nui-theme--accent-<name>`
-class. In the `theme` layer an accent class overrides the theme keys by import order.
+You need `accents.css` if you change the accent color with a `nui-theme--accent-<name>` class.
+A part of the page with its own accent needs it too, for the `nui-theme--accent` class. In the
+`theme` layer an accent class overrides the theme keys by import order.
 
 ## Theme switcher
 
@@ -72,6 +73,11 @@ and `slate`.
 
 The class sets only `--color-primary` and `--color-primary-foreground`. The soft background,
 focus and hover inside the element follow them on their own.
+
+Your own accent for a part of the page is the `--color-primary` key on your class with the
+`nui-theme--accent` class beside it. The class recomputes the steps of the accent scale from the
+color of the element. The [Custom theme](/en/guide/custom-theme#theme-one-part-of-a-page) guide has
+an example.
 
 <Example name="guide/Accent" />
 

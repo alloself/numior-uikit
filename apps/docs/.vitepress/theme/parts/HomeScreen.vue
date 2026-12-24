@@ -30,7 +30,7 @@
           role="region"
           :aria-label="texts.homeScreen"
           :dir="direction"
-          class="bg-surface p-4 font-sans text-foreground sm:p-6"
+          class="nui-theme--accent bg-surface p-4 font-sans text-foreground sm:p-6"
           :class="schemeClass"
           :style="look"
         >

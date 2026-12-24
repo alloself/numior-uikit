@@ -61,6 +61,8 @@ const CLOSED = /\s+\)/g;
 const THEME_INLINE = /@theme inline\s*\{([^}]*)\}/g;
 const DECLARATION = /(--[\w-]+):\s*([^;]+);/g;
 
+const ACCENT_SCOPES = /^:where\(([^)]*)\)/;
+
 const STATE_KEY = new RegExp(String.raw`^--color-([a-z]+)-(?:${FILL_STATES.join('|')})$`);
 const LABEL_TONES: readonly string[] = ['secondary', 'neutral'];
 
@@ -122,6 +124,16 @@ export class ScaleStyles {
 
   get committedAccent(): string {
     return spaced(sourceOf('generated/accent-scale.css'));
+  }
+
+  get accentPresets(): string[] {
+    return accentSelectors(sourceOf('accents.css'));
+  }
+
+  get accentScopes(): string[] {
+    const [, list = ''] = ACCENT_SCOPES.exec(this.committedAccent) ?? [];
+
+    return list.split(',').map((selector) => selector.trim());
   }
 
   get stepsWithoutThemeKey(): string[] {

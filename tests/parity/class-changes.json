@@ -26,6 +26,7 @@
       "nui-theme--dark",
       "nui-theme--system",
       "nui-theme--density-compact",
+      "nui-theme--accent",
       "nui-theme--accent-amber",
       "nui-theme--accent-blue",
       "nui-theme--accent-emerald",
@@ -37,7 +38,7 @@
       "nui-theme--accent-violet",
       "docs-theme--numior"
     ],
-    "reason": "9a98a5ce theme, accent and density scopes and the Numior palette of the docs moved from data attributes to classes"
+    "reason": "9a98a5ce theme, accent and density scopes and the Numior palette of the docs moved from data attributes to classes; the docs previews with their own theme keys got the class of an own accent"
   },
   {
     "element": "--nui-|--caption-|--transition-duration-|--font-weight-caption|--tracking-caption|--spacing-control-",

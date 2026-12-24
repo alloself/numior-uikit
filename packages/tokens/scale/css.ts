@@ -56,6 +56,7 @@ const OWN_CHANNELS: Readonly<Record<Axis, string>> = {
 };
 
 const ACCENT_SELECTOR = /\.nui-theme--accent-[a-z]+(?=\s*\{)/g;
+const ACCENT_SCOPE = '.nui-theme--accent';
 
 const numeral = (value: number): string => String(round(value, DIGITS));
 
@@ -360,4 +361,4 @@ export const accentSelectors = (css: string): string[] =>
   Array.from(new Set(Array.from(css.matchAll(ACCENT_SELECTOR), ([selector]) => selector)));
 
 export const renderAccentScale = (sheet: ScaleSheet, selectors: readonly string[]): string =>
-  `${rule([`:where(${selectors.join(', ')})`], sheet.accent)}\n`;
+  `${rule([`:where(${[ACCENT_SCOPE, ...selectors].join(', ')})`], sheet.accent)}\n`;

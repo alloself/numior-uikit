@@ -94,6 +94,14 @@ export class DocsThemeCompare {
     return lookOf(step.getByRole('button', { name }));
   }
 
+  async stepAccent(index: number, name: string, step: number): Promise<string> {
+    const figure = this.steps.nth(index);
+
+    await figure.scrollIntoViewIfNeeded();
+
+    return accentStepOf(figure.getByRole('button', { name }), step);
+  }
+
   async frameLook(label: string, name: string): Promise<ButtonLook> {
     return lookOf(await this.button(label, name));
   }
@@ -269,6 +277,10 @@ export class DocsHome {
     return this.screen.getAttribute('dir');
   }
 
+  screenStep(step: number): Promise<string> {
+    return accentStepOf(this.screen, step);
+  }
+
   screenLook(): Promise<ScreenLook> {
     return this.screen.getByRole('button', { name: 'Купить' }).evaluate((button) => ({
       fill: getComputedStyle(button).backgroundColor,
@@ -332,6 +344,12 @@ const lookOf = (button: Locator): Promise<ButtonLook> =>
     };
   });
 
+const accentStepOf = (scope: Locator, step: number): Promise<string> =>
+  scope.evaluate(
+    (element, name) => getComputedStyle(element).getPropertyValue(name).trim(),
+    `--nui-primary-${String(step)}`,
+  );
+
 export class DocsThemeBuilder {
   readonly preview: Locator;
   readonly code: Locator;
@@ -372,6 +390,10 @@ export class DocsThemeBuilder {
     return schemeOf(this.preview);
   }
 
+  previewStep(step: number): Promise<string> {
+    return accentStepOf(this.preview, step);
+  }
+
   async previewTone(): Promise<'dark' | 'light'> {
     return toneOf(await rgbOf(this.preview, 'background-color'));
   }
@@ -387,6 +409,7 @@ export class DocsSite {
   readonly main: Locator;
   readonly searchButton: Locator;
   readonly themeButton: Locator;
+  readonly accentButton: Locator;
   readonly languageButton: Locator;
   readonly commandDialog: Locator;
   readonly commandInput: Locator;
@@ -416,6 +439,7 @@ export class DocsSite {
     this.main = page.locator('#docs-layout-content');
     this.searchButton = this.header.getByRole('button', { name: /Поиск|Search/ });
     this.themeButton = this.header.getByRole('button', { name: /^(Тема|Theme)$/ });
+    this.accentButton = this.header.getByRole('button', { name: /^(Акцент|Accent)$/ });
     this.languageButton = this.header.getByRole('button', { name: /^(Язык|Language)$/ });
     this.commandDialog = page.locator('.nui-command-dialog:not(#docs-content *)');
     this.commandInput = this.commandDialog.locator('.nui-command__input');
@@ -647,6 +671,15 @@ export class DocsSite {
   async pickTheme(name: string): Promise<void> {
     await this.themeButton.click();
     await this.page.getByRole('menuitemradio', { name }).click();
+  }
+
+  async pickAccent(name: string): Promise<void> {
+    await this.accentButton.click();
+    await this.page.getByRole('menuitemradio', { name, exact: true }).click();
+  }
+
+  accentStep(step: number): Promise<string> {
+    return accentStepOf(this.page.locator('html'), step);
   }
 
   async pickLanguage(name: string): Promise<void> {

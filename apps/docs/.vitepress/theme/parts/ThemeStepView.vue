@@ -3,7 +3,7 @@
     <FrameCorners />
     <div class="overflow-hidden rounded-lg border">
       <div
-        class="flex justify-center bg-surface p-4 font-sans text-foreground sm:p-6"
+        class="nui-theme--accent flex justify-center bg-surface p-4 font-sans text-foreground sm:p-6"
         :style="style"
       >
         <component :is="example.component" />

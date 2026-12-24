@@ -37,6 +37,17 @@ describe('HomeScreen', () => {
     home.unmount();
   });
 
+  it('keeps the screen a scope of its own accent in the scheme of the site and in a picked one', async () => {
+    const home = HomeScreenDriver.mount();
+
+    expect(home.recomputesAccentScale).toBe(true);
+
+    await home.choose(ru.theme, ru.dark);
+    expect(home.recomputesAccentScale).toBe(true);
+
+    home.unmount();
+  });
+
   it('changes the scheme and the direction of the screen and leaves the site alone', async () => {
     const home = HomeScreenDriver.mount();
 

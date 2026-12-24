@@ -127,11 +127,11 @@ export const SCALE_SCOPES: readonly ScaleScope[] = [
   { name: 'light', label: 'Светлая область', theme: 'nui-theme--light' },
   { name: 'dark', label: 'Тёмная область', theme: 'nui-theme--dark' },
   { name: 'accent', label: 'Акцент emerald', theme: 'nui-theme--accent-emerald' },
+  { name: 'own', label: 'Свой цвет на своём классе', theme: 'scale-own nui-theme--accent' },
 ];
 
 export const STATE_SCOPES: readonly ScaleScope[] = [
   ...SCALE_SCOPES,
-  { name: 'own', label: 'Свой цвет на своём классе', theme: 'scale-own' },
   { name: 'edge', label: 'Почти чёрный и почти белый цвет', theme: 'scale-edge' },
   {
     name: 'reverse',

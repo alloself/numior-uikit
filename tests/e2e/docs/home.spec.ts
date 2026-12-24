@@ -1,4 +1,9 @@
 import { expect, test } from '../fixtures';
+import { stepGap } from '../helpers/scale';
+
+const SAME_COLOUR = 0.0005;
+const HOVER_STEP = 10;
+const VIOLET_PRIMARY = 'oklch(0.48 0.22 295)';
 
 test('the home page copies the install line and leads to the guide', async ({ docs, page }) => {
   await docs.stubClipboard();
@@ -52,6 +57,22 @@ test('the components on the home page change their look and leave the site as it
 
   await home.pickAccent('Numior');
   await expect.poll(async () => (await home.screenLook()).font).toContain('Manrope');
+});
+
+test('the components on the home page compute the accent scale from the accent picked for them', async ({
+  docs,
+}) => {
+  await docs.open('/', 'light');
+  const home = docs.home();
+  await expect(home.screen.getByRole('button', { name: 'Купить' })).toBeVisible();
+
+  await home.pickAccent('Фиолетовый');
+
+  await expect
+    .poll(async () =>
+      stepGap(await home.screenStep(HOVER_STEP), VIOLET_PRIMARY, 'light', HOVER_STEP),
+    )
+    .toBeLessThan(SAME_COLOUR);
 });
 
 test('the editor on the home page takes text right on the page', async ({ docs }) => {
