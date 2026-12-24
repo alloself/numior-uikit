@@ -119,7 +119,8 @@ The [Tailwind](/en/guide/tailwind) guide shows how to add the preset.
 
 ## Theme one part of a page
 
-To theme a single block, set base keys on your own class:
+To theme a single block, set base keys on your own class and add the `nui-theme--accent` class
+to the block:
 
 ```css
 .promo {
@@ -129,14 +130,22 @@ To theme a single block, set base keys on your own class:
 ```
 
 ```html
-<section class="promo">
+<section class="promo nui-theme--accent">
   <NuiButton>Claim the discount</NuiButton>
 </section>
 ```
 
+The `nui-theme--accent` class recomputes the scale steps `--color-primary-1…12` from the color of
+the block. Without it the steps stay those of the page theme. The rule of the class lives in
+`accents.css`, and the [Theming](/en/guide/theming#setup) guide shows how to add that file.
+
 The soft background, focus and hover inside the block follow its colors on their own. A
 derived key such as `--color-primary-soft` has no effect on a class: its value is computed
 where it is used. To make the block dark on a light page, add the `nui-theme--dark` class.
+
+The `nui-theme--accent` class leaves the steps of the other tones and of gray alone. A scheme
+class on the block, `nui-theme--light` or `nui-theme--dark`, recomputes them along with the accent
+scale.
 
 A block sets its own soft accent text and code line highlight with
 `--color-theme-soft-foreground` and `--color-theme-syntax-highlight`. The derived keys take their

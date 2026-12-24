@@ -1,4 +1,10 @@
 import { expect, test } from '../fixtures';
+import { stepGap } from '../helpers/scale';
+
+const SAME_COLOUR = 0.0005;
+const HOVER_STEP = 10;
+const SITE_PRIMARY = '#ae3f10';
+const ROSE_PRIMARY = 'oklch(0.52 0.2 10)';
 
 test('the builder restyles only its preview and hands over the CSS of the chosen theme', async ({
   docs,
@@ -31,6 +37,30 @@ test('the builder restyles only its preview and hands over the CSS of the chosen
   expect(css.startsWith("@import 'tailwindcss';")).toBe(true);
   expect(css).toContain('--color-primary: light-dark(oklch(0.52 0.2 10), oklch(0.79 0.12 5));');
   expect(css).not.toContain('--color-surface');
+});
+
+test('the preview computes the accent scale from the colour picked for it and the site keeps the scale of its own colour', async ({
+  docs,
+}) => {
+  await docs.open('/theme/', 'light');
+  const builder = docs.themeBuilder();
+
+  expect(
+    stepGap(await docs.accentStep(HOVER_STEP), SITE_PRIMARY, 'light', HOVER_STEP),
+  ).toBeLessThan(SAME_COLOUR);
+
+  await builder.pick('Базовая');
+  await builder.pickColor('Розовый');
+
+  await expect
+    .poll(async () =>
+      stepGap(await builder.previewStep(HOVER_STEP), ROSE_PRIMARY, 'light', HOVER_STEP),
+    )
+    .toBeLessThan(SAME_COLOUR);
+
+  expect(
+    stepGap(await docs.accentStep(HOVER_STEP), SITE_PRIMARY, 'light', HOVER_STEP),
+  ).toBeLessThan(SAME_COLOUR);
 });
 
 test('the Numior preset exports the theme of this site with its own surfaces', async ({ docs }) => {

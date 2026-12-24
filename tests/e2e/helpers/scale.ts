@@ -1,6 +1,6 @@
 import { max } from 'lodash-es';
 import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
-import { distance } from '../../../packages/tokens/scale/oklab.ts';
+import { distance, hexToOklab } from '../../../packages/tokens/scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../../packages/tokens/scale/predict.ts';
 import { GREY } from '../../../packages/tokens/scale/scale.types.ts';
 import type {
@@ -18,6 +18,7 @@ export interface ScaleReading {
 
 const OKLAB = /^oklab\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const OKLCH = /^oklch\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
+const HEX = /^#[\da-f]{6}$/i;
 const SHOWN_STEPS: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12];
 const BASE_AT = 8;
 const HALF_TURN = 180;
@@ -41,6 +42,9 @@ export const parseColour = (text: string): Oklab => {
     b: Number(chroma) * Math.sin((Number(hue) * Math.PI) / HALF_TURN),
   };
 };
+
+const writtenColour = (text: string): Oklab =>
+  HEX.test(text) ? hexToOklab(text) : parseColour(text);
 
 const baseOf = ({ name, colours }: ScaleReading): Oklab => {
   const base = colours[BASE_AT];
@@ -79,7 +83,7 @@ export const stepGap = (
 ): number =>
   shown === undefined
     ? Infinity
-    : distance(parseColour(shown), scaleOf(SCALE_MODEL, scheme, parseColour(base))[step]);
+    : distance(parseColour(shown), scaleOf(SCALE_MODEL, scheme, writtenColour(base))[step]);
 
 export const gapToModel = (readings: readonly ScaleReading[], scheme: Scheme): number =>
   max(readings.map((reading) => gapOf(reading, scheme))) ?? Infinity;

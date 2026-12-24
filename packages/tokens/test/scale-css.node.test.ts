@@ -5,6 +5,7 @@ import { ScaleStyles } from './drivers/scale-styles.ts';
 const SAME_COLOUR = 0.00002;
 const STEP_PROPERTIES = 66;
 const INSIDE_SRGB = 0.005;
+const OWN_ACCENT = '.nui-theme--accent';
 
 describe('colour scale CSS', () => {
   it('computes the colours of the model for every tone and for grey', () => {
@@ -19,6 +20,13 @@ describe('colour scale CSS', () => {
 
     expect(styles.accentGapToModel('light')).toBeLessThan(SAME_COLOUR);
     expect(styles.accentGapToModel('dark')).toBeLessThan(SAME_COLOUR);
+  });
+
+  it('recomputes the primary scale on the class of an own accent as on every accent preset', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.accentPresets).toContain('.nui-theme--accent-slate');
+    expect(styles.accentScopes).toEqual([OWN_ACCENT, ...styles.accentPresets]);
   });
 
   it('registers every step as a colour property and leaves the data colour a plain variable', () => {

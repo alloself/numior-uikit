@@ -92,6 +92,26 @@ test('an accent recomputes the primary scale from its own colour', async ({
   expect(gapToModel(await scale.read('page'), 'dark')).toBeLessThan(SAME_COLOUR);
 });
 
+test('a class with its own primary colour computes the primary scale from that colour once it carries the accent class', async ({
+  playground,
+  scale,
+}) => {
+  await playground.open();
+  await playground.setTheme('light');
+
+  const page = await scale.read('page');
+  const own = await scale.read('own');
+
+  expect(distance(baseOfScale(page, 'primary'), baseOfScale(own, 'primary'))).toBeGreaterThan(
+    OTHER_COLOUR,
+  );
+
+  expect(gapToModel(own, 'light')).toBeLessThan(SAME_COLOUR);
+
+  await playground.setTheme('dark');
+  expect(gapToModel(await scale.read('own'), 'dark')).toBeLessThan(SAME_COLOUR);
+});
+
 for (const scheme of SCHEMES) {
   test(`a solid button moves away from its label to step ten of its scale under the pointer and to the pressed colour of the model in the ${scheme} theme`, async ({
     playground,
@@ -137,7 +157,7 @@ for (const scheme of SCHEMES) {
     }
   });
 
-  test(`a class with its own primary colour gives its buttons states of that colour in the ${scheme} theme`, async ({
+  test(`a class with its own primary colour gives its buttons states of that colour and step ten of its own scale under the pointer in the ${scheme} theme`, async ({
     playground,
     scale,
     isMobile,
@@ -148,8 +168,10 @@ for (const scheme of SCHEMES) {
     await playground.setTheme(scheme);
 
     const pageStep = stepOfScale(await scale.read('page'), NuiTone.Primary, HOVER_STEP);
+    const ownStep = stepOfScale(await scale.read('own'), NuiTone.Primary, HOVER_STEP);
     const { rest, hovered, pressed } = await scale.statesOf('own', NuiTone.Primary);
 
+    expect(distance(hovered, ownStep)).toBeLessThan(SAME_COLOUR);
     expect(stateGap(hovered, rest, scheme, FillState.Hover)).toBeLessThan(SAME_COLOUR);
     expect(stateGap(pressed, rest, scheme, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
     expect(distance(hovered, pageStep)).toBeGreaterThan(OTHER_COLOUR);

@@ -125,9 +125,10 @@ status: accepted
   акценту, плотности и поверхности. Причина: 134 строки повтора ключей на `[data-nui-theme]` в
   переносе на Tailwind 4 — ручной дубль темы, который молча ломается, когда ключ забыли.
   Области — классы `nui-theme--light|dark|system`, `nui-theme--accent-<имя>` (только
-  `--color-primary` и `--color-primary-foreground`) и `nui-theme--density-compact` (обычная
-  плотность — отсутствие класса). Мягкие цвета смешиваются с `--color-layer`, его задают
-  `nui-layer`, `nui-layer--elevated` и `nui-surface--muted`. Проверка — `pnpm check:styles`,
+  `--color-primary` и `--color-primary-foreground`), `nui-theme--accent` (ключей не задаёт:
+  пересчитывает шкалу акцента от `--color-primary` своего элемента) и
+  `nui-theme--density-compact` (обычная плотность — отсутствие класса). Мягкие цвета смешиваются
+  с `--color-layer`, его задают `nui-layer`, `nui-layer--elevated` и `nui-surface--muted`. Проверка — `pnpm check:styles`,
   модуль `scripts/styles/theme-guards.mjs` с тестом на каждый случай: селектор `[data-…]` в CSS
   и в `<style>`, запись `data-nui-*` и `dataset.nui*` в шаблонах и коде (`data-testid` не
   трогается), ключ, переобъявляющий сам себя (`--x: --theme(--x inline)`, `--x: var(--x)`), ключи

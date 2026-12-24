@@ -7,6 +7,9 @@ const SECTION_TOP = 80;
 const SAME_COLOUR = 0.0005;
 const KIT_PRIMARY = 'oklch(0.457 0.215 277.02)';
 const KIT_PRIMARY_DARK = 'oklch(0.785 0.104 274.71)';
+const HOVER_STEP = 10;
+const SITE_PRIMARY = '#ae3f10';
+const VIOLET_PRIMARY = 'oklch(0.48 0.22 295)';
 
 test('the sidebar navigates, marks the current page and the contents follow the scroll', async ({
   docs,
@@ -92,6 +95,30 @@ test('the custom theme guide builds the site theme step by step and compares it 
   await expect(
     docs.printedText('--color-primary: light-dark(#ae3f10, #e0561a);').last(),
   ).toBeAttached();
+});
+
+test('a step of the custom theme guide keeps the accent scale of its own colour when the site takes another accent', async ({
+  docs,
+}) => {
+  await docs.open('/guide/custom-theme', 'light');
+  const guide = docs.themeCompare();
+
+  await docs.pickAccent('Фиолетовый');
+
+  await expect
+    .poll(async () =>
+      stepGap(await docs.accentStep(HOVER_STEP), VIOLET_PRIMARY, 'light', HOVER_STEP),
+    )
+    .toBeLessThan(SAME_COLOUR);
+
+  expect(
+    stepGap(
+      await guide.stepAccent(0, 'Подтвердить заказ', HOVER_STEP),
+      SITE_PRIMARY,
+      'light',
+      HOVER_STEP,
+    ),
+  ).toBeLessThan(SAME_COLOUR);
 });
 
 test('a missing address offers the search and the page with a similar address', async ({

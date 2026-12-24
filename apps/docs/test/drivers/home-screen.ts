@@ -6,6 +6,7 @@ import { TopLayerStubs } from '../../../../packages/vue/test/support/top-layer';
 import SampleButton from '../fixtures/SampleButton.vue';
 
 const SCHEME_PREFIX = 'nui-theme--';
+const ACCENT_SCOPE = 'nui-theme--accent';
 
 export class HomeScreenDriver {
   constructor(
@@ -38,7 +39,13 @@ export class HomeScreenDriver {
   }
 
   get schemes(): string[] {
-    return this.screen.classes().filter((name) => name.startsWith(SCHEME_PREFIX));
+    return this.screen
+      .classes()
+      .filter((name) => name.startsWith(SCHEME_PREFIX) && name !== ACCENT_SCOPE);
+  }
+
+  get recomputesAccentScale(): boolean {
+    return this.screen.classes().includes(ACCENT_SCOPE);
   }
 
   shownIn(group: string): string[] {
