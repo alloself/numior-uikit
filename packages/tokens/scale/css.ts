@@ -1,4 +1,5 @@
 import { ceil, round, sortBy } from 'lodash-es';
+import { inkRegistered, inkShared, inkStages } from './contrast-css.ts';
 import { MIX_SOURCES } from './predict.ts';
 import {
   ALPHA_FLOOR,
@@ -9,6 +10,8 @@ import {
   FORMULA_STEPS,
   FillState,
   GREY,
+  INK_FILL_STEP,
+  INK_STEP,
   LABEL_STEP,
   MIDDLE_LIGHTNESS,
   MIXED_STEPS,
@@ -245,6 +248,7 @@ const sharedOf = (model: ScaleModel): Declaration[] => [
   ),
   { name: DATA_CHANNELS, value: dataChannels(model.base) },
   ...statesShared(),
+  ...inkShared(),
 ];
 
 const stateValue = (scheme: Scheme, state: FillState, tone: Tone): string =>
@@ -260,6 +264,15 @@ const formulaValue = (scheme: Scheme, step: PolynomialStep, tone: Tone): string 
   const [lightness, a, b] = AXES.map((axis) => `calc(var(${channelProperty(scheme, step, axis)}))`);
 
   return `oklab(from var(${dataProperty(tone)}) ${lightness} ${a} ${b} / 1)`;
+};
+
+const polynomialSteps = (scheme: Scheme, step: PolynomialStep, tone: Tone): Declaration[] => {
+  const name = stepProperty(tone, step);
+  const value = formulaValue(scheme, step, tone);
+
+  return step === INK_STEP
+    ? inkStages(scheme, name, value, read(stepProperty(tone, INK_FILL_STEP)))
+    : [{ name, value }];
 };
 
 const mixValue = (shares: MixShares, tone: Tone): string => {
@@ -290,14 +303,22 @@ const mixValue = (shares: MixShares, tone: Tone): string => {
 const toneSteps = (model: ScaleModel, scheme: Scheme, tone: Tone): Declaration[] =>
   sortBy(
     [
-      ...POLYNOMIAL_STEPS.map((step) => ({ step, value: formulaValue(scheme, step, tone) })),
+      ...POLYNOMIAL_STEPS.map((step) => ({
+        step,
+        declarations: polynomialSteps(scheme, step, tone),
+      })),
       ...MIXED_STEPS.map((step) => ({
         step,
-        value: mixValue(model.schemes[scheme].mixes[step], tone),
+        declarations: [
+          {
+            name: stepProperty(tone, step),
+            value: mixValue(model.schemes[scheme].mixes[step], tone),
+          },
+        ],
       })),
     ],
     (entry) => entry.step,
-  ).map(({ step, value }) => ({ name: stepProperty(tone, step), value }));
+  ).flatMap(({ declarations }) => declarations);
 
 const dataOf = (tone: Tone): Declaration => ({ name: dataProperty(tone), value: dataValue(tone) });
 
@@ -369,7 +390,10 @@ const accentOf = (model: ScaleModel): Declaration[] => {
 };
 
 export const scaleSheet = (model: ScaleModel): ScaleSheet => ({
-  registered: [...TONES, GREY].flatMap((scale) => STEPS.map((step) => stepProperty(scale, step))),
+  registered: [
+    ...[...TONES, GREY].flatMap((scale) => STEPS.map((step) => stepProperty(scale, step))),
+    ...TONES.flatMap((tone) => inkRegistered(stepProperty(tone, INK_STEP))),
+  ],
   shared: sharedOf(model),
   schemes: {
     light: schemeOf(model, Scheme.Light),

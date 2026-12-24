@@ -89,7 +89,7 @@
         calc(var(--nui-scale-dark-10-b)) / 1
     )
   );
-  --nui-primary-11: light-dark(
+  --nui-primary-11-plain: light-dark(
     oklab(
       from var(--nui-primary-data) calc(var(--nui-scale-light-11-l))
         calc(var(--nui-scale-light-11-a)) calc(var(--nui-scale-light-11-b)) / 1
@@ -97,6 +97,62 @@
     oklab(
       from var(--nui-primary-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
         calc(var(--nui-scale-dark-11-b)) / 1
+    )
+  );
+  --nui-primary-11-goal: light-dark(
+    color(from var(--nui-primary-5) srgb-linear var(--nui-scale-light-ink-goal)),
+    color(from var(--nui-primary-5) srgb-linear var(--nui-scale-dark-ink-goal))
+  );
+  --nui-primary-11-near: light-dark(
+    oklab(
+      from
+        color(
+          from
+            oklab(
+              from color-mix(in oklab, var(--nui-primary-11-plain), var(--nui-primary-11-goal))
+                var(--nui-scale-ink-split)
+            )
+            srgb-linear var(--nui-scale-light-ink-gap)
+        )
+        calc(l - alpha) a b / 1
+    ),
+    oklab(
+      from
+        color(
+          from
+            oklab(
+              from color-mix(in oklab, var(--nui-primary-11-plain), var(--nui-primary-11-goal))
+                var(--nui-scale-ink-split)
+            )
+            srgb-linear var(--nui-scale-dark-ink-gap)
+        )
+        calc(l + alpha) a b / 1
+    )
+  );
+  --nui-primary-11: light-dark(
+    oklab(
+      from
+        color(
+          from
+            oklab(
+              from color-mix(in oklab, var(--nui-primary-11-near), var(--nui-primary-11-goal))
+                var(--nui-scale-ink-split)
+            )
+            srgb-linear var(--nui-scale-light-ink-gap)
+        )
+        calc(l - 1.5 * alpha) a b / 1
+    ),
+    oklab(
+      from
+        color(
+          from
+            oklab(
+              from color-mix(in oklab, var(--nui-primary-11-near), var(--nui-primary-11-goal))
+                var(--nui-scale-ink-split)
+            )
+            srgb-linear var(--nui-scale-dark-ink-gap)
+        )
+        calc(l + 2 * alpha) a b / 1
     )
   );
   --nui-primary-12: light-dark(

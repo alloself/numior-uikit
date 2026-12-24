@@ -1,9 +1,15 @@
-import { isNumber, isObject, max, mean, min, sumBy } from 'lodash-es';
+import { isNumber, isObject, max, mean, min, sumBy, without } from 'lodash-es';
 import { fitModel } from '../../scale/fit.ts';
 import { chromaOf, distance } from '../../scale/oklab.ts';
-import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
+import { featuresOf, greyScaleOf, scaleOf, sourcesOf } from '../../scale/predict.ts';
 import { radixGreyReference, radixReference } from '../../scale/reference.ts';
-import { FORMULA_STEPS, MIXED_STEPS, SHIFTED_STEP, Scheme } from '../../scale/scale.types.ts';
+import {
+  FORMULA_STEPS,
+  INK_STEP,
+  MIXED_STEPS,
+  SHIFTED_STEP,
+  Scheme,
+} from '../../scale/scale.types.ts';
 import type {
   FittedStep,
   Oklab,
@@ -19,6 +25,7 @@ interface Closeness {
 }
 
 const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
+const RADIX_STEPS: readonly FittedStep[] = without(STEPS, INK_STEP);
 const LADDER: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8];
 const DELTA_SCALE = 100;
 const TINTED = 0.03;
@@ -69,7 +76,7 @@ export class ScaleProbe {
     return this.greys.light.map((scale) => scale.name);
   }
 
-  closeness(scheme: Scheme, steps: readonly FittedStep[] = STEPS): Closeness {
+  closeness(scheme: Scheme, steps: readonly FittedStep[] = RADIX_STEPS): Closeness {
     const gaps = this.reference[scheme].flatMap((scale) => {
       const made = scaleOf(this.model, scheme, scale.base);
 
@@ -79,11 +86,23 @@ export class ScaleProbe {
     return { mean: mean(gaps), worst: max(gaps) ?? 0 };
   }
 
-  greyCloseness(scheme: Scheme): Closeness {
+  textFormulaCloseness(scheme: Scheme): Closeness {
+    const { formulas } = this.model.schemes[scheme];
+
+    const gaps = this.reference[scheme].map(({ base, steps }) => {
+      const sources = sourcesOf(formulas, featuresOf(base, this.model.base));
+
+      return distance(sources[INK_STEP], steps[INK_STEP]) * DELTA_SCALE;
+    });
+
+    return { mean: mean(gaps), worst: max(gaps) ?? 0 };
+  }
+
+  greyCloseness(scheme: Scheme, steps: readonly FittedStep[] = RADIX_STEPS): Closeness {
     const gaps = this.greys[scheme].flatMap((scale) => {
       const made = greyScaleOf(this.model, scheme, scale.base);
 
-      return STEPS.map((step) => distance(made[step], scale.steps[step]) * DELTA_SCALE);
+      return steps.map((step) => distance(made[step], scale.steps[step]) * DELTA_SCALE);
     });
 
     return { mean: mean(gaps), worst: max(gaps) ?? 0 };

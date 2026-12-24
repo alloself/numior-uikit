@@ -182,6 +182,10 @@ export const SHIFTED_STEP = 10;
 
 export const BASE_STEP = 9;
 
+export const INK_STEP = 11;
+
+export const INK_FILL_STEP = 5;
+
 export const ALPHA_PAPER: Readonly<Record<Scheme, number>> = { light: 1, dark: 17 / 255 };
 
 export const ALPHA_FLOOR = 0.0001;

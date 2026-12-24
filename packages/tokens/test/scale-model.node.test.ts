@@ -4,8 +4,10 @@ import { ScaleProbe } from './drivers/scale-probe.ts';
 
 const MEAN_GAP = 0.9;
 const WORST_GAP = 3;
+const TEXT_MEAN_GAP = 1.4;
 const GREY_MEAN_GAP = 0.25;
 const GREY_WORST_GAP = 0.6;
+const GREY_TEXT_GAPS = { light: 1, dark: 3.2 };
 const STEP_TEN_MEAN_GAP = 0.9;
 const STEP_TEN_WORST_GAP = 2.4;
 const ROUNDING = 0.00015;
@@ -13,7 +15,7 @@ const HUE_TURN = 45;
 const GREY = 1e-9;
 
 describe('colour scale model', () => {
-  it('follows the 23 Radix scales in both schemes', () => {
+  it('follows the 23 Radix scales in both schemes on every step but the text one', () => {
     const probe = new ScaleProbe(SCALE_MODEL);
 
     expect(probe.scaleNames).toHaveLength(23);
@@ -23,7 +25,16 @@ describe('colour scale model', () => {
     expect(probe.closeness('dark').worst).toBeLessThan(WORST_GAP);
   });
 
-  it('follows the six Radix grey scales with a plain ladder', () => {
+  it('follows the text step of the Radix scales before the contrast rule moves it', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.textFormulaCloseness('light').mean).toBeLessThan(TEXT_MEAN_GAP);
+    expect(probe.textFormulaCloseness('light').worst).toBeLessThan(WORST_GAP);
+    expect(probe.textFormulaCloseness('dark').mean).toBeLessThan(TEXT_MEAN_GAP);
+    expect(probe.textFormulaCloseness('dark').worst).toBeLessThan(WORST_GAP);
+  });
+
+  it('follows the six Radix grey scales with a plain ladder on every step but the text one', () => {
     const probe = new ScaleProbe(SCALE_MODEL);
 
     expect(probe.greyNames).toHaveLength(6);
@@ -31,6 +42,13 @@ describe('colour scale model', () => {
     expect(probe.greyCloseness('light').worst).toBeLessThan(GREY_WORST_GAP);
     expect(probe.greyCloseness('dark').mean).toBeLessThan(GREY_MEAN_GAP);
     expect(probe.greyCloseness('dark').worst).toBeLessThan(GREY_WORST_GAP);
+  });
+
+  it('moves grey text away from Radix no further than contrast asks', () => {
+    const probe = new ScaleProbe(SCALE_MODEL);
+
+    expect(probe.greyCloseness('light', [11]).worst).toBeLessThan(GREY_TEXT_GAPS.light);
+    expect(probe.greyCloseness('dark', [11]).worst).toBeLessThan(GREY_TEXT_GAPS.dark);
   });
 
   it('follows step ten of the Radix scales, counted from the base colour', () => {

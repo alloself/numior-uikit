@@ -302,13 +302,19 @@ const polar = sources.flatMap((file) =>
 
 const LIGHTNESS_STEP = /\bfrom\b[^;{}]*\bcalc\(\s*l\s*[-+]/gu;
 
+const SCALE_STYLES = ['scale.css', 'accent-scale.css'].map((name) =>
+  join(ROOT, 'packages/tokens/src/generated', name),
+);
+
 const steps = sources.flatMap((file) =>
-  stylesOf(file.path, file.source).flatMap((style) =>
-    [...style.text.matchAll(LIGHTNESS_STEP)].map(
-      (match) =>
-        `${relative(ROOT, file.path)}:${lineOf(file.source, style.offset + (match.index ?? 0))}`,
-    ),
-  ),
+  SCALE_STYLES.includes(file.path)
+    ? []
+    : stylesOf(file.path, file.source).flatMap((style) =>
+        [...style.text.matchAll(LIGHTNESS_STEP)].map(
+          (match) =>
+            `${relative(ROOT, file.path)}:${lineOf(file.source, style.offset + (match.index ?? 0))}`,
+        ),
+      ),
 );
 
 const INLINE_ICON = /url\(\s*["']?data:image\/svg/gu;

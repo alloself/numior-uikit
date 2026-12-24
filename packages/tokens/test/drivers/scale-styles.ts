@@ -1,4 +1,4 @@
-import { max, min, range } from 'lodash-es';
+import { max, min, range, uniq } from 'lodash-es';
 import {
   accentSelectors,
   renderAccentScale,
@@ -31,6 +31,8 @@ import type { CssColour } from '../support/css-colour.ts';
 import { fromOklch, sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
 import { inlineThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
 
+type BaseOf = (scale: string) => Oklab;
+
 const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
 const TONES: readonly Tone[] = Object.values(Tone);
 const SAMPLE_EVERY = 29;
@@ -46,11 +48,22 @@ const EDGE_BASES: readonly Oklab[] = [
   fromOklch(0.99, 0.01, 200),
 ];
 
-const BASE_KEY = /^--color-/;
+const BASE_KEY = /^--color-(.+)$/;
+const SHIFTED_LIGHTNESS = /calc\(l ?[-+]/;
 const ACCENT_SCOPES = /^:where\(([^)]*)\)/;
 
 const STATE_KEY = new RegExp(String.raw`^--color-([a-z]+)-(?:${FILL_STATES.join('|')})$`);
 const LABEL_TONES: readonly string[] = ['secondary', 'neutral'];
+
+const SCALES: readonly string[] = [...TONES, GREY];
+
+const themes = (): BaseOf[] => {
+  const bases = sampleBases(SAMPLE_EVERY);
+
+  return bases.map(
+    (base, at) => (scale) => bases[(at + SCALES.indexOf(scale)) % bases.length] ?? base,
+  );
+};
 
 const grey = (lightness: number): Oklab => ({ l: lightness, a: 0, b: 0 });
 
@@ -107,6 +120,17 @@ export class ScaleStyles {
     const [, list = ''] = ACCENT_SCOPES.exec(this.committedAccent) ?? [];
 
     return list.split(',').map((selector) => selector.trim());
+  }
+
+  get stepsShiftingLightness(): string[] {
+    const { schemes, accent, states, shared } = this.sheet;
+
+    return uniq(
+      [...shared, ...schemes.light, ...schemes.dark, ...accent, ...states].reduce<string[]>(
+        (names, { name, value }) => (SHIFTED_LIGHTNESS.test(value) ? [...names, name] : names),
+        [],
+      ),
+    );
   }
 
   get stepsWithoutThemeKey(): string[] {
@@ -271,18 +295,18 @@ export class ScaleStyles {
     return this.shared.get(name) ?? '';
   }
 
-  gapToModel(scheme: Scheme): number {
+  gapToModel(scheme: Scheme, mixDigits?: number): number {
     return (
       max(
-        sampleBases(SAMPLE_EVERY).map((base) => {
-          const computed = this.computed(this.sheet.schemes[scheme], scheme, base);
-          const tones = scaleOf(this.model, scheme, base);
-          const greys = greyScaleOf(this.model, scheme, base);
+        themes().map((baseOf) => {
+          const computed = this.computed(this.sheet.schemes[scheme], scheme, baseOf, mixDigits);
+          const greys = greyScaleOf(this.model, scheme, baseOf(GREY));
 
-          return Math.max(
-            this.gapOf(computed, GREY, greys),
-            max(TONES.map((tone) => this.gapOf(computed, tone, tones))) ?? 0,
+          const toneGaps = TONES.map((tone) =>
+            this.gapOf(computed, tone, scaleOf(this.model, scheme, baseOf(tone), mixDigits)),
           );
+
+          return Math.max(this.gapOf(computed, GREY, greys), max(toneGaps) ?? 0);
         }),
       ) ?? 0
     );
@@ -303,7 +327,7 @@ export class ScaleStyles {
       max(
         sampleBases(SAMPLE_EVERY).map((base) =>
           this.gapOf(
-            this.computed(this.sheet.accent, scheme, base),
+            this.computed(this.sheet.accent, scheme, () => base),
             Tone.Primary,
             scaleOf(this.model, scheme, base),
           ),
@@ -364,14 +388,17 @@ export class ScaleStyles {
   private computed(
     declarations: readonly Declaration[],
     scheme: Scheme,
-    base: Oklab,
+    baseOf: BaseOf,
+    mixDigits?: number,
   ): (name: string) => CssColour {
     const values = new Map(declarations.map(({ name, value }) => [name, value]));
     const known = new Map<string, CssColour>();
 
     const lookup = (name: string): CssColour => {
-      if (BASE_KEY.test(name)) {
-        return { ...base, alpha: 1 };
+      const [, scale] = BASE_KEY.exec(name) ?? [];
+
+      if (scale !== undefined) {
+        return { ...baseOf(scale), alpha: 1 };
       }
 
       const held = known.get(name);
@@ -383,6 +410,7 @@ export class ScaleStyles {
       const colour = readColour(this.expanded(values.get(name) ?? ''), {
         lookup,
         dark: scheme === Scheme.Dark,
+        mixDigits,
       });
 
       known.set(name, colour);

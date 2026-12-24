@@ -1,5 +1,5 @@
-import { clamp, max, min } from 'lodash-es';
-import { oklabToSrgb, srgbToOklab } from '../../scale/oklab.ts';
+import { clamp, max, min, round } from 'lodash-es';
+import { linearToOklab, oklabToLinear, oklabToSrgb, srgbToOklab } from '../../scale/oklab.ts';
 
 export interface CssColour {
   readonly l: number;
@@ -13,6 +13,7 @@ export type ColourLookup = (name: string) => CssColour;
 export interface ColourScope {
   readonly lookup: ColourLookup;
   readonly dark: boolean;
+  readonly mixDigits?: number | undefined;
 }
 
 type Channels = Readonly<Record<string, number>>;
@@ -21,6 +22,8 @@ interface Token {
   readonly text: string;
   readonly spaced: boolean;
 }
+
+export const ROUNDED_MIX_DIGITS = 3;
 
 const HALF = 0.5;
 const SHOWN = 24;
@@ -31,6 +34,13 @@ const TOKEN = /(\s*)(--[\w-]+|[a-z][a-z-]*|\d*\.?\d+%?|[-+*/(),])/y;
 const NAMED: Readonly<Record<string, CssColour>> = {
   white: { l: 1, a: 0, b: 0, alpha: 1 },
   black: { l: 0, a: 0, b: 0, alpha: 1 },
+};
+
+const ARGUMENTS: Readonly<Partial<Record<string, number>>> = {
+  calc: 1,
+  sqrt: 1,
+  pow: 2,
+  clamp: 3,
 };
 
 const READ_TEXTS = new Map<string, readonly Token[]>();
@@ -61,12 +71,14 @@ const tokensOf = (text: string): readonly Token[] => {
   return tokens;
 };
 
-const applied = (name: string, values: readonly number[]): number => {
+const resultOf = (name: string, values: readonly number[]): number => {
   const [first = 0, second = 0, third = 0] = values;
 
   switch (name) {
     case 'calc':
       return first;
+    case 'pow':
+      return first ** second;
     case 'sqrt':
       return Math.sqrt(first);
     case 'max':
@@ -78,6 +90,22 @@ const applied = (name: string, values: readonly number[]): number => {
     default:
       throw new Error(`Unknown CSS function ${name}`);
   }
+};
+
+const applied = (name: string, values: readonly number[]): number => {
+  const wanted = ARGUMENTS[name] ?? values.length;
+
+  if (values.length !== wanted) {
+    throw new Error(`CSS ${name}() takes ${wanted} values, read ${values.length}`);
+  }
+
+  const result = resultOf(name, values);
+
+  if (!Number.isFinite(result)) {
+    throw new Error(`CSS ${name}(${values.join(', ')}) is not a number`);
+  }
+
+  return result;
 };
 
 class ColourReader {
@@ -110,7 +138,7 @@ class ColourReader {
       case 'oklab':
         return this.closed(this.relative());
       case 'color':
-        return this.closed(this.relativeSrgb());
+        return this.closed(this.relativeRgb());
       case 'color-mix':
         return this.closed(this.mix());
       default:
@@ -180,21 +208,17 @@ class ColourReader {
     return { l: clamp(l, 0, 1), a, b, alpha: clamp(this.slot(channels), 0, 1) };
   }
 
-  private relativeSrgb(): CssColour {
+  private relativeRgb(): CssColour {
     this.expect('from');
 
     const origin = this.colour();
-
-    this.expect('srgb');
-
-    const { red, green, blue } = oklabToSrgb(origin);
-    const channels: Channels = { r: red, g: green, b: blue, alpha: origin.alpha };
-
-    const colour = srgbToOklab({
-      red: this.slot(channels),
-      green: this.slot(channels),
-      blue: this.slot(channels),
-    });
+    const linear = this.linearSpace();
+    const [r, g, b] = linear ? oklabToLinear(origin) : Object.values(oklabToSrgb(origin));
+    const channels: Channels = { r: r ?? 0, g: g ?? 0, b: b ?? 0, alpha: origin.alpha };
+    const red = this.slot(channels);
+    const green = this.slot(channels);
+    const blue = this.slot(channels);
+    const colour = linear ? linearToOklab(red, green, blue) : srgbToOklab({ red, green, blue });
 
     if (this.peek() !== '/') {
       return { ...colour, alpha: origin.alpha };
@@ -203,6 +227,16 @@ class ColourReader {
     this.expect('/');
 
     return { ...colour, alpha: clamp(this.slot(channels), 0, 1) };
+  }
+
+  private linearSpace(): boolean {
+    const space = this.take();
+
+    if (space !== 'srgb' && space !== 'srgb-linear') {
+      throw new Error(`Unknown CSS colour space ${space}`);
+    }
+
+    return space === 'srgb-linear';
   }
 
   private mix(): CssColour {
@@ -218,12 +252,23 @@ class ColourReader {
     const second = this.colour();
     const share = firstShare ?? 1 - (this.share() ?? HALF);
 
+    const firstCover = first.alpha * share;
+    const secondCover = second.alpha * (1 - share);
+    const alpha = firstCover + secondCover;
+    const over = alpha === 0 ? 1 : alpha;
+
     return {
-      l: first.l * share + second.l * (1 - share),
-      a: first.a * share + second.a * (1 - share),
-      b: first.b * share + second.b * (1 - share),
-      alpha: first.alpha * share + second.alpha * (1 - share),
+      l: (first.l * firstCover + second.l * secondCover) / over,
+      a: (first.a * firstCover + second.a * secondCover) / over,
+      b: (first.b * firstCover + second.b * secondCover) / over,
+      alpha: this.mixedAlpha(alpha),
     };
+  }
+
+  private mixedAlpha(alpha: number): number {
+    const { mixDigits } = this.scope;
+
+    return mixDigits === undefined ? alpha : round(alpha, mixDigits);
   }
 
   private share(): number | undefined {

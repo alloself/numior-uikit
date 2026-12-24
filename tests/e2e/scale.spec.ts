@@ -1,6 +1,6 @@
 import { difference } from 'lodash-es';
 import { distance } from '../../packages/tokens/scale/oklab.ts';
-import { BASE_STEP, FillState, Scheme } from '../../packages/tokens/scale/scale.types.ts';
+import { BASE_STEP, FillState, GREY, Scheme } from '../../packages/tokens/scale/scale.types.ts';
 import { NuiButtonVariant } from '../../packages/vue/src/button/button.types.ts';
 import { NuiTone } from '../../packages/vue/src/shared/scale.types.ts';
 import { expect, test } from './fixtures';
@@ -12,6 +12,7 @@ import {
   nearerTo,
   stateGap,
   stepOfScale,
+  textContrast,
 } from './helpers/scale';
 import type { IdleButton, StateScope } from './pages/scale';
 
@@ -21,6 +22,8 @@ const SEEN_STEP = 0.015;
 const HOVER_STEP = 10;
 const SAME_ALPHA_LEVELS = 1.5;
 const OTHER_ALPHA = 0.05;
+const TEXT_RATIO = 4.5;
+const TEXT_CONTRAST = 60;
 const SCHEMES: readonly Scheme[] = Object.values(Scheme);
 const TONES: readonly NuiTone[] = Object.values(NuiTone);
 const LABEL_TONES: readonly NuiTone[] = [NuiTone.Secondary, NuiTone.Neutral];
@@ -121,6 +124,25 @@ test('a class with its own primary colour computes the primary scale from that c
   await playground.setTheme('dark');
   expect(gapToModel(await scale.read('own'), 'dark')).toBeLessThan(SAME_COLOUR);
 });
+
+for (const scheme of SCHEMES) {
+  test(`step eleven of every tone and of grey reads on steps one to five, also under an accent and a colour of the page in the ${scheme} theme`, async ({
+    playground,
+    scale,
+  }) => {
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const page = textContrast(await scale.read('page'), [...SCALE_TONES, GREY]);
+    const accent = textContrast(await scale.read('accent'), [NuiTone.Primary]);
+    const own = textContrast(await scale.read('own'), [NuiTone.Primary]);
+
+    for (const { ratio, contrast } of [page, accent, own]) {
+      expect(ratio).toBeGreaterThanOrEqual(TEXT_RATIO);
+      expect(contrast).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    }
+  });
+}
 
 test('the browser computes the alpha pair of every step in the light and the dark theme', async ({
   playground,
