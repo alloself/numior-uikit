@@ -1,8 +1,26 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { sectionScope } from '../helpers/axe';
+import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
 import { parseColour, type ScaleReading } from '../helpers/scale';
 
 export type ScaleScope = 'page' | 'light' | 'dark' | 'accent';
+
+export type StateScope = ScaleScope | 'own' | 'edge' | 'reverse';
+
+export type IdleButton = 'disabled' | 'link' | 'loading';
+
+export interface ButtonStates {
+  readonly rest: Oklab;
+  readonly label: Oklab;
+  readonly hovered: Oklab;
+  readonly pressed: Oklab;
+}
+
+export interface PaintStates {
+  readonly rest: string;
+  readonly hovered: string;
+  readonly pressed: string;
+}
 
 const SCALES = ['primary', 'success', 'warning', 'error', 'info', 'gray'];
 
@@ -17,6 +35,50 @@ export class ScaleSection {
 
   read(scope: ScaleScope): Promise<ScaleReading[]> {
     return Promise.all(SCALES.map((name) => this.readScale(scope, name)));
+  }
+
+  button(scope: StateScope, tone: string): Locator {
+    return this.page.getByTestId(`scale-${scope}-button-${tone}`);
+  }
+
+  async statesOf(scope: StateScope, tone: string): Promise<ButtonStates> {
+    const button = this.button(scope, tone);
+    const label = parseColour(await button.evaluate((element) => getComputedStyle(element).color));
+    const { rest, hovered, pressed } = await this.paintsOf(button);
+
+    return {
+      rest: parseColour(rest),
+      label,
+      hovered: parseColour(hovered),
+      pressed: parseColour(pressed),
+    };
+  }
+
+  paintsOfVariant(tone: string, variant: string): Promise<PaintStates> {
+    return this.paintsOf(this.page.getByTestId(`scale-variant-${tone}-${variant}`));
+  }
+
+  paintsOfIdle(button: IdleButton): Promise<PaintStates> {
+    return this.paintsOf(this.page.getByTestId(`scale-idle-${button}`));
+  }
+
+  private async paintsOf(button: Locator): Promise<PaintStates> {
+    const rest = await this.paintOf(button);
+
+    await button.hover();
+    const hovered = await this.paintOf(button);
+
+    await this.page.mouse.down();
+    const pressed = await this.paintOf(button);
+
+    await this.page.mouse.up();
+    await this.page.mouse.move(0, 0);
+
+    return { rest, hovered, pressed };
+  }
+
+  private paintOf(button: Locator): Promise<string> {
+    return button.evaluate((element) => getComputedStyle(element).backgroundColor);
   }
 
   private async readScale(scope: ScaleScope, name: string): Promise<ScaleReading> {

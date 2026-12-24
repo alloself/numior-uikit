@@ -36,8 +36,9 @@ dark one.
 }
 ```
 
-Hover, press, focus and the soft fill follow from the pair on their own. When a computed shade
-does not fit, set its key: that is how the site theme darkens the text on the soft fill.
+Hover, press, focus and the soft fill follow from `--color-primary` on their own, so the color
+is set opaque. When a computed shade does not fit, set its key: that is how the site theme darkens
+the text on the soft fill.
 
 ### Surfaces and text
 

@@ -1,7 +1,12 @@
+import { distance } from '../../packages/tokens/scale/oklab.ts';
 import { expect, test } from './fixtures';
 import { boxOf } from './helpers/geometry';
+import { stepOfScale } from './helpers/scale';
 
 const SWIPE = -160;
+const CHOSEN_DAY = '2026-09-10';
+const HOVER_STEP = 10;
+const SAME_COLOUR = 0.0005;
 
 test.describe('dates', () => {
   test('calendar picks by click, moves with the keyboard and switches views', async ({
@@ -297,6 +302,36 @@ test.describe('dates', () => {
 
     await dates.closePicker();
     await expect(dates.dialog(dates.timePicker)).toBeHidden();
+  });
+
+  test('the chosen day and the chosen month take step ten of the primary scale under the pointer', async ({
+    playground,
+    dates,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await dates.calendar.scrollIntoViewIfNeeded();
+
+    const hoverStep = stepOfScale(await scale.read('page'), 'primary', HOVER_STEP);
+
+    await dates.day(dates.calendar, CHOSEN_DAY).click();
+    await dates.day(dates.calendar, CHOSEN_DAY).hover();
+
+    await expect
+      .poll(async () =>
+        distance(await dates.fillOf(dates.day(dates.calendar, CHOSEN_DAY)), hoverStep),
+      )
+      .toBeLessThan(SAME_COLOUR);
+
+    await dates.calendar.getByRole('button', { name: 'Выбрать месяц' }).click();
+    await dates.chosenOption(dates.calendar).hover();
+
+    await expect
+      .poll(async () => distance(await dates.fillOf(dates.chosenOption(dates.calendar)), hoverStep))
+      .toBeLessThan(SAME_COLOUR);
   });
 
   test('range calendar previews on hover, drags a range and stays left-to-right sane in RTL', async ({

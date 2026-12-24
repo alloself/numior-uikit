@@ -4,8 +4,6 @@
     --_tone-foreground: var(--color-primary-foreground);
     --_tone-soft: --theme(--color-primary-soft inline);
     --_tone-soft-foreground: --theme(--color-primary-soft-foreground inline);
-    --_hover: color-mix(in oklab, var(--_tone), var(--_tone-foreground) var(--state-hover));
-    --_pressed: color-mix(in oklab, var(--_tone), var(--_tone-foreground) var(--state-pressed));
     --_soft-hover: color-mix(
       in oklab,
       var(--_tone-soft),
@@ -124,11 +122,106 @@
     @apply underline-offset-[0.2em];
   }
 
-  .nui-button:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_hover);
-  }
   .nui-button:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_pressed) duration-instant;
+    @apply duration-instant;
+  }
+  .nui-button--variant-solid.nui-button--tone-primary:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-primary-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-primary:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-primary-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-secondary:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-secondary-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-secondary:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-secondary-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-success:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-success-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-success:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-success-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-warning:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-warning-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-warning:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-warning-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-error:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-error-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-error:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-error-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-info:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-info-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-info:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-info-pressed;
+  }
+  .nui-button--variant-solid.nui-button--tone-neutral:hover:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-neutral-hover;
+  }
+  .nui-button--variant-solid.nui-button--tone-neutral:active:not(
+      :disabled,
+      .nui-button--disabled,
+      .nui-button--loading
+    ) {
+    @apply bg-neutral-pressed;
   }
   .nui-button--variant-soft:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
     @apply bg-(--_soft-hover);
@@ -146,14 +239,14 @@
   }
   .nui-button--variant-plain[aria-expanded='true'],
   .nui-button--variant-plain:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-transparent text-foreground;
+    @apply text-foreground;
   }
   .nui-button--variant-plain:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-transparent text-primary;
+    @apply text-primary;
   }
   .nui-button--variant-link:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
   .nui-button--variant-link:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-transparent decoration-2;
+    @apply decoration-2;
   }
 
   .nui-button:focus-visible {

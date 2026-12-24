@@ -186,9 +186,9 @@ test('soft fills inside an overlay mix with the overlay surface, not the page', 
 });
 
 for (const theme of STATE_THEMES) {
-  test(`a solid button moves its fill towards its label under the pointer and further when pressed in the ${theme} theme`, async ({
+  test(`a neutral solid button paints its fill nearer to its label under the pointer and nearer still when pressed in the ${theme} theme`, async ({
     playground,
-    buttons: { primary },
+    scale,
     isMobile,
   }) => {
     test.skip(isMobile, 'a touch screen has no hover');
@@ -196,14 +196,15 @@ for (const theme of STATE_THEMES) {
     await playground.open();
     await playground.setTheme(theme);
 
-    const label = await rgbOf(primary, 'color');
-    const rest = await paintedRgb(primary);
+    const neutral = scale.button('page', 'neutral');
+    const label = await rgbOf(neutral, 'color');
+    const rest = await paintedRgb(neutral);
 
-    await primary.hover();
-    const hovered = await paintedRgb(primary);
+    await neutral.hover();
+    const hovered = await paintedRgb(neutral);
 
     await playground.holdPointer();
-    const pressed = await paintedRgb(primary);
+    const pressed = await paintedRgb(neutral);
     await playground.releasePointer();
 
     expect(rgbDelta(hovered, rest)).toBeGreaterThan(3);

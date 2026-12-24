@@ -1,14 +1,11 @@
 <template>
   <span v-if="derivation !== undefined" class="inline-flex flex-wrap items-center gap-x-1">
-    <template v-if="derivation.kind === TokenDerivationKind.Alias">
-      {{ texts.tokenEquals }} <code>{{ derivation.source }}</code>
-    </template>
-    <template v-else-if="derivation.kind === TokenDerivationKind.Step">
-      {{ texts.tokenStepOf }} <code>{{ derivation.source }}</code>
+    <template v-if="mix !== undefined">
+      {{ mix.share }}{{ texts.tokenPercentOf }} <code>{{ mix.source }}</code> {{ overText }}
+      <code v-if="overToken !== undefined">{{ overToken }}</code>
     </template>
     <template v-else>
-      {{ derivation.share }}{{ texts.tokenPercentOf }} <code>{{ derivation.source }}</code>
-      {{ overText }} <code v-if="overToken !== undefined">{{ overToken }}</code>
+      {{ lead }} <code>{{ derivation.source }}</code>
     </template>
     <NuiTooltip v-if="formula">
       <template #trigger="{ attrs }">
@@ -38,12 +35,27 @@ const { row, texts } = defineProps<TokenValueProps>();
 
 const derivation = computed(() => row.derivation);
 
-const over = computed(() =>
-  row.derivation?.kind === TokenDerivationKind.Mix ? row.derivation.over : undefined,
+const mix = computed(() =>
+  row.derivation?.kind === TokenDerivationKind.Mix ? row.derivation : undefined,
 );
 
+const lead = computed(() => {
+  switch (row.derivation?.kind) {
+    case TokenDerivationKind.Alias:
+      return texts.tokenEquals;
+    case TokenDerivationKind.Step:
+      return texts.tokenStepOf;
+    case TokenDerivationKind.Hover:
+      return texts.tokenHoverStepOf;
+    case TokenDerivationKind.Pressed:
+      return texts.tokenPressedStepOf;
+    default:
+      return '';
+  }
+});
+
 const overText = computed(() => {
-  switch (over.value) {
+  switch (mix.value?.over) {
     case undefined:
       return '';
     case SURFACE:
@@ -53,11 +65,13 @@ const overText = computed(() => {
   }
 });
 
-const overToken = computed(() => (over.value === SURFACE ? undefined : over.value));
+const overToken = computed(() => (mix.value?.over === SURFACE ? undefined : mix.value?.over));
 
 const formula = computed(() => {
   switch (row.derivation?.kind) {
     case TokenDerivationKind.Mix:
+    case TokenDerivationKind.Hover:
+    case TokenDerivationKind.Pressed:
       return true;
     case TokenDerivationKind.Alias:
       return row.light.trim() !== `var(${row.derivation.source})`;

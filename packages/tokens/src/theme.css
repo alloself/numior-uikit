@@ -210,6 +210,72 @@
   --color-ring: var(--color-primary);
   --color-hover: color-mix(in oklab, var(--color-foreground) var(--state-hover), transparent);
   --color-pressed: color-mix(in oklab, var(--color-foreground) var(--state-pressed), transparent);
+  --color-primary-hover: light-dark(
+    oklab(from oklab(from var(--color-primary) var(--nui-scale-data)) var(--nui-scale-light-hover)),
+    oklab(from oklab(from var(--color-primary) var(--nui-scale-data)) var(--nui-scale-dark-hover))
+  );
+  --color-primary-pressed: light-dark(
+    oklab(
+      from oklab(from var(--color-primary) var(--nui-scale-data)) var(--nui-scale-light-pressed)
+    ),
+    oklab(from oklab(from var(--color-primary) var(--nui-scale-data)) var(--nui-scale-dark-pressed))
+  );
+  --color-success-hover: light-dark(
+    oklab(from oklab(from var(--color-success) var(--nui-scale-data)) var(--nui-scale-light-hover)),
+    oklab(from oklab(from var(--color-success) var(--nui-scale-data)) var(--nui-scale-dark-hover))
+  );
+  --color-success-pressed: light-dark(
+    oklab(
+      from oklab(from var(--color-success) var(--nui-scale-data)) var(--nui-scale-light-pressed)
+    ),
+    oklab(from oklab(from var(--color-success) var(--nui-scale-data)) var(--nui-scale-dark-pressed))
+  );
+  --color-warning-hover: light-dark(
+    oklab(from oklab(from var(--color-warning) var(--nui-scale-data)) var(--nui-scale-light-hover)),
+    oklab(from oklab(from var(--color-warning) var(--nui-scale-data)) var(--nui-scale-dark-hover))
+  );
+  --color-warning-pressed: light-dark(
+    oklab(
+      from oklab(from var(--color-warning) var(--nui-scale-data)) var(--nui-scale-light-pressed)
+    ),
+    oklab(from oklab(from var(--color-warning) var(--nui-scale-data)) var(--nui-scale-dark-pressed))
+  );
+  --color-error-hover: light-dark(
+    oklab(from oklab(from var(--color-error) var(--nui-scale-data)) var(--nui-scale-light-hover)),
+    oklab(from oklab(from var(--color-error) var(--nui-scale-data)) var(--nui-scale-dark-hover))
+  );
+  --color-error-pressed: light-dark(
+    oklab(from oklab(from var(--color-error) var(--nui-scale-data)) var(--nui-scale-light-pressed)),
+    oklab(from oklab(from var(--color-error) var(--nui-scale-data)) var(--nui-scale-dark-pressed))
+  );
+  --color-info-hover: light-dark(
+    oklab(from oklab(from var(--color-info) var(--nui-scale-data)) var(--nui-scale-light-hover)),
+    oklab(from oklab(from var(--color-info) var(--nui-scale-data)) var(--nui-scale-dark-hover))
+  );
+  --color-info-pressed: light-dark(
+    oklab(from oklab(from var(--color-info) var(--nui-scale-data)) var(--nui-scale-light-pressed)),
+    oklab(from oklab(from var(--color-info) var(--nui-scale-data)) var(--nui-scale-dark-pressed))
+  );
+  --color-secondary-hover: color-mix(
+    in oklab,
+    var(--color-secondary-foreground) var(--state-hover),
+    var(--color-secondary)
+  );
+  --color-secondary-pressed: color-mix(
+    in oklab,
+    var(--color-secondary-foreground) var(--state-pressed),
+    var(--color-secondary)
+  );
+  --color-neutral-hover: color-mix(
+    in oklab,
+    var(--color-neutral-foreground) var(--state-hover),
+    var(--color-neutral)
+  );
+  --color-neutral-pressed: color-mix(
+    in oklab,
+    var(--color-neutral-foreground) var(--state-pressed),
+    var(--color-neutral)
+  );
   --radius-sm: calc(var(--radius-base) / 2);
   --radius-md: var(--radius-base);
   --radius-lg: calc(var(--radius-base) * 1.5);

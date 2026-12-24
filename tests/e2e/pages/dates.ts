@@ -8,8 +8,10 @@ import {
   shapeOf,
   type Guarded,
 } from '../../../packages/primitives/test/support/guards';
+import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
 import { sectionScope } from '../helpers/axe';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
+import { parseColour } from '../helpers/scale';
 
 export type DateRangeOutput = Guarded<typeof isRange>;
 
@@ -60,6 +62,16 @@ export class DatesSection {
 
   day(scope: Locator, date: string): Locator {
     return scope.locator(`time[datetime="${date}"]`).locator('..');
+  }
+
+  chosenOption(scope: Locator): Locator {
+    return scope.locator('.nui-calendar__option--selected');
+  }
+
+  async fillOf(target: Locator): Promise<Oklab> {
+    return parseColour(
+      await target.evaluate((element) => getComputedStyle(element).backgroundColor),
+    );
   }
 
   grid(scope: Locator): Locator {
