@@ -9,10 +9,7 @@
   .nui-theme--accent-amber,
   .nui-theme--accent-slate
 ) {
-  --nui-primary-data: oklab(
-    from var(--color-primary) calc(sqrt(max(a * a + b * b, 0.0004)) * 2)
-      calc(a / sqrt(max(a * a + b * b, 0.0004))) calc(b / sqrt(max(a * a + b * b, 0.0004))) / l
-  );
+  --nui-primary-data: oklab(from var(--color-primary) var(--nui-scale-data));
   --nui-primary-1: light-dark(
     color-mix(
       in oklab,

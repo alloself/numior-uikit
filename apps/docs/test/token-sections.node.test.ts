@@ -13,6 +13,7 @@ const THEME = parseThemeTokens(
 );
 
 const STEP_NAME = /-\d+$/;
+const STATE_NAME = /-(?:hover|pressed)$/;
 
 const rowOf = (section: TokenSection, name: string) =>
   tokenRowsOf(THEME, section).find((row) => row.name === name);
@@ -166,6 +167,29 @@ describe('token sections', () => {
     }, []);
 
     expect(unread).toEqual([]);
+  });
+
+  it('reads the hover colour of a scale tone as step ten of its scale and the pressed one as the step past it', () => {
+    expect(rowOf(TokenSection.States, '--color-primary-hover')).toMatchObject({
+      sample: TokenSample.Color,
+      derivation: { kind: 'hover', source: '--color-primary' },
+    });
+
+    expect(rowOf(TokenSection.States, '--color-error-pressed')).toMatchObject({
+      sample: TokenSample.Color,
+      derivation: { kind: 'pressed', source: '--color-error' },
+    });
+  });
+
+  it('reads the hover colour of a tone outside the scale as a share of its label over the fill', () => {
+    expect(rowOf(TokenSection.States, '--color-neutral-hover')?.derivation).toEqual({
+      kind: 'mix',
+      source: '--color-neutral-foreground',
+      share: '8',
+      over: '--color-neutral',
+    });
+
+    expect(namesOf(TokenSection.Tones).filter((name) => STATE_NAME.test(name))).toEqual([]);
   });
 
   it('carries the line height of a text size in the row of that size', () => {

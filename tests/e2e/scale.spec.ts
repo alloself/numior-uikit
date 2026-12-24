@@ -1,9 +1,35 @@
+import { difference } from 'lodash-es';
 import { distance } from '../../packages/tokens/scale/oklab.ts';
+import { FillState, Scheme } from '../../packages/tokens/scale/scale.types.ts';
+import { NuiButtonVariant } from '../../packages/vue/src/button/button.types.ts';
+import { NuiTone } from '../../packages/vue/src/shared/scale.types.ts';
 import { expect, test } from './fixtures';
-import { baseOfScale, gapToModel } from './helpers/scale';
+import { baseOfScale, gapToModel, nearerTo, stateGap, stepOfScale } from './helpers/scale';
+import type { IdleButton, StateScope } from './pages/scale';
 
 const SAME_COLOUR = 0.0005;
 const OTHER_COLOUR = 0.02;
+const SEEN_STEP = 0.015;
+const HOVER_STEP = 10;
+const SCHEMES: readonly Scheme[] = Object.values(Scheme);
+const TONES: readonly NuiTone[] = Object.values(NuiTone);
+const LABEL_TONES: readonly NuiTone[] = [NuiTone.Secondary, NuiTone.Neutral];
+const SCALE_TONES: readonly NuiTone[] = difference(TONES, LABEL_TONES);
+const BARE_VARIANTS: readonly NuiButtonVariant[] = [NuiButtonVariant.Plain, NuiButtonVariant.Link];
+
+const FILLED_VARIANTS: readonly NuiButtonVariant[] = difference(Object.values(NuiButtonVariant), [
+  NuiButtonVariant.Solid,
+  ...BARE_VARIANTS,
+]);
+
+const OWN_SCOPES: readonly StateScope[] = ['light', 'dark', 'accent'];
+const EDGE_SCOPES: readonly StateScope[] = ['edge', 'reverse'];
+const IDLE_BUTTONS: readonly IdleButton[] = ['disabled', 'link', 'loading'];
+
+const SCOPE_SCHEMES: Readonly<Partial<Record<StateScope, Scheme>>> = {
+  light: Scheme.Light,
+  dark: Scheme.Dark,
+};
 
 test('the browser computes every step of the model in the light and the dark theme', async ({
   playground,
@@ -65,3 +91,155 @@ test('an accent recomputes the primary scale from its own colour', async ({
   expect(gapToModel(await scale.read('accent'), 'dark')).toBeLessThan(SAME_COLOUR);
   expect(gapToModel(await scale.read('page'), 'dark')).toBeLessThan(SAME_COLOUR);
 });
+
+for (const scheme of SCHEMES) {
+  test(`a solid button moves away from its label to step ten of its scale under the pointer and to the pressed colour of the model in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const steps = await scale.read('page');
+
+    for (const tone of SCALE_TONES) {
+      const { rest, label, hovered, pressed } = await scale.statesOf('page', tone);
+
+      expect(distance(hovered, stepOfScale(steps, tone, HOVER_STEP))).toBeLessThan(SAME_COLOUR);
+      expect(stateGap(pressed, rest, scheme, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
+      expect(nearerTo(label, hovered, rest)).toBeLessThan(-SEEN_STEP);
+      expect(distance(pressed, hovered)).toBeGreaterThan(SEEN_STEP);
+    }
+  });
+
+  test(`a scope computes the states of its own colours for its own scheme in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    for (const scope of OWN_SCOPES) {
+      const shown = SCOPE_SCHEMES[scope] ?? scheme;
+
+      for (const tone of SCALE_TONES) {
+        const { rest, hovered, pressed } = await scale.statesOf(scope, tone);
+
+        expect(stateGap(hovered, rest, shown, FillState.Hover)).toBeLessThan(SAME_COLOUR);
+        expect(stateGap(pressed, rest, shown, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
+      }
+    }
+  });
+
+  test(`a class with its own primary colour gives its buttons states of that colour in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const pageStep = stepOfScale(await scale.read('page'), NuiTone.Primary, HOVER_STEP);
+    const { rest, hovered, pressed } = await scale.statesOf('own', NuiTone.Primary);
+
+    expect(stateGap(hovered, rest, scheme, FillState.Hover)).toBeLessThan(SAME_COLOUR);
+    expect(stateGap(pressed, rest, scheme, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
+    expect(distance(hovered, pageStep)).toBeGreaterThan(OTHER_COLOUR);
+    expect(distance(pressed, hovered)).toBeGreaterThan(SEEN_STEP);
+  });
+
+  test(`a near-black and a near-white fill without room for the step move towards their label under the pointer and further when pressed in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    for (const scope of EDGE_SCOPES) {
+      const { rest, label, hovered, pressed } = await scale.statesOf(scope, NuiTone.Primary);
+
+      expect(stateGap(hovered, rest, scheme, FillState.Hover)).toBeLessThan(SAME_COLOUR);
+      expect(stateGap(pressed, rest, scheme, FillState.Pressed)).toBeLessThan(SAME_COLOUR);
+      expect(nearerTo(label, hovered, rest)).toBeGreaterThan(SEEN_STEP);
+      expect(nearerTo(label, pressed, hovered)).toBeGreaterThan(SEEN_STEP);
+    }
+  });
+
+  test(`a secondary and a neutral solid button move towards their label under the pointer and further when pressed in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    for (const tone of LABEL_TONES) {
+      const { rest, label, hovered, pressed } = await scale.statesOf('page', tone);
+
+      expect(nearerTo(label, hovered, rest)).toBeGreaterThan(SEEN_STEP);
+      expect(nearerTo(label, pressed, hovered)).toBeGreaterThan(SEEN_STEP);
+    }
+  });
+
+  for (const tone of TONES) {
+    test(`a ${tone} button keeps the states of its variant when it is not solid in the ${scheme} theme`, async ({
+      playground,
+      scale,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'a touch screen has no hover');
+      await playground.emulate({ reducedMotion: 'reduce' });
+      await playground.open();
+      await playground.setTheme(scheme);
+
+      const solid = await scale.paintsOfVariant(tone, NuiButtonVariant.Solid);
+
+      for (const variant of FILLED_VARIANTS) {
+        const { rest, hovered, pressed } = await scale.paintsOfVariant(tone, variant);
+
+        expect(hovered).not.toBe(rest);
+        expect(pressed).not.toBe(hovered);
+        expect([solid.hovered, solid.pressed]).not.toContain(hovered);
+        expect([solid.hovered, solid.pressed]).not.toContain(pressed);
+      }
+
+      for (const variant of BARE_VARIANTS) {
+        const { rest, hovered, pressed } = await scale.paintsOfVariant(tone, variant);
+
+        expect(hovered).toBe(rest);
+        expect(pressed).toBe(rest);
+      }
+    });
+  }
+
+  test(`a disabled button, a disabled link and a loading button keep their fill under the pointer and when pressed in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    for (const button of IDLE_BUTTONS) {
+      const { rest, hovered, pressed } = await scale.paintsOfIdle(button);
+
+      expect(hovered).toBe(rest);
+      expect(pressed).toBe(rest);
+    }
+  });
+}

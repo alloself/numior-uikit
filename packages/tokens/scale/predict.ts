@@ -1,6 +1,20 @@
 import { clamp, mapValues, sumBy } from 'lodash-es';
 import { chromaOf } from './oklab.ts';
-import { FORMULA_STEPS, Paper, SHIFTED_STEP, Scheme, TEXT_STEPS, Term } from './scale.types.ts';
+import {
+  CHROMA_SCALE,
+  FORMULA_STEPS,
+  LABEL_STEP,
+  MIDDLE_LIGHTNESS,
+  PRESSED_STEP,
+  PRESSED_TINT,
+  Paper,
+  SHIFTED_STEP,
+  STATE_ROOM,
+  SWITCH_GAIN,
+  Scheme,
+  TEXT_STEPS,
+  Term,
+} from './scale.types.ts';
 import type {
   BaseBounds,
   BaseFeatures,
@@ -12,6 +26,7 @@ import type {
   ScaleModel,
   ScaleSteps,
   SchemeFormulas,
+  StateColours,
   StepFormula,
   TermValues,
   TermWeights,
@@ -29,7 +44,7 @@ export const featuresOf = (base: Oklab, bounds: BaseBounds): BaseFeatures => {
   const chroma = Math.max(chromaOf(base), bounds.chromaFloor);
   const u = base.a / chroma;
   const v = base.b / chroma;
-  const reach = chroma * 2;
+  const reach = Math.min(chroma * CHROMA_SCALE, 1);
 
   return {
     lightness: base.l,
@@ -45,7 +60,7 @@ export const featuresOf = (base: Oklab, bounds: BaseBounds): BaseFeatures => {
       cos3: u * u * u - 3 * u * v * v,
       sin3: 3 * u * u * v - v * v * v,
       light: clamp(base.l, bounds.lightness.min, bounds.lightness.max),
-      chroma: clamp(reach, bounds.chroma.min * 2, bounds.chroma.max * 2),
+      chroma: clamp(reach, bounds.chroma.min * CHROMA_SCALE, bounds.chroma.max * CHROMA_SCALE),
     },
   };
 };
@@ -68,6 +83,54 @@ const shiftedColour = (formula: StepFormula, features: BaseFeatures): Oklab => {
   const colour = formulaColour(formula, features);
 
   return { ...colour, l: clamp(features.lightness + colour.l, 0, 1) };
+};
+
+const roomOf = (lightness: number): number =>
+  clamp(Math.min(lightness - STATE_ROOM.min, STATE_ROOM.max - lightness) * SWITCH_GAIN, 0, 1);
+
+const turnOf = (lightness: number): number =>
+  clamp((MIDDLE_LIGHTNESS - lightness) * SWITCH_GAIN, -1, 1);
+
+const towardLabel = (lightness: number, turn: number): number =>
+  lightness + (turn * LABEL_STEP.rise) / (lightness + LABEL_STEP.offset);
+
+const blended = (share: number, regular: Oklab, labelled: Oklab): Oklab => ({
+  l: labelled.l + share * (regular.l - labelled.l),
+  a: labelled.a + share * (regular.a - labelled.a),
+  b: labelled.b + share * (regular.b - labelled.b),
+});
+
+const tintOf = (lightness: number): number =>
+  Math.min(PRESSED_TINT, (PRESSED_STEP * lightness) / Math.max(1 - lightness, 1 - STATE_ROOM.max));
+
+const pressedColour = (scheme: Scheme, hover: Oklab): Oklab => {
+  const tint = scheme === Scheme.Dark ? tintOf(hover.l) : 0;
+  const kept = scheme === Scheme.Dark ? 1 - tint : 1 - PRESSED_STEP;
+
+  return { l: hover.l * kept + tint, a: hover.a * kept, b: hover.b * kept };
+};
+
+const ownColour = (features: BaseFeatures, lightness: number): Oklab => ({
+  l: lightness,
+  a: (features.u * features.reach) / CHROMA_SCALE,
+  b: (features.v * features.reach) / CHROMA_SCALE,
+});
+
+export const statesOf = (model: ScaleModel, scheme: Scheme, base: Oklab): StateColours => {
+  const features = featuresOf(base, model.base);
+  const regular = shiftedColour(model.schemes[scheme].shift, features);
+  const room = roomOf(regular.l);
+  const turn = turnOf(features.lightness);
+  const lifted = towardLabel(features.lightness, turn);
+
+  return {
+    hover: blended(room, regular, ownColour(features, lifted)),
+    pressed: blended(
+      room,
+      pressedColour(scheme, regular),
+      ownColour(features, towardLabel(lifted, turn)),
+    ),
+  };
 };
 
 const mixColour = (shares: MixShares, sources: MixSources): Oklab => {

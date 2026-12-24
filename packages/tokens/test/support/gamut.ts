@@ -1,4 +1,4 @@
-import { clamp } from 'lodash-es';
+import { clamp, sum } from 'lodash-es';
 import { distance, linearToOklab } from '../../scale/oklab.ts';
 import type { Oklab } from '../../scale/scale.types.ts';
 
@@ -7,6 +7,9 @@ const LIGHTNESS_STEPS = [0.3, 0.42, 0.5, 0.55, 0.6, 0.65, 0.7, 0.76, 0.8, 0.85, 
 const CHROMA_STEPS = [0.005, 0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32];
 const GAMUT_SLACK = 0.0005;
 const HALF_TURN = 180;
+const LUMINANCE = [0.2126729, 0.7151522, 0.072175] as const;
+const TOE_END = 0.008856;
+const TOE_SLOPE = 903.3;
 
 export const fromOklch = (lightness: number, chroma: number, hue: number): Oklab => ({
   l: lightness,
@@ -33,6 +36,14 @@ export const srgbExcess = (colour: Oklab): number => {
   const [red, green, blue] = linearOf(colour);
 
   return distance(colour, linearToOklab(clamp(red, 0, 1), clamp(green, 0, 1), clamp(blue, 0, 1)));
+};
+
+export const shownLightness = (colour: Oklab): number => {
+  const luminance = sum(
+    linearOf(colour).map((channel, at) => clamp(channel, 0, 1) * (LUMINANCE[at] ?? 0)),
+  );
+
+  return luminance <= TOE_END ? TOE_SLOPE * luminance : 116 * Math.cbrt(luminance) - 16;
 };
 
 export const gamutBases = (): Oklab[] =>

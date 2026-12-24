@@ -458,12 +458,12 @@ if (polar.length > 0) {
 
 if (steps.length > 0) {
   console.error(
-    `Hover and pressed fills mix the fill with its label colour, color-mix(in oklab, fill, label var(--state-hover)): a lightness step leaves sRGB on saturated tones and shifts the hue:\n${steps.join('\n')}`,
+    `Hover and pressed fills come from the theme: a solid tone takes bg-<tone>-hover and bg-<tone>-pressed, any other fill mixes with its label colour, color-mix(in oklab, fill, label var(--state-hover)). A lightness step written by hand leaves sRGB on saturated tones and shifts the hue:\n${steps.join('\n')}`,
   );
 
   process.exitCode = 1;
 } else {
-  console.log('kit styles: states mix the fill with its label');
+  console.log('kit styles: states come from the theme keys or mix the fill with its label');
 }
 
 if (inlineIcons.length > 0) {

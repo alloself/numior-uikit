@@ -1,3 +1,5 @@
+import { NuiButtonVariant, NuiTone } from '@numior/vue';
+
 export interface ScaleRow {
   readonly name: string;
   readonly fills: readonly string[];
@@ -10,6 +12,10 @@ export interface ScaleScope {
 }
 
 export const SCALE_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+export const STATE_TONES: readonly NuiTone[] = Object.values(NuiTone);
+
+export const STATE_VARIANTS: readonly NuiButtonVariant[] = Object.values(NuiButtonVariant);
 
 export const SCALE_ROWS: readonly ScaleRow[] = [
   {
@@ -121,4 +127,15 @@ export const SCALE_SCOPES: readonly ScaleScope[] = [
   { name: 'light', label: 'Светлая область', theme: 'nui-theme--light' },
   { name: 'dark', label: 'Тёмная область', theme: 'nui-theme--dark' },
   { name: 'accent', label: 'Акцент emerald', theme: 'nui-theme--accent-emerald' },
+];
+
+export const STATE_SCOPES: readonly ScaleScope[] = [
+  ...SCALE_SCOPES,
+  { name: 'own', label: 'Свой цвет на своём классе', theme: 'scale-own' },
+  { name: 'edge', label: 'Почти чёрный и почти белый цвет', theme: 'scale-edge' },
+  {
+    name: 'reverse',
+    label: 'Белый в светлой схеме, почти чёрный в тёмной',
+    theme: 'scale-reverse',
+  },
 ];

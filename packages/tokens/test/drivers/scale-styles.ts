@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { max } from 'lodash-es';
+import { max, min, range } from 'lodash-es';
 import {
   accentSelectors,
   renderAccentScale,
@@ -8,9 +8,11 @@ import {
   stepProperty,
 } from '../../scale/css.ts';
 import { distance } from '../../scale/oklab.ts';
-import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
+import { greyScaleOf, scaleOf, statesOf } from '../../scale/predict.ts';
+import { radixReference } from '../../scale/reference.ts';
 import {
   FORMULA_STEPS,
+  FillState,
   GREY,
   MIXED_STEPS,
   SHIFTED_STEP,
@@ -27,7 +29,7 @@ import type {
 } from '../../scale/scale.types.ts';
 import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
-import { fromOklch, sampleBases, srgbExcess } from '../support/gamut.ts';
+import { fromOklch, sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
 
 const SOURCE = new URL('../../src/', import.meta.url);
 const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
@@ -40,12 +42,34 @@ const KIT_COLOUR = new RegExp(
 );
 
 const SAMPLE_EVERY = 29;
+const SAME_STEP = 0.00002;
 const SHARED_READ = /var\((--nui-scale-[a-z0-9-]+)\)/g;
+const SWEEP_STEPS = 256;
+const FILL_STATES: readonly FillState[] = Object.values(FillState);
+
+const EDGE_BASES: readonly Oklab[] = [
+  fromOklch(0.08, 0.04, 265),
+  fromOklch(0.18, 0.09, 25),
+  fromOklch(0.97, 0.03, 100),
+  fromOklch(0.99, 0.01, 200),
+];
+
 const BASE_KEY = /^--color-/;
 const SPACE = /\s+/g;
-const THEME_INLINE = /@theme inline\s*\{([^}]*)\}/;
+const OPENED = /\(\s+/g;
+const CLOSED = /\s+\)/g;
+const THEME_INLINE = /@theme inline\s*\{([^}]*)\}/g;
+const DECLARATION = /(--[\w-]+):\s*([^;]+);/g;
 
-const compact = (text: string): string => text.replace(SPACE, '');
+const STATE_KEY = new RegExp(String.raw`^--color-([a-z]+)-(?:${FILL_STATES.join('|')})$`);
+const LABEL_TONES: readonly string[] = ['secondary', 'neutral'];
+
+const spaced = (text: string): string =>
+  text.replace(SPACE, ' ').replace(OPENED, '(').replace(CLOSED, ')').trim();
+
+const grey = (lightness: number): Oklab => ({ l: lightness, a: 0, b: 0 });
+
+const sweep = (): Oklab[] => range(SWEEP_STEPS).map((at) => grey(at / (SWEEP_STEPS - 1)));
 
 const sourceOf = (name: string): string => readFileSync(new URL(name, SOURCE), 'utf8');
 
@@ -56,10 +80,22 @@ export class ScaleStyles {
 
   private readonly shared: ReadonlyMap<string, string>;
 
+  private readonly themeKeys: ReadonlyMap<string, string>;
+
   constructor(model: ScaleModel) {
     this.model = model;
     this.sheet = scaleSheet(model);
     this.shared = new Map(this.sheet.shared.map(({ name, value }) => [name, value]));
+
+    this.themeKeys = new Map(
+      Array.from(sourceOf('theme.css').matchAll(THEME_INLINE), ([, block = '']) => block).flatMap(
+        (block) =>
+          Array.from(block.matchAll(DECLARATION), ([, name = '', value = '']): [string, string] => [
+            name,
+            spaced(value),
+          ]),
+      ),
+    );
   }
 
   get registered(): readonly string[] {
@@ -71,30 +107,159 @@ export class ScaleStyles {
   }
 
   get renderedScale(): string {
-    return compact(renderScale(this.sheet));
+    return spaced(renderScale(this.sheet));
   }
 
   get committedScale(): string {
-    return compact(sourceOf('generated/scale.css'));
+    return spaced(sourceOf('generated/scale.css'));
   }
 
   get renderedAccent(): string {
-    return compact(renderAccentScale(this.sheet, accentSelectors(sourceOf('accents.css'))));
+    return spaced(renderAccentScale(this.sheet, accentSelectors(sourceOf('accents.css'))));
   }
 
   get committedAccent(): string {
-    return compact(sourceOf('generated/accent-scale.css'));
+    return spaced(sourceOf('generated/accent-scale.css'));
   }
 
   get stepsWithoutThemeKey(): string[] {
-    const keys = compact(THEME_INLINE.exec(sourceOf('theme.css'))?.[1] ?? '');
-
     return [...TONES, GREY].flatMap((scale) =>
       STEPS.reduce<string[]>((missing, step) => {
-        const alias = `--color-${scale}-${step}:var(${stepProperty(scale, step)});`;
+        const key = `--color-${scale}-${step}`;
+        const alias = `var(${stepProperty(scale, step)})`;
 
-        return keys.includes(alias) ? missing : [...missing, alias];
+        return this.themeKeys.get(key) === alias ? missing : [...missing, `${key}: ${alias};`];
       }, []),
+    );
+  }
+
+  get stateKeysToWrite(): string[] {
+    return this.sheet.states.reduce<string[]>(
+      (missing, { name, value }) =>
+        this.themeKeys.get(name) === spaced(value) ? missing : [...missing, `${name}: ${value};`],
+      [],
+    );
+  }
+
+  get stateKeysToRemove(): string[] {
+    const emitted = new Set(this.sheet.states.map(({ name }) => name));
+
+    return Array.from(this.themeKeys.keys()).filter((name) => {
+      const [, tone] = STATE_KEY.exec(name) ?? [];
+
+      return tone !== undefined && !emitted.has(name) && !LABEL_TONES.includes(tone);
+    });
+  }
+
+  referenceScalesOffStepTen(scheme: Scheme): string[] {
+    return radixReference()[scheme].reduce<string[]>((names, { name, base }) => {
+      const hover = this.state(Tone.Primary, FillState.Hover, scheme, base);
+      const same = distance(hover, scaleOf(this.model, scheme, base)[SHIFTED_STEP]) < SAME_STEP;
+
+      return same ? names : [...names, name];
+    }, []);
+  }
+
+  stateGapToModel(scheme: Scheme, state: FillState): number {
+    return (
+      max(
+        [...sampleBases(SAMPLE_EVERY), ...EDGE_BASES, ...sweep()].flatMap((base) =>
+          TONES.map((tone) =>
+            distance(
+              this.state(tone, state, scheme, base),
+              statesOf(this.model, scheme, base)[state],
+            ),
+          ),
+        ),
+      ) ?? Infinity
+    );
+  }
+
+  hoverGapToStepTen(scheme: Scheme): number {
+    return (
+      max(
+        this.kitColours(scheme).map((base) =>
+          distance(
+            this.state(Tone.Primary, FillState.Hover, scheme, base),
+            scaleOf(this.model, scheme, base)[SHIFTED_STEP],
+          ),
+        ),
+      ) ?? Infinity
+    );
+  }
+
+  shownHoverMove(scheme: Scheme, lightness: number): number {
+    return this.shownMove(scheme, grey(lightness)).hover;
+  }
+
+  shownHoverMovesOfKit(scheme: Scheme): number[] {
+    return this.kitColours(scheme).map((base) => this.shownMove(scheme, base).hover);
+  }
+
+  faintestHover(scheme: Scheme): number {
+    return min(sweep().map((base) => Math.abs(this.shownMove(scheme, base).hover))) ?? 0;
+  }
+
+  faintestHoverOfSample(scheme: Scheme): number {
+    return (
+      min(sampleBases(SAMPLE_EVERY).map((base) => Math.abs(this.shownMove(scheme, base).hover))) ??
+      0
+    );
+  }
+
+  steepestPressShare(scheme: Scheme): number {
+    return (
+      max(
+        sweep().map(({ l }) => {
+          const { from, by } = this.pressRise(scheme, l);
+
+          return by / Math.max(1 - from, SAME_STEP);
+        }),
+      ) ?? Infinity
+    );
+  }
+
+  faintestPress(scheme: Scheme): number {
+    return (
+      min(
+        sweep().map((base) => {
+          const { hover, pressed } = this.shownMove(scheme, base);
+
+          return pressed * Math.sign(hover);
+        }),
+      ) ?? 0
+    );
+  }
+
+  pressRise(scheme: Scheme, lightness: number): { readonly from: number; readonly by: number } {
+    const hover = this.state(Tone.Primary, FillState.Hover, scheme, grey(lightness));
+    const pressed = this.state(Tone.Primary, FillState.Pressed, scheme, grey(lightness));
+
+    return { from: hover.l, by: pressed.l - hover.l };
+  }
+
+  pressedPastHover(scheme: Scheme): number {
+    const away = scheme === Scheme.Dark ? 1 : -1;
+
+    return (
+      min(
+        this.kitColours(scheme).map((base) => {
+          const hover = this.state(Tone.Primary, FillState.Hover, scheme, base);
+          const pressed = this.state(Tone.Primary, FillState.Pressed, scheme, base);
+
+          return distance(pressed, hover) * Math.sign((pressed.l - hover.l) * away);
+        }),
+      ) ?? 0
+    );
+  }
+
+  pressedOutsideSrgb(scheme: Scheme): number {
+    return (
+      max(
+        this.kitColours(scheme).map((base) =>
+          srgbExcess(this.state(Tone.Primary, FillState.Pressed, scheme, base)),
+        ),
+      ) ?? Infinity
     );
   }
 
@@ -147,6 +312,32 @@ export class ScaleStyles {
     );
   }
 
+  private shownMove(
+    scheme: Scheme,
+    base: Oklab,
+  ): { readonly hover: number; readonly pressed: number } {
+    const hover = shownLightness(this.state(Tone.Primary, FillState.Hover, scheme, base));
+    const pressed = shownLightness(this.state(Tone.Primary, FillState.Pressed, scheme, base));
+
+    return { hover: hover - shownLightness(base), pressed: pressed - hover };
+  }
+
+  private state(tone: Tone, state: FillState, scheme: Scheme, base: Oklab): CssColour {
+    const key = `--color-${tone}-${state}`;
+    const text = this.sheet.states.find(({ name }) => name === key)?.value ?? '';
+
+    return readColour(this.expanded(text), {
+      lookup: () => ({ ...base, alpha: 1 }),
+      dark: scheme === Scheme.Dark,
+    });
+  }
+
+  private expanded(text: string): string {
+    return text.replace(SHARED_READ, (_, shared: string) =>
+      this.expanded(this.shared.get(shared) ?? ''),
+    );
+  }
+
   private kitColours(scheme: Scheme): Oklab[] {
     const accents = sourceOf('accents.css');
     const at = scheme === Scheme.Dark ? 3 : 0;
@@ -191,12 +382,10 @@ export class ScaleStyles {
         return held;
       }
 
-      const text = (values.get(name) ?? '').replace(
-        SHARED_READ,
-        (_, shared: string) => `(${this.shared.get(shared) ?? ''})`,
-      );
-
-      const colour = readColour(text, { lookup, dark: scheme === Scheme.Dark });
+      const colour = readColour(this.expanded(values.get(name) ?? ''), {
+        lookup,
+        dark: scheme === Scheme.Dark,
+      });
 
       known.set(name, colour);
 

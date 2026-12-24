@@ -33,14 +33,14 @@ const SECTION_RULES: readonly SectionRule[] = [
     pattern: /^color-(?:gray|(?:primary|success|warning|error|info|gray)-\d+)$/,
   },
   {
+    section: TokenSection.States,
+    pattern:
+      /^(?:color-ring$|focus-|field-ring|opacity-disabled|state-|color-(?:[a-z]+-)?(?:hover|pressed)$)/,
+  },
+  {
     section: TokenSection.Tones,
     pattern:
       /^(?:color-(?:primary|secondary|success|warning|error|info|neutral)|soft-|neutral-muted-mix$)/,
-  },
-  {
-    section: TokenSection.States,
-    pattern:
-      /^(?:color-ring$|focus-|field-ring|opacity-disabled|state-|color-hover$|color-pressed$)/,
   },
   { section: TokenSection.Shape, pattern: /^radius/ },
   { section: TokenSection.Sizes, pattern: /^(?:spacing|text-control)/ },
@@ -74,6 +74,11 @@ const VAR_NAME_RE = /var\(\s*(--[\w-]+)/gu;
 const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*\)$/u;
 const STEP_RE = /^var\(\s*--nui-([a-z]+)-\d+\s*\)$/u;
 const MIX_RE = /^color-mix\(in oklab,\s*var\((--[\w-]+)\)\s+([^,]+),\s*(.+)\)$/u;
+
+const STATE_RE =
+  /^oklab\(\s*from oklab\(from var\((--color-[a-z]+)\) var\(--nui-scale-data\)\) var\(--nui-scale-[a-z]+-(hover|pressed)\)\s*\)$/u;
+
+const HOVER_STATE = 'hover';
 const RELATIVE_PREFIX = 'oklab(from ';
 const TRANSPARENT = 'transparent';
 const PERCENT = '%';
@@ -221,6 +226,19 @@ const stepOf = (
       };
 };
 
+const stateOf = (token: TokenReference): TokenDerivation | undefined => {
+  const [, source, state] = STATE_RE.exec(token.light.trim()) ?? [];
+
+  if (source === undefined) {
+    return undefined;
+  }
+
+  return {
+    kind: state === HOVER_STATE ? TokenDerivationKind.Hover : TokenDerivationKind.Pressed,
+    source,
+  };
+};
+
 const derivationOf = (
   token: TokenReference,
   sample: TokenSample,
@@ -237,7 +255,7 @@ const derivationOf = (
     return { kind: TokenDerivationKind.Alias, source: alias };
   }
 
-  return stepOf(value, byName) ?? mixOf(value, byName);
+  return stepOf(value, byName) ?? mixOf(value, byName) ?? stateOf(token);
 };
 
 const isLineHeight = (token: TokenReference, byName: ReadonlyMap<string, TokenReference>) =>

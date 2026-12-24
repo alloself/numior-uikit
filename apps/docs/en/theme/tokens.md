@@ -28,7 +28,11 @@ Each tone and gray has a scale modeled on Radix: the steps run from the backgrou
 
 ## States
 
-The focus ring, the opacity of disabled elements, and the hover and press steps. All tones share the same steps.
+The focus ring, the opacity of disabled elements, and the hover and press colors.
+
+For the `primary`, `success`, `warning`, `error` and `info` fills hover is step 10 of the scale. Press is one more step the same way: darker in the light scheme, lighter in the dark one. A near-black or near-white color of your own takes both steps toward its label.
+
+The `secondary` and `neutral` fills and rows mix in their label color: `--state-hover` and `--state-pressed`.
 
 <TokenReference section="states" />
 

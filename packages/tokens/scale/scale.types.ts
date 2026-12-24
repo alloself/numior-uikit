@@ -10,6 +10,8 @@ export type Tone = (typeof Tone)[keyof typeof Tone];
 
 export type Axis = (typeof Axis)[keyof typeof Axis];
 
+export type FillState = (typeof FillState)[keyof typeof FillState];
+
 export type FormulaStep = (typeof FORMULA_STEPS)[number];
 
 export type MixedStep = (typeof MIXED_STEPS)[number];
@@ -120,9 +122,14 @@ export interface ScaleSheet {
   readonly shared: readonly Declaration[];
   readonly schemes: Readonly<Record<Scheme, readonly Declaration[]>>;
   readonly accent: readonly Declaration[];
+  readonly states: readonly Declaration[];
 }
 
+export type StateColours = Readonly<Record<FillState, Oklab>>;
+
 export const Scheme = { Light: 'light', Dark: 'dark' } as const;
+
+export const FillState = { Hover: 'hover', Pressed: 'pressed' } as const;
 
 export const Term = {
   One: 'one',
@@ -159,3 +166,17 @@ export const FORMULA_STEPS = [5, 8, 11, 12] as const;
 export const MIXED_STEPS = [1, 2, 3, 4, 6, 7] as const;
 
 export const SHIFTED_STEP = 10;
+
+export const SWITCH_GAIN = 1_000_000_000;
+
+export const CHROMA_SCALE = 2;
+
+export const MIDDLE_LIGHTNESS = 0.5;
+
+export const STATE_ROOM = { min: 0.2, max: 0.96 } as const;
+
+export const LABEL_STEP = { rise: 0.03, offset: 0.1 } as const;
+
+export const PRESSED_STEP = 0.06;
+
+export const PRESSED_TINT = 0.24;

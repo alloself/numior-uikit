@@ -66,8 +66,8 @@ in any Tailwind project, with your own `@theme` block after the preset:
 ```
 
 The components and classes such as `bg-primary` and `rounded-md` pick up the new values. The
-hover, pressed and soft shades are computed from the `--color-primary` and
-`--color-primary-foreground` pair. [Theming](/en/guide/theming#tokens) lists every key, and
+hover and pressed shades are computed from `--color-primary`, the soft fill from it and the layer
+below. [Theming](/en/guide/theming#tokens) lists every key, and
 [Custom theme](/en/guide/custom-theme) walks through the theme of this site step by step.
 
 ## Theme classes

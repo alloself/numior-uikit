@@ -1,9 +1,10 @@
 import { max } from 'lodash-es';
 import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
 import { distance } from '../../../packages/tokens/scale/oklab.ts';
-import { greyScaleOf, scaleOf } from '../../../packages/tokens/scale/predict.ts';
+import { greyScaleOf, scaleOf, statesOf } from '../../../packages/tokens/scale/predict.ts';
 import { GREY } from '../../../packages/tokens/scale/scale.types.ts';
 import type {
+  FillState,
   FittedStep,
   Oklab,
   ScaleSteps,
@@ -83,12 +84,35 @@ export const stepGap = (
 export const gapToModel = (readings: readonly ScaleReading[], scheme: Scheme): number =>
   max(readings.map((reading) => gapOf(reading, scheme))) ?? Infinity;
 
-export const baseOfScale = (readings: readonly ScaleReading[], name: string): Oklab => {
+const readingOf = (readings: readonly ScaleReading[], name: string): ScaleReading => {
   const reading = readings.find((entry) => entry.name === name);
 
   if (reading === undefined) {
     throw new Error(`No scale ${name} was read`);
   }
 
-  return baseOf(reading);
+  return reading;
 };
+
+export const baseOfScale = (readings: readonly ScaleReading[], name: string): Oklab =>
+  baseOf(readingOf(readings, name));
+
+export const stepOfScale = (
+  readings: readonly ScaleReading[],
+  name: string,
+  step: FittedStep,
+): Oklab => {
+  const shown = readingOf(readings, name).colours[step - 1];
+
+  if (shown === undefined) {
+    throw new Error(`The scale ${name} shows no step ${step}`);
+  }
+
+  return shown;
+};
+
+export const stateGap = (shown: Oklab, base: Oklab, scheme: Scheme, state: FillState): number =>
+  distance(shown, statesOf(SCALE_MODEL, scheme, base)[state]);
+
+export const nearerTo = (target: Oklab, moved: Oklab, from: Oklab): number =>
+  distance(from, target) - distance(moved, target);

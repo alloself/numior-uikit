@@ -1,3 +1,5 @@
+import { clamp } from 'lodash-es';
+
 export interface CssColour {
   readonly l: number;
   readonly a: number;
@@ -14,20 +16,34 @@ export interface ColourScope {
 
 type Channels = Readonly<Record<string, number>>;
 
-const TOKEN = /\s*(--[\w-]+|[a-z][a-z-]*|\d*\.?\d+%?|[-+*/(),])/y;
+interface Token {
+  readonly text: string;
+  readonly spaced: boolean;
+}
+
+const HALF = 0.5;
+const SHOWN = 24;
+
+const TOKEN = /(\s*)(--[\w-]+|[a-z][a-z-]*|\d*\.?\d+%?|[-+*/(),])/y;
 
 const NAMED: Readonly<Record<string, CssColour>> = {
   white: { l: 1, a: 0, b: 0, alpha: 1 },
   black: { l: 0, a: 0, b: 0, alpha: 1 },
 };
 
-const tokensOf = (text: string): string[] => {
-  const tokens: string[] = [];
+const tokensOf = (text: string): Token[] => {
+  const tokens: Token[] = [];
+  let read = 0;
 
   TOKEN.lastIndex = 0;
 
   for (let match = TOKEN.exec(text); match !== null; match = TOKEN.exec(text)) {
-    tokens.push(match[1] ?? '');
+    tokens.push({ text: match[2] ?? '', spaced: match[1] !== '' });
+    read = TOKEN.lastIndex;
+  }
+
+  if (text.slice(read).trim() !== '') {
+    throw new Error(`Unreadable CSS at "${text.slice(read, read + SHOWN)}"`);
   }
 
   return tokens;
@@ -46,14 +62,14 @@ const applied = (name: string, values: readonly number[]): number => {
     case 'min':
       return Math.min(first, second);
     case 'clamp':
-      return Math.min(Math.max(first, second), third);
+      return Math.max(first, Math.min(second, third));
     default:
       throw new Error(`Unknown CSS function ${name}`);
   }
 };
 
 class ColourReader {
-  private readonly tokens: readonly string[];
+  private readonly tokens: readonly Token[];
 
   private readonly scope: ColourScope;
 
@@ -88,8 +104,16 @@ class ColourReader {
     }
   }
 
+  finished(): boolean {
+    return this.at >= this.tokens.length;
+  }
+
   private peek(): string {
-    return this.tokens[this.at] ?? '';
+    return this.tokens[this.at]?.text ?? '';
+  }
+
+  private spacedAround(): boolean {
+    return (this.tokens[this.at]?.spaced ?? false) && (this.tokens[this.at + 1]?.spaced ?? false);
   }
 
   private take(): string {
@@ -134,12 +158,12 @@ class ColourReader {
     const b = this.unary(channels);
 
     if (this.peek() !== '/') {
-      return { l, a, b, alpha: origin.alpha };
+      return { l: clamp(l, 0, 1), a, b, alpha: origin.alpha };
     }
 
     this.expect('/');
 
-    return { l, a, b, alpha: this.unary(channels) };
+    return { l: clamp(l, 0, 1), a, b, alpha: clamp(this.unary(channels), 0, 1) };
   }
 
   private mix(): CssColour {
@@ -148,11 +172,12 @@ class ColourReader {
     this.expect(',');
 
     const first = this.colour();
-    const share = Number.parseFloat(this.take()) / 100;
+    const firstShare = this.share();
 
     this.expect(',');
 
     const second = this.colour();
+    const share = firstShare ?? 1 - (this.share() ?? HALF);
 
     return {
       l: first.l * share + second.l * (1 - share),
@@ -162,10 +187,22 @@ class ColourReader {
     };
   }
 
+  private share(): number | undefined {
+    if (!this.peek().endsWith('%')) {
+      return undefined;
+    }
+
+    return Number.parseFloat(this.take()) / 100;
+  }
+
   private sum(channels: Channels): number {
     let total = this.product(channels);
 
     while (this.peek() === '+' || this.peek() === '-') {
+      if (!this.spacedAround()) {
+        throw new Error(`CSS wants spaces around ${this.peek()} in a sum`);
+      }
+
       total += this.take() === '+' ? this.product(channels) : -this.product(channels);
     }
 
@@ -205,7 +242,13 @@ class ColourReader {
       return this.closed(applied(token, this.list(channels)));
     }
 
-    return channels[token] ?? Number.parseFloat(token);
+    const value = channels[token] ?? Number.parseFloat(token);
+
+    if (Number.isNaN(value)) {
+      throw new Error(`Unknown CSS value "${token}"`);
+    }
+
+    return value;
   }
 
   private list(channels: Channels): number[] {
@@ -220,5 +263,13 @@ class ColourReader {
   }
 }
 
-export const readColour = (text: string, scope: ColourScope): CssColour =>
-  new ColourReader(text, scope).colour();
+export const readColour = (text: string, scope: ColourScope): CssColour => {
+  const reader = new ColourReader(text, scope);
+  const colour = reader.colour();
+
+  if (!reader.finished()) {
+    throw new Error(`CSS text goes on after the colour: ${text}`);
+  }
+
+  return colour;
+};

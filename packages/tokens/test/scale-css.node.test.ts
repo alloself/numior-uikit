@@ -110,7 +110,7 @@ describe('colour scale CSS', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
     expect(styles.text).not.toMatch(/(?:oklch|lch|hsl|hwb)\(from/);
-    expect(styles.text).not.toMatch(/calc\(l[-+]/);
+    expect(styles.text).not.toMatch(/calc\(l ?[-+]/);
     expect(styles.text).not.toMatch(/NaN|Infinity|undefined/);
     expect(styles.text).not.toMatch(/(?:sin|cos|atan2|pow|if)\(/);
   });
