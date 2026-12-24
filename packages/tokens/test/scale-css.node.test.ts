@@ -3,7 +3,8 @@ import { SCALE_MODEL } from '../scale/model.ts';
 import { ScaleStyles } from './drivers/scale-styles.ts';
 
 const SAME_COLOUR = 0.00002;
-const STEP_PROPERTIES = 60;
+const STEP_PROPERTIES = 66;
+const INSIDE_SRGB = 0.005;
 
 describe('colour scale CSS', () => {
   it('computes the colours of the model for every tone and for grey', () => {
@@ -39,6 +40,28 @@ describe('colour scale CSS', () => {
     expect(styles.valueOf('dark', '--nui-error-12')).toBe(
       'oklab(from var(--nui-error-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a)) calc(var(--nui-scale-dark-12-b)) / 1)',
     );
+  });
+
+  it('counts the lightness of step ten from the base colour, in the formulas and in the grey ladder', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.sharedValueOf('--nui-scale-light-10-l')).toMatch(/^clamp\(0, alpha \+ .+, 1\)$/);
+    expect(styles.sharedValueOf('--nui-scale-dark-10-l')).toMatch(/^clamp\(0, alpha \+ .+, 1\)$/);
+
+    expect(styles.valueOf('dark', '--nui-info-10')).toBe(
+      'oklab(from var(--nui-info-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a)) calc(var(--nui-scale-dark-10-b)) / 1)',
+    );
+
+    expect(styles.valueOf('light', '--nui-gray-10')).toMatch(
+      /^oklab\(from var\(--color-gray\) clamp\(0, l \+ -[\d.]+, 1\) calc\(.+\) calc\(.+\)\)$/,
+    );
+  });
+
+  it('keeps step ten of every kit colour inside sRGB in both schemes', () => {
+    const styles = new ScaleStyles(SCALE_MODEL);
+
+    expect(styles.stepTenOutsideSrgb('light')).toBeLessThan(INSIDE_SRGB);
+    expect(styles.stepTenOutsideSrgb('dark')).toBeLessThan(INSIDE_SRGB);
   });
 
   it('mixes the other six steps from the formula steps and paper', () => {

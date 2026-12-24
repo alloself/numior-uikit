@@ -14,7 +14,11 @@ export type FormulaStep = (typeof FORMULA_STEPS)[number];
 
 export type MixedStep = (typeof MIXED_STEPS)[number];
 
-export type FittedStep = FormulaStep | MixedStep;
+export type ShiftedStep = typeof SHIFTED_STEP;
+
+export type PolynomialStep = FormulaStep | ShiftedStep;
+
+export type FittedStep = FormulaStep | MixedStep | ShiftedStep;
 
 export type MixSource = FormulaStep | Paper;
 
@@ -49,6 +53,7 @@ export type SchemeFormulas = Readonly<Record<FormulaStep, StepFormula>>;
 
 export interface SchemeModel {
   readonly formulas: SchemeFormulas;
+  readonly shift: StepFormula;
   readonly mixes: Readonly<Record<MixedStep, MixShares>>;
 }
 
@@ -152,3 +157,5 @@ export const TEXT_STEPS: readonly FormulaStep[] = [11, 12];
 export const FORMULA_STEPS = [5, 8, 11, 12] as const;
 
 export const MIXED_STEPS = [1, 2, 3, 4, 6, 7] as const;
+
+export const SHIFTED_STEP = 10;

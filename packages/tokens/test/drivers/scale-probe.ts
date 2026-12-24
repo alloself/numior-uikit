@@ -3,7 +3,7 @@ import { fitModel } from '../../scale/fit.ts';
 import { chromaOf, distance } from '../../scale/oklab.ts';
 import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
 import { radixGreyReference, radixReference } from '../../scale/reference.ts';
-import { FORMULA_STEPS, MIXED_STEPS, Scheme } from '../../scale/scale.types.ts';
+import { FORMULA_STEPS, MIXED_STEPS, SHIFTED_STEP, Scheme } from '../../scale/scale.types.ts';
 import type {
   FittedStep,
   Oklab,
@@ -18,7 +18,7 @@ interface Closeness {
   readonly worst: number;
 }
 
-const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS];
+const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
 const LADDER: readonly FittedStep[] = [1, 2, 3, 4, 5, 6, 7, 8];
 const DELTA_SCALE = 100;
 const TINTED = 0.03;
@@ -69,11 +69,11 @@ export class ScaleProbe {
     return this.greys.light.map((scale) => scale.name);
   }
 
-  closeness(scheme: Scheme): Closeness {
+  closeness(scheme: Scheme, steps: readonly FittedStep[] = STEPS): Closeness {
     const gaps = this.reference[scheme].flatMap((scale) => {
       const made = scaleOf(this.model, scheme, scale.base);
 
-      return STEPS.map((step) => distance(made[step], scale.steps[step]) * DELTA_SCALE);
+      return steps.map((step) => distance(made[step], scale.steps[step]) * DELTA_SCALE);
     });
 
     return { mean: mean(gaps), worst: max(gaps) ?? 0 };
@@ -94,6 +94,15 @@ export class ScaleProbe {
       const steps = scaleOf(this.model, scheme, base);
 
       return Math.max(steps[11].l, steps[12].l) > base.l ? 1 : 0;
+    });
+  }
+
+  stepTenTowardsLabel(scheme: Scheme): number {
+    return sumBy(gamutBases(), (base) => {
+      const { l } = scaleOf(this.model, scheme, base)[SHIFTED_STEP];
+      const away = scheme === Scheme.Light ? l < base.l : l > base.l;
+
+      return away ? 0 : 1;
     });
   }
 

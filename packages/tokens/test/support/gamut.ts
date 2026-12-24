@@ -1,3 +1,5 @@
+import { clamp } from 'lodash-es';
+import { distance, linearToOklab } from '../../scale/oklab.ts';
 import type { Oklab } from '../../scale/scale.types.ts';
 
 const HUE_STEP = 3;
@@ -6,13 +8,13 @@ const CHROMA_STEPS = [0.005, 0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32
 const GAMUT_SLACK = 0.0005;
 const HALF_TURN = 180;
 
-const fromOklch = (lightness: number, chroma: number, hue: number): Oklab => ({
+export const fromOklch = (lightness: number, chroma: number, hue: number): Oklab => ({
   l: lightness,
   a: chroma * Math.cos((hue * Math.PI) / HALF_TURN),
   b: chroma * Math.sin((hue * Math.PI) / HALF_TURN),
 });
 
-const inSrgb = (colour: Oklab): boolean => {
+const linearOf = (colour: Oklab): [number, number, number] => {
   const long = (colour.l + 0.3963377774 * colour.a + 0.2158037573 * colour.b) ** 3;
   const medium = (colour.l - 0.1055613458 * colour.a - 0.0638541728 * colour.b) ** 3;
   const short = (colour.l - 0.0894841775 * colour.a - 1.291485548 * colour.b) ** 3;
@@ -21,7 +23,16 @@ const inSrgb = (colour: Oklab): boolean => {
     4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
     -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
     -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
-  ].every((channel) => channel >= -GAMUT_SLACK && channel <= 1 + GAMUT_SLACK);
+  ];
+};
+
+const inSrgb = (colour: Oklab): boolean =>
+  linearOf(colour).every((channel) => channel >= -GAMUT_SLACK && channel <= 1 + GAMUT_SLACK);
+
+export const srgbExcess = (colour: Oklab): number => {
+  const [red, green, blue] = linearOf(colour);
+
+  return distance(colour, linearToOklab(clamp(red, 0, 1), clamp(green, 0, 1), clamp(blue, 0, 1)));
 };
 
 export const gamutBases = (): Oklab[] =>

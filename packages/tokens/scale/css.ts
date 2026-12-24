@@ -1,15 +1,24 @@
 import { round, sortBy } from 'lodash-es';
 import { MIX_SOURCES } from './predict.ts';
-import { Axis, FORMULA_STEPS, GREY, MIXED_STEPS, Scheme, TEXT_STEPS, Tone } from './scale.types.ts';
+import {
+  Axis,
+  FORMULA_STEPS,
+  GREY,
+  MIXED_STEPS,
+  SHIFTED_STEP,
+  Scheme,
+  TEXT_STEPS,
+  Tone,
+} from './scale.types.ts';
 import type {
   BaseBounds,
   Declaration,
   FittedStep,
-  FormulaStep,
   LadderStep,
   MixPart,
   MixShares,
   MixSource,
+  PolynomialStep,
   ScaleModel,
   ScaleSheet,
   StepFormula,
@@ -22,7 +31,8 @@ const FLOOR_DIGITS = 8;
 const TONES: readonly Tone[] = Object.values(Tone);
 const SCHEMES: readonly Scheme[] = Object.values(Scheme);
 const AXES: readonly Axis[] = Object.values(Axis);
-const STEPS: readonly FittedStep[] = sortBy([...MIXED_STEPS, ...FORMULA_STEPS]);
+const POLYNOMIAL_STEPS: readonly PolynomialStep[] = [...FORMULA_STEPS, SHIFTED_STEP];
+const STEPS: readonly FittedStep[] = sortBy([...MIXED_STEPS, ...POLYNOMIAL_STEPS]);
 const LIGHT_SCOPES = [':root', '.nui-theme--system', '.nui-theme--light'];
 const SYSTEM_DARK_SCOPES = [':root:not(.nui-theme--light)', '.nui-theme--system'];
 const DARK_SCOPES = ['.nui-theme--dark'];
@@ -82,7 +92,7 @@ export const stepProperty = (scale: string, step: FittedStep): string => `--nui-
 
 const dataProperty = (tone: Tone): string => `--nui-${tone}-data`;
 
-const channelProperty = (scheme: Scheme, step: FormulaStep, axis: Axis): string =>
+const channelProperty = (scheme: Scheme, step: PolynomialStep, axis: Axis): string =>
   `--nui-scale-${scheme}-${step}-${axis}`;
 
 const dataValue = (bounds: BaseBounds, tone: Tone): string => {
@@ -91,17 +101,30 @@ const dataValue = (bounds: BaseBounds, tone: Tone): string => {
   return `oklab(from var(--color-${tone}) calc(${chroma} * 2) calc(a / ${chroma}) calc(b / ${chroma}) / l)`;
 };
 
+const formulaOf = (model: ScaleModel, scheme: Scheme, step: PolynomialStep): StepFormula =>
+  step === SHIFTED_STEP ? model.schemes[scheme].shift : model.schemes[scheme].formulas[step];
+
+const lightnessOf = (scheme: Scheme, step: PolynomialStep, lightness: string): string => {
+  if (step === SHIFTED_STEP) {
+    return `clamp(0, alpha + ${lightness}, 1)`;
+  }
+
+  return scheme === Scheme.Light && TEXT_STEPS.includes(step)
+    ? `min(${lightness}, alpha)`
+    : lightness;
+};
+
 const channelsOf = (
-  formula: StepFormula,
-  bounds: BaseBounds,
-  capped: boolean,
+  model: ScaleModel,
+  scheme: Scheme,
+  step: PolynomialStep,
 ): Readonly<Record<Axis, string>> => {
-  const lightness = polynomial(formula.lightness, bounds);
-  const along = polynomial(formula.along, bounds);
-  const across = polynomial(formula.across, bounds);
+  const formula = formulaOf(model, scheme, step);
+  const along = polynomial(formula.along, model.base);
+  const across = polynomial(formula.across, model.base);
 
   return {
-    l: capped ? `min(${lightness}, alpha)` : lightness,
+    l: lightnessOf(scheme, step, polynomial(formula.lightness, model.base)),
     a: `l * ((${along}) * a - (${across}) * b)`,
     b: `l * ((${across}) * a + (${along}) * b)`,
   };
@@ -109,12 +132,8 @@ const channelsOf = (
 
 const sharedOf = (model: ScaleModel): Declaration[] =>
   SCHEMES.flatMap((scheme) =>
-    FORMULA_STEPS.flatMap((step) => {
-      const channels = channelsOf(
-        model.schemes[scheme].formulas[step],
-        model.base,
-        scheme === Scheme.Light && TEXT_STEPS.includes(step),
-      );
+    POLYNOMIAL_STEPS.flatMap((step) => {
+      const channels = channelsOf(model, scheme, step);
 
       return AXES.map((axis) => ({
         name: channelProperty(scheme, step, axis),
@@ -123,7 +142,7 @@ const sharedOf = (model: ScaleModel): Declaration[] =>
     }),
   );
 
-const formulaValue = (scheme: Scheme, step: FormulaStep, tone: Tone): string => {
+const formulaValue = (scheme: Scheme, step: PolynomialStep, tone: Tone): string => {
   const [lightness, a, b] = AXES.map((axis) => `calc(var(${channelProperty(scheme, step, axis)}))`);
 
   return `oklab(from var(${dataProperty(tone)}) ${lightness} ${a} ${b} / 1)`;
@@ -157,7 +176,7 @@ const mixValue = (shares: MixShares, tone: Tone): string => {
 const toneSteps = (model: ScaleModel, scheme: Scheme, tone: Tone): Declaration[] =>
   sortBy(
     [
-      ...FORMULA_STEPS.map((step) => ({ step, value: formulaValue(scheme, step, tone) })),
+      ...POLYNOMIAL_STEPS.map((step) => ({ step, value: formulaValue(scheme, step, tone) })),
       ...MIXED_STEPS.map((step) => ({
         step,
         value: mixValue(model.schemes[scheme].mixes[step], tone),
@@ -171,18 +190,21 @@ const dataOf = (model: ScaleModel, tone: Tone): Declaration => ({
   value: dataValue(model.base, tone),
 });
 
-const greyValue = (step: LadderStep): string => {
-  const a = chain([product(step.along, 'a'), product(-step.across, 'b')]);
-  const b = chain([product(step.across, 'a'), product(step.along, 'b')]);
+const greyValue = (rung: LadderStep, step: FittedStep): string => {
+  const a = chain([product(rung.along, 'a'), product(-rung.across, 'b')]);
+  const b = chain([product(rung.across, 'a'), product(rung.along, 'b')]);
 
-  return `oklab(from var(--color-${GREY}) ${numeral(step.lightness)} calc(${a}) calc(${b}))`;
+  const lightness =
+    step === SHIFTED_STEP ? `clamp(0, l + ${numeral(rung.lightness)}, 1)` : numeral(rung.lightness);
+
+  return `oklab(from var(--color-${GREY}) ${lightness} calc(${a}) calc(${b}))`;
 };
 
 const schemeOf = (model: ScaleModel, scheme: Scheme): Declaration[] => [
   ...TONES.flatMap((tone) => [dataOf(model, tone), ...toneSteps(model, scheme, tone)]),
   ...STEPS.map((step) => ({
     name: stepProperty(GREY, step),
-    value: greyValue(model.grey[scheme][step]),
+    value: greyValue(model.grey[scheme][step], step),
   })),
 ];
 

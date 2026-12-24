@@ -46,6 +46,12 @@
   initial-value: transparent;
 }
 
+@property --nui-primary-10 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --nui-primary-11 {
   syntax: '<color>';
   inherits: true;
@@ -101,6 +107,12 @@
 }
 
 @property --nui-success-8 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-success-10 {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -166,6 +178,12 @@
   initial-value: transparent;
 }
 
+@property --nui-warning-10 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --nui-warning-11 {
   syntax: '<color>';
   inherits: true;
@@ -221,6 +239,12 @@
 }
 
 @property --nui-error-8 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-error-10 {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -286,6 +310,12 @@
   initial-value: transparent;
 }
 
+@property --nui-info-10 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --nui-info-11 {
   syntax: '<color>';
   inherits: true;
@@ -346,6 +376,12 @@
   initial-value: transparent;
 }
 
+@property --nui-gray-10 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --nui-gray-11 {
   syntax: '<color>';
   inherits: true;
@@ -380,6 +416,13 @@
   );
   --nui-scale-light-12-a: l * ((0.1323 + b * (-0.0864 + b * (-0.0381 + -0.0104 * b)) + a * (0.0586 + b * (-0.0392) + a * (0.0381 + 0.0312 * b)) + 0.1872 * clamp(0.5403, alpha, 0.9176) + -0.1187 * clamp(0.157, l, 0.426)) * a - (-0.1008 + b * (-0.0385 + b * (-0.0169 + -0.0119 * b)) + a * (-0.0106 + a * (0.0169 + 0.0357 * b)) + 0.1374 * clamp(0.5403, alpha, 0.9176)) * b);
   --nui-scale-light-12-b: l * ((-0.1008 + b * (-0.0385 + b * (-0.0169 + -0.0119 * b)) + a * (-0.0106 + a * (0.0169 + 0.0357 * b)) + 0.1374 * clamp(0.5403, alpha, 0.9176)) * a + (0.1323 + b * (-0.0864 + b * (-0.0381 + -0.0104 * b)) + a * (0.0586 + b * (-0.0392) + a * (0.0381 + 0.0312 * b)) + 0.1872 * clamp(0.5403, alpha, 0.9176) + -0.1187 * clamp(0.157, l, 0.426)) * b);
+  --nui-scale-light-10-l: clamp(
+    0,
+    alpha + -0.0521 + 0.0214 * clamp(0.5403, alpha, 0.9176) + 0.0287 * clamp(0.157, l, 0.426),
+    1
+  );
+  --nui-scale-light-10-a: l * ((0.4141 + b * (b * (0.0065 + -0.0097 * b)) + a * (0.0131 + a * (-0.0065 + 0.0291 * b)) + 0.12 * clamp(0.5403, alpha, 0.9176)) * a - (-0.0305 + b * (-0.0126 + b * (-0.0129 + -0.0061 * b)) + a * (0 + a * (0.0129 + 0.0183 * b)) + 0.0388 * clamp(0.5403, alpha, 0.9176)) * b);
+  --nui-scale-light-10-b: l * ((-0.0305 + b * (-0.0126 + b * (-0.0129 + -0.0061 * b)) + a * (0 + a * (0.0129 + 0.0183 * b)) + 0.0388 * clamp(0.5403, alpha, 0.9176)) * a + (0.4141 + b * (b * (0.0065 + -0.0097 * b)) + a * (0.0131 + a * (-0.0065 + 0.0291 * b)) + 0.12 * clamp(0.5403, alpha, 0.9176)) * b);
   --nui-scale-dark-5-l: 0.3493 + b * (-0.0096 + b * (-0.0029 * b)) + a * (-0.0173 + b * (-0.0108 * b) + a * (0.0087 * b + 0.0036 * a));
   --nui-scale-dark-5-a: l * ((0.1756 + b * (-0.0565 + b * (-0.0208 + -0.0065 * b)) + a * (b * (0.0396 + 0.0405 * b) + a * (0.0208 + 0.0195 * b + -0.0135 * a)) + 0.1062 * clamp(0.5403, alpha, 0.9176)) * a - (-0.1816 + b * (-0.0515 + b * (-0.0175 + -0.0146 * b)) + a * (0.008 + b * (0.072 * b) + a * (0.0175 + 0.0438 * b + -0.024 * a)) + 0.3325 * clamp(0.5403, alpha, 0.9176) + -0.1294 * clamp(0.157, l, 0.426)) * b);
   --nui-scale-dark-5-b: l * ((-0.1816 + b * (-0.0515 + b * (-0.0175 + -0.0146 * b)) + a * (0.008 + b * (0.072 * b) + a * (0.0175 + 0.0438 * b + -0.024 * a)) + 0.3325 * clamp(0.5403, alpha, 0.9176) + -0.1294 * clamp(0.157, l, 0.426)) * a + (0.1756 + b * (-0.0565 + b * (-0.0208 + -0.0065 * b)) + a * (b * (0.0396 + 0.0405 * b) + a * (0.0208 + 0.0195 * b + -0.0135 * a)) + 0.1062 * clamp(0.5403, alpha, 0.9176)) * b);
@@ -392,6 +435,14 @@
   --nui-scale-dark-12-l: 0.8372 + b * (-0.0042 + b * (0.0064 + -0.0033 * b)) + a * (0.0066 + b * (-0.0088) + a * (-0.0064 + 0.0099 * b)) + 0.1339 * clamp(0.5403, alpha, 0.9176) + -0.0386 * clamp(0.157, l, 0.426);
   --nui-scale-dark-12-a: l * ((0.3541 + b * (0.04 + b * (-0.0212 + 0.0199 * b)) + a * (-0.066 + b * (-0.025) + a * (0.0212 + -0.0597 * b)) + -0.102 * clamp(0.5403, alpha, 0.9176) + -0.2791 * clamp(0.157, l, 0.426)) * a - (0.0122 + b * (0.0175 + b * (0.0181 + 0.0077 * b)) + a * (b * (0.0633 * b) + a * (-0.0181 + -0.0231 * b + -0.0211 * a)) + -0.078 * clamp(0.5403, alpha, 0.9176) + 0.1033 * clamp(0.157, l, 0.426)) * b);
   --nui-scale-dark-12-b: l * ((0.0122 + b * (0.0175 + b * (0.0181 + 0.0077 * b)) + a * (b * (0.0633 * b) + a * (-0.0181 + -0.0231 * b + -0.0211 * a)) + -0.078 * clamp(0.5403, alpha, 0.9176) + 0.1033 * clamp(0.157, l, 0.426)) * a + (0.3541 + b * (0.04 + b * (-0.0212 + 0.0199 * b)) + a * (-0.066 + b * (-0.025) + a * (0.0212 + -0.0597 * b)) + -0.102 * clamp(0.5403, alpha, 0.9176) + -0.2791 * clamp(0.157, l, 0.426)) * b);
+  --nui-scale-dark-10-l: clamp(
+    0,
+    alpha + 0.0112 + b * (-0.004 + b * (0.0036 + -0.0033 * b)) + a *
+      (0 + a * (-0.0036 + 0.0099 * b)) + 0.0428 * clamp(0.5403, alpha, 0.9176),
+    1
+  );
+  --nui-scale-dark-10-a: l * ((0.6656 + b * (0.068 + b * (0.0117 + 0.0335 * b)) + a * (-0.0474 + b * (-0.0142 + 0.0213 * b) + a * (-0.0117 + -0.1005 * b + -0.0071 * a)) + -0.3877 * clamp(0.5403, alpha, 0.9176) + 0.2495 * clamp(0.157, l, 0.426)) * a - (-0.0406 + b * (0.0236 + b * (0.0221 + 0.0133 * b)) + a * (b * (0.0164 + 0.0465 * b) + a * (-0.0221 + -0.0399 * b + -0.0155 * a)) + 0.1661 * clamp(0.157, l, 0.426)) * b);
+  --nui-scale-dark-10-b: l * ((-0.0406 + b * (0.0236 + b * (0.0221 + 0.0133 * b)) + a * (b * (0.0164 + 0.0465 * b) + a * (-0.0221 + -0.0399 * b + -0.0155 * a)) + 0.1661 * clamp(0.157, l, 0.426)) * a + (0.6656 + b * (0.068 + b * (0.0117 + 0.0335 * b)) + a * (-0.0474 + b * (-0.0142 + 0.0213 * b) + a * (-0.0117 + -0.1005 * b + -0.0071 * a)) + -0.3877 * clamp(0.5403, alpha, 0.9176) + 0.2495 * clamp(0.157, l, 0.426)) * b);
 }
 
 :root,
@@ -430,6 +481,10 @@
   --nui-primary-8: oklab(
     from var(--nui-primary-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
       calc(var(--nui-scale-light-8-b)) / 1
+  );
+  --nui-primary-10: oklab(
+    from var(--nui-primary-data) calc(var(--nui-scale-light-10-l)) calc(var(--nui-scale-light-10-a))
+      calc(var(--nui-scale-light-10-b)) / 1
   );
   --nui-primary-11: oklab(
     from var(--nui-primary-data) calc(var(--nui-scale-light-11-l)) calc(var(--nui-scale-light-11-a))
@@ -473,6 +528,10 @@
     from var(--nui-success-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
       calc(var(--nui-scale-light-8-b)) / 1
   );
+  --nui-success-10: oklab(
+    from var(--nui-success-data) calc(var(--nui-scale-light-10-l)) calc(var(--nui-scale-light-10-a))
+      calc(var(--nui-scale-light-10-b)) / 1
+  );
   --nui-success-11: oklab(
     from var(--nui-success-data) calc(var(--nui-scale-light-11-l)) calc(var(--nui-scale-light-11-a))
       calc(var(--nui-scale-light-11-b)) / 1
@@ -514,6 +573,10 @@
   --nui-warning-8: oklab(
     from var(--nui-warning-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
       calc(var(--nui-scale-light-8-b)) / 1
+  );
+  --nui-warning-10: oklab(
+    from var(--nui-warning-data) calc(var(--nui-scale-light-10-l)) calc(var(--nui-scale-light-10-a))
+      calc(var(--nui-scale-light-10-b)) / 1
   );
   --nui-warning-11: oklab(
     from var(--nui-warning-data) calc(var(--nui-scale-light-11-l)) calc(var(--nui-scale-light-11-a))
@@ -557,6 +620,10 @@
     from var(--nui-error-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
       calc(var(--nui-scale-light-8-b)) / 1
   );
+  --nui-error-10: oklab(
+    from var(--nui-error-data) calc(var(--nui-scale-light-10-l)) calc(var(--nui-scale-light-10-a))
+      calc(var(--nui-scale-light-10-b)) / 1
+  );
   --nui-error-11: oklab(
     from var(--nui-error-data) calc(var(--nui-scale-light-11-l)) calc(var(--nui-scale-light-11-a))
       calc(var(--nui-scale-light-11-b)) / 1
@@ -599,6 +666,10 @@
     from var(--nui-info-data) calc(var(--nui-scale-light-8-l)) calc(var(--nui-scale-light-8-a))
       calc(var(--nui-scale-light-8-b)) / 1
   );
+  --nui-info-10: oklab(
+    from var(--nui-info-data) calc(var(--nui-scale-light-10-l)) calc(var(--nui-scale-light-10-a))
+      calc(var(--nui-scale-light-10-b)) / 1
+  );
   --nui-info-11: oklab(
     from var(--nui-info-data) calc(var(--nui-scale-light-11-l)) calc(var(--nui-scale-light-11-a))
       calc(var(--nui-scale-light-11-b)) / 1
@@ -630,6 +701,10 @@
   );
   --nui-gray-8: oklab(
     from var(--color-gray) 0.7925 calc(0.8308 * a + 0.0152 * b) calc(-0.0152 * a + 0.8308 * b)
+  );
+  --nui-gray-10: oklab(
+    from var(--color-gray) clamp(0, l + -0.0342, 1) calc(0.9482 * a + 0.0194 * b)
+      calc(-0.0194 * a + 0.9482 * b)
   );
   --nui-gray-11: oklab(
     from var(--color-gray) 0.5017 calc(0.8242 * a + 0.0279 * b) calc(-0.0279 * a + 0.8242 * b)
@@ -680,6 +755,10 @@
       from var(--nui-primary-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
         calc(var(--nui-scale-dark-8-b)) / 1
     );
+    --nui-primary-10: oklab(
+      from var(--nui-primary-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
+    );
     --nui-primary-11: oklab(
       from var(--nui-primary-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
         calc(var(--nui-scale-dark-11-b)) / 1
@@ -725,6 +804,10 @@
     --nui-success-8: oklab(
       from var(--nui-success-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
         calc(var(--nui-scale-dark-8-b)) / 1
+    );
+    --nui-success-10: oklab(
+      from var(--nui-success-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
     );
     --nui-success-11: oklab(
       from var(--nui-success-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
@@ -772,6 +855,10 @@
       from var(--nui-warning-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
         calc(var(--nui-scale-dark-8-b)) / 1
     );
+    --nui-warning-10: oklab(
+      from var(--nui-warning-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
+    );
     --nui-warning-11: oklab(
       from var(--nui-warning-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
         calc(var(--nui-scale-dark-11-b)) / 1
@@ -817,6 +904,10 @@
     --nui-error-8: oklab(
       from var(--nui-error-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
         calc(var(--nui-scale-dark-8-b)) / 1
+    );
+    --nui-error-10: oklab(
+      from var(--nui-error-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
     );
     --nui-error-11: oklab(
       from var(--nui-error-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
@@ -864,6 +955,10 @@
       from var(--nui-info-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
         calc(var(--nui-scale-dark-8-b)) / 1
     );
+    --nui-info-10: oklab(
+      from var(--nui-info-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+        calc(var(--nui-scale-dark-10-b)) / 1
+    );
     --nui-info-11: oklab(
       from var(--nui-info-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
         calc(var(--nui-scale-dark-11-b)) / 1
@@ -895,6 +990,10 @@
     );
     --nui-gray-8: oklab(
       from var(--color-gray) 0.4895 calc(0.7895 * a + 0.0195 * b) calc(-0.0195 * a + 0.7895 * b)
+    );
+    --nui-gray-10: oklab(
+      from var(--color-gray) clamp(0, l + 0.0456, 1) calc(0.9216 * a + -0.0325 * b)
+        calc(0.0325 * a + 0.9216 * b)
     );
     --nui-gray-11: oklab(
       from var(--color-gray) 0.7677 calc(0.7003 * a + -0.0052 * b) calc(0.0052 * a + 0.7003 * b)
@@ -944,6 +1043,10 @@
     from var(--nui-primary-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
       calc(var(--nui-scale-dark-8-b)) / 1
   );
+  --nui-primary-10: oklab(
+    from var(--nui-primary-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+      calc(var(--nui-scale-dark-10-b)) / 1
+  );
   --nui-primary-11: oklab(
     from var(--nui-primary-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
       calc(var(--nui-scale-dark-11-b)) / 1
@@ -989,6 +1092,10 @@
   --nui-success-8: oklab(
     from var(--nui-success-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
       calc(var(--nui-scale-dark-8-b)) / 1
+  );
+  --nui-success-10: oklab(
+    from var(--nui-success-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+      calc(var(--nui-scale-dark-10-b)) / 1
   );
   --nui-success-11: oklab(
     from var(--nui-success-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
@@ -1036,6 +1143,10 @@
     from var(--nui-warning-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
       calc(var(--nui-scale-dark-8-b)) / 1
   );
+  --nui-warning-10: oklab(
+    from var(--nui-warning-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+      calc(var(--nui-scale-dark-10-b)) / 1
+  );
   --nui-warning-11: oklab(
     from var(--nui-warning-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
       calc(var(--nui-scale-dark-11-b)) / 1
@@ -1081,6 +1192,10 @@
   --nui-error-8: oklab(
     from var(--nui-error-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
       calc(var(--nui-scale-dark-8-b)) / 1
+  );
+  --nui-error-10: oklab(
+    from var(--nui-error-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+      calc(var(--nui-scale-dark-10-b)) / 1
   );
   --nui-error-11: oklab(
     from var(--nui-error-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
@@ -1128,6 +1243,10 @@
     from var(--nui-info-data) calc(var(--nui-scale-dark-8-l)) calc(var(--nui-scale-dark-8-a))
       calc(var(--nui-scale-dark-8-b)) / 1
   );
+  --nui-info-10: oklab(
+    from var(--nui-info-data) calc(var(--nui-scale-dark-10-l)) calc(var(--nui-scale-dark-10-a))
+      calc(var(--nui-scale-dark-10-b)) / 1
+  );
   --nui-info-11: oklab(
     from var(--nui-info-data) calc(var(--nui-scale-dark-11-l)) calc(var(--nui-scale-dark-11-a))
       calc(var(--nui-scale-dark-11-b)) / 1
@@ -1159,6 +1278,10 @@
   );
   --nui-gray-8: oklab(
     from var(--color-gray) 0.4895 calc(0.7895 * a + 0.0195 * b) calc(-0.0195 * a + 0.7895 * b)
+  );
+  --nui-gray-10: oklab(
+    from var(--color-gray) clamp(0, l + 0.0456, 1) calc(0.9216 * a + -0.0325 * b)
+      calc(0.0325 * a + 0.9216 * b)
   );
   --nui-gray-11: oklab(
     from var(--color-gray) 0.7677 calc(0.7003 * a + -0.0052 * b) calc(0.0052 * a + 0.7003 * b)

@@ -22,7 +22,7 @@ Each tone has four tokens: a fill, the text on it, a soft fill and the text on t
 
 ## Color scale
 
-Each tone and gray has a scale modeled on Radix: the steps run from the background to the text. The browser computes steps 1–8, 11 and 12 from the base color, and step 9 is the base color itself. Set your own `--color-primary` and its scale follows.
+Each tone and gray has a scale modeled on Radix: the steps run from the background to the text. The browser computes steps 1–8 and 10–12 from the base color, and step 9 is the base color itself. Set your own `--color-primary` and its scale follows.
 
 <TokenReference section="scale" />
 

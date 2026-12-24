@@ -9,7 +9,14 @@ import {
 } from '../../scale/css.ts';
 import { distance } from '../../scale/oklab.ts';
 import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
-import { FORMULA_STEPS, GREY, MIXED_STEPS, Scheme, Tone } from '../../scale/scale.types.ts';
+import {
+  FORMULA_STEPS,
+  GREY,
+  MIXED_STEPS,
+  SHIFTED_STEP,
+  Scheme,
+  Tone,
+} from '../../scale/scale.types.ts';
 import type {
   Declaration,
   FittedStep,
@@ -20,11 +27,18 @@ import type {
 } from '../../scale/scale.types.ts';
 import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
-import { sampleBases } from '../support/gamut.ts';
+import { fromOklch, sampleBases, srgbExcess } from '../support/gamut.ts';
 
 const SOURCE = new URL('../../src/', import.meta.url);
-const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS];
+const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_STEP];
 const TONES: readonly Tone[] = Object.values(Tone);
+const OKLCH = String.raw`oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)`;
+
+const KIT_COLOUR = new RegExp(
+  String.raw`--color-(?:${TONES.join('|')}):\s*light-dark\(\s*${OKLCH},\s*${OKLCH}\s*\)`,
+  'g',
+);
+
 const SAMPLE_EVERY = 29;
 const SHARED_READ = /var\((--nui-scale-[a-z0-9-]+)\)/g;
 const BASE_KEY = /^--color-/;
@@ -109,6 +123,16 @@ export class ScaleStyles {
     );
   }
 
+  stepTenOutsideSrgb(scheme: Scheme): number {
+    return (
+      max(
+        this.kitColours(scheme).map((base) =>
+          srgbExcess(scaleOf(this.model, scheme, base)[SHIFTED_STEP]),
+        ),
+      ) ?? Infinity
+    );
+  }
+
   accentGapToModel(scheme: Scheme): number {
     return (
       max(
@@ -121,6 +145,21 @@ export class ScaleStyles {
         ),
       ) ?? 0
     );
+  }
+
+  private kitColours(scheme: Scheme): Oklab[] {
+    const accents = sourceOf('accents.css');
+    const at = scheme === Scheme.Dark ? 3 : 0;
+
+    const colours = Array.from(`${sourceOf('theme.css')}${accents}`.matchAll(KIT_COLOUR), (match) =>
+      fromOklch(Number(match[at + 1]), Number(match[at + 2]), Number(match[at + 3])),
+    );
+
+    if (colours.length !== TONES.length + accentSelectors(accents).length) {
+      throw new Error(`Read ${colours.length} kit colours from the theme and the accents`);
+    }
+
+    return colours;
   }
 
   private gapOf(
