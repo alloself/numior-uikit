@@ -1,9 +1,10 @@
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type Frame, type Page, type Request } from '@playwright/test';
 
 const QUIET_MS = 500;
 
 export class MainFrameNetwork {
   private readonly inflight = new Set<Request>();
+  private navigation: Request | undefined;
   private changedAt = Date.now();
 
   constructor(readonly page: Page) {
@@ -17,6 +18,10 @@ export class MainFrameNetwork {
 
     page.on('requestfailed', (request) => {
       this.ended(request);
+    });
+
+    page.on('framenavigated', (frame) => {
+      this.committed(frame);
     });
   }
 
@@ -44,6 +49,9 @@ export class MainFrameNetwork {
     if (request.frame() !== this.page.mainFrame() || speculative) {
       return;
     }
+    if (request.isNavigationRequest()) {
+      this.navigation = request;
+    }
     this.inflight.add(request);
     this.changedAt = Date.now();
   }
@@ -51,6 +59,23 @@ export class MainFrameNetwork {
   private ended(request: Request): void {
     if (!this.inflight.delete(request)) {
       return;
+    }
+    this.changedAt = Date.now();
+  }
+
+  private committed(frame: Frame): void {
+    const { navigation } = this;
+
+    if (navigation === undefined || frame !== this.page.mainFrame()) {
+      return;
+    }
+    this.navigation = undefined;
+
+    for (const request of this.inflight) {
+      if (request === navigation) {
+        continue;
+      }
+      this.inflight.delete(request);
     }
     this.changedAt = Date.now();
   }
