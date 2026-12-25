@@ -220,15 +220,6 @@ label:has(> input[type='checkbox']) {
   padding: --spacing(4) var(--spacing-layout-gutter);
   overflow: auto;
 }
-.layout-brand {
-  display: flex;
-  align-items: center;
-  gap: --spacing(2);
-  min-block-size: 2.25rem;
-  padding-inline: var(--spacing);
-  font-weight: 600;
-  white-space: nowrap;
-}
 .layout-brand__mark {
   display: inline-grid;
   place-items: center;
@@ -238,13 +229,6 @@ label:has(> input[type='checkbox']) {
   background: var(--color-primary);
   color: --theme(--color-primary-foreground);
   font-size: 0.875rem;
-}
-.nui-sidebar--rail .layout-brand {
-  justify-content: center;
-  padding-inline: 0;
-}
-.nui-sidebar--rail .layout-brand__name {
-  display: none;
 }
 .stepper-demo {
   display: grid;

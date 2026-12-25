@@ -19,7 +19,12 @@
         :variant="variant"
         :marker="marker"
       >
-        <NuiSidebarHeader><strong>Brand</strong></NuiSidebarHeader>
+        <NuiSidebarHeader>
+          <NuiSidebarBrand label="Brand" :href="brandHref">
+            <template #mark><strong>B</strong></template>
+            <template v-if="brandName !== undefined" #default>{{ brandName }}</template>
+          </NuiSidebarBrand>
+        </NuiSidebarHeader>
         <NuiSidebarContent>
           <NuiSidebarGroup id="overview" label="Overview" :collapsible="collapsibleGroup">
             <NuiSidebarItem
@@ -92,6 +97,7 @@ import {
   NuiAppBar,
   NuiLayout,
   NuiSidebar,
+  NuiSidebarBrand,
   NuiSidebarContent,
   NuiSidebarFooter,
   NuiSidebarGroup,
@@ -121,6 +127,8 @@ const {
   skipLink = undefined,
   skipLabel,
   railWidth,
+  brandHref,
+  brandName,
 } = defineProps<{
   collapsible: NuiSidebarCollapsible;
   side: NuiSidebarSide;
@@ -136,6 +144,8 @@ const {
   skipLink?: boolean | undefined;
   skipLabel?: string | undefined;
   railWidth?: string | undefined;
+  brandHref?: string | undefined;
+  brandName?: string | undefined;
 }>();
 
 const open = defineModel<boolean>('open', { required: true });

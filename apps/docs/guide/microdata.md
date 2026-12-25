@@ -173,7 +173,7 @@ const markPerson = () => ({ itemscope: true, itemtype: 'https://schema.org/Perso
 - Оверлеи и меню: `NuiDialog`, `NuiDrawer`, `NuiPopover`, `NuiTooltip`, `NuiCommand`,
   `NuiCommandDialog`, `NuiMenu`, `NuiMenuItem`, `NuiMenuCheckboxItem`, `NuiMenuRadioGroup`,
   `NuiMenuRadioItem`, `NuiMenuSeparator`, `NuiMenuLabel`, `NuiMenuSub`.
-- Каркас страницы: `NuiLayout`, `NuiAppBar`, `NuiSidebar`, `NuiSidebarHeader`,
+- Каркас страницы: `NuiLayout`, `NuiAppBar`, `NuiSidebar`, `NuiSidebarHeader`, `NuiSidebarBrand`,
   `NuiSidebarFooter`, `NuiSidebarTrigger`, `NuiTabList`, `NuiTab`.
 - Состояния: `NuiToaster`, `NuiToast`, `NuiBanner`, `NuiProgress`, `NuiSkeleton`, `NuiEmpty`.
 - Редакторы и совместная работа: `NuiEditor`, `NuiSpreadsheet`, `NuiTablePeers`,

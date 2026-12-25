@@ -32,6 +32,8 @@ export interface LayoutMountOptions {
   readonly skipLink?: boolean;
   readonly skipLabel?: string;
   readonly railWidth?: string;
+  readonly brandHref?: string;
+  readonly brandName?: string;
 }
 
 type MediaListener = (event: { readonly matches: boolean }) => void;
@@ -75,6 +77,8 @@ export class LayoutDriver extends ComponentDriver {
     skipLink,
     skipLabel,
     railWidth,
+    brandHref,
+    brandName,
   }: LayoutMountOptions = {}): LayoutDriver {
     const stubs = new TopLayerStubs();
     const media = fakeMedia(mobile);
@@ -97,6 +101,8 @@ export class LayoutDriver extends ComponentDriver {
         skipLink,
         skipLabel,
         railWidth,
+        brandHref,
+        brandName,
       },
       attachTo: document.body,
       global: { plugins: configPlugins(config) },
@@ -181,6 +187,10 @@ export class LayoutDriver extends ComponentDriver {
 
   get drawer(): DOMWrapper<Element> {
     return this.wrapper.find('dialog');
+  }
+
+  get brand(): DOMWrapper<Element> {
+    return this.wrapper.find('.nui-sidebar-brand');
   }
 
   get trigger(): DOMWrapper<Element> {

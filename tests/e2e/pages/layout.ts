@@ -31,7 +31,7 @@ export type LayoutOutput = Guarded<typeof isLayoutOutput>;
 const DRIFT_FRAMES = 30;
 
 const RAIL_PARTS = {
-  icons: '.nui-list-item .nui-row__leading',
+  icons: '.nui-list-item .nui-row__leading, .nui-sidebar-brand__mark > *',
   rows: '.nui-list-item .nui-list-item__inner',
 } as const;
 
@@ -151,6 +151,23 @@ export class LayoutSection {
         box.width > 0 && points.every(({ x, y }) => badge.contains(document.elementFromPoint(x, y)))
       );
     });
+  }
+
+  async iconsOffLogo(): Promise<number> {
+    const [mark, ...icons] = await this.sidebar
+      .locator('.nui-sidebar-brand__mark > *, .nui-list-item .nui-row__leading > *')
+      .evaluateAll((parts) =>
+        parts.reduce<number[]>((centres, part) => {
+          const box = part.getBoundingClientRect();
+
+          if (box.width > 0) {
+            centres.push(box.x + box.width / 2);
+          }
+          return centres;
+        }, []),
+      );
+
+    return icons.reduce((most, icon) => Math.max(most, Math.abs(icon - (mark ?? 0))), 0);
   }
 
   async badgePastPanelEdge(key: string): Promise<number> {

@@ -175,7 +175,7 @@ land on an element by the usual rules of the component.
 - Overlays and menus: `NuiDialog`, `NuiDrawer`, `NuiPopover`, `NuiTooltip`, `NuiCommand`,
   `NuiCommandDialog`, `NuiMenu`, `NuiMenuItem`, `NuiMenuCheckboxItem`, `NuiMenuRadioGroup`,
   `NuiMenuRadioItem`, `NuiMenuSeparator`, `NuiMenuLabel`, `NuiMenuSub`.
-- Page frame: `NuiLayout`, `NuiAppBar`, `NuiSidebar`, `NuiSidebarHeader`, `NuiSidebarFooter`,
+- Page frame: `NuiLayout`, `NuiAppBar`, `NuiSidebar`, `NuiSidebarHeader`, `NuiSidebarBrand`, `NuiSidebarFooter`,
   `NuiSidebarTrigger`, `NuiTabList`, `NuiTab`.
 - States: `NuiToaster`, `NuiToast`, `NuiBanner`, `NuiProgress`, `NuiSkeleton`, `NuiEmpty`.
 - Editors and collaboration: `NuiEditor`, `NuiSpreadsheet`, `NuiTablePeers`, `NuiCollabCarets`,

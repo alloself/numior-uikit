@@ -75,10 +75,9 @@
             label="Разделы"
           >
             <NuiSidebarHeader>
-              <div class="layout-brand">
-                <span class="layout-brand__mark" aria-hidden="true">N</span>
-                <span class="layout-brand__name">Numior</span>
-              </div>
+              <NuiSidebarBrand label="Numior">
+                <template #mark><span class="layout-brand__mark">N</span></template>
+              </NuiSidebarBrand>
             </NuiSidebarHeader>
             <NuiSidebarContent>
               <NuiSidebarGroup label="Обзор" collapsible data-testid="layout-group">
@@ -164,6 +163,7 @@ import {
   NuiButton,
   NuiLayout,
   NuiSidebar,
+  NuiSidebarBrand,
   NuiSidebarContent,
   NuiSidebarFooter,
   NuiSidebarGroup,
