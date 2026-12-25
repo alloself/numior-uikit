@@ -50,6 +50,25 @@ export const WORKBOOK_RELATIONSHIPS_WITH_THEME = WORKBOOK_RELATIONSHIPS(
   relationship('rId5', 'theme', 'theme/theme1.xml'),
 );
 
+const DDE_LINK = `${HEADER}<externalLink xmlns="${MAIN}"><ddeLink ddeService="Quotes" ddeTopic="shop"><ddeItems><ddeItem name="Price" advise="1"/></ddeItems></ddeLink></externalLink>`;
+
+export const LINKED_BOOK: Readonly<Record<string, string>> = {
+  'xl/workbook.xml': WORKBOOK('')
+    .replace(
+      '</sheets>',
+      '</sheets><externalReferences><externalReference r:id="rId6"/></externalReferences>',
+    )
+    .replace('</definedNames>', '<definedName name="Live">[1]!Price</definedName></definedNames>'),
+  'xl/_rels/workbook.xml.rels': WORKBOOK_RELATIONSHIPS(
+    relationship('rId6', 'externalLink', 'externalLinks/externalLink1.xml'),
+  ),
+  'xl/externalLinks/externalLink1.xml': DDE_LINK,
+  'xl/worksheets/sheet1.xml': SALES_SHEET.replace('B2*Rate', '[1]!Price*2').replace(
+    'B3*Rate',
+    'Live+1',
+  ),
+};
+
 const PARTS: Readonly<Record<string, string>> = {
   '[Content_Types].xml': `${HEADER}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>`,
   '_rels/.rels': relationships(

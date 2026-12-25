@@ -9,6 +9,7 @@ import type { ExternalBook, Sheet, SheetTable, Workbook } from '../../core/workb
 import { escapeAttribute, escapeText } from '../xml/writer';
 import { encodeXstring } from '../xml/xstring';
 import { withFuturePrefixes } from './future-functions';
+import type { UnreadFormulas } from './unread-formulas';
 import { plainErrorCode } from './value-errors';
 
 export interface PlannedSheet {
@@ -54,10 +55,14 @@ export const TYPES = {
   xml: 'application/xml',
 } as const;
 
-const definedNamesXml = (book: Workbook): string => {
+const definedNamesXml = (book: Workbook, stuckName: UnreadFormulas['stuckName']): string => {
   const names: string[] = [];
 
   book.names.forEach((defined) => {
+    if (stuckName(defined)) {
+      return;
+    }
+
     const local = defined.scope === undefined ? -1 : book.sheets.indexOf(defined.scope);
     const formula = printFormula(withFuturePrefixes(defined.ast, ORIGIN), FILE_FORMULAS, ORIGIN);
 
@@ -84,6 +89,8 @@ export const workbookXml = (
     readonly recalculate: boolean;
     readonly externals: readonly string[];
     readonly pivotCaches: string;
+    readonly stuckName: UnreadFormulas['stuckName'];
+    readonly extensions: string;
   },
 ): string =>
   [
@@ -97,9 +104,10 @@ export const workbookXml = (
     ),
     '</sheets>',
     externalReferencesXml(options.externals),
-    definedNamesXml(book),
+    definedNamesXml(book, options.stuckName),
     `<calcPr calcId="191029"${options.recalculate ? ' fullCalcOnLoad="1"' : ''}/>`,
     options.pivotCaches,
+    options.extensions,
     '</workbook>',
   ].join('');
 
@@ -170,16 +178,21 @@ const externalNamesXml = (external: ExternalBook): string => {
   return names.length === 0 ? '' : `<definedNames>${names.join('')}</definedNames>`;
 };
 
+const listXml = (name: string, items: readonly string[]): string =>
+  items.length === 0 ? '' : `<${name}>${items.join('')}</${name}>`;
+
 export const externalLinkXml = (external: ExternalBook): string =>
   [
     HEADER,
-    `<externalLink xmlns="${MAIN}" xmlns:r="${OFFICE}"><externalBook r:id="rId1"><sheetNames>`,
-    ...external.sheets.map(
-      (sheet) => `<sheetName val="${escapeAttribute(encodeXstring(sheet.name))}"/>`,
+    `<externalLink xmlns="${MAIN}" xmlns:r="${OFFICE}"><externalBook r:id="rId1">`,
+    listXml(
+      'sheetNames',
+      external.sheets.map(
+        (sheet) => `<sheetName val="${escapeAttribute(encodeXstring(sheet.name))}"/>`,
+      ),
     ),
-    '</sheetNames>',
     externalNamesXml(external),
-    `<sheetDataSet>${external.sheets.map(cachedSheetXml).join('')}</sheetDataSet>`,
+    listXml('sheetDataSet', external.sheets.map(cachedSheetXml)),
     '</externalBook></externalLink>',
   ].join('');
 

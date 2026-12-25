@@ -1,3 +1,4 @@
+import { isEqual } from 'lodash-es';
 import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
 import type { Calculator, UserRewrite } from '../calc/calculator';
 import type { CellContent, ShiftedName } from '../calc/calc.types';
@@ -45,7 +46,7 @@ export interface TableSteps {
   add(name: string, spec: TableSpec): StepResult;
   set(name: string, spec: TableSpec | undefined): StepResult;
   rename(from: string, to: string): StepResult;
-  syncHeaders(sheet: Sheet, cells: readonly CellEdit[]): void;
+  syncHeaders(sheet: Sheet, cells: readonly CellEdit[]): boolean;
   plan(sheet: Sheet, change: LineChange): TableMoves;
   drop(moves: TableMoves): TableDrops;
   move(sheet: Sheet, moves: TableMoves, change: LineChange): void;
@@ -157,6 +158,9 @@ const renamedReference = (
     ? reference
     : { ...reference, columns: { from, to } };
 };
+
+const sameColumns = (table: SheetTable, spec: TableSpec | undefined): boolean =>
+  isEqual(table.columns, spec?.columns);
 
 const columnRenames = (before: readonly string[], after: readonly string[]): Map<string, string> =>
   before.reduce((renames, name, index) => {
@@ -275,6 +279,9 @@ export const createTableSteps = (
       table: previous === undefined ? undefined : specOf(previous),
     };
 
+    if (previous !== undefined && !sameColumns(previous, spec)) {
+      book.addresses.note({});
+    }
     if (spec === undefined) {
       calculator.setTable(name, undefined);
       return { ok: true, inverse, changes: [] };
@@ -331,7 +338,9 @@ export const createTableSteps = (
     return { ok: true, inverse: { kind: 'renameTable', from: to, to: table.name }, changes: [] };
   };
 
-  const syncHeaders = (sheet: Sheet, cells: readonly CellEdit[]): void => {
+  const syncHeaders = (sheet: Sheet, cells: readonly CellEdit[]): boolean => {
+    let renamed = false;
+
     book.tables.on(sheet).forEach((table) => {
       const columns = table.headers ? renamedColumns(table, cells, prefix()) : undefined;
 
@@ -361,6 +370,8 @@ export const createTableSteps = (
         return;
       }
 
+      renamed = true;
+
       rewriter.names((defined) =>
         mapStructured(defined.ast, (reference) =>
           aimsAt(table, reference, undefined, 0, 0)
@@ -369,6 +380,8 @@ export const createTableSteps = (
         ),
       );
     });
+
+    return renamed;
   };
 
   const plan = (sheet: Sheet, change: LineChange): TableMoves =>

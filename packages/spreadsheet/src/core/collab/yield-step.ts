@@ -1,7 +1,7 @@
 import { containsCell } from '../address';
 import { CellInputKind, LineAxis, type CellRange } from '../cell.types';
 import { cellKey } from '../steps/contents';
-import { StepKind, type CellEdit, type WorkbookStep } from '../steps/step.types';
+import { StepKind, type CellEdit, type LinesStep, type WorkbookStep } from '../steps/step.types';
 import { RemoteChangeKind, type RemoteChange } from './collab.types';
 import { changesOver, stepOver } from './rebase-queue';
 import { changesOf } from './remote-change';
@@ -16,8 +16,6 @@ interface YieldTrace {
   readonly step: WorkbookStep | undefined;
   readonly state: Yielding;
 }
-
-type LinesStep = Extract<WorkbookStep, { readonly axis: LineAxis }>;
 
 interface Touches {
   readonly cells: ReadonlyMap<string, ReadonlyMap<number, CellEdit>>;

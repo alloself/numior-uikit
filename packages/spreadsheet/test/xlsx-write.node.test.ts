@@ -1279,7 +1279,7 @@ describe('writing xlsx', () => {
     expect(pivot?.definition.captions.rows).toBe('Названия строк');
   });
 
-  it('keeps a book read-only when a pivot shows values through Excel 2010 extensions', async () => {
+  it('keeps a pivot it cannot read until its cells or rows change', async () => {
     const source = corpusSource('pivot-tables');
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
@@ -1304,12 +1304,43 @@ describe('writing xlsx', () => {
           )
         : [];
 
-    const read = await readWorkbook(await writeZip(parts));
+    const bytes = await writeZip(parts);
+    const read = await opened(bytes);
+
+    const typed = (address: string) =>
+      createStepper(read.book, read.calculator).apply({
+        kind: 'setCells',
+        sheet: 'Report',
+        cells: [{ ...at(address), content: { kind: 'value', value: numberValue(5) } }],
+      });
 
     expect(read).toMatchObject({
-      kind: 'read-only',
-      report: { items: [{ code: 'pivot-tables', names: ['PivotTable1'] }] },
+      kind: 'editable',
+      report: { items: [{ code: 'pivot-tables', severity: 'info', names: ['PivotTable1'] }] },
     });
+
+    typed('H20');
+
+    expect(await partOf(await written(read, read.source), 'xl/pivotTables/pivotTable1.xml')).toBe(
+      await partOf(bytes, 'xl/pivotTables/pivotTable1.xml'),
+    );
+
+    typed('B4');
+
+    expect(await writeWorkbook(read.book, read.calculator, { source: read.source })).toMatchObject({
+      ok: false,
+      report: { losses: [{ sheet: 'Report', reason: 'refused-pivot' }] },
+    });
+
+    const lossy = await writeWorkbook(read.book, read.calculator, {
+      source: read.source,
+      lossy: true,
+    });
+
+    const saved = lossy.ok ? lossy.bytes : new Uint8Array();
+
+    expect(await partOf(saved, 'xl/pivotTables/pivotTable1.xml')).toBe('');
+    expect(viewOf(await opened(saved), 'Report').shown('B4')).toBe('5');
   });
 
   it('gives back the original bytes of a read-only book', async () => {

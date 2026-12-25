@@ -466,11 +466,18 @@ export const createCellClips = (book: Workbook, calculator: Calculator): CellCli
       edits.set(owner, known);
     });
 
+    const touched = [...edits.values()].some((cells) => cells.length > 0);
+
     const step = batched(
       [...edits].reduce<WorkbookStep[]>(
         (found, [owner, cells]) => {
-          if (cells.length > 0) {
-            found.push({ kind: 'setCells', sheet: owner.name, cells });
+          if (cells.length > 0 || (owner === from && touched)) {
+            found.push({
+              kind: 'setCells',
+              sheet: owner.name,
+              cells,
+              ...(owner === from || owner === sheet ? { moves: true } : {}),
+            });
           }
           return found;
         },

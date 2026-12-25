@@ -78,6 +78,7 @@ const isWireStep: Guard<WireWorkbookStep> = byKind({
     kind: oneOf(StepKind.SetCells),
     sheet: isString,
     cells: listOf(isCellEdit),
+    moves: optional(isBoolean),
   }),
   [StepKind.SetFormat]: shapeOf({
     kind: oneOf(StepKind.SetFormat),

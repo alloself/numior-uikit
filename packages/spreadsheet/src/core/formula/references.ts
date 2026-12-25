@@ -67,7 +67,8 @@ const REFERENCE_KINDS = new Set<FormulaNode['kind']>([
   'structured',
 ]);
 
-const isReference = (node: FormulaNode): node is FormulaReference => REFERENCE_KINDS.has(node.kind);
+export const isReference = (node: FormulaNode): node is FormulaReference =>
+  REFERENCE_KINDS.has(node.kind);
 
 const ADDRESSES = new Set<FormulaNode['kind']>(['cell', 'range', 'columns', 'rows']);
 

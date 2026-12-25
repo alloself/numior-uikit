@@ -16,7 +16,13 @@ export interface XlsxLoss {
     | 'renamed-sheet'
     | 'pivot-source'
     | 'long-text'
-    | 'refused-formula';
+    | 'refused-formula'
+    | 'unread-formula'
+    | 'unread-name'
+    | 'data-table'
+    | 'refused-pivot'
+    | 'book-extensions';
+  readonly name?: string | undefined;
 }
 
 export interface WriteReport {
