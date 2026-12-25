@@ -314,7 +314,7 @@
     @apply duration-[var(--transition-duration-fast),0s] ease-[var(--ease-nui),linear];
     @apply delay-[0s,var(--transition-duration-fast)];
   }
-  .nui-spreadsheet--focused .nui-spreadsheet__fill {
+  .nui-spreadsheet--focused .nui-spreadsheet__fill:not(.nui-spreadsheet__fill--away) {
     @apply opacity-100 visible transition-[opacity,visibility];
     @apply duration-[var(--transition-duration-fast),0s] ease-[var(--ease-nui),linear] delay-0;
     @apply transition-normal;

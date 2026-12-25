@@ -922,7 +922,11 @@ export class SpreadsheetDriver {
   get fillHandleShown(): boolean {
     const handle = this.wrapper.find('.nui-spreadsheet__fill');
 
-    return handle.exists() && handle.attributes('style')?.includes('display: none') !== true;
+    return (
+      handle.exists() &&
+      !handle.classes('nui-spreadsheet__fill--away') &&
+      handle.attributes('style')?.includes('display: none') !== true
+    );
   }
 
   async fillToNeighbour(): Promise<void> {

@@ -778,6 +778,22 @@ describe('NuiSpreadsheet drawings', () => {
     expect([await sheet.openDrawingMenu(0), sheet.drawingMenuItems]).toEqual([true, []]);
   });
 
+  it('takes the fill handle away while a drawing is selected', async () => {
+    const sheet = sheetOf(drawnBook([PICTURE]));
+
+    await sheet.focus(2, 0);
+
+    expect(sheet.fillHandleShown).toBe(true);
+
+    await sheet.clickDrawing(0);
+
+    expect(sheet.fillHandleShown).toBe(false);
+
+    await sheet.press('Escape');
+
+    expect(sheet.fillHandleShown).toBe(true);
+  });
+
   it('gives the arrows back to the cells after Escape', async () => {
     const book = drawnBook([PICTURE]);
     const sheet = sheetOf(book);

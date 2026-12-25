@@ -45,6 +45,12 @@
   }
 
   .nui-spreadsheet__drawing-frame {
+    --_size: 9px;
+    --_room-start: var(--_size);
+    --_room-end: var(--_size);
+    --_room-top: var(--_size);
+    --_room-bottom: var(--_size);
+
     @apply absolute box-border invisible opacity-0 pointer-events-none border border-solid;
     @apply border-(color:--color-primary);
     @apply transition-[inset,inline-size,block-size,opacity,visibility];
@@ -58,7 +64,6 @@
   }
 
   .nui-spreadsheet__handle {
-    --_size: 9px;
     --_block: calc(50% - var(--_size) / 2);
     --_inline: calc(50% - var(--_size) / 2);
 
@@ -70,6 +75,13 @@
     @apply absolute inset-[-4px] content-[''];
   }
 
+  @media (pointer: fine) {
+    .nui-spreadsheet__drawing-frame--narrow .nui-spreadsheet__handle::before,
+    .nui-spreadsheet__drawing-frame--low .nui-spreadsheet__handle::before {
+      @apply inset-0;
+    }
+  }
+
   @media (pointer: coarse) {
     .nui-spreadsheet__handle::before {
       @apply inset-[-9px];
@@ -79,25 +91,25 @@
   .nui-spreadsheet__handle--top,
   .nui-spreadsheet__handle--top-start,
   .nui-spreadsheet__handle--top-end {
-    @apply inset-bs-[calc(var(--_size)_/_-2)];
+    @apply inset-bs-[max(var(--_size)_/_-2,-1px_-_var(--_room-top))];
   }
 
   .nui-spreadsheet__handle--bottom,
   .nui-spreadsheet__handle--bottom-start,
   .nui-spreadsheet__handle--bottom-end {
-    @apply inset-be-[calc(var(--_size)_/_-2)];
+    @apply inset-be-[max(var(--_size)_/_-2,-1px_-_var(--_room-bottom))];
   }
 
   .nui-spreadsheet__handle--start,
   .nui-spreadsheet__handle--top-start,
   .nui-spreadsheet__handle--bottom-start {
-    @apply inset-s-[calc(var(--_size)_/_-2)];
+    @apply inset-s-[max(var(--_size)_/_-2,-1px_-_var(--_room-start))];
   }
 
   .nui-spreadsheet__handle--end,
   .nui-spreadsheet__handle--top-end,
   .nui-spreadsheet__handle--bottom-end {
-    @apply inset-e-[calc(var(--_size)_/_-2)];
+    @apply inset-e-[max(var(--_size)_/_-2,-1px_-_var(--_room-end))];
   }
 
   .nui-spreadsheet__handle--top,
@@ -130,8 +142,19 @@
     @apply cursor-[nwse-resize];
   }
 
+  .nui-spreadsheet__drawing-frame--narrow .nui-spreadsheet__handle--top,
+  .nui-spreadsheet__drawing-frame--narrow .nui-spreadsheet__handle--bottom,
+  .nui-spreadsheet__drawing-frame--low .nui-spreadsheet__handle--start,
+  .nui-spreadsheet__drawing-frame--low .nui-spreadsheet__handle--end {
+    @apply hidden;
+  }
+
   .nui-spreadsheet__drawing-tools {
-    @apply absolute inset-bs-1 inset-e-1 pointer-events-auto;
+    --_beside: calc(var(--_size) - 0.5px);
+
+    @apply absolute pointer-events-auto;
+    @apply inset-bs-[calc(max(var(--_size)_/_-2,-1px_-_var(--_room-top))_+_var(--_beside))];
+    @apply inset-e-[calc(max(var(--_size)_/_-2,-1px_-_var(--_room-end))_+_var(--_beside))];
   }
 
   .nui-spreadsheet-chart-settings {

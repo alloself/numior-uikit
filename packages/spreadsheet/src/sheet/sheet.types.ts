@@ -576,6 +576,7 @@ export interface ShownClip {
 export interface SheetMarksProps {
   readonly rectOf: (range: NuiTableRange) => NuiTableRect | undefined;
   readonly handle: NuiTableRange | undefined;
+  readonly handleAway?: boolean | undefined;
   readonly preview: NuiTableRange | undefined;
   readonly clearing: NuiTableRange | undefined;
   readonly clips: readonly SheetClipFrame[];

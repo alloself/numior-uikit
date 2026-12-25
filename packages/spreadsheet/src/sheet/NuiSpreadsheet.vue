@@ -153,6 +153,7 @@
           <NuiSpreadsheetMarks
             :rect-of="rectOf"
             :handle="fill.handle.value"
+            :handle-away="drawingEdit.selected.value !== undefined"
             :preview="fill.preview.value"
             :clearing="fill.clearing.value"
             :clips="clipboard.frames.value"

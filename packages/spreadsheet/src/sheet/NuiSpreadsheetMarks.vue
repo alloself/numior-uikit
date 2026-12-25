@@ -34,6 +34,7 @@
     :class="{
       'nui-spreadsheet__fill--frozen-row': handleEdge.row,
       'nui-spreadsheet__fill--frozen-col': handleEdge.col,
+      'nui-spreadsheet__fill--away': handleAway,
     }"
     :style="tableRectStyle(handleRect)"
   >
@@ -57,6 +58,7 @@ const CLIP_EDGES = ['top', 'right', 'bottom', 'left'] as const;
 const {
   rectOf,
   handle,
+  handleAway = false,
   preview,
   clearing,
   clips,

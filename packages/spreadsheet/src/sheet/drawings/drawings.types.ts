@@ -83,9 +83,17 @@ export interface DrawingFrozen {
   readonly cols: number;
 }
 
+export interface DrawingRoom {
+  readonly start: number | undefined;
+  readonly end: number | undefined;
+  readonly top: number | undefined;
+  readonly bottom: number | undefined;
+}
+
 export interface DrawingPlace {
   readonly rect: NuiTableRect;
   readonly frame: NuiTableRect;
+  readonly room: DrawingRoom;
 }
 
 export interface PlacedDrawing extends DrawingPlace {
