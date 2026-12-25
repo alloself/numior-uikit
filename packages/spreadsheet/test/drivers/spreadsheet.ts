@@ -475,6 +475,14 @@ export class SpreadsheetDriver {
     return row instanceof HTMLElement ? row.style.getPropertyValue('--_row') : undefined;
   }
 
+  async clickRowHeader(label: string, options: { readonly shift?: boolean } = {}): Promise<void> {
+    const init = { shiftKey: options.shift ?? false };
+
+    this.rowHeader(label)?.dispatchEvent(pointer('pointerdown', init));
+    window.dispatchEvent(pointer('pointerup', init));
+    await nextTick();
+  }
+
   async focusRowHeader(label: string): Promise<void> {
     const head = this.rowHeader(label);
 

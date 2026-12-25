@@ -22,6 +22,8 @@ export interface TableMergeIndex {
 export interface MergeGeometry {
   readonly rowOffset: (position: number) => number;
   readonly colOffset: (col: number) => number;
+  readonly lastRow: number;
+  readonly room: { readonly width: number; readonly height: number };
 }
 
 interface Segment {
@@ -30,7 +32,10 @@ interface Segment {
 }
 
 const BLOCK = 32;
-const NO_MERGES: readonly RangeBox[] = [];
+
+const TALL_BLOCKS = 64;
+
+const WIDE_COLUMNS = 256;
 
 const blockOf = (row: number): number => Math.floor(row / BLOCK);
 
@@ -50,43 +55,84 @@ const clipped = (box: RangeBox, bounds: RangeBounds): RangeBox => ({
 const spansCells = (box: RangeBox): boolean =>
   box.bottom >= box.top && box.end >= box.start && (box.bottom > box.top || box.end > box.start);
 
+const isTall = (box: RangeBox): boolean => blockOf(box.bottom) - blockOf(box.top) >= TALL_BLOCKS;
+
+const crossesRows = (box: RangeBox, top: number, bottom: number): boolean =>
+  box.top <= bottom && box.bottom >= top;
+
 export const createMergeIndex = (
   merges: readonly NuiTableRange[],
   bounds: RangeBounds,
 ): TableMergeIndex => {
   const blocks = new Map<number, RangeBox[]>();
-  const kept: RangeBox[] = [];
+  const tall: RangeBox[] = [];
+  let size = 0;
 
-  const near = (top: number, bottom: number): RangeBox[] => {
+  const inBlocks = (first: number, last: number, visit: (box: RangeBox) => void): void => {
+    if (last - first > blocks.size) {
+      blocks.forEach((boxes) => {
+        boxes.forEach(visit);
+      });
+
+      return;
+    }
+
+    for (let block = first; block <= last; block += 1) {
+      blocks.get(block)?.forEach(visit);
+    }
+  };
+
+  const within = (top: number, bottom: number): RangeBox[] => {
     const found = new Set<RangeBox>();
 
-    for (let block = blockOf(top); block <= blockOf(bottom); block += 1) {
-      for (const box of blocks.get(block) ?? NO_MERGES) {
-        found.add(box);
+    const add = (box: RangeBox): void => {
+      if (!crossesRows(box, top, bottom)) {
+        return;
+      }
+
+      found.add(box);
+    };
+
+    tall.forEach(add);
+    inBlocks(blockOf(top), blockOf(bottom), add);
+    return [...found];
+  };
+
+  const keep = (box: RangeBox): void => {
+    size += 1;
+
+    if (isTall(box)) {
+      tall.push(box);
+      return;
+    }
+
+    for (let block = blockOf(box.top); block <= blockOf(box.bottom); block += 1) {
+      const boxes = blocks.get(block);
+
+      if (boxes === undefined) {
+        blocks.set(block, [box]);
+      } else {
+        boxes.push(box);
       }
     }
-    return [...found];
   };
 
   for (const merge of merges) {
     const box = clipped(boxOf(merge), bounds);
 
-    if (!spansCells(box) || near(box.top, box.bottom).some((other) => crosses(other, box))) {
+    if (!spansCells(box) || within(box.top, box.bottom).some((other) => crosses(other, box))) {
       continue;
     }
 
-    kept.push(box);
-
-    for (let block = blockOf(box.top); block <= blockOf(box.bottom); block += 1) {
-      blocks.set(block, [...(blocks.get(block) ?? NO_MERGES), box]);
-    }
+    keep(box);
   }
 
   return {
-    size: kept.length,
-    at: (row, col) => blocks.get(blockOf(row))?.find((box) => holds(box, row, col)),
-    within: (top, bottom) =>
-      near(top, bottom).filter((box) => box.top <= bottom && box.bottom >= top),
+    size,
+    at: (row, col) =>
+      blocks.get(blockOf(row))?.find((box) => holds(box, row, col)) ??
+      tall.find((box) => holds(box, row, col)),
+    within,
   };
 };
 
@@ -150,6 +196,54 @@ export const anchorOf = (
 
   return merge === undefined ? position : { row: merge.top, col: merge.start };
 };
+
+const firstOwn = (
+  wanted: number,
+  count: number,
+  foreignEnd: (place: number) => number | undefined,
+): number => {
+  if (foreignEnd(wanted) === undefined) {
+    return wanted;
+  }
+
+  let place = 0;
+
+  while (place < count) {
+    const end = foreignEnd(place);
+
+    if (end === undefined) {
+      return place;
+    }
+    place = end + 1;
+  }
+  return wanted;
+};
+
+export const cellInRow = (
+  index: TableMergeIndex,
+  { row, col }: NuiTableCellPosition,
+  bounds: RangeBounds,
+): NuiTableCellPosition => ({
+  row,
+  col: firstOwn(col, bounds.cols, (place) => {
+    const merge = index.at(row, place);
+
+    return merge === undefined || merge.top === row ? undefined : merge.end;
+  }),
+});
+
+export const cellInColumn = (
+  index: TableMergeIndex,
+  { row, col }: NuiTableCellPosition,
+  bounds: RangeBounds,
+): NuiTableCellPosition => ({
+  row: firstOwn(row, bounds.rows, (place) => {
+    const merge = index.at(place, col);
+
+    return merge === undefined || merge.start === col ? undefined : merge.bottom;
+  }),
+  col,
+});
 
 const MOVE_SIDES: Readonly<Record<NuiTableEditMove, MergeSide | undefined>> = {
   down: 'bottom',
@@ -269,6 +363,21 @@ const COVERED: TableCellSpan = { kind: 'covered' };
 const colOf = (slots: readonly TableMergeSlot[], at: number, fallback: number): number =>
   slots[at]?.col ?? fallback;
 
+const within = (size: number, room: number): number => (room > 0 ? Math.min(size, room) : size);
+
+const textHeight = (merge: RangeBox, geometry: MergeGeometry): number => {
+  const height = geometry.rowOffset(merge.bottom + 1) - geometry.rowOffset(merge.top);
+  const spansEveryRow = merge.top === 0 && merge.bottom === geometry.lastRow;
+
+  return spansEveryRow || isTall(merge) ? within(height, geometry.room.height) : height;
+};
+
+const textWidth = (merge: RangeBox, geometry: MergeGeometry): number => {
+  const width = geometry.colOffset(merge.end + 1) - geometry.colOffset(merge.start);
+
+  return merge.end - merge.start >= WIDE_COLUMNS ? within(width, geometry.room.width) : width;
+};
+
 export const mergeSpans = (
   merges: readonly RangeBox[],
   runs: readonly (readonly number[])[],
@@ -296,6 +405,8 @@ export const mergeSpans = (
   for (const merge of merges) {
     const left = geometry.colOffset(merge.start);
     const top = geometry.rowOffset(merge.top);
+    const height = textHeight(merge, geometry);
+    const width = textWidth(merge, geometry);
     const found: TableMergePiece[] = [];
 
     for (const rows of rowSegments(merge, runs)) {
@@ -320,8 +431,8 @@ export const mergeSpans = (
           tail: covered.some((slot) => slot.tail === true),
           x: geometry.colOffset(start) - left,
           y: geometry.rowOffset(rows.first) - top,
-          width: geometry.colOffset(merge.end + 1) - left,
-          height: geometry.rowOffset(merge.bottom + 1) - top,
+          width,
+          height,
         });
 
         found.push({ top: rows.first, bottom: rows.last, start, end });

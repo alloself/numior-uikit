@@ -190,6 +190,7 @@ export const useFocusArea = <T>(table: TableContext<T>, own: FocusAreaOptions<T>
     }
 
     const rowWindow = table.rowWindow();
+    const { startWidth, endWidth } = table.layout();
 
     const runs = consecutiveRuns(
       rowWindow.items.value.map((item) => item.index),
@@ -201,6 +202,11 @@ export const useFocusArea = <T>(table: TableContext<T>, own: FocusAreaOptions<T>
     const next = mergeSpans([...found], runs, mergeSlots.value, {
       rowOffset: (row) => rowWindow.offsetOf(row),
       colOffset: (col) => own.dataOffsets()[col] ?? 0,
+      lastRow: table.bodyRows() - 1,
+      room: {
+        width: table.columnWindow().viewport.value - startWidth - endWidth,
+        height: rowWindow.viewport.value,
+      },
     });
 
     return { spans: keepSpans(next.spans, previous?.spans), pieces: next.pieces };

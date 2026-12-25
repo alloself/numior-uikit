@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
+  MAX_COLS,
+  MAX_ROWS,
   createCalculator,
   createCellEditor,
   createStepper,
@@ -118,6 +120,23 @@ describe('NuiSpreadsheet merged cells', () => {
     expect(await driver.mergeCells()).toBe(false);
     expect(await driver.unmergeCells()).toBe(false);
     expect(driver.changes).toHaveLength(0);
+  });
+
+  it('merges whole columns and still selects the rows between two clicked headers', async () => {
+    const book = filledBook();
+    const driver = open(book);
+
+    await selectBlock(driver, { top: 0, left: 3, bottom: MAX_ROWS - 1, right: 4 });
+    await driver.mergeCells();
+    await driver.clickRowHeader('4');
+    await driver.clickRowHeader('6', { shift: true });
+
+    expect(mergesOf(book)).toEqual(['D1:E1048576']);
+
+    expect(driver.selection).toMatchObject({
+      active: { row: 5 },
+      ranges: [{ top: 3, bottom: 5, left: 0, right: MAX_COLS - 1 }],
+    });
   });
 
   it('leaves the merges of a read-only book as they are', async () => {

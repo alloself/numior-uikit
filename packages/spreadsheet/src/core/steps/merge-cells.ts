@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS, rangesMeet } from '../address';
+import { rangesMeet } from '../address';
 import type { CellContent } from '../calc/calc.types';
 import type { Calculator } from '../calc/calculator';
 import { CellInputKind, type CellRange } from '../cell.types';
@@ -21,10 +21,6 @@ interface MergeEdits {
 const EMPTY: CellContent = { kind: CellInputKind.Empty };
 
 const isMany = (range: CellRange): boolean => range.bottom > range.top || range.right > range.left;
-
-const isWholeLine = (range: CellRange): boolean =>
-  (range.top === 0 && range.bottom === MAX_ROWS - 1) ||
-  (range.left === 0 && range.right === MAX_COLS - 1);
 
 const sameRange = (left: CellRange, right: CellRange): boolean =>
   left.top === right.top &&
@@ -90,10 +86,7 @@ const keepFirst = (sheet: Sheet, range: CellRange, filled: readonly CellEdit[]):
 
 export const mergeableRanges = (sheet: Sheet, ranges: readonly CellRange[]): CellRange[] => {
   const wanted = ranges.filter(
-    (range) =>
-      isMany(range) &&
-      !isWholeLine(range) &&
-      !sheet.layout.merges.some((merge) => sameRange(merge, range)),
+    (range) => isMany(range) && !sheet.layout.merges.some((merge) => sameRange(merge, range)),
   );
 
   const crossing = wanted.some((range, index) => meetsAny(range, wanted.slice(index + 1)));

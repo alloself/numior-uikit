@@ -198,8 +198,10 @@ other values are removed, and the sheet says so in a note. `Ctrl+Z` returns the 
 values in one step.
 
 "Unmerge cells" takes apart the merges that the selection meets. The value stays in the first cell.
-Whole rows and columns are not merged, and inside a table or a pivot table the sheet refuses with
-the `merge-blocked` reason.
+Inside a table or a pivot table the sheet refuses with the `merge-blocked` reason.
+
+Whole rows and columns are merged the same way: select them by clicking their headers. Inserting and
+deleting rows leaves such a merge as it is. A row inserted above the first one moves the merge down.
 
 Your own toolbar runs the same actions with the `mergeCells()` and `unmergeCells()` methods.
 
