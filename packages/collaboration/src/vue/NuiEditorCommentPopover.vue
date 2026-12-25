@@ -132,11 +132,6 @@ useEventListener(() => layer.value?.closest<HTMLElement>(EDITOR), 'pointerdown',
 
 useEventListener(() => layer.value?.closest<HTMLElement>(EDITOR), 'pointerup', onPointerup);
 
-useEventListener(() => layer.value?.closest<HTMLElement>(EDITOR), 'scroll', place, {
-  capture: true,
-  passive: true,
-});
-
 watch([shown, comments.revision, comments.opened], place, { flush: 'post' });
 
 useEditorLayout(() => editor, place);

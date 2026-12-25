@@ -1,9 +1,11 @@
+import { followPlace } from '@numior/primitives';
 import { useEventListener, useMutationObserver, useResizeObserver } from '@vueuse/core';
 import { onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue';
 import { PlayState } from './editor.types';
 
 export interface LayoutWatch {
   readonly watch: (listener: () => void) => () => void;
+  readonly follow: (line: HTMLElement) => void;
 }
 
 const LOOK = ['class', 'style', 'dir', 'hidden', 'open'];
@@ -17,6 +19,8 @@ export const useLayoutWatch = (
   content: MaybeRefOrGetter<HTMLElement | null>,
 ): LayoutWatch => {
   const listeners = new Set<() => void>();
+  const lines = new Map<HTMLElement, () => void>();
+  const read = new Set<HTMLElement>();
 
   let pending: number | undefined;
 
@@ -29,13 +33,27 @@ export const useLayoutWatch = (
     );
   };
 
+  const leaveUnread = (): void => {
+    lines.forEach((stop, line) => {
+      if (read.has(line)) {
+        return;
+      }
+
+      stop();
+      lines.delete(line);
+    });
+  };
+
   const schedule = (): void => {
     pending ??= requestAnimationFrame(() => {
       pending = undefined;
+      read.clear();
 
       listeners.forEach((listener) => {
         listener();
       });
+
+      leaveUnread();
 
       if (listeners.size === 0 || !inMotion()) {
         return;
@@ -45,7 +63,7 @@ export const useLayoutWatch = (
     });
   };
 
-  const follow = (): void => {
+  const announce = (): void => {
     if (listeners.size === 0) {
       return;
     }
@@ -53,27 +71,29 @@ export const useLayoutWatch = (
     schedule();
   };
 
-  useResizeObserver(content, follow);
+  useResizeObserver(content, announce);
 
-  useMutationObserver(frame, follow, { childList: true, subtree: true });
+  useMutationObserver(frame, announce, { childList: true, subtree: true });
 
-  useMutationObserver(content, follow, {
+  useMutationObserver(content, announce, {
     characterData: true,
     subtree: true,
     attributes: true,
     attributeFilter: LOOK,
   });
 
-  useEventListener(content, ['transitionrun', 'animationstart'], follow, { passive: true });
+  useEventListener(content, ['transitionrun', 'animationstart'], announce, { passive: true });
 
-  useEventListener(content, 'load', follow, { capture: true, passive: true });
+  useEventListener(content, ['load', 'scroll'], announce, { capture: true, passive: true });
 
-  useEventListener(() => toValue(content)?.ownerDocument.fonts, 'loadingdone', follow, {
+  useEventListener(() => toValue(content)?.ownerDocument.fonts, 'loadingdone', announce, {
     passive: true,
   });
 
   onScopeDispose(() => {
     listeners.clear();
+    read.clear();
+    leaveUnread();
 
     if (pending === undefined) {
       return;
@@ -88,7 +108,23 @@ export const useLayoutWatch = (
 
       return () => {
         listeners.delete(listener);
+
+        if (listeners.size > 0) {
+          return;
+        }
+
+        read.clear();
+        leaveUnread();
       };
+    },
+    follow: (line) => {
+      read.add(line);
+
+      if (listeners.size === 0 || lines.has(line)) {
+        return;
+      }
+
+      lines.set(line, followPlace(line, schedule));
     },
   };
 };

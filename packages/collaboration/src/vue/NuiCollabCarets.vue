@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { useEventListener, useResizeObserver } from '@vueuse/core';
+import { useResizeObserver } from '@vueuse/core';
 import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue';
 import type { NuiCollabCaretsProps } from './collab.types';
 import { useEditorLayout } from './use-editor-layout';
@@ -92,11 +92,6 @@ watch(shown, measure, { flush: 'post' });
 useEditorLayout(() => editor, measure);
 
 useResizeObserver(layer, schedule);
-
-useEventListener(() => layer.value?.ownerDocument, 'scroll', schedule, {
-  capture: true,
-  passive: true,
-});
 
 onBeforeUnmount(() => {
   if (frame === undefined) {

@@ -12,7 +12,7 @@ import {
   type EditorState,
   type SelectionRange,
 } from '@numior/editor-core';
-import type { EditorView } from '@numior/editor-core/view';
+import type { CaretRect, EditorView } from '@numior/editor-core/view';
 import { useEventListener } from '@vueuse/core';
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue';
 import type { ColourMark } from '../toolbar/toolbar.types';
@@ -22,6 +22,7 @@ export interface EditorOverlayOptions {
   readonly content: Readonly<Ref<HTMLElement | null>>;
   readonly range: Readonly<Ref<HTMLElement | null>>;
   readonly watchLayout: (listener: () => void) => () => void;
+  readonly placeOf: (pos: number) => CaretRect | undefined;
   readonly bar: () => number;
   readonly view: () => EditorView | undefined;
   readonly state: () => EditorState;
@@ -120,8 +121,8 @@ export const useEditorOverlays = (options: EditorOverlayOptions): EditorOverlays
 
     const range = view === undefined ? undefined : shownRange(view.state);
 
-    const start = range === undefined ? undefined : view?.coordsAtPos(range.from);
-    const end = range === undefined ? undefined : view?.coordsAtPos(range.to);
+    const start = range === undefined ? undefined : options.placeOf(range.from);
+    const end = range === undefined ? undefined : options.placeOf(range.to);
 
     if (
       box === null ||
@@ -185,8 +186,6 @@ export const useEditorOverlays = (options: EditorOverlayOptions): EditorOverlays
   };
 
   watch([options.state, bubbleOpen, linkOpen, options.caret], place, { flush: 'post' });
-
-  useEventListener(options.content, 'scroll', place, { passive: true });
 
   onScopeDispose(options.watchLayout(place));
 
