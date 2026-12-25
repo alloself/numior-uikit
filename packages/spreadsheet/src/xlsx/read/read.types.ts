@@ -46,6 +46,7 @@ export interface OriginalSheet {
 export interface OriginalPackage {
   readonly bytes: Bytes;
   readonly readOnly: boolean;
+  readonly revision: number;
   readonly workbook: string;
   readonly externalLinks: readonly string[];
   readonly differentials: readonly DifferentialStyle[];

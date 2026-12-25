@@ -11,7 +11,7 @@ import {
   type Guarded,
 } from '@numior/primitives/guards';
 import { MAX_COLS, MAX_ROWS } from '../address';
-import type { CellContent } from '../calc/calc.types';
+import type { CellContent, ValueRows } from '../calc/calc.types';
 import {
   CellError,
   CellInputKind,
@@ -203,8 +203,29 @@ export const isFormula: Guard<FormulaNode> = (value): value is FormulaNode => {
   return true;
 };
 
+const areValueRows = listOf(listOf(isCellValue));
+
+const isValueRows: Guard<ValueRows> = (value): value is ValueRows => {
+  if (!areValueRows(value)) {
+    return false;
+  }
+
+  const width = value[0]?.length ?? 0;
+
+  return (
+    width > 0 &&
+    width <= MAX_COLS &&
+    value.length <= MAX_ROWS &&
+    value.every((row) => row.length === width)
+  );
+};
+
 export const isCellContent: Guard<CellContent> = byKind({
   [CellInputKind.Empty]: shapeOf({ kind: oneOf(CellInputKind.Empty) }),
   [CellInputKind.Value]: shapeOf({ kind: oneOf(CellInputKind.Value), value: isCellValue }),
-  [CellInputKind.Formula]: shapeOf({ kind: oneOf(CellInputKind.Formula), ast: isFormula }),
+  [CellInputKind.Formula]: shapeOf({
+    kind: oneOf(CellInputKind.Formula),
+    ast: isFormula,
+    kept: optional(isValueRows),
+  }),
 });

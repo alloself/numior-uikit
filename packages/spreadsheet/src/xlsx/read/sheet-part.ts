@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS, parseRange } from '../../core/address';
 import { bookArrays, withImplicitIntersections } from '../../core/calc/array-formula';
 import type { Calculator } from '../../core/calc/calculator';
+import { namesCompute } from '../../core/calc/computable';
 import {
   CellValueKind,
   type CellError,
@@ -22,7 +23,7 @@ import {
   numberValue,
   textValue,
 } from '../../core/values';
-import type { Sheet, Workbook } from '../../core/workbook';
+import type { DefinedName, Sheet, Workbook } from '../../core/workbook';
 import type { DifferentialStyle } from '../../core/conditional/conditional.types';
 import { XmlBoolean, type XmlAttribute } from '../xml/xml.types';
 import {
@@ -53,6 +54,7 @@ export interface SheetContext {
   readonly decorations: readonly number[];
   readonly differentials: readonly DifferentialStyle[];
   readonly known: (name: string) => boolean;
+  readonly judged: Map<DefinedName, boolean>;
   readonly recalculate: boolean;
 }
 
@@ -317,13 +319,18 @@ export const readSheetPart = async (
       known = false;
     });
 
-    const external = formulaReferences(ast).some(
+    const references = formulaReferences(ast);
+
+    const external = references.some(
       (reference) =>
         reference.kind === FormulaReferenceKind.Structured && reference.book !== undefined,
     );
 
+    const named = namesCompute(references, context);
+
+    known &&= named;
     counts.formulas += 1;
-    counts.opaque += opaque ? 1 : 0;
+    counts.opaque += opaque || !named ? 1 : 0;
     counts.kept += known ? 0 : 1;
     counts.externalTables += external ? 1 : 0;
 

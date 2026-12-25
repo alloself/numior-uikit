@@ -219,6 +219,7 @@ export type {
   Loading,
   RecalcOptions,
   Recalculation,
+  ValueRows,
 } from './calc';
 export {
   EN_NUMBERS,
