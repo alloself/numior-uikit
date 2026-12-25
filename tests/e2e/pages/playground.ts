@@ -423,19 +423,15 @@ export class PlaygroundPage {
     return [...new Set(found)].toSorted();
   }
 
-  async setRadius(base: string): Promise<void> {
-    await this.page.evaluate((value) => {
-      document.documentElement.style.setProperty('--radius-base', value);
-    }, base);
-  }
-
-  async layerRowRadii(): Promise<string[]> {
+  async layerRowRadii(bases: readonly string[]): Promise<string[][]> {
     await motionSettled(this.page);
 
-    const probe = await rowRadiusProbe(this.page);
-    const radii = await acrossLayers(this.page, ROW_LAYERS, probe);
+    const probe = await rowRadiusProbe(this.page, bases);
+    const layers = await acrossLayers(this.page, ROW_LAYERS, probe);
 
-    return [...new Set(radii.flat())].toSorted();
+    return bases.map((_, at) =>
+      [...new Set(layers.flatMap((radii) => radii[at] ?? []))].toSorted(),
+    );
   }
 
   private async rowInsetFaultsInLayers(selector: string, token: string): Promise<string[]> {

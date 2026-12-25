@@ -15,13 +15,9 @@ const FLUID_DEMO_PARTS = /^nui-card(__media)? > |^nui-splitter__pane text/;
 
 const STATE_THEMES: readonly Theme[] = ['light', 'dark'];
 
-const LAYER_ROW_RADII = [
-  ['0rem', '0px'],
-  ['0.25rem', '0px'],
-  ['0.5rem', '3px'],
-  ['0.75rem', '7px'],
-  ['1rem', '11px'],
-] as const;
+const RADIUS_BASES = ['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem'];
+
+const LAYER_ROW_RADII = [['0px'], ['0px'], ['3px'], ['7px'], ['11px']];
 
 const SCHEME_GAP = 30;
 
@@ -296,11 +292,7 @@ test('rows of a layer are rounded by the inner corner of that layer at any radiu
 
   await playground.open();
 
-  for (const [base, row] of LAYER_ROW_RADII) {
-    await playground.setRadius(base);
-
-    expect(await playground.layerRowRadii()).toEqual([row]);
-  }
+  expect(await playground.layerRowRadii(RADIUS_BASES)).toEqual(LAYER_ROW_RADII);
 });
 
 test('list rows keep their text colour under the pointer and move fill and text together', async ({

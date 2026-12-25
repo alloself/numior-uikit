@@ -3,18 +3,27 @@ import type { Probe } from './layers';
 
 const LAYER_ROWS = '.nui-menu-item, .nui-list-item';
 
-export const rowRadiusProbe = (page: Page): Promise<Probe<string[]>> =>
+const RADIUS_KEY = '--radius-base';
+
+export const rowRadiusProbe = (page: Page, bases: readonly string[]): Promise<Probe<string[][]>> =>
   page.evaluateHandle(
-    (rows) =>
-      (root: Element): string[] =>
-        [...root.querySelectorAll<HTMLElement>(rows)].reduce<string[]>((found, row) => {
-          if (!row.checkVisibility() || row.closest('[popover], dialog') !== root) {
-            return found;
-          }
+    ({ rows, key, values }) =>
+      (root: Element): string[][] => {
+        const theme = document.documentElement.style;
 
-          found.push(getComputedStyle(row).borderStartStartRadius);
+        const shown = [...root.querySelectorAll<HTMLElement>(rows)].filter(
+          (row) => row.checkVisibility() && row.closest('[popover], dialog') === root,
+        );
 
-          return found;
-        }, []),
-    LAYER_ROWS,
+        const found = values.map((value) => {
+          theme.setProperty(key, value);
+
+          return shown.map((row) => getComputedStyle(row).borderStartStartRadius);
+        });
+
+        theme.removeProperty(key);
+
+        return found;
+      },
+    { rows: LAYER_ROWS, key: RADIUS_KEY, values: bases },
   );
