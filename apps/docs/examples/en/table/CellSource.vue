@@ -5,7 +5,7 @@
     gridlines
     size="sm"
     height="18rem"
-    caption="Team costs, thousand ₽"
+    caption="Team costs, thousand $"
   />
 </template>
 

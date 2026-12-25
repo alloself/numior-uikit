@@ -38,17 +38,18 @@ application applies them. Ctrl+Z undoes the last edit, Ctrl+Shift+Z and Ctrl+Y r
 After an edit the row stays in place even when the column is sorted or filtered. Totals update
 right away. Without `getKey` the edit history resets when `rows` change.
 
-When new `rows` arrive, the open editor, the active cell and the selection stay on their rows.
-The table finds a row by `getKey`, or by the object itself without it. When the new data no
-longer has the row, the editor closes without saving and the table sends `editRefused` with the
-reason `row-gone`.
+When new `rows` arrive, the open editor, the active cell and the selection stay on their rows. The
+table finds a row by `getKey`, or by the object itself without it. The draft, the focus and the
+caret stay in the editor.
+
+When the new data no longer has the row, the editor closes without saving and the table sends
+`editRefused` with the reason `row-gone`.
 
 A word composed through an IME is finished in the editor's own cell. The editor moves to its row
 once the word is done, because a move to another cell would break the input.
 
-The draft, the focus and the caret stay in the editor while it follows its row. Equal `sort`,
-`filters`, `groupBy` and `expanded` change nothing. The editor and the selection stay, and the
-query does not run again.
+New `sort`, `filters`, `groupBy` and `expanded` that are equal by value to the old ones change
+nothing. The editor and the selection stay, and the query does not run again.
 
 The `undo` and `redo` methods on the table ref undo and redo edits from code. To keep the history
 in the application, pass `commands`, and every edit arrives in its `push`. Ctrl+Z and Ctrl+Y then
@@ -67,7 +68,7 @@ away. The editor depends on the column type: a text input, a number field or a d
 boolean value toggles at once, without an editor.
 
 Enter saves the value and moves down, Tab moves right, and Escape cancels the edit. On a phone a
-double tap opens the editor. Pinned rows and group rows cannot be edited.
+double tap opens the editor. Rows from `pinnedRows` and group rows cannot be edited.
 
 The `rules` from [forms](/en/guide/forms-validation) check the value before it is saved. The error
 shows in the editor, and moving the focus away from an invalid value cancels the edit. Pasting and
@@ -182,7 +183,8 @@ Text that Excel would run as a formula is exported with a leading apostrophe. Su
 with `=`, `@`, a tab, or with `+` or `-` and is not a number. `formulas: true` turns this
 protection off for files read by a program instead of a person in a spreadsheet editor.
 
-For Excel to open the file without garbled text, add a byte order mark at the start. Locales
-with a decimal comma also expect the `;` delimiter, as in the example.
+For Excel to open the file without garbled text, add a byte order mark at the start, as in the
+example. Where a comma separates decimals, Excel also expects the `;` delimiter. The example is for
+US English, so it passes `,`.
 
 <Example name="table/Export" />

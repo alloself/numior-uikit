@@ -12,7 +12,8 @@ Type in one pane, and the text and the caret show up in the other.
 import { NuiCollabPresence } from '@numior/kit/collaboration/vue';
 ```
 
-The `@numior/kit/collaboration` styles draw the carets, avatars and panels of collaborators.
+The `@numior/kit/collaboration` styles draw the carets of co-authors, the marks of comments and the
+panel of versions.
 
 ## Connecting
 
@@ -26,15 +27,17 @@ import { webSocketTransport } from '@numior/kit/collaboration';
 const transport = webSocketTransport('wss://shop.example/collab');
 ```
 
-The demos on these pages run without a server: `createLoopback` keeps the room in the memory of
-the page. The [Server](/en/editor/server) page describes both, along with the protocol your
-server speaks.
+Each message travels as a WebSocket frame with JSON inside. The [Server](/en/editor/server) page
+describes the transport and the protocol your server speaks.
+
+The demos on these pages run without a server: `createLoopback` keeps the room in the memory of the
+page. It is described in [Room in the page](/en/editor/server#room-in-the-page).
 
 <SignatureReference name="webSocketTransport" />
 
 ### Connecting the document
 
-Call `useCollabEditor` with the document name, the user and the transport:
+Call `useCollabEditor` with the document name, the user, the schema, the transport and the editor:
 
 ```ts
 import { computed, useTemplateRef } from 'vue';
@@ -43,21 +46,22 @@ import { contentSchema } from '@numior/kit/content';
 import type { NuiEditorApi } from '@numior/kit/editor';
 
 const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');
-
 const api = computed(() => editor.value?.editor);
 
-const { ready, document, plugins, ids, peers, readOnly } = useCollabEditor({
-  doc: 'oslo-chair',
-  user: { id: 'anna', name: 'Anna Turner' },
-  schema: contentSchema,
-  transport,
-  editor: () => api.value,
-});
+const { ready, document, plugins, ids, peers, status, readOnly, failure, rejoin } = useCollabEditor(
+  {
+    doc: 'oslo-chair',
+    user: { id: 'anna', name: 'Anna Turner' },
+    schema: contentSchema,
+    transport,
+    editor: () => api.value,
+  },
+);
 ```
 
 `doc` names the document on the server, and others see `user` next to your caret. The composable
-connects when the component mounts and returns the document, the editor plugins and the
-co-authors.
+connects when the component mounts and returns the document, the editor plugins, the co-authors and
+the state of the connection.
 
 ### The editor after the document loads
 
@@ -70,7 +74,7 @@ Mount the editor when `ready` turns true, and pass it what the composable return
     ref="editor"
     v-model="document"
     format="json"
-    aria-label="Product description"
+    label="Product description"
     :plugins="plugins"
     :ids="ids"
     :readonly="readOnly"
@@ -104,7 +108,8 @@ Put the carets in the `overlay` slot of the editor and the avatars anywhere next
 </template>
 ```
 
-Each co-author gets a caret with a name flag in one of the eight chart colors. Two tabs of one
+Each co-author gets a caret with a name flag, and their selection has the same color. One of the
+eight chart colors is picked by the user id, so a person has one color in every tab. Two tabs of one
 person show one avatar.
 
 ## Connection and failures
@@ -127,6 +132,10 @@ const STATES: Readonly<Record<CollabStatus['kind'], { text: string; tone: NuiTon
 const state = computed(() => STATES[status.value.kind]);
 ```
 
+```vue
+<NuiBadge :tone="state.tone" variant="soft">{{ state.text }}</NuiBadge>
+```
+
 After a lost connection the client reconnects by itself and sends the edits made meanwhile. The
 [Offline](/en/editor/offline) page has a live demo with a connection switch.
 
@@ -144,9 +153,7 @@ reason and the number of edits that never reached the server:
 Show NuiCollabFailure with the reason and an Open again button:
 
 ```vue
-<template>
-  <NuiCollabFailure v-if="failure !== undefined" :failure="failure" @rejoin="rejoin" />
-</template>
+<NuiCollabFailure v-if="failure !== undefined" :failure="failure" @rejoin="rejoin" />
 ```
 
 `rejoin` drops the local copy together with the unsent edits and opens the document from the
@@ -159,10 +166,11 @@ server again. There is no button for `schema`: only a page reload helps there.
 - Text typed inside a range that another author deletes at the same moment is lost.
 - `editorAuthority` on the server rebases a late batch over the last 4096 steps. An older batch
   comes back as `stale`, and the client catches up and sends it again.
-- After a failure the client does not reconnect until `rejoin` is called.
+- After a failure the client does not reconnect until `rejoin` is called, so no edits are lost
+  without the user knowing.
 
 A spreadsheet book is edited together through `useCollabWorkbook`, described on the
-[Spreadsheet](/en/components/spreadsheet) page.
+[Spreadsheet](/en/components/spreadsheet#editing-together) page.
 
 ## API
 

@@ -14,7 +14,8 @@ import { NuiDatePicker } from '@numior/kit';
 
 ## Usage
 
-Open the calendar and change the size, the side it opens on and the states of the field.
+Open the calendar and change the size, states and texts of the field, the side of the calendar and
+opening on click.
 
 <Configurator name="NuiDatePicker" />
 
@@ -35,7 +36,8 @@ Add `openOnClick`.
 
 <Example name="date-picker/OpenOnClick" />
 
-The caret stays in the field, so the date can still be typed.
+The caret stays in the field, so the date can still be typed, and the down arrow moves the focus
+into the calendar.
 
 ## Behavior
 
@@ -43,7 +45,8 @@ The caret stays in the field, so the date can still be typed.
   adds the separators itself.
 - A digit that cannot start a day or a month gets a leading zero: 4 becomes 04.
 - A date typed as `2026-10-05` is accepted in any language.
-- When the field loses the focus with text that is not a date, the previous value comes back.
+- A date typed in full goes into the model right away. When the field loses the focus with text that
+  is not a date, the previous value comes back.
 - A date before `min`, after `max` or rejected by `isDateDisabled` is accepted neither from the
   keyboard nor in the calendar.
 

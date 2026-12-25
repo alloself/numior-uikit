@@ -20,7 +20,7 @@ Switch on line numbers, wrapping and collapsing for a list of orders.
 
 ### Long listing
 
-Set `maxLines` to the number of lines that stay visible.
+Set `maxLines` to the number of lines that stay visible, and the "Show more" button opens the rest.
 
 <Example name="code/Collapsed" />
 
@@ -42,7 +42,7 @@ Pass the file name to `title`.
 
 A block with a `language` colors its syntax on its own. Shiki loads on the first highlight, and
 the grammar of a language loads when that language first appears on the page. Until then, and
-during server rendering, the code shows in one color.
+during server rendering, the code shows in one color, and the block keeps its height.
 
 The theme sets the color of every fragment type: `--color-syntax-keyword`, `--color-syntax-string`,
 `--color-syntax-comment` and the other [keys of the Code row](/en/guide/theming#tokens). Change them

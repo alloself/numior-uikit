@@ -36,7 +36,8 @@ Add `multiple`.
 
 <Example name="select/Multiple" />
 
-The values come to `v-model:values`, and when more than one is picked, the field shows how many.
+The values come to `v-model:values` as an array, and a click on an option keeps the list open. When
+more than one is picked, the field shows how many.
 
 ### Chips instead of a count
 
@@ -62,14 +63,15 @@ Add `children` to the options.
 
 <Example name="select/Tree" />
 
-The list opens with the branch of the picked value expanded. Mark a branch `lazy` to load it on
-expand, and fill its `children` in the `load` handler, as in a [Tree](/en/components/tree).
+The list opens with the branch of the picked value expanded, and with `multiple` the options get
+checkboxes. Mark a branch `lazy` to load it on expand, and fill its `children` in the `load`
+handler, as in a [Tree](/en/components/tree).
 
 ## Accessibility
 
-The field has the `combobox` role and opens a `listbox` of options, or a `tree` for nested ones.
-As with a native `<select>`, typing the first letters on the closed field picks a matching option
-in a flat list of single values.
+The field is a button with the `combobox` role and opens a `listbox` with `option` items or a `tree`
+with `treeitem` nodes. As with a native `<select>`, typing the first letters on the closed field
+picks a matching option without opening the list. It works only in a flat list with a single value.
 
 <KeyboardReference name="NuiSelect" />
 

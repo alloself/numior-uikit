@@ -4,7 +4,8 @@ An icon by its name or from your own component.
 
 <Example name="icon/Basic" />
 
-Each icon loads separately, the first time it is needed.
+Each icon loads separately, the first time it is needed. Its size is 1.15 of the font size, rounded
+to 2 pixels, and its color is that of the text around it.
 
 ## Installation
 
@@ -14,7 +15,7 @@ import { NuiIcon } from '@numior/kit';
 
 ## Usage
 
-Type an icon name from the [table below](#icon-names).
+Pick an icon name from the list; the [table below](#icon-names) shows every icon.
 
 <Configurator name="NuiIcon" />
 
@@ -26,7 +27,7 @@ Pass the component to `icon`.
 
 <Example name="icon/Custom" />
 
-An icon from `@lucide/vue` works the same way: import it and pass it directly.
+An icon from `@lucide/vue` works the same way: import it and pass it, `<NuiIcon :icon="Save" />`.
 
 ### Icon change
 

@@ -33,7 +33,8 @@ not learn where the visit came from.
 
 ### Link or button
 
-Use Link inside a paragraph and Button with `variant="link"` for an action in a row of buttons.
+Use Link inside a paragraph and [Button](/en/components/button) with `variant="link"` for an action
+in a row of buttons.
 
 <Example name="link/VersusButton" />
 

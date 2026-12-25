@@ -27,7 +27,7 @@ Put the buttons into the `footer` slot.
 <Example name="drawer/Form" />
 
 The footer sits outside your `<form>`, so link the submit button to the form with the `form`
-attribute.
+attribute. Enter in a field then saves the customer too.
 
 ### A drawer over a drawer
 
@@ -51,7 +51,8 @@ the first drawer shows again in the same state.
 ## Accessibility
 
 The drawer is a [Dialog](/en/components/dialog) at the edge of the screen. The focus, Esc, the
-screen reader announcements and the `close` event work the same way.
+screen reader announcements and the `close` event work the same way. The props are the same too,
+except `side` and `size`, and a drawer has no `placement` or `bare`.
 
 <KeyboardReference name="NuiDialog" />
 

@@ -2,8 +2,8 @@
 
 Боковое меню приложения.
 
-Sidebar всегда на экране и делит его с содержимым, а [Drawer](/components/drawer) открывается
-поверх страницы ради одной задачи.
+Sidebar стоит в [Layout](/components/layout) рядом с содержимым, а [Drawer](/components/drawer)
+открывается поверх страницы ради одной задачи.
 
 <Example name="sidebar/Basic" />
 

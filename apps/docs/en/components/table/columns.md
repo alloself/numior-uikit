@@ -4,8 +4,9 @@ Drag or use the keyboard to resize columns and to reorder columns and rows.
 
 ## Column widths
 
-Drag the edge of a column header to change its width; widths are kept in `v-model:widths` by
-column key. The edge of a group header changes the width of the last column in the group.
+Drag the edge of a column header to change its width; widths are kept in `v-model:widths` by column
+key. The edge of a group header changes the width of the last column in the group. In a group pinned
+to the end it is the first column.
 
 `width` sets the starting width in pixels, and `minWidth` and `maxWidth` set its limits. Columns
 with `flex` split the free space by their shares until their width is changed by hand.

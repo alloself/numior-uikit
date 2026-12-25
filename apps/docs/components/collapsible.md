@@ -14,7 +14,7 @@ import { NuiCollapsible } from '@numior/kit';
 
 ## Использование
 
-Поменяйте вид и текст заголовка.
+Поменяйте вид и текст заголовка или отключите секцию.
 
 <Configurator name="NuiCollapsible" />
 

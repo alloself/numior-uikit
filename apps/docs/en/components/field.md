@@ -4,8 +4,8 @@ A label, a hint and an error around any control.
 
 <Example name="field/Basic" />
 
-Numior UI inputs take `label`, `description` and `error` themselves, so wrap a control in
-`NuiField` for a label with markup or for several controls.
+Numior UI inputs take `label`, `description` and `error` themselves. Wrap a control in `NuiField` for
+a label with markup, for several controls or for a control of your own.
 
 ## Installation
 
@@ -56,7 +56,7 @@ from one you create with `provideField` from `@numior/kit`.
 ## Accessibility
 
 A click on the label focuses the control, and a screen reader reads the hint and the error
-together with the field.
+together with the field. These links are in the server markup already, before any script loads.
 
 ## API
 

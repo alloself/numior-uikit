@@ -242,8 +242,8 @@ const docs: DocsMap = {
     },
     models: {
       'v-model': {
-        ru: 'Период `{ start, end }` с датами `YYYY-MM-DD` или `null`.',
-        en: 'Period `{ start, end }` with `YYYY-MM-DD` dates, or `null`.',
+        ru: 'Период `{ start, end }`: каждая дата в виде `YYYY-MM-DD` или `null`.',
+        en: 'Period `{ start, end }`: each date is `YYYY-MM-DD` or `null`.',
       },
     },
     slots: actions,

@@ -4,7 +4,8 @@ A field for a one-time code from an SMS, an email or an authenticator app.
 
 <Example name="otp-field/Basic" />
 
-Set the number of characters in `length` and the size of the groups in `groupSize`.
+Set the number of characters in `length` and the size of the groups in `groupSize`. The label, the
+hint and the error work as described on the [Field](/en/components/field) page.
 
 ## Installation
 
@@ -14,7 +15,7 @@ import { NuiOtpField } from '@numior/kit';
 
 ## Usage
 
-Change the length of the code, the characters it takes and the states of the field.
+Change the length of the code, the groups, the characters it takes and the states of the field.
 
 <Configurator name="NuiOtpField" />
 
@@ -25,6 +26,8 @@ Change the length of the code, the characters it takes and the states of the fie
 Send the code for verification in the `complete` handler.
 
 <Example name="otp-field/Sms" />
+
+Keep the field `readonly` during the request and clear a wrong code: the focus stays in the field.
 
 On a phone the code from the SMS appears above the keyboard, and one tap fills the field.
 
@@ -62,7 +65,8 @@ The `required()` rule catches an empty code, and `min(6)` an incomplete one.
   a filled cell selects it, so the next character replaces it.
 - A pasted code of full length replaces the old one, without spaces and dashes. A shorter paste
   fills the cells from the current one.
-- Deleting a character shifts the ones after it to the left, so the code never has gaps.
+- Backspace and Delete remove a character, and the ones after it shift to the left, so the code
+  never has gaps.
 - The model holds the code without separators, with digits of any script turned into 0–9.
   `complete` does not fire when the app sets the value itself.
 

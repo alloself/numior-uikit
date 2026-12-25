@@ -62,8 +62,8 @@ Add `virtual` and `height`.
 
 <Example name="tree/Virtual" />
 
-The row height follows `size`, or `itemHeight` sets it in pixels. Server rendering puts the first
-20 rows into the HTML.
+Only the rows in view stay in the DOM. The row height follows `size`, or `itemHeight` sets it in
+pixels. Server rendering puts the first 20 rows into the HTML.
 
 ### Loading and an empty tree
 
@@ -73,8 +73,9 @@ Add `loading` while the nodes are on their way; a tree without nodes shows `empt
 
 ## Behavior
 
-A click on the arrow or a double click on the row expands or collapses a node. A single click on
-the row selects it, and in a `checkable` tree checks it or clears the check.
+A click on the arrow or a double click on the row expands or collapses a node. A single click on the
+row selects it. In a `checkable` tree a click on the row, Enter and Space check the node or clear
+the check.
 
 A node with `children: []` is a leaf and does not expand. Rows are never links: to open a page,
 listen to the `select` event.

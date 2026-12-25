@@ -57,7 +57,7 @@ import { createNuiConfig } from '@numior/kit';
 app.use(createNuiConfig({ highlighter: false }));
 ```
 
-Свой подсветчик напишите по сигнатуре `NuiHighlighter`.
+Свой подсветчик — это объект типа `NuiHighlighter`.
 
 <SignatureReference :names="['useHighlighter', 'highlightCode', 'languageOf', 'NuiHighlighter']" />
 
@@ -65,7 +65,7 @@ app.use(createNuiConfig({ highlighter: false }));
 
 Передайте результат подсветки со сборки в `tokens`, и подсветчик в браузере не понадобится, а при
 серверном рендеринге код сразу выйдет цветным. Каждая строка в `tokens` — список фрагментов текста
-с типом: `keyword`, `string`, `comment` и другие. Цвета типов и здесь берутся из темы.
+с типом в поле `scope`: `keyword`, `string`, `comment` и другие. Цвета типов и здесь берутся из темы.
 
 ## Доступность
 

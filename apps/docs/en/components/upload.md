@@ -24,7 +24,8 @@ import { NuiUpload } from '@numior/kit';
 
 ## Usage
 
-Add a few photos, then change the look of the field and the layout of the files.
+Add a few photos, then change the look of the field, the layout of the files and the states of the
+field.
 
 <Configurator name="NuiUpload" />
 
@@ -70,12 +71,12 @@ it shows the upload and removes the photo.
 - Each file goes through the checks: the type against `accept`, the size against `maxSize`, the
   count against `maxFiles`, then your `validate`. A rejected file stays in the list with the
   reason, and with `rejected="drop"` it never gets there.
-- At most `concurrency` files upload at once, and the rest wait in the queue.
+- At most `concurrency` files upload at once, 3 by default, and the rest wait in the queue.
 - Canceling stops the request through `signal` and takes the file off the list. A failed upload
   gets a retry button that sends the same file again.
 - Removing a file emits `remove`, so delete an uploaded file on the server in its handler. With
-  `:multiple="false"` a new file takes the place of the old one, and `disabled` blocks both adding
-  and removing.
+  `:multiple="false"` a new file takes the place of the old one, and a rejected file leaves the old
+  one in place. `disabled` blocks both adding and removing.
 
 ## Accessibility
 

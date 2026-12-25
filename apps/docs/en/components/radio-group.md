@@ -4,8 +4,11 @@ A choice of one option from a few that are all in view.
 
 <Example name="radio-group/Basic" />
 
-Give every `NuiRadio` a `value`, and the `v-model` of the group holds the value of the checked
-one.
+Give every `NuiRadio` a `value`, and the `v-model` of the group holds the value of the checked one.
+The label, the hint and the error of the group work as described on the
+[Field](/en/components/field) page.
+
+Move a long list of options into a [Select](/en/components/select).
 
 ## Installation
 

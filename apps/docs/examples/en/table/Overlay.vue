@@ -5,7 +5,7 @@
     :get-key="keyOf"
     :column-menu="false"
     gridlines
-    caption="Sales by quarter, million ₽"
+    caption="Sales by quarter, million $"
   >
     <template #overlay="{ rectOf }">
       <div

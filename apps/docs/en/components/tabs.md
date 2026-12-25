@@ -44,7 +44,10 @@ Pass `links`.
 
 <Example name="tabs/Links" />
 
-Each tab becomes a link to its `to` and renders like a [Link](/en/components/link) with `to`.
+Each tab becomes a link to its `to` and renders like a [Link](/en/components/link) with `to`. It
+goes through `RouterLink`, `NuxtLink` or the component from `createNuiConfig({ link })`, and is a
+plain `<a>` without a router.
+
 `v-model` holds the key of the current page: a string `to` is its own key, and `getKey` builds
 one from a route object. A click without modifier keys updates the model.
 

@@ -7,7 +7,8 @@ The path from the home page to the current one.
 Describe the steps in `items`:
 
 - `label` is the text of the step.
-- `href` or `to` is its address, and a step with `to` renders through the router of your app.
+- `href` or `to` is its address, and a step with `to` becomes the `RouterLink` or `NuxtLink` of your
+  app.
 - `icon` puts an icon before the text.
 
 The last step names the current page and does not link anywhere.

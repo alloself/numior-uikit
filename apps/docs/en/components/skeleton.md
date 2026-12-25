@@ -33,7 +33,8 @@ Mark the container with `aria-busy` while the content loads:
 ```
 
 Screen readers do not see the placeholders, and `aria-busy` tells them that the content is still
-loading. `NuiCard` with `loading` sets `aria-busy` itself.
+loading. `NuiCard` with `loading` sets `aria-busy` itself. To announce the loading out loud, show a
+[Progress](/en/components/progress) with a label next to it.
 
 With reduced motion turned on in the system, the shimmer stops.
 

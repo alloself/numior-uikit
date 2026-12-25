@@ -40,7 +40,7 @@ const requests: Request[] = Array.from({ length: 2000 }, (_, index) => ({
 const columns: NuiTableColumn<Request>[] = [
   {
     key: 'id',
-    label: 'No.',
+    label: '#',
     type: 'number',
     width: 100,
     value: 'id',

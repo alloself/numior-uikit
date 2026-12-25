@@ -23,8 +23,8 @@ import type { ChartSpec } from '@numior/kit/charts';
 
 const revenue: ChartSpec = {
   kind: 'column',
-  categories: { kind: 'text', labels: ['January', 'February', 'March', 'April'] },
-  series: [{ id: 'revenue', name: 'Revenue, $', values: [18_400, 21_250, null, 24_800] }],
+  categories: { kind: 'text', labels: ['April', 'May', 'June'] },
+  series: [{ id: 'revenue', name: 'Revenue, $', values: [3_508_600, null, 3_287_600] }],
 };
 ```
 
@@ -58,7 +58,7 @@ Pass the dates in `{ kind: 'time' }` categories.
 
 <Example name="charts/Trend" />
 
-The dates are timestamps in milliseconds, and the axis labels them in UTC. Set `kind: 'area'` to fill the space under the line.
+The dates are timestamps in milliseconds. The axis labels them in UTC, and the step between the dates sets the form of the label, from seconds to years. Set `kind: 'area'` to fill the space under the line.
 
 ### Line across empty days
 
@@ -66,7 +66,7 @@ Set `gaps: 'connect'` to carry the line over missing values.
 
 <Example name="charts/Gaps" />
 
-By default the line breaks at every `null`. With `connect`, a dashed segment joins the points on both sides of the gap.
+A day without orders has no amount per order, so the series holds `null` there. By default the line breaks at every `null`. With `connect`, a dashed segment joins the points on both sides of the gap.
 
 ### Shares
 
@@ -74,7 +74,7 @@ Set `kind: 'doughnut'` to show each category as a part of the whole.
 
 <Example name="charts/Shares" />
 
-The tooltip shows the value together with its share. A pie draws only the first series, and each category gets its own color. A doughnut draws every series as a ring of its own.
+The tooltip shows the value together with its share. Each category gets its own color, so the legend lists the categories. A pie draws only the first series, and a doughnut draws every series as a ring of its own.
 
 ### Relation of two values
 
@@ -82,7 +82,7 @@ Set `kind: 'scatter'` and pass numbers in `{ kind: 'number' }` categories.
 
 <Example name="charts/Scatter" />
 
-The categories place each point along the horizontal axis, and the series values place it along the vertical one. The axis titles also name the rows of the tooltip.
+The categories place each point along the horizontal axis, and the series values place it along the vertical one. Name the axes in `categoryAxis.title` and `valueAxis.title`: the same titles name the rows of the tooltip.
 
 ### Value selection
 
@@ -98,7 +98,7 @@ Put your own content in the `tooltip` slot.
 
 <Example name="charts/Tooltip" />
 
-Screen readers still announce the built-in text with the category and the values of every series.
+Find your own data by the category index in `hit`, and take the title from `content`. Screen readers still announce the built-in text with the category and the values of every series.
 
 ### Chart filling a card
 

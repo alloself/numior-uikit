@@ -63,8 +63,8 @@ Each entry is an object, and its `type` field sets the kind of the entry:
 A screen reader announces that the button opens a menu and whether the menu is open. Checkbox
 and radio items are announced as checked or not checked.
 
-When the menu closes from the keyboard, the focus returns to the button. Arrow keys skip disabled
-items, and an item with `href` or `to` is a link.
+When the menu closes from the keyboard, the focus returns to the button. An item with `href` or `to`
+is a link. A disabled item stays in the menu, but arrow keys skip it and it cannot be picked.
 
 <KeyboardReference name="NuiMenu" />
 

@@ -50,8 +50,9 @@ The palette matches the query against:
 - its `description`;
 - the words in `keywords`, so "Find a customer" also turns up for "client".
 
-The search ignores case and accents, so "resume" finds "Résumé". The dialog opens with an empty
-query unless your app has set a new one while the dialog was closed.
+The search ignores case, Latin accents and the difference between the Russian «е» and «ё», so
+"resume" finds "Résumé". The dialog opens with an empty query unless your app has set a new one
+while the dialog was closed.
 
 ### Server command search
 

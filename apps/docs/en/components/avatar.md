@@ -28,7 +28,7 @@ Pass the people in `items` and cap how many show with `max`.
 
 ### Status
 
-Set `status` to tell whether the person is online, busy or away.
+Set `status` to tell whether the person is online, offline, busy or away.
 
 <Example name="avatar/Status" />
 

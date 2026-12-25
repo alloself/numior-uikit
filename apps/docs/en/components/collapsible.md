@@ -30,7 +30,8 @@ Bind `v-model:open` to open and close the section from code.
 
 ## Behavior
 
-When the browser's Ctrl+F search finds text in a closed section, the section opens by itself.
+Closed text stays on the page: when the browser's Ctrl+F search finds it, the section opens by
+itself.
 
 ## Accessibility
 

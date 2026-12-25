@@ -47,9 +47,11 @@ screen. From page 5 at 20 rows (81–100) a switch to 50 rows leads to page 2 (5
 ## Accessibility
 
 The component is a `nav` landmark with a list of pages, and the current page carries
-`aria-current="page"`. A screen reader names the buttons "Page 4" and "Next page", and the label
-props and the dictionary change these texts. Arrows that lead nowhere are disabled, and in
-right-to-left text they point the other way.
+`aria-current="page"`.
+
+A screen reader names the buttons "Page 4" and "Next page". Change these texts in `pageLabel`,
+`nextLabel` and the other label props or in the dictionary. Arrows that lead nowhere are disabled,
+and in right-to-left text they point the other way.
 
 <KeyboardReference name="NuiPagination" />
 

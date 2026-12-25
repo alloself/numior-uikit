@@ -15,7 +15,8 @@ import { NuiCombobox } from '@numior/kit';
 
 ## Usage
 
-Change the size and the states of the field, then find a customer by name.
+Change the size, the side the list opens on and the states of the field, then find a customer by
+name.
 
 <Configurator name="NuiCombobox" />
 
@@ -30,8 +31,8 @@ Add `multiple`.
 
 <Example name="combobox/Multiple" />
 
-The picked values show as chips in the field. Pass `customValue` to turn typed text into a new
-value when the user presses Enter and no option is highlighted.
+The picked values show as chips in the field. Pass a function to `customValue` to turn typed text
+into a new value when the user presses Enter and no option is highlighted.
 
 ### A count instead of chips
 
@@ -44,11 +45,12 @@ A single value shows by its label, and Backspace in this view only erases the ty
 
 ### Server search
 
-Turn off the filter and handle the `search` event.
+Turn off the filter with `:filter="false"` and handle the `search` event.
 
 <Example name="combobox/Async" />
 
-Keep `loading` on while the request runs, and ignore answers that arrive for an older query.
+Keep `loading` on while the request runs, and the list shows a loading indicator. Ignore answers
+that arrive for an older query.
 
 ### More data in an option
 

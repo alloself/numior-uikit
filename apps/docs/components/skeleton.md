@@ -12,7 +12,7 @@ import { NuiSkeleton } from '@numior/kit';
 
 ## Использование
 
-Выберите форму заглушки и число строк.
+Поменяйте форму заглушки, число строк и мерцание.
 
 <Configurator name="NuiSkeleton" />
 

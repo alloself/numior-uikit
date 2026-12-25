@@ -36,8 +36,8 @@ Add `multiple`.
 
 <Example name="toggle-group/Multiple" />
 
-The pressed values come to `v-model:values` as an array, and the user can release every button:
-`required` works only for a single value.
+The pressed values come to `v-model:values` as an array. The user can release every button, and with
+`required` the last pressed one stays pressed.
 
 ## Behavior
 
@@ -55,8 +55,9 @@ vertical group does not scroll.
 | One value       | `radiogroup` | `radio` with `aria-checked` |
 | With `multiple` | `group`      | Buttons with `aria-pressed` |
 
-Name the group in `label`. Tab stops on the pressed button, and the arrow keys move between the
-others; in right-to-left text the left and right arrows swap.
+Name the group in `label`. Tab stops only on the pressed button, or on the first one when none is
+pressed. The arrow keys move between the others; in right-to-left text the left and right arrows
+swap.
 
 <KeyboardReference name="NuiToggleGroup" />
 

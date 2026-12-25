@@ -20,15 +20,13 @@ import { useCollabEditor } from '@numior/kit/collaboration/vue';
 import { contentSchema } from '@numior/kit/content';
 import { offlinePersistence } from '@numior/kit/offline';
 
-const persistence = offlinePersistence('oslo-chair', { schema: contentSchema });
-
-const { ready, document, plugins, ids, readOnly, report } = useCollabEditor({
+const collab = useCollabEditor({
   doc: 'oslo-chair',
   user: { id: 'anna', name: 'Anna Turner' },
   schema: contentSchema,
   transport,
   editor: () => api.value,
-  persistence,
+  persistence: offlinePersistence('oslo-chair', { schema: contentSchema }),
 });
 ```
 
@@ -39,8 +37,10 @@ client id, and sends the queue when the connection is back.
 The log is compacted into the document after 500 steps. A write the browser refuses is tried again
 after 1, 2 and 4 seconds and so on, up to 30. Meanwhile the edits stay in the memory of the tab.
 
-Open again after a failure drops the saved queue as well. Offline copies are for editor documents:
-a spreadsheet book has none.
+Open again after a failure drops the saved queue as well.
+
+When the user signs out, delete the copy with `deleteOfflineDocument('oslo-chair')`. Offline copies
+are for editor documents: a spreadsheet book in `useCollabWorkbook` has none.
 
 <SignatureReference :names="['offlinePersistence', 'OfflinePersistenceOptions', 'OfflineStoreOptions']" />
 
@@ -51,16 +51,9 @@ and save nothing.
 
 `onState` reports what happens to the copy, and your app decides how to show it:
 
-| State         | Meaning                                                |
-| ------------- | ------------------------------------------------------ |
-| `kept`        | This tab keeps the copy                                |
-| `failing`     | The browser refuses to write, and the tab keeps trying |
-| `elsewhere`   | Another tab keeps the copy                             |
-| `unavailable` | The browser cannot pick a tab, so nothing is saved     |
-
 ```ts
 import { ref } from 'vue';
-import type { OfflineCopy } from '@numior/kit/offline';
+import { OfflineCopy, offlinePersistence } from '@numior/kit/offline';
 
 const copy = ref<OfflineCopy>();
 
@@ -72,6 +65,13 @@ const persistence = offlinePersistence('oslo-chair', {
 });
 ```
 
+| State         | Meaning                                                                       |
+| ------------- | ----------------------------------------------------------------------------- |
+| `kept`        | This tab keeps the copy                                                       |
+| `failing`     | The browser refuses to write, and the edits are only in the memory of the tab |
+| `elsewhere`   | Another tab keeps the copy, and this one works without it                     |
+| `unavailable` | The browser has neither Web Locks nor `BroadcastChannel`, so nothing is saved |
+
 ## New schema version
 
 A copy saved by an older version of your app may not fit the new schema. Describe the change in
@@ -80,29 +80,21 @@ A copy saved by an older version of your app may not fit the new schema. Describ
 ```ts
 const persistence = offlinePersistence('oslo-chair', {
   schema: contentSchema,
-  migrations: [
-    {
-      subject: 'schema',
-      from: 4,
-      to: 5,
-      document: (document) => withTableKeys(document),
-      step: (step) => step,
-    },
-  ],
+  migrations: [{ subject: 'schema', from: 4, to: 5, document: upgradeDocument, step: upgradeStep }],
 });
 ```
 
+The copy remembers the versions of the schema and of the plugins in `plugins` it was saved with.
 `subject` is `schema` for the document schema, or the name of a plugin listed in `plugins`.
-`document` converts the saved document, and `step` converts each saved step or returns
-`undefined` when it cannot.
+
+`document` converts the saved document, and `step` converts each saved step or returns `undefined`
+when it cannot.
 
 When no migration fits, the document opens read-only, and `report` of `useCollabEditor` says why.
 Show it with NuiCollabReport. The queue stays on the device and does not reach the server.
 
 ```vue
-<template>
-  <NuiCollabReport v-if="report !== undefined" :report="report" />
-</template>
+<NuiCollabReport v-if="report !== undefined" :report="report" />
 ```
 
 ## API
