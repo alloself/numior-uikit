@@ -5,6 +5,7 @@ import { createPersistenceDriver, insertedText, restoreBrowser } from './persist
 import { textDoc } from './support';
 
 const LOST: CollabAlternative = {
+  id: 'boris:3:cell:value',
   version: 3,
   nodeId: 'cell',
   attr: 'value',

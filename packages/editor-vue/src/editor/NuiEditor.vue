@@ -823,6 +823,7 @@ const overlays = useEditorOverlays({
 
 const editor: NuiEditorApi = {
   state: () => view?.state,
+  isEditable: () => editable.value,
   run,
   focus: () => view?.focus(),
   flush: () => {

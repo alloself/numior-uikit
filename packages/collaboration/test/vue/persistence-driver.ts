@@ -9,7 +9,10 @@ import type {
   CollabPersistence,
   CollabRestoration,
   CollabTransport,
+  HistoryAdapter,
+  TransportListener,
 } from '../../src';
+import { ServerMessageKind } from '../../src';
 import type { CollabEditor } from '../../src/vue/collab.types';
 import PersistenceHost from './PersistenceHost.vue';
 
@@ -18,8 +21,9 @@ interface PersistenceDriver {
   readonly opened: () => number;
   readonly closed: () => number;
   readonly collab: () => CollabEditor;
-  readonly mountEditor: () => Promise<void>;
+  readonly mountEditor: (isEditable?: boolean) => Promise<void>;
   readonly loaded: () => Promise<void>;
+  readonly welcome: () => Promise<void>;
   readonly unmount: () => void;
   readonly putBack: (alternative: CollabAlternative) => void;
   readonly headingLevel: () => unknown;
@@ -40,7 +44,11 @@ export const headingSnapshot = (): unknown =>
     ),
   );
 
-const apiFor = (collab: CollabEditor, onChange: (state: EditorState) => void): NuiEditorApi => {
+const apiFor = (
+  collab: CollabEditor,
+  isEditable: boolean,
+  onChange: (state: EditorState) => void,
+): NuiEditorApi => {
   const read = fromJSON(fixtureSchema, collab.document.value);
 
   if (!read.ok) {
@@ -51,6 +59,7 @@ const apiFor = (collab: CollabEditor, onChange: (state: EditorState) => void): N
 
   return {
     state: () => state,
+    isEditable: () => isEditable,
     run: (command) =>
       command(state, (tr) => {
         state = state.apply(tr);
@@ -68,6 +77,7 @@ const apiFor = (collab: CollabEditor, onChange: (state: EditorState) => void): N
 
 export const createPersistenceDriver = (
   restored: CollabRestoration | undefined,
+  history?: HistoryAdapter,
 ): PersistenceDriver => {
   const sent: ClientMessage[] = [];
   const editor = shallowRef<NuiEditorApi>();
@@ -75,11 +85,13 @@ export const createPersistenceDriver = (
   let closed = 0;
   let collab: CollabEditor | undefined;
   let edited: EditorState | undefined;
+  let server: TransportListener | undefined;
   const forgotten: CollabAlternative[] = [];
 
   const transport: CollabTransport = {
     open: (listener) => {
       opened += 1;
+      server = listener;
       queueMicrotask(listener.opened);
 
       return {
@@ -116,6 +128,7 @@ export const createPersistenceDriver = (
         transport,
         editor: () => editor.value,
         persistence,
+        history,
       },
       capture: (value: CollabEditor) => {
         collab = value;
@@ -138,8 +151,17 @@ export const createPersistenceDriver = (
     loaded: async () => {
       await flushPromises();
     },
-    mountEditor: async () => {
-      editor.value = apiFor(current(), (state) => {
+    welcome: async () => {
+      server?.message({
+        kind: ServerMessageKind.Welcome,
+        version: 5,
+        presence: [],
+      });
+
+      await flushPromises();
+    },
+    mountEditor: async (isEditable = true) => {
+      editor.value = apiFor(current(), isEditable, (state) => {
         edited = state;
       });
 

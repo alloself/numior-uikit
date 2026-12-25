@@ -96,6 +96,8 @@ const copy = ref<OfflineCopy>();
 const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');
 const editorApi = computed(() => editor.value?.editor);
 
+const versions = fakeHistory();
+
 const { online, transport, garble } = useDemoLink(webSocketTransport(server));
 
 const {
@@ -125,6 +127,7 @@ const {
         },
       })
     : undefined,
+  history: versions,
 });
 
 const comments = useEditorComments({
@@ -137,7 +140,7 @@ const comments = useEditorComments({
 const history = useEditorHistory({
   doc,
   user,
-  adapter: fakeHistory(),
+  adapter: versions,
   editor: () => editorApi.value,
 });
 

@@ -20,6 +20,7 @@ const fakeEditor = (
   coords: (pos: number) => ReturnType<NuiEditorApi['coordsAt']>,
 ): NuiEditorApi => ({
   state: () => undefined,
+  isEditable: () => true,
   run: () => false,
   focus: () => undefined,
   flush: () => undefined,

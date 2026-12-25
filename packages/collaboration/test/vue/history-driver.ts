@@ -45,6 +45,22 @@ export class HistoryDriver {
       );
   }
 
+  get focused(): string {
+    const { activeElement } = document;
+    const row = activeElement?.closest('.nui-collab-history__alternative');
+    const place = row?.querySelector('.nui-collab-history__value')?.textContent ?? '';
+
+    return `${place} ${activeElement?.textContent.trim() ?? ''}`.trim();
+  }
+
+  async pressFocused(name: string): Promise<void> {
+    const button = this.button(name);
+
+    button.element.focus();
+    await button.trigger('click');
+    await flushPromises();
+  }
+
   async pressLabelled(name: string): Promise<void> {
     await this.wrapper.find(`.nui-collab-history button[aria-label="${name}"]`).trigger('click');
     await flushPromises();
@@ -98,6 +114,10 @@ export class HistoryDriver {
 
   get canSave(): boolean {
     return this.wrapper.findAll('button').some((button) => button.text() === 'Save version');
+  }
+
+  get canPutBack(): boolean {
+    return this.wrapper.findAll('button').some((button) => button.text() === 'Put back');
   }
 
   async pick(index: number): Promise<void> {

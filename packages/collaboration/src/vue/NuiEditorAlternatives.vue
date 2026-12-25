@@ -2,13 +2,16 @@
   <section class="nui-collab-history__alternatives" :aria-label="text.alternatives">
     <h3 class="nui-collab-history__subtitle">{{ text.alternatives }}</h3>
 
-    <ul class="nui-collab-history__alternative-list">
+    <NuiBanner v-if="alternatives.failed.value" tone="error" :title="text.alternativesFailed" />
+
+    <ul v-if="items.length > 0" class="nui-collab-history__alternative-list">
       <li v-for="item in items" :key="item.key" class="nui-collab-history__alternative">
         <span class="nui-collab-history__value">{{ item.value }}</span>
         <span class="nui-collab-history__source">{{ item.source }}</span>
 
         <div class="nui-collab-history__alternative-actions">
           <NuiButton
+            v-if="alternatives.canApply.value"
             size="sm"
             variant="ghost"
             tone="neutral"
@@ -55,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { NuiButton, NuiTooltip } from '@numior/vue';
+import { NuiBanner, NuiButton, NuiTooltip } from '@numior/vue';
 import type { AttrValue } from '@numior/editor-core';
 import { computed } from 'vue';
 import type { NuiCollabMessages } from './collab.messages';
@@ -75,7 +78,7 @@ const shown = (value: AttrValue, messages: NuiCollabMessages): string => {
 
 const items = computed(() =>
   alternatives.list.value.map((alternative) => ({
-    key: `${alternative.version}:${alternative.nodeId}:${alternative.attr}`,
+    key: alternative.id,
     alternative,
     value: shown(alternative.value, text),
     source: `${alternative.author?.name ?? text.alternativeUnknown}, ${timeOf(alternative.createdAt)}`,

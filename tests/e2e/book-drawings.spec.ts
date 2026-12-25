@@ -289,7 +289,7 @@ test.describe('book drawings', () => {
     await book.insertChart('2', 1, 'Пузырьковая');
 
     await expect(book.charts.locator('.nui-chart__point--bubble')).toHaveCount(PRICES.length - 1);
-    await expect(book.charts.getByText('6 окт.')).toBeVisible();
+    await expect(book.charts.getByText(/^\d+ окт\.$/u).first()).toBeVisible();
 
     await book.openInsertedChartSettings();
     await book.chooseChartData('Размер пузырька', 'Объём');

@@ -48,6 +48,7 @@ export type NuiEditorToolbarMode = (typeof NuiEditorToolbarMode)[keyof typeof Nu
 
 export interface NuiEditorApi {
   state(): EditorState | undefined;
+  isEditable(): boolean;
   run(command: Command): boolean;
   focus(): void;
   flush(): void;

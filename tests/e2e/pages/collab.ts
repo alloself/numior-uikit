@@ -699,8 +699,24 @@ export class CollabRoom {
     return book;
   }
 
-  private async open(query: URLSearchParams, routed: boolean): Promise<CollabClient> {
-    const context = await this.browser.newContext();
+  async joinBeside(client: CollabClient, user: string): Promise<CollabClient> {
+    const beside = await this.open(
+      new URLSearchParams({ doc: this.doc, user }),
+      false,
+      client.context,
+    );
+
+    await beside.editor.waitFor();
+
+    return beside;
+  }
+
+  private async open(
+    query: URLSearchParams,
+    routed: boolean,
+    shared?: BrowserContext,
+  ): Promise<CollabClient> {
+    const context = shared ?? (await this.browser.newContext());
     const page = await context.newPage();
     const client = new CollabClient(page, context);
 

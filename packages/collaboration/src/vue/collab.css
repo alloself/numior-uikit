@@ -150,7 +150,7 @@
   }
 
   .nui-collab-history__title {
-    @apply m-0 text-(length:--text-base) font-semibold;
+    @apply m-0 text-(length:--text-base) font-semibold outline-none;
   }
 
   .nui-collab-history__preview {

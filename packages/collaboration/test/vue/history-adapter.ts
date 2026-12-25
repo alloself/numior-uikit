@@ -1,5 +1,5 @@
 import type { DocJSON } from '@numior/editor-core';
-import { shallowRef } from 'vue';
+import { ref, shallowRef } from 'vue';
 import type { CollabAlternative, DocumentVersion, HistoryAdapter } from '../../src';
 import type { CollabAlternatives } from '../../src/vue';
 
@@ -12,6 +12,8 @@ export interface FakeHistoryAdapter extends HistoryAdapter {
 export interface FakeAlternatives extends CollabAlternatives {
   readonly applied: () => readonly CollabAlternative[];
   readonly revealed: () => readonly CollabAlternative[];
+  readonly lock: () => void;
+  readonly fail: () => void;
 }
 
 export interface StoredVersion {
@@ -91,13 +93,24 @@ export const fakeAlternatives = (initial: readonly CollabAlternative[]): FakeAlt
   const list = shallowRef(initial);
   const applied: CollabAlternative[] = [];
   const revealed: CollabAlternative[] = [];
+  const canApply = ref(true);
+  const failed = ref(false);
 
   return {
     list,
+    canApply,
+    failed,
+    lock: () => {
+      canApply.value = false;
+    },
+    fail: () => {
+      failed.value = true;
+    },
     applied: () => applied,
     revealed: () => revealed,
     apply: (alternative) => {
       applied.push(alternative);
+      list.value = list.value.filter((item) => item !== alternative);
     },
     reveal: (alternative) => {
       revealed.push(alternative);

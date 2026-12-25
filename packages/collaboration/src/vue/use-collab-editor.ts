@@ -3,6 +3,7 @@ import {
   createIdSource,
   definePlugin,
   fromJSON,
+  StepKind,
   toJSON,
   type Doc,
   type DocJSON,
@@ -11,7 +12,7 @@ import {
   type Plugin,
   type Transaction,
 } from '@numior/editor-core';
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { createCollabClient } from '../client/client';
 import {
   CollabBlockKind,
@@ -24,7 +25,7 @@ import {
   type CollabStatus,
   type CollabTracking,
 } from '../client/client.types';
-import { collab } from '../editor/collab';
+import { collab, collabProgress } from '../editor/collab';
 import type { UnconfirmedStep } from '../editor/collab.types';
 import { editorCollabDocument } from '../editor/editor-document';
 import {
@@ -37,14 +38,16 @@ import {
 import type { EditorPresence, RemotePeer } from '../editor/presence.types';
 import { restoredDocument } from '../editor/restored';
 import type { CollabAlternatives, CollabEditor, UseCollabEditorOptions } from './collab.types';
+import { sharedAlternatives } from './shared-alternatives';
 
 const NO_PEERS: readonly RemotePeer[] = [];
 
 const NO_PLUGINS: readonly Plugin[] = [];
 
-const NO_ALTERNATIVES: readonly CollabAlternative[] = [];
-
 const newClientId = (): string => Math.random().toString(36).slice(2, 10);
+
+const isConfirmed = (state: EditorState | undefined): boolean =>
+  state !== undefined && collabProgress(state)?.pending === 0;
 
 const samePlace = (state: EditorState, before: EditorState): boolean =>
   state.doc === before.doc &&
@@ -52,7 +55,7 @@ const samePlace = (state: EditorState, before: EditorState): boolean =>
   blockSpotOf(state) === blockSpotOf(before);
 
 export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor => {
-  const { doc, user, schema, transport, editor, persistence } = options;
+  const { doc, user, schema, transport, editor, persistence, history } = options;
   const sessionId = newClientId();
   const sessionIds = createIdSource(`${sessionId}-`);
   const ready = ref(false);
@@ -61,7 +64,6 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
   const ids = shallowRef<IdSource>();
   const peers = shallowRef<readonly RemotePeer[]>(NO_PEERS);
   const status = shallowRef<CollabStatus>({ kind: CollabStatusKind.Connecting });
-  const overwritten = shallowRef<readonly CollabAlternative[]>(NO_ALTERNATIVES);
   const readOnly = ref(false);
   const report = shallowRef<CollabReport>();
   const failure = shallowRef<CollabFailureView>();
@@ -74,6 +76,15 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
   let sentPresence: EditorPresence | undefined;
   let awaitingEditor = false;
   let stopped = false;
+
+  const shared = sharedAlternatives({
+    doc,
+    adapter: history?.alternatives,
+    settled: () => isConfirmed(latest),
+    forget: (alternative) => {
+      tracking?.forget(alternative);
+    },
+  });
 
   const dispatch = (tr: Transaction): void => {
     editor()?.run((_state, apply) => {
@@ -100,6 +111,9 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
         latest = state;
         peers.value = remotePeers(state);
 
+        if (isConfirmed(state) && !isConfirmed(before)) {
+          shared.offer();
+        }
         if (state.doc !== before.doc) {
           client?.sync();
           tracking?.changed();
@@ -128,8 +142,8 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
       load,
       authorOf: (id) => peers.value.find((peer) => peer.clientId === id)?.user,
       onAlternatives: (found) => {
-        overwritten.value = [...found, ...overwritten.value];
         tracking?.record(found);
+        shared.keep(found);
       },
     });
 
@@ -146,6 +160,11 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
       onStatus: (next) => {
         status.value = next;
 
+        if (next.kind === CollabStatusKind.Online) {
+          shared.sync();
+        } else {
+          shared.pause();
+        }
         if (next.kind !== CollabStatusKind.Failed) {
           return;
         }
@@ -216,27 +235,44 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
       return;
     }
     clientId = restored.clientId;
-    overwritten.value = restored.alternatives;
+    shared.keep(restored.alternatives);
     awaitingEditor = true;
     load(recovered.doc, restored.version, recovered.unconfirmed);
   };
 
-  const dismiss = (alternative: CollabAlternative): void => {
-    overwritten.value = overwritten.value.filter((item) => item !== alternative);
-    tracking?.forget(alternative);
+  const putBack = (state: EditorState, { nodeId, attr, value }: CollabAlternative): void => {
+    const pos = state.doc.positionOf(nodeId);
+
+    if (pos === undefined) {
+      return;
+    }
+
+    const { tr } = state;
+
+    if (!tr.maybeStep({ kind: StepKind.Attrs, pos, attrs: { [attr]: value } }).ok) {
+      return;
+    }
+
+    dispatch(tr);
   };
 
-  const alternatives: CollabAlternatives = {
-    list: overwritten,
-    apply: (alternative) => {
-      const position = latest?.doc.positionOf(alternative.nodeId);
+  const canApply = computed(
+    () => ready.value && !readOnly.value && editor()?.isEditable() === true,
+  );
 
-      if (latest !== undefined && position !== undefined) {
-        dispatch(latest.tr.setNodeAttrs(position, { [alternative.attr]: alternative.value }));
+  const alternatives: CollabAlternatives = {
+    list: shared.list,
+    failed: shared.failed,
+    canApply,
+    apply: (alternative) => {
+      if (latest === undefined || !canApply.value) {
+        return;
       }
-      dismiss(alternative);
+
+      putBack(latest, alternative);
+      shared.drop(alternative);
     },
-    dismiss,
+    dismiss: shared.drop,
     reveal: (alternative) => {
       editor()?.revealNode(alternative.nodeId);
     },
@@ -287,6 +323,7 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
 
   onBeforeUnmount(() => {
     stopped = true;
+    shared.stop();
     client?.stop();
     void persistence?.close();
   });

@@ -1,5 +1,6 @@
 import {
   createDoc,
+  isAttrValue,
   type AttrValue,
   type Attrs,
   type Doc,
@@ -12,9 +13,6 @@ export const ID_ATTRIBUTE = 'nui:id';
 
 export const isFields = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null;
-
-const isAttrValue = (value: unknown): value is AttrValue =>
-  value === null || ['string', 'number', 'boolean'].includes(typeof value);
 
 export const isOwnField = (key: string): boolean => key.startsWith('nui:');
 

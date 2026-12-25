@@ -60,10 +60,8 @@ get it like any other edit.
 ## Overwritten values
 
 When two authors change the same value at once, such as a cell of a document table, the edit
-that reaches the server last wins. The client whose edit won keeps the other value as an
-alternative.
-
-Pass `alternatives` from `useCollabEditor` to the panel to list these values under the versions:
+that reaches the server last wins. Pass `alternatives` from `useCollabEditor` to the panel to list
+the other values under the versions:
 
 ```vue
 <NuiEditorHistory :history="history" :alternatives="alternatives" />
@@ -72,8 +70,38 @@ Pass `alternatives` from `useCollabEditor` to the panel to list these values und
 Each value can be put back, shown in the document or hidden. Typing leaves no such values: text
 edits made at once are merged, and both stay.
 
-The values do not reach the server or other people. The tab keeps them, and with
-[`@numior/kit/offline`](/en/editor/offline) the browser does too.
+Without a store, only the author whose edit won sees the overwritten value. To show it to everyone,
+add `alternatives` to the history adapter and pass this adapter to `useCollabEditor`:
+
+```ts
+const adapter: HistoryAdapter = {
+  versions,
+  load,
+  alternatives: { list, add, remove, subscribe },
+};
+
+const { alternatives } = useCollabEditor({
+  doc: 'oslo-chair',
+  user,
+  schema,
+  transport,
+  editor: () => api.value,
+  history: adapter,
+});
+```
+
+Put back and Hide remove the value for every participant. Until the server accepts a value, the tab
+keeps it, and with [`@numior/kit/offline`](/en/editor/offline) the browser does too. A failed
+request is repeated by itself.
+
+What the server has to do:
+
+- `add` with a known `id`, or with the `id` of a removed value, changes nothing and succeeds.
+- `remove` of a value that is not there succeeds too.
+- `list` after `add` returns what was added.
+- Whoever reads the document may read the list, and whoever edits it may change the list.
+
+<SignatureReference :names="['AlternativesAdapter', 'AlternativeEvent', 'CollabAlternative']" />
 
 ## API
 

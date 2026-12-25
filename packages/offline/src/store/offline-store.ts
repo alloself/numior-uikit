@@ -6,9 +6,9 @@ import {
   type Doc,
   type Schema,
 } from '@numior/editor-core';
-import type { CollabAlternative } from '@numior/collaboration';
+import { knownAlternatives, type CollabAlternative } from '@numior/collaboration';
 import { finished, openDatabase, requested } from './idb';
-import { contiguousSteps, isMeta, isOutbox, isSnapshot, knownAlternatives } from './records';
+import { contiguousSteps, isMeta, isOutbox, isSnapshot } from './records';
 import type {
   OfflineContents,
   OfflineMeta,

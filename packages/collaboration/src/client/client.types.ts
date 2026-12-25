@@ -34,6 +34,7 @@ export interface CollabDocument {
 }
 
 export interface CollabAlternative {
+  readonly id: string;
   readonly version: number;
   readonly nodeId: NodeId;
   readonly attr: string;

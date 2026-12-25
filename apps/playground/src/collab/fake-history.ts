@@ -1,5 +1,6 @@
 import type { DocumentVersion, HistoryAdapter } from '@numior/collaboration';
 import type { DocJSON } from '@numior/editor-core';
+import { fakeAlternatives } from './fake-alternatives';
 
 const newId = (): string => Math.random().toString(36).slice(2, 10);
 
@@ -8,6 +9,7 @@ export const fakeHistory = (): HistoryAdapter => {
   let versions: readonly DocumentVersion[] = [];
 
   return {
+    alternatives: fakeAlternatives(),
     versions: () => Promise.resolve(versions),
     load: (_doc, id) => {
       const document = documents.get(id);
