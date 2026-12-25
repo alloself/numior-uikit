@@ -73,19 +73,26 @@ const losesLabels = (group: PlotGroup, first: PlotGroup): boolean => {
   );
 };
 
+const joins = (group: PlotGroup, lead: PlotGroup): boolean =>
+  group === lead
+    ? lead.kind === SheetChartKind.Stock || markOf(lead) !== undefined
+    : markOf(group) !== undefined && stacksWith(group, lead);
+
+const leadOf = (groups: readonly PlotGroup[]): PlotGroup | undefined =>
+  groups.find((group) => group.kind === SheetChartKind.Stock) ??
+  groups.find((group) => stackingOf(group) !== SheetChartStacking.None) ??
+  groups[0];
+
 const mixedChart = (groups: readonly PlotGroup[]): PlottedChart | undefined => {
   const [first] = groups;
-  const lead = groups.find((group) => stackingOf(group) !== SheetChartStacking.None) ?? first;
+  const lead = leadOf(groups);
   const axes = [...new Set(groups.map((group) => group.axes))];
 
   if (
     first === undefined ||
     lead?.kind === undefined ||
     axes.length > MOST_AXES ||
-    !groups.every(
-      (group) =>
-        markOf(group) !== undefined && stacksWith(group, lead) && !losesLabels(group, first),
-    )
+    !groups.every((group) => joins(group, lead) && !losesLabels(group, first))
   ) {
     return undefined;
   }

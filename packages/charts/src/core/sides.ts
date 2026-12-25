@@ -13,8 +13,10 @@ import { logDomain, niceDomain, type NiceDomain } from './scales';
 
 export type Extent = readonly [number, number];
 
+export type LayerMark = (typeof LayerMark)[keyof typeof LayerMark];
+
 export interface MarkLayer {
-  readonly mark: ChartMark;
+  readonly mark: LayerMark;
   readonly positions: readonly number[];
   readonly series: readonly ChartSeries[];
   readonly stacking: ChartStacking;
@@ -25,6 +27,7 @@ export interface ValueSide {
   readonly place: ChartSeriesAxis;
   readonly axis: ChartValueAxis;
   readonly layers: readonly MarkLayer[];
+  readonly grounded: boolean;
   readonly percent: boolean;
   readonly log: boolean;
   readonly low: number;
@@ -36,9 +39,27 @@ export interface ValueSides {
   readonly other: ValueSide | undefined;
 }
 
+export const LayerMark = { ...ChartMark, Quote: 'quote' } as const;
+
 export const EMPTY_EXTENT: Extent = [0, 1];
 
-const DRAWING_ORDER = [ChartMark.Area, ChartMark.Column, ChartMark.Line] as const;
+const MIXED_KINDS: ReadonlySet<ChartKind> = new Set([
+  ChartKind.Column,
+  ChartKind.Line,
+  ChartKind.Area,
+  ChartKind.Stock,
+]);
+
+const PLAIN_KINDS: ReadonlySet<ChartKind> = new Set([
+  ChartKind.Scatter,
+  ChartKind.Bubble,
+  ChartKind.Radar,
+  ChartKind.Stock,
+]);
+
+const DRAWING_ORDER = [LayerMark.Area, LayerMark.Column, LayerMark.Quote, LayerMark.Line] as const;
+
+const GROUNDED_MARKS: ReadonlySet<LayerMark> = new Set([LayerMark.Area, LayerMark.Column]);
 
 const AXES = [ChartSeriesAxis.Primary, ChartSeriesAxis.Secondary] as const;
 
@@ -64,6 +85,9 @@ const ownMark = (kind: ChartKind): ChartMark => {
   switch (kind) {
     case ChartKind.Line:
     case ChartKind.Scatter:
+    case ChartKind.Bubble:
+    case ChartKind.Radar:
+    case ChartKind.Stock:
       return ChartMark.Line;
     case ChartKind.Area:
       return ChartMark.Area;
@@ -72,17 +96,30 @@ const ownMark = (kind: ChartKind): ChartMark => {
   }
 };
 
-const mixes = (kind: ChartKind): boolean =>
-  kind === ChartKind.Column || kind === ChartKind.Line || kind === ChartKind.Area;
+const mixes = (kind: ChartKind): boolean => MIXED_KINDS.has(kind);
 
-export const markOf = ({ kind }: ChartSpec, series: ChartSeries): ChartMark =>
-  (mixes(kind) ? series.mark : undefined) ?? ownMark(kind);
+export const quoted = ({ kind }: ChartSpec, { quote }: ChartSeries): boolean =>
+  kind === ChartKind.Stock && quote !== undefined;
+
+export const risesFromZero = ({ mark }: MarkLayer): boolean => GROUNDED_MARKS.has(mark);
+
+export const markOf = (spec: ChartSpec, series: ChartSeries): LayerMark => {
+  const { kind } = spec;
+
+  if (quoted(spec, series)) {
+    return LayerMark.Quote;
+  }
+  if (kind === ChartKind.Radar) {
+    return series.mark === ChartMark.Area ? ChartMark.Area : ChartMark.Line;
+  }
+  return (mixes(kind) ? series.mark : undefined) ?? ownMark(kind);
+};
 
 const axisOf = ({ kind }: ChartSpec, series: ChartSeries): ChartSeriesAxis =>
   (mixes(kind) ? series.axis : undefined) ?? ChartSeriesAxis.Primary;
 
-const stackingOf = (spec: ChartSpec, mark: ChartMark): ChartStacking =>
-  mark === ownMark(spec.kind) && spec.kind !== ChartKind.Scatter
+const stackingOf = (spec: ChartSpec, mark: LayerMark): ChartStacking =>
+  mark === ownMark(spec.kind) && !PLAIN_KINDS.has(spec.kind)
     ? (spec.stacking ?? ChartStacking.None)
     : ChartStacking.None;
 
@@ -176,7 +213,7 @@ const layersOf = (spec: ChartSpec, place: ChartSeriesAxis, count: number): MarkL
     return layers;
   }, []);
 
-const positiveOnly = (series: ChartSeries): ChartSeries => ({
+export const positiveOnly = (series: ChartSeries): ChartSeries => ({
   ...series,
   values: series.values.map((value) => (finite(value) && value > 0 ? value : null)),
 });
@@ -203,6 +240,7 @@ const valueSide = (
       place,
       axis,
       layers: layers.map((layer) => ({ ...layer, series: layer.series.map(positiveOnly) })),
+      grounded: false,
       percent: false,
       log: true,
       low: positive[0],
@@ -217,6 +255,7 @@ const valueSide = (
     place,
     axis,
     layers,
+    grounded: spec.kind === ChartKind.Radar || layers.some(risesFromZero),
     percent: layers.some((layer) => layer.stacking === ChartStacking.Percent),
     log: false,
     low,
@@ -256,7 +295,7 @@ export const domainOf = (side: ValueSide, ticks: number): NiceDomain => {
     return logDomain(positiveOr(axis.min, low), positiveOr(axis.max, high), ticks);
   }
   return niceDomain(low, high, {
-    zero: side.layers.some((layer) => layer.mark !== ChartMark.Line),
+    zero: side.grounded,
     min: axis.min,
     max: axis.max,
     count: ticks,

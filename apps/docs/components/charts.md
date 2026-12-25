@@ -96,6 +96,34 @@ const revenue: ChartSpec = {
 
 Подпишите оси в `categoryAxis.title` и `valueAxis.title`: эти же названия подсказка ставит рядом со значениями точки.
 
+### Третья величина
+
+Возьмите `kind: 'bubble'` и передайте размеры кругов в `sizes`.
+
+<Example name="charts/Bubbles" />
+
+Размер задаёт площадь круга, а с `bubbles.by: 'width'` — его ширину. Название величины для подсказки и таблицы берётся из `bubbles.title`. Точку без размера, с нулём или с отрицательным числом график не рисует.
+
+Самый большой круг занимает по ширине четверть меньшей стороны графика. Число в `bubbles.scale` умножает размер всех кругов: с `0.5` они вдвое меньше.
+
+### Цены за день
+
+Возьмите `kind: 'stock'` и отметьте серии цен в `quote`.
+
+<Example name="charts/Stock" />
+
+Линия идёт от самой низкой цены дня до самой высокой, а прямоугольник — от открытия до закрытия. Если цена за день упала, прямоугольник закрашен. Без серии `open` вместо прямоугольника стоит засечка на цене закрытия.
+
+Серию без `quote` график рисует линией или по `mark`. Дни стоят через равный шаг, поэтому выходные не оставляют пустых мест.
+
+### Сравнение по нескольким признакам
+
+Возьмите `kind: 'radar'`.
+
+<Example name="charts/Radar" />
+
+Категории расходятся лучами по часовой стрелке от верхнего, а шкала начинается с нуля в центре. Серию с `mark: 'area'` график закрашивает. Второй шкалы, накопления и названий осей у такого графика нет.
+
 ### Выбор значения
 
 Свяжите `v-model:selected`.
@@ -136,7 +164,17 @@ const revenue: ChartSpec = {
 
 ```ts
 interface ChartSpec {
-  kind: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter';
+  kind:
+    | 'column'
+    | 'bar'
+    | 'line'
+    | 'area'
+    | 'pie'
+    | 'doughnut'
+    | 'scatter'
+    | 'radar'
+    | 'bubble'
+    | 'stock';
   categories: ChartCategories;
   series: ChartSeries[];
   stacking?: 'none' | 'stacked' | 'percent';
@@ -145,6 +183,7 @@ interface ChartSpec {
   secondaryAxis?: ChartValueAxis;
   categoryAxis?: { title?: string };
   hole?: number;
+  bubbles?: { title?: string; scale?: number; by?: 'area' | 'width' };
 }
 
 type ChartCategories =
@@ -157,9 +196,11 @@ interface ChartSeries {
   name: string;
   values: (number | null)[];
   x?: number[];
+  sizes?: (number | null)[];
   slot?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   mark?: 'column' | 'line' | 'area';
   axis?: 'primary' | 'secondary';
+  quote?: 'open' | 'high' | 'low' | 'close';
 }
 
 interface ChartValueAxis {

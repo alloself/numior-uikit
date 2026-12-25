@@ -10,6 +10,7 @@ export type {
 } from './chart/chart.types';
 export type { NuiChartsPackageMessages } from './messages.types';
 export type {
+  ChartBubbles,
   ChartCategories,
   ChartCategoryAxis,
   ChartHit,
@@ -20,10 +21,12 @@ export type {
   ChartValueAxis,
 } from './core';
 export {
+  ChartBubbleMeasure,
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
   ChartMark,
+  ChartQuote,
   ChartScale,
   ChartSeriesAxis,
   ChartStacking,

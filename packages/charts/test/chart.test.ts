@@ -33,6 +33,7 @@ afterEach(() => {
 const MIDDLE = 150;
 
 const GRID_LINE = /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/gu;
+const CENTRE = { x: 320, y: MIDDLE };
 
 describe('NuiChart', () => {
   it('names the figure, draws a mark per value and keeps series in palette order', () => {
@@ -216,6 +217,85 @@ describe('NuiChart', () => {
     expect(chart.tooltip?.rows).toEqual(['Online —', 'Stores 59']);
   });
 
+  it('reads all prices of a day and leaves them out of the legend', async () => {
+    const chart = chartOf({
+      spec: {
+        kind: 'stock',
+        categories: { kind: 'text', labels: ['Mon', 'Tue'] },
+        series: [
+          { id: 'volume', name: 'Volume', mark: 'column', values: [500, 900] },
+          { id: 'average', name: 'Average', axis: 'secondary', values: [101, 102] },
+          { id: 'high', name: 'High', quote: 'high', axis: 'secondary', values: [106, 107] },
+          { id: 'low', name: 'Low', quote: 'low', axis: 'secondary', values: [98, 99] },
+          { id: 'close', name: 'Close', quote: 'close', axis: 'secondary', values: [104, 101] },
+        ],
+      },
+      config: { locale: 'en-US' },
+    });
+
+    await chart.press('ArrowRight');
+
+    expect(chart.legend).toEqual(['Volume', 'Average']);
+    expect(chart.tooltip?.title).toBe('Mon');
+
+    expect(chart.tooltip?.rows).toEqual([
+      'Volume 500',
+      'Average 101',
+      'High 106',
+      'Low 98',
+      'Close 104',
+    ]);
+
+    expect(chart.crosshairX).toBeUndefined();
+  });
+
+  it('reads the size of a bubble and lists it in the table', async () => {
+    const chart = chartOf({
+      spec: {
+        kind: 'bubble',
+        categories: { kind: 'number', values: [10, 20] },
+        series: [{ id: 'shops', name: 'Shops', values: [5, 8], sizes: [1500, null] }],
+        bubbles: { title: 'Revenue' },
+      },
+      config: { locale: 'en-US' },
+    });
+
+    await chart.press('ArrowRight');
+
+    expect(chart.tooltip?.title).toBe('Shops');
+    expect(chart.tooltip?.rows).toEqual(['X 10', 'Y 5', 'Revenue 1,500']);
+    expect(chart.tableHeaders).toEqual(['Series', 'X', 'Y', 'Revenue']);
+
+    expect(chart.tableRows).toEqual([
+      ['Shops', '10', '5', '1,500'],
+      ['Shops', '20', '8', '—'],
+    ]);
+  });
+
+  it('draws the web of a radar chart with one stroke of its own and one of the zero ring', () => {
+    const chart = chartOf({
+      spec: {
+        ...revenue,
+        kind: 'radar',
+        series: [{ id: 'balance', name: 'Balance', values: [-20, 10, 30] }],
+      },
+    });
+
+    expect(chart.gridStrokes).toHaveLength(1);
+    expect(chart.webCount).toBe(2);
+  });
+
+  it('reads every series of a radar chart along the spoke under the pointer', async () => {
+    const chart = chartOf({ spec: { ...revenue, kind: 'radar', valueAxis: undefined } });
+
+    await chart.hover(CENTRE.x, CENTRE.y - 40);
+
+    expect(chart.tooltip?.title).toBe('Q1');
+    expect(chart.tooltip?.rows).toHaveLength(2);
+    expect(chart.activePoints).toBe(2);
+    expect(chart.crosshairX).toBe(CENTRE.x);
+  });
+
   it('ends the hover reading on a right click until the pointer moves again', async () => {
     const chart = chartOf({ spec: revenue });
     const x = chart.categoryTickX('Q2') + 6;
@@ -361,6 +441,19 @@ describe('NuiChart', () => {
 
     expect(shown.tableShown).toBe(true);
     expect(shown.tableHeaders[0]).toBe('Category');
+  });
+
+  it('leaves the arrows to a shown table that scrolls sideways', async () => {
+    const chart = chartOf({ spec: revenue, props: { showTable: true } });
+
+    await chart.pressInTable('ArrowRight');
+
+    expect(chart.tableRegion).toEqual({ role: 'group', tabindex: '0', name: 'Revenue' });
+    expect(chart.tooltip).toBeUndefined();
+
+    await chart.press('ArrowRight');
+
+    expect(chart.tooltip).toBeDefined();
   });
 
   it('names time categories in the table by the grain of their values', async () => {

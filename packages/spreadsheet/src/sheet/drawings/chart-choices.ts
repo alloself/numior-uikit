@@ -8,11 +8,11 @@ import {
   Donut,
 } from '@lucide/vue';
 import { markRaw } from 'vue';
-import { SheetChartKind } from '../../core';
+import { SheetChartKind, type InsertedChartKind } from '../../core';
 import type { NuiSpreadsheetMessages } from '../spreadsheet.messages';
 
 interface ChartChoice {
-  readonly kind: SheetChartKind;
+  readonly kind: InsertedChartKind;
   readonly icon: object;
   readonly label: (messages: NuiSpreadsheetMessages) => string;
 }

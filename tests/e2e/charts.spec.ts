@@ -35,6 +35,17 @@ test.describe('charts', () => {
     await expect(charts.rows(charts.columns).nth(2)).toHaveText(/III кв\.\s*58\s*59\s*—/);
   });
 
+  test('scrolls a table wider than the screen inside the chart', async ({ playground, charts }) => {
+    await playground.resize({ width: 360, height: 740 });
+    await playground.open();
+    await charts.showTable();
+
+    const { box, content } = await charts.tableEdges(charts.stock);
+
+    expect(content).toBeGreaterThan(box);
+    expect(await playground.hasHorizontalOverflow()).toBe(false);
+  });
+
   test('breaks lines at missing days or bridges them on request and stacks areas under their lines', async ({
     playground,
     charts,
@@ -115,6 +126,67 @@ test.describe('charts', () => {
 
     await charts.showTable();
     await expect(charts.rows(charts.scatter).first()).toHaveText(/5\s*3\s*2/);
+  });
+
+  test('draws a bubble per pair and reads its size from the keyboard', async ({
+    playground,
+    charts,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await charts.bubbles.scrollIntoViewIfNeeded();
+
+    await expect(charts.points(charts.bubbles)).toHaveCount(8);
+
+    await charts.bubbles.focus();
+    await charts.bubbles.press('ArrowRight');
+
+    await expect(charts.announcement(charts.bubbles)).toHaveText(
+      'Поиск: Цена клика, ₽ 12, Отклик, % 3,1, Бюджет, тыс. ₽ 120',
+    );
+
+    await charts.showTable();
+    await expect(charts.rows(charts.bubbles).last()).toHaveText(/Соцсети\s*31\s*3,6\s*150/);
+  });
+
+  test('draws the prices of a day as a candle over the volume and reads all of them', async ({
+    playground,
+    charts,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await charts.stock.scrollIntoViewIfNeeded();
+
+    await expect(charts.candles(charts.stock)).toHaveCount(6);
+    await expect(charts.candles(charts.stock, 'falling')).toHaveCount(2);
+    await expect(charts.marks(charts.stock)).toHaveCount(6);
+
+    await charts.stock.focus();
+    await charts.stock.press('ArrowRight');
+
+    await expect(charts.announcement(charts.stock)).toHaveText(
+      '14.09: Объём, тыс. 420, Открытие 312, Максимум 318, Минимум 309, Закрытие 316',
+    );
+  });
+
+  test('reads a spoke of a radar chart on hover and from the keyboard', async ({
+    playground,
+    charts,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await charts.radar.scrollIntoViewIfNeeded();
+
+    await expect(charts.points(charts.radar)).toHaveCount(12);
+    await expect(charts.strokes(charts.radar)).toHaveCount(2);
+
+    await charts.radar.focus();
+    await charts.radar.press('ArrowRight');
+    await charts.radar.press('ArrowRight');
+
+    await expect(charts.tooltip(charts.radar)).toContainText('Код');
+    await expect(charts.tooltip(charts.radar)).toContainText('Кандидат 2');
+    await expect(charts.announcement(charts.radar)).toHaveText('Код: Кандидат 1 9, Кандидат 2 7');
   });
 
   test('shows the values under the pointer and selects a quarter by click', async ({

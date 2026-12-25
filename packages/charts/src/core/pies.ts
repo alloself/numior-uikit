@@ -1,4 +1,5 @@
 import type { ChartSeries, ChartSlot, SceneSlice } from './chart.types';
+import { FULL_TURN, fixed } from './geometry';
 
 export interface PieFrame {
   readonly cx: number;
@@ -8,11 +9,7 @@ export interface PieFrame {
   readonly slots: readonly ChartSlot[];
 }
 
-const FULL = Math.PI * 2;
-
 const RING_GAP = 2;
-
-const fixed = (value: number): string => String(Math.round(value * 100) / 100);
 
 const pointAt = (frame: PieFrame, radius: number, angle: number): string =>
   `${fixed(frame.cx + radius * Math.sin(angle))},${fixed(frame.cy - radius * Math.cos(angle))}`;
@@ -22,7 +19,7 @@ const wedge = (frame: PieFrame, outer: number, inner: number, from: number, to: 
   const o = fixed(outer);
   const closed = large === 1 && pointAt(frame, outer, from) === pointAt(frame, outer, to);
 
-  if (closed || to - from >= FULL - 1e-9) {
+  if (closed || to - from >= FULL_TURN - 1e-9) {
     const half = from + Math.PI;
     const ring = `M${pointAt(frame, outer, from)}A${o},${o} 0 1 1 ${pointAt(frame, outer, half)}A${o},${o} 0 1 1 ${pointAt(frame, outer, from)}Z`;
 
@@ -67,7 +64,7 @@ const ringOf = (
 
     const share = value / total;
     const from = angle;
-    const to = angle + share * FULL;
+    const to = angle + share * FULL_TURN;
     const middle = (from + to) / 2;
     const centroid = (outer + inner) / 2;
 

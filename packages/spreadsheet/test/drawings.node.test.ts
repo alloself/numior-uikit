@@ -3,9 +3,11 @@ import {
   DrawingAnchorKind,
   DrawingKind,
   DrawingPlacement,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
   StepKind,
@@ -82,6 +84,14 @@ const linesXml = (grouping: string, content: string, axes: string): string =>
 
 const seriesPair = (from: number): string =>
   series(from, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(from + 1, 'Sales!$D$1', 'Sales!$D$2:$D$4');
+
+const quoteXml = (order: number, column: string): string =>
+  series(order, `Sales!$${column}$1`, `Sales!$${column}$2:$${column}$4`);
+
+const radarXml = (style: string): string =>
+  mixedXml(
+    `<c:radarChart><c:radarStyle val="${style}"/>${series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4')}${PRIMARY}</c:radarChart>`,
+  );
 
 const DRAWING_RELATIONSHIPS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="${PACKAGE}"><Relationship Id="rId1" Type="${OFFICE}/image" Target="../media/image1.png"/><Relationship Id="rId2" Type="${OFFICE}/chart" Target="../charts/chart1.xml"/><Relationship Id="rId3" Type="${OFFICE}/chart" Target="../charts/chart2.xml"/><Relationship Id="rId4" Type="http://schemas.microsoft.com/office/2014/relationships/chartEx" Target="../charts/chartEx1.xml"/></Relationships>`;
@@ -369,6 +379,115 @@ describe('sheet drawings', () => {
       undefined,
       SheetChartSeriesAxis.Secondary,
     ]);
+  });
+
+  it('reads radar charts and fills the ones the file fills', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': radarXml('marker'),
+      'xl/charts/chart2.xml': radarXml('filled'),
+    });
+
+    const [, plain, , filled] = book.drawings;
+    const chart = chartOf(filled);
+
+    expect([chartOf(plain).kind, chart.kind]).toEqual([SheetChartKind.Radar, SheetChartKind.Radar]);
+
+    expect([seriesPlaces(chartOf(plain)), seriesPlaces(chart)]).toEqual([
+      [['Sales!$B$2:$B$4', undefined, undefined]],
+      [['Sales!$B$2:$B$4', SheetChartMark.Area, undefined]],
+    ]);
+
+    book.edit(filled?.id ?? '', { ...chart, title: 'Traits' });
+
+    const saved = await book.saved();
+
+    expect(chartOf(saved[3])).toEqual({ ...chart, title: 'Traits' });
+  });
+
+  it('reads the sizes of a bubble chart, writes them back and moves them with the cells', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': `<?xml version="1.0"?><c:chartSpace xmlns:c="${CHART}"><c:chart><c:plotArea><c:bubbleChart><c:ser><c:idx val="0"/><c:order val="0"/><c:xVal><c:numRef><c:f>Sales!$B$2:$B$4</c:f></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Sales!$C$2:$C$4</c:f></c:numRef></c:yVal><c:bubbleSize><c:numRef><c:f>Sales!$D$2:$D$4</c:f></c:numRef></c:bubbleSize></c:ser><c:bubbleScale val="50"/><c:sizeRepresents val="w"/>${PRIMARY}</c:bubbleChart></c:plotArea></c:chart></c:chartSpace>`,
+    });
+
+    const [, drawing] = book.drawings;
+    const chart = chartOf(drawing);
+
+    expect(chart.kind).toBe(SheetChartKind.Bubble);
+    expect(chart.bubbles).toEqual({ scale: 0.5, by: SheetChartBubbleMeasure.Width });
+
+    book.edit(drawing?.id ?? '', { ...chart, title: 'Shops' });
+
+    const [, saved] = await book.saved();
+
+    expect(chartOf(saved)).toEqual({ ...chart, title: 'Shops' });
+
+    book.apply.apply({ kind: 'insertLines', sheet: 'Sales', axis: 'rows', at: 0, count: 1 });
+
+    const [moved] = chartOf(book.drawings[1]).series;
+
+    expect([moved?.categories, moved?.values, moved?.sizes].map(formula)).toEqual([
+      'Sales!$B$3:$B$5',
+      'Sales!$C$3:$C$5',
+      'Sales!$D$3:$D$5',
+    ]);
+  });
+
+  it('reads prices with their volume, takes the roles from the order and writes them back', async () => {
+    const quotes = [
+      quoteXml(1, 'B'),
+      quoteXml(4, 'C').replace('<c:order val="4"/>', '<c:order val="2"/>'),
+      quoteXml(3, 'D'),
+    ].join('');
+
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        columnsXml('clustered', series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4'), PRIMARY) +
+          `<c:stockChart>${quotes}<c:hiLowLines/>${SECONDARY}</c:stockChart>`,
+      ),
+      'xl/charts/chart2.xml': mixedXml(
+        `<c:stockChart>${quoteXml(0, 'B')}${quoteXml(1, 'C')}${PRIMARY}</c:stockChart>`,
+      ),
+    });
+
+    const [, drawing, , broken] = book.drawings;
+    const chart = chartOf(drawing);
+
+    expect(chart.kind).toBe(SheetChartKind.Stock);
+
+    expect(chart.series.map((entry) => [entry.mark, entry.axis, entry.quote])).toEqual([
+      [SheetChartMark.Column, undefined, undefined],
+      [undefined, SheetChartSeriesAxis.Secondary, SheetChartQuote.High],
+      [undefined, SheetChartSeriesAxis.Secondary, SheetChartQuote.Low],
+      [undefined, SheetChartSeriesAxis.Secondary, SheetChartQuote.Close],
+    ]);
+
+    expect(seriesPlaces(chart).map(([values]) => values)).toEqual([
+      'Sales!$B$2:$B$4',
+      'Sales!$B$2:$B$4',
+      'Sales!$C$2:$C$4',
+      'Sales!$D$2:$D$4',
+    ]);
+
+    expect(broken?.content).toEqual({ kind: DrawingKind.Foreign, label: 'stockChart' });
+
+    book.edit(drawing?.id ?? '', { ...chart, title: 'Shares' });
+
+    expect(chartOf((await book.saved())[1])).toEqual({ ...chart, title: 'Shares' });
+  });
+
+  it('writes the opening price first and reads the candles back', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        `<c:stockChart>${['B', 'C', 'D', 'B'].map((column, index) => quoteXml(index, column)).join('')}${PRIMARY}</c:stockChart>`,
+      ),
+    });
+
+    const [, drawing] = book.drawings;
+    const chart = chartOf(drawing);
+
+    book.edit(drawing?.id ?? '', { ...chart, series: chart.series.toReversed() });
+
+    expect(chartOf((await book.saved())[1])).toEqual(chart);
   });
 
   it('labels a combined plot whose parts are stacked in different ways', async () => {

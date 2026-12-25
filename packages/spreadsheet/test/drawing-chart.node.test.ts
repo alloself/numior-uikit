@@ -8,8 +8,10 @@ import {
 } from '@numior/charts';
 import {
   EN_LOCALE,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
   createWorkbook,
@@ -125,6 +127,53 @@ describe('the picture of a sheet chart', () => {
 
     expect(spec.categories).toEqual({ kind: ChartCategoriesKind.Number, values: [1, 2, 3] });
     expect(valuesOf(spec)).toEqual([[10, 20, 30]]);
+  });
+
+  it('takes the size of every bubble from its cell and draws equal ones without sizes', () => {
+    const chart = chartOf(SheetChartKind.Bubble, [
+      ['A1:A2', 'B1:B2'],
+      ['A1:A2', 'C1:C2'],
+    ]);
+
+    const spec = specOf(
+      { A: [1, 2], B: [10, 20], C: [30, 40], D: [5, 'none'] },
+      {
+        ...chart,
+        bubbles: { scale: 0.5, by: SheetChartBubbleMeasure.Width },
+        series: chart.series.map((series, index) =>
+          index === 0 ? { ...series, sizes: areaOf('D1:D2') } : series,
+        ),
+      },
+    );
+
+    expect(spec.kind).toBe(ChartKind.Bubble);
+    expect(spec.bubbles).toEqual({ scale: 0.5, by: 'width' });
+
+    expect(spec.series.map((series) => series.sizes)).toEqual([
+      [5, null],
+      [1, 1],
+    ]);
+  });
+
+  it('passes the role of every price series to a stock chart', () => {
+    const chart = chartOf(SheetChartKind.Stock, [
+      ['A1:A2', 'B1:B2'],
+      ['A1:A2', 'C1:C2'],
+      ['A1:A2', 'D1:D2'],
+    ]);
+
+    const roles = [SheetChartQuote.High, SheetChartQuote.Low, SheetChartQuote.Close];
+
+    const spec = specOf(
+      { A: ['Mon', 'Tue'], B: [12, 14], C: [8, 9], D: [10, 13] },
+      {
+        ...chart,
+        series: chart.series.map((series, index) => ({ ...series, quote: roles[index] })),
+      },
+    );
+
+    expect(spec.kind).toBe(ChartKind.Stock);
+    expect(spec.series.map((series) => series.quote)).toEqual(['high', 'low', 'close']);
   });
 
   it('takes the labels of the other charts from the first series', () => {

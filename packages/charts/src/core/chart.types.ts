@@ -18,9 +18,13 @@ export type ChartKind = (typeof ChartKind)[keyof typeof ChartKind];
 
 export type ChartMark = (typeof ChartMark)[keyof typeof ChartMark];
 
+export type ChartQuote = (typeof ChartQuote)[keyof typeof ChartQuote];
+
 export type ChartSeriesAxis = (typeof ChartSeriesAxis)[keyof typeof ChartSeriesAxis];
 
 export type ChartStacking = (typeof ChartStacking)[keyof typeof ChartStacking];
+
+export type ChartBubbleMeasure = (typeof ChartBubbleMeasure)[keyof typeof ChartBubbleMeasure];
 
 export type ChartGaps = (typeof ChartGaps)[keyof typeof ChartGaps];
 
@@ -33,9 +37,17 @@ export interface ChartSeries {
   readonly name: string;
   readonly values: readonly ChartValue[];
   readonly x?: readonly number[] | undefined;
+  readonly sizes?: readonly ChartValue[] | undefined;
   readonly slot?: ChartSlot | undefined;
   readonly mark?: ChartMark | undefined;
   readonly axis?: ChartSeriesAxis | undefined;
+  readonly quote?: ChartQuote | undefined;
+}
+
+export interface ChartBubbles {
+  readonly title?: string | undefined;
+  readonly scale?: number | undefined;
+  readonly by?: ChartBubbleMeasure | undefined;
 }
 
 export type ChartCategories =
@@ -65,6 +77,7 @@ export interface ChartSpec {
   readonly secondaryAxis?: ChartValueAxis | undefined;
   readonly categoryAxis?: ChartCategoryAxis | undefined;
   readonly hole?: number | undefined;
+  readonly bubbles?: ChartBubbles | undefined;
 }
 
 export interface ChartSize {
@@ -121,6 +134,16 @@ export interface ScenePoint {
   readonly y: number;
   readonly slot: ChartSlot;
   readonly marker: boolean;
+  readonly radius?: number | undefined;
+}
+
+export interface SceneCandle {
+  readonly index: number;
+  readonly x: number;
+  readonly half: number;
+  readonly slot: ChartSlot;
+  readonly falling: boolean;
+  readonly path: string;
 }
 
 export interface SceneSlice {
@@ -161,6 +184,19 @@ export interface SceneAxis {
   readonly positions: readonly number[];
 }
 
+export interface SceneRing {
+  readonly role: SceneLineRole;
+  readonly d: string;
+}
+
+export interface SceneRadial {
+  readonly cx: number;
+  readonly cy: number;
+  readonly radius: number;
+  readonly angles: readonly number[];
+  readonly rings: readonly SceneRing[];
+}
+
 export interface ChartHit {
   readonly index: number;
   readonly series: number | undefined;
@@ -172,10 +208,12 @@ export interface ChartScene {
   readonly plot: Box;
   readonly clip: Box | undefined;
   readonly bars: readonly SceneBar[];
+  readonly candles: readonly SceneCandle[];
   readonly paths: readonly ScenePath[];
   readonly points: readonly ScenePoint[];
   readonly slices: readonly SceneSlice[];
   readonly axis: SceneAxis | undefined;
+  readonly radial: SceneRadial | undefined;
   readonly lines: readonly SceneLine[];
   readonly texts: readonly SceneText[];
   readonly slots: readonly ChartSlot[];
@@ -189,13 +227,20 @@ export const ChartKind = {
   Pie: 'pie',
   Doughnut: 'doughnut',
   Scatter: 'scatter',
+  Radar: 'radar',
+  Bubble: 'bubble',
+  Stock: 'stock',
 } as const;
 
 export const ChartMark = { Column: 'column', Line: 'line', Area: 'area' } as const;
 
+export const ChartQuote = { Open: 'open', High: 'high', Low: 'low', Close: 'close' } as const;
+
 export const ChartSeriesAxis = { Primary: 'primary', Secondary: 'secondary' } as const;
 
 export const ChartStacking = { None: 'none', Stacked: 'stacked', Percent: 'percent' } as const;
+
+export const ChartBubbleMeasure = { Area: 'area', Width: 'width' } as const;
 
 export const ChartGaps = { Break: 'break', Connect: 'connect' } as const;
 

@@ -1,7 +1,8 @@
 import type { ChartHit, ChartScene, ChartSeries, ChartSpec } from '../core';
-import { finite, stackOf, stacksToPercent } from '../core/sides';
+import { ChartKind } from '../core/chart.types';
+import { finite, quoted, stackOf, stacksToPercent } from '../core/sides';
 import { pairTitles, valueText } from './chart-table';
-import type { CategoryName, NuiChartTooltipContent } from './chart.types';
+import type { CategoryName, NuiChartTooltipContent, NuiChartTooltipRow } from './chart.types';
 
 const percents = new Map<string, Intl.NumberFormat>();
 
@@ -36,12 +37,31 @@ const seriesText = (
   return total === 0 ? text : `${text} · ${percentText(Math.abs(value) / total, locale)}`;
 };
 
+const sizeRow = (
+  spec: ChartSpec,
+  series: ChartSeries,
+  index: number,
+  locale: string,
+  title: string,
+): NuiChartTooltipRow[] =>
+  spec.kind === ChartKind.Bubble
+    ? [
+        {
+          key: 'size',
+          slot: undefined,
+          name: title,
+          value: valueText(series.sizes?.[index], locale),
+        },
+      ]
+    : [];
+
 export const tooltipContent = (
   spec: ChartSpec,
   scene: ChartScene,
   hit: ChartHit,
   locale: string,
   name: CategoryName,
+  sizeTitle: string,
 ): NuiChartTooltipContent => {
   const category = name(hit.index, hit.series);
   const series = hit.series === undefined ? undefined : spec.series[hit.series];
@@ -73,6 +93,7 @@ export const tooltipContent = (
           name: titles.y,
           value: valueText(series.values[hit.index], locale),
         },
+        ...sizeRow(spec, series, hit.index, locale, sizeTitle),
       ],
     };
   }
@@ -80,7 +101,7 @@ export const tooltipContent = (
     title: category,
     rows: spec.series.map((item, position) => ({
       key: item.id,
-      slot: scene.slots[position],
+      slot: quoted(spec, item) ? undefined : scene.slots[position],
       name: item.name,
       value: seriesText(spec, item, hit.index, locale),
     })),

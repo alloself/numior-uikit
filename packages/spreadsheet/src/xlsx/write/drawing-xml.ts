@@ -1,11 +1,15 @@
 import { clamp, groupBy, sortBy } from 'lodash-es';
 import { emuOfPixels } from '../../core/drawings/drawings';
+import { hasPrices } from '../../core/drawings/chart-quotes';
 import {
+  LARGEST_BUBBLE_SCALE,
   DrawingAnchorKind,
   DrawingPlacement,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
   type DrawingAnchor,
@@ -54,9 +58,21 @@ const MARK_KINDS: Readonly<Record<SheetChartMark, SheetChartKind>> = {
   [SheetChartMark.Line]: SheetChartKind.Line,
 };
 
+const QUOTE_ORDER: readonly SheetChartSeries['quote'][] = [
+  SheetChartQuote.Open,
+  SheetChartQuote.High,
+  SheetChartQuote.Low,
+  SheetChartQuote.Close,
+];
+
 const DOUGHNUT_HOLE = 0.5;
 
 const HOLE_PERCENTS = { least: 1, most: 90 } as const;
+
+const NUMBER_KINDS: ReadonlySet<SheetChartKind> = new Set([
+  SheetChartKind.Scatter,
+  SheetChartKind.Bubble,
+]);
 
 const NAMESPACES = `xmlns:xdr="${SPREADSHEET_DRAWING}" xmlns:a="${DRAWING}" xmlns:r="${RELATIONSHIPS}"`;
 
@@ -86,6 +102,15 @@ const plainSeries = (series: SheetChartSeries, index: number): string =>
 const dotSeries = (series: SheetChartSeries, index: number): string =>
   `<c:ser>${seriesHead(series, index)}<c:spPr><a:ln w="19050"><a:noFill/></a:ln></c:spPr>${referenceXml('xVal', 'numRef', series.categories)}${referenceXml('yVal', 'numRef', series.values)}</c:ser>`;
 
+const bubbleSeries = (series: SheetChartSeries, index: number): string =>
+  `<c:ser>${seriesHead(series, index)}<c:invertIfNegative val="0"/>${referenceXml('xVal', 'numRef', series.categories)}${referenceXml('yVal', 'numRef', series.values)}${referenceXml('bubbleSize', 'numRef', series.sizes)}</c:ser>`;
+
+const quoteSeries = (series: SheetChartSeries, index: number): string => {
+  const symbol = series.quote === SheetChartQuote.Close ? 'dash' : 'none';
+
+  return `<c:ser>${seriesHead(series, index)}<c:spPr><a:ln w="19050"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val="${symbol}"/></c:marker>${referenceXml('cat', 'strRef', series.categories)}${referenceXml('val', 'numRef', series.values)}</c:ser>`;
+};
+
 const groupingOf = (stacking: SheetChartStacking, plain: string): string => {
   switch (stacking) {
     case SheetChartStacking.None:
@@ -106,7 +131,7 @@ const holePercent = (hole = DOUGHNUT_HOLE): number =>
 const primaryAxes = (kind: SheetChartKind): string => {
   const { category, value } = AXES[SheetChartSeriesAxis.Primary];
   const sideways = kind === SheetChartKind.Bar;
-  const tag = kind === SheetChartKind.Scatter ? 'valAx' : 'catAx';
+  const tag = NUMBER_KINDS.has(kind) ? 'valAx' : 'catAx';
 
   return (
     axisXml({ tag, id: category, cross: value, position: sideways ? 'l' : 'b' }) +
@@ -141,16 +166,27 @@ const barXml = (
   return `<c:barChart><c:barDir val="${direction}"/><c:grouping val="${groupingOf(stacking, 'clustered')}"/><c:varyColors val="0"/>${series}<c:gapWidth val="150"/>${overlap}${ids}</c:barChart>`;
 };
 
+const stockXml = (series: string, opened: boolean, ids: string): string => {
+  const bars = opened
+    ? '<c:upDownBars><c:gapWidth val="150"/><c:upBars/><c:downBars/></c:upDownBars>'
+    : '';
+
+  return `<c:stockChart>${series}<c:hiLowLines/>${bars}${ids}</c:stockChart>`;
+};
+
 const groupXml = (
   kind: SheetChartKind,
   stacking: SheetChartStacking,
   series: string,
   axes: AxisPair,
+  opened = false,
 ): string => {
   const grouping = `<c:grouping val="${groupingOf(stacking, 'standard')}"/>`;
   const ids = axisIds(axes);
 
   switch (kind) {
+    case SheetChartKind.Stock:
+      return stockXml(series, opened, ids);
     case SheetChartKind.Line:
       return `<c:lineChart>${grouping}<c:varyColors val="0"/>${series}<c:marker val="1"/>${ids}</c:lineChart>`;
     case SheetChartKind.Area:
@@ -163,21 +199,42 @@ const groupXml = (
 const axisOf = (chart: SheetChart, series: SheetChartSeries): SheetChartSeriesAxis =>
   (chart.kind === SheetChartKind.Bar ? undefined : series.axis) ?? SheetChartSeriesAxis.Primary;
 
-const kindOf = (chart: SheetChart, series: SheetChartSeries): SheetChartKind =>
-  chart.kind === SheetChartKind.Bar || series.mark === undefined
-    ? chart.kind
-    : MARK_KINDS[series.mark];
+const kindOf = ({ kind }: SheetChart, { mark, quote }: SheetChartSeries): SheetChartKind => {
+  if (kind === SheetChartKind.Stock) {
+    return quote === undefined ? MARK_KINDS[mark ?? SheetChartMark.Line] : kind;
+  }
+  return kind === SheetChartKind.Bar || mark === undefined ? kind : MARK_KINDS[mark];
+};
+
+const withoutQuote = ({ quote: _quote, ...series }: SheetChartSeries): SheetChartSeries => series;
+
+const quotesInOrder = (chart: SheetChart): readonly SheetChartSeries[] => {
+  if (!hasPrices(chart)) {
+    return chart.series.map(withoutQuote);
+  }
+
+  const quotes = sortBy(
+    chart.series.filter(({ quote }) => quote !== undefined),
+    ({ quote }) => QUOTE_ORDER.indexOf(quote),
+  ).values();
+
+  return chart.series.map((series) =>
+    series.quote === undefined ? series : (quotes.next().value ?? series),
+  );
+};
 
 const groupsXml = (chart: SheetChart): string => {
   if (chart.series.length === 0) {
-    return groupXml(chart.kind, chart.stacking, '', AXES[SheetChartSeriesAxis.Primary]);
+    const kind = chart.kind === SheetChartKind.Stock ? SheetChartKind.Line : chart.kind;
+
+    return groupXml(kind, chart.stacking, '', AXES[SheetChartSeriesAxis.Primary]);
   }
 
   const groups = groupBy(
-    chart.series.map((series, index) => ({
+    quotesInOrder(chart).map((series, index) => ({
       kind: kindOf(chart, series),
       axis: axisOf(chart, series),
-      xml: plainSeries(series, index),
+      xml: series.quote === undefined ? plainSeries(series, index) : quoteSeries(series, index),
     })),
     ({ axis, kind }) => `${axis} ${kind}`,
   );
@@ -196,6 +253,7 @@ const groupsXml = (chart: SheetChart): string => {
         kind === chart.kind ? chart.stacking : SheetChartStacking.None,
         group.map(({ xml }) => xml).join(''),
         AXES[first?.axis ?? SheetChartSeriesAxis.Primary],
+        chart.series.some(({ quote }) => quote === SheetChartQuote.Open),
       );
     })
     .join('');
@@ -209,17 +267,39 @@ const plainPlotXml = (chart: SheetChart): string => {
   return groupsXml(chart) + primaryAxes(chart.kind) + (twoScales ? secondaryAxes() : '');
 };
 
+const radarXml = (chart: SheetChart): string => {
+  const filled = chart.series.every((series) => series.mark === SheetChartMark.Area);
+  const style = filled ? 'filled' : 'marker';
+
+  return `<c:radarChart><c:radarStyle val="${style}"/><c:varyColors val="0"/>${chart.series.map(plainSeries).join('')}${axisIds(AXES[SheetChartSeriesAxis.Primary])}</c:radarChart>${primaryAxes(chart.kind)}`;
+};
+
+const bubblePercent = (scale = 1): number =>
+  Math.round(clamp(scale, 0, LARGEST_BUBBLE_SCALE) * 100);
+
+const bubbleXml = (chart: SheetChart): string => {
+  const { bubbles } = chart;
+  const measure = bubbles?.by === SheetChartBubbleMeasure.Width ? 'w' : 'area';
+
+  return `<c:bubbleChart><c:varyColors val="0"/>${chart.series.map(bubbleSeries).join('')}<c:bubbleScale val="${String(bubblePercent(bubbles?.scale))}"/><c:showNegBubbles val="0"/><c:sizeRepresents val="${measure}"/>${axisIds(AXES[SheetChartSeriesAxis.Primary])}</c:bubbleChart>${primaryAxes(chart.kind)}`;
+};
+
 const plotXml = (chart: SheetChart): string => {
   switch (chart.kind) {
     case SheetChartKind.Column:
     case SheetChartKind.Bar:
     case SheetChartKind.Line:
     case SheetChartKind.Area:
+    case SheetChartKind.Stock:
       return plainPlotXml(chart);
     case SheetChartKind.Pie:
       return `<c:pieChart><c:varyColors val="1"/>${chart.series.map(plainSeries).join('')}<c:firstSliceAng val="0"/></c:pieChart>`;
     case SheetChartKind.Doughnut:
       return `<c:doughnutChart><c:varyColors val="1"/>${chart.series.map(plainSeries).join('')}<c:firstSliceAng val="0"/><c:holeSize val="${String(holePercent(chart.hole))}"/></c:doughnutChart>`;
+    case SheetChartKind.Radar:
+      return radarXml(chart);
+    case SheetChartKind.Bubble:
+      return bubbleXml(chart);
     case SheetChartKind.Scatter:
       return `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${chart.series.map(dotSeries).join('')}${axisIds(AXES[SheetChartSeriesAxis.Primary])}</c:scatterChart>${primaryAxes(chart.kind)}`;
   }

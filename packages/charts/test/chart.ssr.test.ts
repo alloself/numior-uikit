@@ -33,6 +33,7 @@ describe('NuiChart on the server', () => {
       ['pie', 'nui-chart__slice'],
       ['doughnut', 'nui-chart__slice'],
       ['scatter', 'nui-chart__point'],
+      ['radar', 'nui-chart__stroke'],
     ];
 
     for (const [kind, mark] of marks) {
@@ -59,5 +60,36 @@ describe('NuiChart on the server', () => {
     const second = await renderToString(NuiChart, { props: { spec, label: 'Plan and fact' } });
 
     expect(second).toBe(first);
+  });
+
+  it('renders bubbles and candles', async () => {
+    const bubbles = await renderToString(NuiChart, {
+      props: {
+        spec: {
+          kind: 'bubble',
+          categories: { kind: 'number', values: [1, 2] },
+          series: [{ id: 'a', name: 'A', values: [3, 4], sizes: [1, 2] }],
+        },
+        label: 'Shops',
+      },
+    });
+
+    const candles = await renderToString(NuiChart, {
+      props: {
+        spec: {
+          kind: 'stock',
+          categories: spec.categories,
+          series: [
+            { id: 'high', name: 'High', values: [5, 6], quote: 'high' },
+            { id: 'low', name: 'Low', values: [1, 2], quote: 'low' },
+            { id: 'close', name: 'Close', values: [3, 4], quote: 'close' },
+          ],
+        },
+        label: 'Prices',
+      },
+    });
+
+    expect(bubbles.match(/<circle class="nui-chart__point/g)).toHaveLength(2);
+    expect(candles.match(/<path class="nui-chart__candle/g)).toHaveLength(2);
   });
 });

@@ -75,6 +75,7 @@ export interface NuiChartTableProps {
   categoryName: CategoryName;
   categoryTitle: string;
   seriesTitle: string;
+  sizeTitle: string;
   shown: boolean;
 }
 

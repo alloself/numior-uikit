@@ -83,10 +83,14 @@ const mapSeries = (series: SheetChartSeries, map: FormulaMap): SheetChartSeries 
 
   const categories = series.categories === undefined ? undefined : map(series.categories);
   const values = series.values === undefined ? undefined : map(series.values);
+  const sizes = series.sizes === undefined ? undefined : map(series.sizes);
 
-  return name === series.name && categories === series.categories && values === series.values
+  return name === series.name &&
+    categories === series.categories &&
+    values === series.values &&
+    sizes === series.sizes
     ? series
-    : { ...series, name, categories, values };
+    : { ...series, name, categories, values, sizes };
 };
 
 const mapChart = (chart: SheetChart, map: FormulaMap): SheetChart => {

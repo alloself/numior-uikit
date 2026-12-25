@@ -6,9 +6,19 @@ export type DrawingAnchorKind = (typeof DrawingAnchorKind)[keyof typeof DrawingA
 
 export type DrawingKind = (typeof DrawingKind)[keyof typeof DrawingKind];
 
+export type SheetChartBubbleMeasure =
+  (typeof SheetChartBubbleMeasure)[keyof typeof SheetChartBubbleMeasure];
+
 export type SheetChartKind = (typeof SheetChartKind)[keyof typeof SheetChartKind];
 
 export type SheetChartStacking = (typeof SheetChartStacking)[keyof typeof SheetChartStacking];
+
+export type InsertedChartKind = Exclude<
+  SheetChartKind,
+  typeof SheetChartKind.Bubble | typeof SheetChartKind.Stock
+>;
+
+export type SheetChartQuote = (typeof SheetChartQuote)[keyof typeof SheetChartQuote];
 
 export type SheetChartMark = (typeof SheetChartMark)[keyof typeof SheetChartMark];
 
@@ -51,6 +61,13 @@ export interface SheetChartSeries {
   readonly values: FormulaNode | undefined;
   readonly mark?: SheetChartMark | undefined;
   readonly axis?: SheetChartSeriesAxis | undefined;
+  readonly sizes?: FormulaNode | undefined;
+  readonly quote?: SheetChartQuote | undefined;
+}
+
+export interface SheetChartBubbles {
+  readonly scale: number;
+  readonly by: SheetChartBubbleMeasure;
 }
 
 export interface SheetChart {
@@ -60,6 +77,7 @@ export interface SheetChart {
   readonly stacking: SheetChartStacking;
   readonly gaps: SheetChartGaps;
   readonly hole: number | undefined;
+  readonly bubbles?: SheetChartBubbles | undefined;
   readonly series: readonly SheetChartSeries[];
 }
 
@@ -102,6 +120,8 @@ export const DrawingAnchorKind = { Cells: 'cells', Cell: 'cell', Point: 'point' 
 
 export const DrawingKind = { Picture: 'picture', Chart: 'chart', Foreign: 'foreign' } as const;
 
+export const SheetChartBubbleMeasure = { Area: 'area', Width: 'width' } as const;
+
 export const SheetChartKind = {
   Column: 'column',
   Bar: 'bar',
@@ -110,6 +130,16 @@ export const SheetChartKind = {
   Pie: 'pie',
   Doughnut: 'doughnut',
   Scatter: 'scatter',
+  Radar: 'radar',
+  Bubble: 'bubble',
+  Stock: 'stock',
+} as const;
+
+export const SheetChartQuote = {
+  Open: 'open',
+  High: 'high',
+  Low: 'low',
+  Close: 'close',
 } as const;
 
 export const SheetChartMark = { Column: 'column', Line: 'line', Area: 'area' } as const;
@@ -119,3 +149,5 @@ export const SheetChartSeriesAxis = { Primary: 'primary', Secondary: 'secondary'
 export const SheetChartStacking = { None: 'none', Stacked: 'stacked', Percent: 'percent' } as const;
 
 export const SheetChartGaps = { Break: 'break', Connect: 'connect' } as const;
+
+export const LARGEST_BUBBLE_SCALE = 3;

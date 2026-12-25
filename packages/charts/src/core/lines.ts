@@ -7,6 +7,7 @@ import {
   type ScenePath,
   type ScenePoint,
 } from './chart.types';
+import { fixed } from './geometry';
 
 export interface LineFrame {
   readonly area: boolean;
@@ -37,8 +38,6 @@ type Run = readonly ScenePoint[];
 export type StackTops = readonly (readonly number[])[];
 
 const COLUMNS_PER_PIXEL = 2;
-
-const fixed = (value: number): string => String(Math.round(value * 100) / 100);
 
 const finiteOf = (value: ChartValue | undefined): number | undefined =>
   value === null || value === undefined || !Number.isFinite(value) ? undefined : value;

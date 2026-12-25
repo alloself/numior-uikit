@@ -1,9 +1,9 @@
 import type { ChartSpec, ChartValue } from '../core';
-import { ChartCategoriesKind, TimeContext } from '../core/chart.types';
+import { ChartCategoriesKind, ChartKind, TimeContext } from '../core/chart.types';
 import { timeFormatter } from '../core/format';
 import { timeGrain } from '../core/time';
 import { timeZoneOf } from '../core/zone';
-import { categoryCount, hasOwnX, placesPairs, xValuesOf } from '../core/pairs';
+import { categoryCount, hasOwnX, listsPairs, placesPairs, xValuesOf } from '../core/pairs';
 import type { CategoryName, PairTitles } from './chart.types';
 
 interface ChartTableRow {
@@ -21,6 +21,7 @@ interface ChartTableOptions {
   readonly categoryName: CategoryName;
   readonly categoryTitle: string;
   readonly seriesTitle: string;
+  readonly sizeTitle: string;
 }
 
 export interface ChartTable {
@@ -108,21 +109,26 @@ const tableByCategories = (
 
 const tableByPoints = (
   spec: ChartSpec,
-  { locale, categoryName: nameOf, seriesTitle }: ChartTableOptions,
+  { locale, categoryName: nameOf, seriesTitle, sizeTitle }: ChartTableOptions,
 ): ChartTable => {
   const { x, y } = pairTitles(spec);
+  const isSized = spec.kind === ChartKind.Bubble;
 
   return {
-    head: [seriesTitle, x, y],
+    head: [seriesTitle, x, y, ...(isSized ? [sizeTitle] : [])],
     groups: spec.series.map((series, position) => ({
       id: series.id,
       rows: series.values.map((value, index) => ({
         title: series.name,
-        cells: [nameOf(index, position), valueText(value, locale)],
+        cells: [
+          nameOf(index, position),
+          valueText(value, locale),
+          ...(isSized ? [valueText(series.sizes?.[index], locale)] : []),
+        ],
       })),
     })),
   };
 };
 
 export const chartTable = (spec: ChartSpec, options: ChartTableOptions): ChartTable =>
-  hasOwnX(spec) ? tableByPoints(spec, options) : tableByCategories(spec, options);
+  listsPairs(spec) ? tableByPoints(spec, options) : tableByCategories(spec, options);

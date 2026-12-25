@@ -12,6 +12,7 @@ import {
   SheetChartKind,
   SheetChartStacking,
   type DrawingAnchor,
+  type InsertedChartKind,
   type SheetChart,
   type SheetChartSeries,
   type SheetDrawing,
@@ -161,7 +162,7 @@ export const chartOfRange = (
   cells: CellStore,
   sheet: string,
   range: CellRange,
-  kind: SheetChartKind,
+  kind: InsertedChartKind,
 ): SheetChart | undefined => {
   const grid = gridOf(cells, sheet, range);
 

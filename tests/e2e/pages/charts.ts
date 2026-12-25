@@ -29,6 +29,9 @@ export class ChartsSection {
   readonly pie: Locator;
   readonly doughnut: Locator;
   readonly scatter: Locator;
+  readonly bubbles: Locator;
+  readonly stock: Locator;
+  readonly radar: Locator;
   readonly deals: Locator;
   readonly bounded: Locator;
   readonly hours: Locator;
@@ -47,6 +50,9 @@ export class ChartsSection {
     this.pie = page.getByTestId('chart-pie');
     this.doughnut = page.getByTestId('chart-doughnut');
     this.scatter = page.getByTestId('chart-scatter');
+    this.bubbles = page.getByTestId('chart-bubbles');
+    this.stock = page.getByTestId('chart-stock');
+    this.radar = page.getByTestId('chart-radar');
     this.deals = page.getByTestId('chart-deals');
     this.bounded = page.getByTestId('chart-bounded');
     this.hours = page.getByTestId('chart-hours');
@@ -133,6 +139,10 @@ export class ChartsSection {
     );
   }
 
+  candles(chart: Locator, state: 'any' | 'falling' = 'any'): Locator {
+    return chart.locator(state === 'any' ? '.nui-chart__candle' : '.nui-chart__candle--falling');
+  }
+
   points(chart: Locator): Locator {
     return chart.locator('.nui-chart__point');
   }
@@ -159,6 +169,12 @@ export class ChartsSection {
 
   async showTable(): Promise<void> {
     await this.tableSwitch.click();
+  }
+
+  tableEdges(chart: Locator): Promise<{ readonly box: number; readonly content: number }> {
+    return chart
+      .locator('.nui-chart__data')
+      .evaluate((data) => ({ box: data.clientWidth, content: data.scrollWidth }));
   }
 
   async tableWidth(chart: Locator): Promise<number> {

@@ -1,9 +1,11 @@
 import { isEqual } from 'lodash-es';
 import {
+  ChartBubbleMeasure,
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
   ChartMark,
+  ChartQuote,
   ChartSeriesAxis,
   ChartStacking,
   type ChartCategories,
@@ -14,9 +16,11 @@ import {
 import {
   CellValueKind,
   FormulaReferenceKind,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
   type CellRange,
@@ -45,6 +49,25 @@ const KINDS: Readonly<Record<SheetChartKind, ChartKind>> = {
   [SheetChartKind.Pie]: ChartKind.Pie,
   [SheetChartKind.Doughnut]: ChartKind.Doughnut,
   [SheetChartKind.Scatter]: ChartKind.Scatter,
+  [SheetChartKind.Radar]: ChartKind.Radar,
+  [SheetChartKind.Bubble]: ChartKind.Bubble,
+  [SheetChartKind.Stock]: ChartKind.Stock,
+};
+
+const PAIR_KINDS: ReadonlySet<SheetChartKind> = new Set([
+  SheetChartKind.Scatter,
+  SheetChartKind.Bubble,
+]);
+
+const FIXED_KINDS: ReadonlySet<SheetChartKind> = new Set([
+  SheetChartKind.Radar,
+  SheetChartKind.Bubble,
+  SheetChartKind.Stock,
+]);
+
+const MEASURES: Readonly<Record<SheetChartBubbleMeasure, ChartBubbleMeasure>> = {
+  [SheetChartBubbleMeasure.Area]: ChartBubbleMeasure.Area,
+  [SheetChartBubbleMeasure.Width]: ChartBubbleMeasure.Width,
 };
 
 const STACKINGS: Readonly<Record<SheetChartStacking, ChartStacking>> = {
@@ -57,6 +80,13 @@ const MARKS: Readonly<Record<SheetChartMark, ChartMark>> = {
   [SheetChartMark.Column]: ChartMark.Column,
   [SheetChartMark.Line]: ChartMark.Line,
   [SheetChartMark.Area]: ChartMark.Area,
+};
+
+const QUOTES: Readonly<Record<SheetChartQuote, ChartQuote>> = {
+  [SheetChartQuote.Open]: ChartQuote.Open,
+  [SheetChartQuote.High]: ChartQuote.High,
+  [SheetChartQuote.Low]: ChartQuote.Low,
+  [SheetChartQuote.Close]: ChartQuote.Close,
 };
 
 const AXES: Readonly<Record<SheetChartSeriesAxis, ChartSeriesAxis>> = {
@@ -154,6 +184,11 @@ const xValuesOf = (entry: SheetChartSeries, source: ChartSource, count: number):
   });
 };
 
+const sizesOf = (entry: SheetChartSeries, source: ChartSource): readonly ChartValue[] =>
+  cellsOf(entry.sizes ?? entry.values, source).map((cell) =>
+    entry.sizes === undefined ? 1 : valueOf(cell),
+  );
+
 const pairsOf = (
   chart: SheetChart,
   source: ChartSource,
@@ -175,24 +210,28 @@ const pairsOf = (
   };
 };
 
-export const isMixedChart = ({ series }: SheetChart): boolean =>
-  series.some((entry) => entry.mark !== undefined || entry.axis !== undefined);
+export const isAdjustable = ({ kind, series }: SheetChart): boolean =>
+  !FIXED_KINDS.has(kind) &&
+  series.every((entry) => entry.mark === undefined && entry.axis === undefined);
 
 export const chartSpecOf = (chart: SheetChart, source: ChartSource): ChartSpec => {
+  const { bubbles } = chart;
+
   const series = chart.series.map((entry, index): ChartSeries => ({
     id: `series-${String(index)}`,
     name: nameOf(entry.name, index, source),
     values: cellsOf(entry.values, source).map(valueOf),
+    sizes: chart.kind === SheetChartKind.Bubble ? sizesOf(entry, source) : undefined,
     mark: entry.mark === undefined ? undefined : MARKS[entry.mark],
     axis: entry.axis === undefined ? undefined : AXES[entry.axis],
+    quote: entry.quote === undefined ? undefined : QUOTES[entry.quote],
   }));
 
   const count = series.reduce((longest, entry) => Math.max(longest, entry.values.length), 0);
 
-  const plotted =
-    chart.kind === SheetChartKind.Scatter
-      ? pairsOf(chart, source, series, count)
-      : { categories: labelsOf(chart, source, count), series };
+  const plotted = PAIR_KINDS.has(chart.kind)
+    ? pairsOf(chart, source, series, count)
+    : { categories: labelsOf(chart, source, count), series };
 
   return {
     ...plotted,
@@ -200,5 +239,6 @@ export const chartSpecOf = (chart: SheetChart, source: ChartSource): ChartSpec =
     stacking: STACKINGS[chart.stacking],
     gaps: GAPS[chart.gaps],
     hole: chart.hole,
+    bubbles: bubbles === undefined ? undefined : { scale: bubbles.scale, by: MEASURES[bubbles.by] },
   };
 };

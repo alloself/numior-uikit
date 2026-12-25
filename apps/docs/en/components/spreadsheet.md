@@ -232,7 +232,8 @@ picture. The menu offers «Delete», and a chart also offers «Chart settings».
 no picture menu.
 
 In a chart from a file, columns, lines and areas can stand together on one scale or two. The sheet
-draws, moves and resizes such a chart, but offers no settings for it yet.
+draws, moves and resizes such charts, radar, bubble and stock charts, but offers no settings for them
+yet.
 
 ### Refused actions
 

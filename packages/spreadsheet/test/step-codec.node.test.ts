@@ -4,6 +4,7 @@ import {
   createStepCodec,
   createWorkbook,
   parseFormula,
+  type SheetChartQuote,
   type Workbook,
   type WorkbookStep,
 } from '../src/core';
@@ -176,6 +177,7 @@ const chartStep = (title: string): WorkbookStep =>
             stacking: 'none',
             gaps: 'break',
             hole: undefined,
+            bubbles: { scale: 0.5, by: 'width' },
             series: [
               { name: 'Sales', categories: undefined, values: astOf('=B2:B4') },
               {
@@ -184,8 +186,40 @@ const chartStep = (title: string): WorkbookStep =>
                 values: astOf('=C2:C4'),
                 mark: 'line',
                 axis: 'secondary',
+                sizes: astOf('=D2:D4'),
+                quote: 'close',
               },
             ],
+          },
+        },
+      },
+    ],
+  });
+
+const stockStep = (quotes: readonly SheetChartQuote[]): WorkbookStep =>
+  layoutWith({
+    drawings: [
+      {
+        id: 'd',
+        name: 'Chart',
+        alt: '',
+        anchor: { kind: 'point', x: 0, y: 0, width: 10, height: 10 },
+        content: {
+          kind: 'chart',
+          chart: {
+            kind: 'stock',
+            title: undefined,
+            legend: false,
+            stacking: 'none',
+            gaps: 'break',
+            hole: undefined,
+            bubbles: undefined,
+            series: quotes.map((quote) => ({
+              name: undefined,
+              categories: undefined,
+              values: astOf('=B2:B4'),
+              quote,
+            })),
           },
         },
       },
@@ -266,10 +300,34 @@ describe('workbook steps on the wire', () => {
   it('keeps the look and the scale of chart series and refuses an unknown look', () => {
     const step = chartStep('Sales and margin');
     const wire = JSON.stringify(createStepCodec(createWorkbook()).encode(step));
-    const foreign: unknown = JSON.parse(wire.replace('"mark":"line"', '"mark":"radar"'));
+
+    const spoiled = [
+      ['"mark":"line"', '"mark":"radar"'],
+      ['"quote":"close"', '"quote":"volume"'],
+      ['"sizes":{', '"sizes":[],"was":{'],
+      ['"by":"width"', '"by":"height"'],
+      ['"scale":0.5', '"scale":1e999'],
+      ['"scale":0.5', '"scale":-1'],
+      ['"scale":0.5', '"scale":4'],
+      ['"width":10', '"width":1e999'],
+    ].map(([part = '', other = '']) => wire.replace(part, other));
 
     expect(overWire(step)).toEqual(step);
-    expect(createStepCodec(createWorkbook()).decode(foreign)).toBeUndefined();
+    expect(new Set(spoiled).size).toBe(8);
+
+    for (const text of spoiled) {
+      expect(createStepCodec(createWorkbook()).decode(JSON.parse(text))).toBeUndefined();
+    }
+  });
+
+  it('takes a stock chart only with a full set of prices', () => {
+    const complete = stockStep(['open', 'high', 'low', 'close']);
+
+    expect(overWire(complete)).toEqual(complete);
+    expect(overWire(stockStep(['high', 'low', 'close']))).toBeDefined();
+    expect(overWire(stockStep(['open', 'high', 'low']))).toBeUndefined();
+    expect(overWire(stockStep(['high', 'high', 'low', 'close']))).toBeUndefined();
+    expect(overWire(stockStep([]))).toBeUndefined();
   });
 
   it('carries line layouts as entries', () => {

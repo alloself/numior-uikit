@@ -66,6 +66,24 @@
         data-testid="chart-scatter"
       />
       <NuiChart
+        :spec="campaigns"
+        label="Рекламные кампании: цена, отклик и бюджет"
+        :show-table="showTable"
+        data-testid="chart-bubbles"
+      />
+      <NuiChart
+        :spec="shares"
+        label="Цена акции и объём торгов"
+        :show-table="showTable"
+        data-testid="chart-stock"
+      />
+      <NuiChart
+        :spec="skills"
+        label="Оценки кандидатов"
+        :show-table="showTable"
+        data-testid="chart-radar"
+      />
+      <NuiChart
         :spec="deals"
         label="Крупные сделки октября, млн ₽"
         :show-table="showTable"
@@ -216,6 +234,80 @@ const discounts: ChartSpec = {
   ],
   valueAxis: { title: 'Прирост, %' },
   categoryAxis: { title: 'Скидка, %' },
+};
+
+const campaigns: ChartSpec = {
+  kind: 'bubble',
+  categories: { kind: 'number', values: [] },
+  series: [
+    {
+      id: 'search',
+      name: 'Поиск',
+      x: [12, 18, 25, 40],
+      values: [3.1, 4.2, 5.8, 6.4],
+      sizes: [120, 340, 90, 610],
+    },
+    {
+      id: 'social',
+      name: 'Соцсети',
+      x: [8, 15, 22, 31],
+      values: [1.4, 2.2, 1.9, 3.6],
+      sizes: [80, 210, 400, 150],
+    },
+  ],
+  valueAxis: { title: 'Отклик, %' },
+  categoryAxis: { title: 'Цена клика, ₽' },
+  bubbles: { title: 'Бюджет, тыс. ₽' },
+};
+
+const shares: ChartSpec = {
+  kind: 'stock',
+  categories: { kind: 'text', labels: ['14.09', '15.09', '16.09', '17.09', '18.09', '21.09'] },
+  series: [
+    { id: 'volume', name: 'Объём, тыс.', mark: 'column', values: [420, 380, 510, 640, 450, 570] },
+    {
+      id: 'open',
+      name: 'Открытие',
+      quote: 'open',
+      axis: 'secondary',
+      values: [312, 316, 319, 313, 308, 315],
+    },
+    {
+      id: 'high',
+      name: 'Максимум',
+      quote: 'high',
+      axis: 'secondary',
+      values: [318, 321, 320, 317, 315, 324],
+    },
+    {
+      id: 'low',
+      name: 'Минимум',
+      quote: 'low',
+      axis: 'secondary',
+      values: [309, 314, 311, 306, 307, 313],
+    },
+    {
+      id: 'close',
+      name: 'Закрытие',
+      quote: 'close',
+      axis: 'secondary',
+      values: [316, 319, 313, 308, 314, 322],
+    },
+  ],
+  valueAxis: { title: 'Объём, тыс.', max: 3000 },
+  secondaryAxis: { title: 'Цена, ₽' },
+};
+
+const skills: ChartSpec = {
+  kind: 'radar',
+  categories: {
+    kind: 'text',
+    labels: ['Архитектура', 'Код', 'Тесты', 'Общение', 'Английский', 'Продукт'],
+  },
+  series: [
+    { id: 'first', name: 'Кандидат 1', values: [8, 9, 6, 7, 5, 6] },
+    { id: 'second', name: 'Кандидат 2', values: [6, 7, 9, 8, 9, 4], mark: 'area' },
+  ],
 };
 
 const DEAL_DAYS = [1, 3, 3, 6, 9, 13, 14, 20, 22, 27, 30];

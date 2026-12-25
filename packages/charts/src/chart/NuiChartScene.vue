@@ -9,6 +9,13 @@
     >
       <path v-if="grid !== ''" class="nui-chart__line nui-chart__line--grid" :d="grid" />
       <path
+        v-for="{ role, d } in webs"
+        :key="`web-${role}`"
+        class="nui-chart__web"
+        :class="`nui-chart__line--${role}`"
+        :d="d"
+      />
+      <path
         v-for="slice in scene.slices"
         :key="`slice-${slice.series}-${slice.index}`"
         class="nui-chart__slice"
@@ -37,6 +44,13 @@
           class="nui-chart__bar"
           :class="barClass(bar)"
           :d="bar.path"
+        />
+        <path
+          v-for="candle in scene.candles"
+          :key="`candle-${candle.index}`"
+          class="nui-chart__candle"
+          :class="candleClass(candle)"
+          :d="candle.path"
         />
       </g>
       <line
@@ -67,10 +81,11 @@
       <line
         v-if="crosshair !== undefined"
         class="nui-chart__crosshair"
-        :x1="crosshair"
-        :y1="scene.plot.y"
-        :x2="crosshair"
-        :y2="scene.plot.y + scene.plot.height"
+        :class="{ 'nui-chart__crosshair--slanted': scene.radial !== undefined }"
+        :x1="crosshair.x1"
+        :y1="crosshair.y1"
+        :x2="crosshair.x2"
+        :y2="crosshair.y2"
       />
       <circle
         v-for="point in markers"
@@ -79,7 +94,7 @@
         :class="pointClass(point)"
         :cx="point.x"
         :cy="point.y"
-        :r="active(point) ? 5 : 4"
+        :r="radiusOf(point)"
       />
     </svg>
     <div class="nui-chart__labels">
@@ -96,19 +111,18 @@
 </template>
 
 <script setup lang="ts">
+import { sortBy } from 'lodash-es';
 import { computed, useId } from 'vue';
-import type { Box, SceneBar, ScenePoint, SceneSlice } from '../core';
+import type { SceneBar, SceneCandle, SceneLine, ScenePoint, SceneSlice } from '../core';
 import type { NuiChartSceneProps } from './chart.types';
 import { SceneLineRole, ScenePathRole } from '../core/chart.types';
+import { holds } from '../core/geometry';
+
+type SceneSpan = Omit<SceneLine, 'role'>;
+
+const WEB_ROLES = [SceneLineRole.Grid, SceneLineRole.Baseline] as const;
 
 const { scene, focus, fontSize } = defineProps<NuiChartSceneProps>();
-
-const holds = (box: Box | undefined, point: ScenePoint): boolean =>
-  box === undefined ||
-  (point.x >= box.x &&
-    point.x <= box.x + box.width &&
-    point.y >= box.y &&
-    point.y <= box.y + box.height);
 
 const clipId = useId();
 
@@ -138,25 +152,59 @@ const labels = computed(() =>
 const areas = computed(() => scene.paths.filter((path) => path.role === ScenePathRole.Area));
 const strokes = computed(() => scene.paths.filter((path) => path.role === ScenePathRole.Line));
 const bridges = computed(() => scene.paths.filter((path) => path.role === ScenePathRole.Gap));
-const lined = computed(() => scene.axis !== undefined && scene.bars.length === 0);
+const grouped = computed(() => scene.axis !== undefined || scene.radial !== undefined);
 
 const active = (point: ScenePoint): boolean =>
   focus !== undefined &&
   point.index === focus.index &&
-  (focus.series === undefined ? scene.axis !== undefined : point.series === focus.series);
+  (focus.series === undefined ? grouped.value : point.series === focus.series);
 
-const markers = computed(() =>
-  scene.points.filter((point) => (point.marker || active(point)) && holds(scene.clip, point)),
+const radiusOf = (point: ScenePoint): number => point.radius ?? (active(point) ? 5 : 4);
+
+const visible = computed(() => scene.points.filter((point) => holds(scene.clip, point)));
+
+const layered = computed(() =>
+  visible.value.some((point) => point.radius !== undefined)
+    ? sortBy(visible.value, (point) => -(point.radius ?? 0))
+    : visible.value,
 );
 
-const crosshair = computed(() =>
-  lined.value && focus !== undefined ? scene.axis?.positions[focus.index] : undefined,
-);
+const markers = computed(() => layered.value.filter((point) => point.marker || active(point)));
+
+const crosshair = computed((): SceneSpan | undefined => {
+  if (focus === undefined) {
+    return undefined;
+  }
+
+  const { axis, radial, plot, bars, candles } = scene;
+  const angle = radial?.angles[focus.index];
+
+  if (radial !== undefined && angle !== undefined) {
+    return {
+      x1: radial.cx,
+      y1: radial.cy,
+      x2: radial.cx + radial.radius * Math.sin(angle),
+      y2: radial.cy - radial.radius * Math.cos(angle),
+    };
+  }
+
+  const position = axis?.positions[focus.index];
+
+  return position === undefined || bars.length > 0 || candles.length > 0
+    ? undefined
+    : { x1: position, y1: plot.y, x2: position, y2: plot.y + plot.height };
+});
 
 const barClass = (bar: SceneBar): string[] =>
   focus === undefined || bar.index === focus.index
     ? [`nui-chart__bar--slot-${bar.slot}`]
     : [`nui-chart__bar--slot-${bar.slot}`, 'nui-chart__bar--muted'];
+
+const candleClass = (candle: SceneCandle): Record<string, boolean> => ({
+  [`nui-chart__candle--slot-${candle.slot}`]: true,
+  'nui-chart__candle--falling': candle.falling,
+  'nui-chart__candle--muted': focus !== undefined && candle.index !== focus.index,
+});
 
 const sliceClass = (slice: SceneSlice): string[] =>
   focus === undefined || (slice.index === focus.index && slice.series === focus.series)
@@ -165,9 +213,9 @@ const sliceClass = (slice: SceneSlice): string[] =>
 
 const pointClass = (point: ScenePoint): Record<string, boolean> => ({
   [`nui-chart__point--slot-${point.slot}`]: true,
+  'nui-chart__point--bubble': point.radius !== undefined,
   'nui-chart__point--active': active(point),
-  'nui-chart__point--muted':
-    focus?.series !== undefined && scene.axis === undefined && !active(point),
+  'nui-chart__point--muted': focus?.series !== undefined && !grouped.value && !active(point),
 });
 
 const grid = computed(() =>
@@ -176,6 +224,15 @@ const grid = computed(() =>
       role === SceneLineRole.Grid ? `${path}M${x1} ${y1}L${x2} ${y2}` : path,
     '',
   ),
+);
+
+const webs = computed(() =>
+  WEB_ROLES.flatMap((role) => {
+    const rings = scene.radial?.rings ?? [];
+    const d = rings.reduce((path, ring) => (ring.role === role ? path + ring.d : path), '');
+
+    return d === '' ? [] : [{ role, d }];
+  }),
 );
 
 const baselines = computed(() =>

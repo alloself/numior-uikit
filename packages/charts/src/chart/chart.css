@@ -60,6 +60,10 @@
     shape-rendering: crispEdges;
   }
 
+  .nui-chart__web {
+    @apply fill-none stroke-1 transition-[stroke] duration-fast ease-nui;
+  }
+
   .nui-chart__line--grid {
     @apply fill-none stroke-chart-grid;
   }
@@ -75,6 +79,7 @@
   }
 
   .nui-chart__bar--slot-0,
+  .nui-chart__candle--slot-0,
   .nui-chart__area--slot-0,
   .nui-chart__stroke--slot-0,
   .nui-chart__point--slot-0,
@@ -84,6 +89,7 @@
   }
 
   .nui-chart__bar--slot-1,
+  .nui-chart__candle--slot-1,
   .nui-chart__area--slot-1,
   .nui-chart__stroke--slot-1,
   .nui-chart__point--slot-1,
@@ -93,6 +99,7 @@
   }
 
   .nui-chart__bar--slot-2,
+  .nui-chart__candle--slot-2,
   .nui-chart__area--slot-2,
   .nui-chart__stroke--slot-2,
   .nui-chart__point--slot-2,
@@ -102,6 +109,7 @@
   }
 
   .nui-chart__bar--slot-3,
+  .nui-chart__candle--slot-3,
   .nui-chart__area--slot-3,
   .nui-chart__stroke--slot-3,
   .nui-chart__point--slot-3,
@@ -111,6 +119,7 @@
   }
 
   .nui-chart__bar--slot-4,
+  .nui-chart__candle--slot-4,
   .nui-chart__area--slot-4,
   .nui-chart__stroke--slot-4,
   .nui-chart__point--slot-4,
@@ -120,6 +129,7 @@
   }
 
   .nui-chart__bar--slot-5,
+  .nui-chart__candle--slot-5,
   .nui-chart__area--slot-5,
   .nui-chart__stroke--slot-5,
   .nui-chart__point--slot-5,
@@ -129,6 +139,7 @@
   }
 
   .nui-chart__bar--slot-6,
+  .nui-chart__candle--slot-6,
   .nui-chart__area--slot-6,
   .nui-chart__stroke--slot-6,
   .nui-chart__point--slot-6,
@@ -138,6 +149,7 @@
   }
 
   .nui-chart__bar--slot-7,
+  .nui-chart__candle--slot-7,
   .nui-chart__area--slot-7,
   .nui-chart__stroke--slot-7,
   .nui-chart__point--slot-7,
@@ -147,12 +159,23 @@
   }
 
   .nui-chart__bar--slot-8,
+  .nui-chart__candle--slot-8,
   .nui-chart__area--slot-8,
   .nui-chart__stroke--slot-8,
   .nui-chart__point--slot-8,
   .nui-chart__slice--slot-8,
   .nui-chart__swatch--slot-8 {
     --_fill: var(--color-chart-8);
+  }
+
+  .nui-chart__candle {
+    @apply fill-surface stroke-(--_fill) stroke-1 transition-[fill,stroke,opacity,d];
+    @apply duration-[var(--transition-duration-fast),var(--transition-duration-fast),var(--transition-duration-fast),var(--transition-duration-normal)];
+    @apply ease-nui;
+  }
+
+  .nui-chart__candle--falling {
+    @apply fill-(--_fill);
   }
 
   .nui-chart__slice {
@@ -186,7 +209,13 @@
     @apply ease-nui;
   }
 
+  .nui-chart__point--bubble {
+    @apply stroke-1;
+    fill-opacity: 0.7;
+  }
+
   .nui-chart__bar--muted,
+  .nui-chart__candle--muted,
   .nui-chart__slice--muted,
   .nui-chart__point--muted {
     @apply opacity-35;
@@ -195,6 +224,10 @@
   .nui-chart__crosshair {
     @apply stroke-chart-axis stroke-1 pointer-events-none;
     shape-rendering: crispEdges;
+  }
+
+  .nui-chart__crosshair--slanted {
+    shape-rendering: auto;
   }
 
   .nui-chart__tooltip {
@@ -305,6 +338,15 @@
   .nui-chart__data:not(.nui-chart__data--shown) {
     @apply absolute inline-px block-px overflow-hidden whitespace-nowrap;
     clip-path: inset(50%);
+  }
+
+  .nui-chart__data--shown {
+    @apply overflow-x-auto scrollbar-thin;
+  }
+
+  .nui-chart__data--shown:focus-visible {
+    @apply rounded-md outline-(length:--focus-ring-width) outline-ring;
+    @apply outline-offset-(--focus-ring-offset) outline-solid;
   }
 
   .nui-chart__table {

@@ -1,4 +1,4 @@
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { vi } from 'vite-plus/test';
 import { renderToString } from 'vue/server-renderer';
 import { createNuiConfig, type Direction, type NuiConfigOptions } from '@numior/primitives';
@@ -352,6 +352,10 @@ export class ChartDriver {
     return this.wrapper.findAll('.nui-chart__line--grid').map((line) => line.attributes('d') ?? '');
   }
 
+  get webCount(): number {
+    return this.wrapper.findAll('.nui-chart__web').length;
+  }
+
   get sliceSlots(): number[] {
     return this.slotsOf('.nui-chart__slice', SLICE_SLOT);
   }
@@ -398,8 +402,22 @@ export class ChartDriver {
       .map((row) => row.findAll('th, td').map((cell) => cell.text()));
   }
 
+  get tableRegion(): Readonly<Record<string, string | undefined>> {
+    const { role, tabindex, 'aria-labelledby': labelledby } = this.data.attributes();
+
+    return {
+      role,
+      tabindex,
+      name: labelledby === undefined ? undefined : this.wrapper.find(`#${labelledby}`).text(),
+    };
+  }
+
+  async pressInTable(key: string): Promise<void> {
+    await this.data.trigger('keydown', { key });
+  }
+
   get tableShown(): boolean {
-    return this.wrapper.find('.nui-chart__data').classes().includes('nui-chart__data--shown');
+    return this.data.classes().includes('nui-chart__data--shown');
   }
 
   get empty(): string | undefined {
@@ -424,6 +442,10 @@ export class ChartDriver {
     const figure = this.wrapper.find('.nui-chart');
 
     return figure.classes('nui-chart--fill') && figure.attributes('style') === undefined;
+  }
+
+  private get data(): DOMWrapper<Element> {
+    return this.wrapper.find('.nui-chart__data');
   }
 
   private slotsOf(selector: string, pattern: RegExp): number[] {
