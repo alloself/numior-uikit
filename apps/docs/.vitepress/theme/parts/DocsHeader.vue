@@ -33,6 +33,7 @@
             size="sm"
             :aria-label="texts.theme"
             :icon="schemeIcon"
+            swap-icon
           />
         </template>
         <NuiMenuRadioGroup v-model="scheme.scheme.value">

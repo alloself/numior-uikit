@@ -21,6 +21,7 @@ export interface NuiButtonProps {
   grip?: boolean | undefined;
   icon?: IconSource | undefined;
   iconEnd?: IconSource | undefined;
+  swapIcon?: boolean | undefined;
   as?: string | Component | undefined;
   href?: string | undefined;
   to?: NuiRouteLocation | undefined;

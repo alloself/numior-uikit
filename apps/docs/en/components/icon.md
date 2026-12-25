@@ -28,6 +28,14 @@ Pass the component to `icon`.
 
 An icon from `@lucide/vue` works the same way: import it and pass it directly.
 
+### Icon change
+
+Set `swap` to grow the new icon in the place of the old one.
+
+<Example name="icon/Swap" />
+
+The old icon blurs out meanwhile. On a button, `swapIcon` does the same.
+
 ### Custom icons in components
 
 Pass your icons to `icons` of the `createNuiConfig` plugin:

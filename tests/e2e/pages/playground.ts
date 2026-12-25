@@ -200,6 +200,7 @@ export class PlaygroundPage {
     readonly primary: Locator;
     readonly loading: Locator;
     readonly loadingToggle: Locator;
+    readonly swap: Locator;
     readonly nested: Locator;
     readonly large: Locator;
     readonly link: Locator;
@@ -258,6 +259,7 @@ export class PlaygroundPage {
       primary: page.getByTestId('primary'),
       loading: page.getByTestId('loading'),
       loadingToggle: page.getByTestId('loading-toggle'),
+      swap: page.getByTestId('swap-icon'),
       nested: page.getByTestId('nested'),
       large: page.getByTestId('large'),
       link: page.getByTestId('link-button'),

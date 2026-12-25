@@ -1,6 +1,15 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { createNuiConfig, lazyIcon, provideIcons, useIcons } from '../src';
+import {
+  createNuiConfig,
+  iconPending,
+  lazyIcon,
+  loadedIcon,
+  loadIcon,
+  provideIcons,
+  useIcons,
+  type IconLoader,
+} from '../src';
 import CircleGlyph from './fixtures/CircleGlyph.vue';
 import IconPair from './fixtures/IconPair.vue';
 import SquareGlyph from './fixtures/SquareGlyph.vue';
@@ -47,5 +56,40 @@ describe('icon registry', () => {
     const rendered = mount(IconPair, { props: { icon: Lazy } });
     await vi.waitFor(() => expect(rendered.findAll('svg')).toHaveLength(2));
     expect(loads.count).toBe(1);
+  });
+
+  it('shares one load between everyone who asks for the icon', async () => {
+    const loader = vi.fn<IconLoader>(() => Promise.resolve(SquareGlyph));
+    const Lazy = lazyIcon(loader);
+
+    expect(iconPending(Lazy)).toBe(true);
+    expect(loadedIcon(Lazy)).toBeUndefined();
+
+    const glyphs = await Promise.all([loadIcon(Lazy), loadIcon(Lazy)]);
+    const rendered = mount(IconPair, { props: { icon: Lazy } });
+
+    await vi.waitFor(() => expect(rendered.findAll('svg')).toHaveLength(2));
+
+    expect(glyphs).toEqual([SquareGlyph, SquareGlyph]);
+    expect(loadedIcon(Lazy)).toBe(SquareGlyph);
+    expect(iconPending(Lazy)).toBe(false);
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads again after a failure', async () => {
+    const loader = vi
+      .fn<IconLoader>(() => Promise.resolve(SquareGlyph))
+      .mockRejectedValueOnce(new Error('offline'));
+
+    const Lazy = lazyIcon(loader);
+
+    await expect(loadIcon(Lazy)).rejects.toThrow('offline');
+    await expect(loadIcon(Lazy)).resolves.toBe(SquareGlyph);
+  });
+
+  it('takes an ordinary component as already loaded', async () => {
+    expect(loadedIcon(SquareGlyph)).toBe(SquareGlyph);
+    expect(loadedIcon(undefined)).toBeUndefined();
+    await expect(loadIcon(SquareGlyph)).resolves.toBe(SquareGlyph);
   });
 });

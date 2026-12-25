@@ -8,6 +8,11 @@ export interface HydratedPage {
   readonly unmount: () => void;
 }
 
+export interface HydrationProps {
+  readonly server?: Record<string, unknown>;
+  readonly client?: Record<string, unknown>;
+}
+
 export const labelTarget = (html: string): string | undefined => {
   const [, id] = /<label[^>]* for="([^"]+)"/.exec(html) ?? [];
   return id;
@@ -18,11 +23,14 @@ export const popoverTarget = (html: string): string | undefined => {
   return id;
 };
 
-export const hydrated = async (component: Component): Promise<HydratedPage> => {
-  const html = await renderToString(component);
+export const hydrated = async (
+  component: Component,
+  { server = {}, client = {} }: HydrationProps = {},
+): Promise<HydratedPage> => {
+  const html = await renderToString(component, { props: server });
   const root = document.body.appendChild(document.createElement('div'));
   const warnings: string[] = [];
-  const app = createSSRApp(component);
+  const app = createSSRApp(component, client);
 
   app.config.warnHandler = (message) => {
     warnings.push(message);

@@ -47,6 +47,10 @@ const docs: DocsMap = {
         ru: 'Иконка после текста, бледнее и чуть меньше основной, например стрелка списка. Кнопка с ней не становится квадратной.',
         en: 'Icon after the text, muted and a bit smaller, such as a dropdown arrow. The button does not turn square with it.',
       },
+      swapIcon: {
+        ru: 'Плавно меняет иконку, когда меняется `icon`, например копирование на галочку.',
+        en: 'Animates a change of `icon`, such as copy turning into a check mark.',
+      },
       as: {
         ru: 'Тег или компонент ссылки, когда задан `href` или `to`. Без него `to` передаётся роутеру приложения.',
         en: 'Tag or component of the link when `href` or `to` is set. Without it the app router handles `to`.',

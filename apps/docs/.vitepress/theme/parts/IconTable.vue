@@ -25,6 +25,7 @@
           size="xs"
           icon-only
           :icon="copiedName === row.alias ? 'check' : 'copy'"
+          swap-icon
           :aria-label="`${texts.iconCopy} ${row.alias}`"
           @click="copy(row.alias)"
         />

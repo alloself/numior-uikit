@@ -9,6 +9,7 @@ import {
   tokenRgbIn,
 } from './helpers/color';
 import { boxOf } from './helpers/geometry';
+import { finishMotion, slowMotion } from './helpers/motion';
 import type { Theme } from './pages/playground';
 
 const FLUID_DEMO_PARTS = /^nui-card(__media)? > |^nui-splitter__pane text/;
@@ -304,6 +305,59 @@ test('list rows keep their text colour under the pointer and move fill and text 
 
   expect(await playground.rowTransitionFaults()).toEqual([]);
   expect(await playground.rowsRecolouredUnderPointer()).toEqual([]);
+});
+
+test('the old icon of a button blurs out while the new one grows in its place', async ({
+  playground,
+  buttons,
+}) => {
+  await playground.open();
+
+  const { swap } = buttons;
+  const glyphs = swap.locator('.nui-icon__glyph');
+  const width = (await boxOf(swap)).width;
+
+  await swap.click();
+  await expect(glyphs.last()).toHaveClass(/lucide-check/);
+  await expect(glyphs).toHaveCount(1);
+
+  await slowMotion(swap, '--transition-duration-normal');
+  await swap.click();
+
+  await expect(glyphs).toHaveCount(2);
+  await expect(glyphs.first()).toHaveClass(/lucide-check/);
+  await expect(glyphs.first()).toHaveCSS('filter', /^blur\(/);
+  await expect(glyphs.last()).toHaveClass(/lucide-plus/);
+  await expect(glyphs.last()).toHaveCSS('filter', 'none');
+  expect((await boxOf(swap)).width).toBe(width);
+
+  await finishMotion(swap);
+
+  await expect(glyphs).toHaveCount(1);
+  await expect(glyphs).toHaveClass(/lucide-plus/);
+});
+
+test('the spinner of a button leaves while its text comes back', async ({
+  playground,
+  buttons,
+}) => {
+  await playground.open();
+  await buttons.loadingToggle.check();
+
+  const { loading } = buttons;
+  const spinner = loading.locator('.nui-button__loader');
+
+  await expect(spinner).toBeVisible();
+
+  await slowMotion(loading);
+  await buttons.loadingToggle.uncheck();
+
+  await expect(spinner).toHaveCSS('filter', /^blur\(/);
+  await expect(loading).not.toHaveAttribute('aria-busy');
+
+  await finishMotion(loading);
+
+  await expect(spinner).toHaveCount(0);
 });
 
 test('light and dark playground have no automatically detectable WCAG AA violations', async ({

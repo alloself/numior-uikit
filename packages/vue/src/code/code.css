@@ -37,20 +37,9 @@
   .nui-code--copied .nui-code__copy--floating {
     @apply opacity-100;
   }
-  .nui-code__copy .nui-button__content {
-    @apply grid;
-  }
-  .nui-code__glyph {
-    @apply transition-[opacity,scale] duration-normal ease-nui row-1 col-1;
-  }
-  .nui-code__glyph--done {
-    @apply opacity-0 text-success scale-50;
-  }
-  .nui-code--copied .nui-code__glyph--copy {
-    @apply opacity-0 scale-50;
-  }
-  .nui-code--copied .nui-code__glyph--done {
-    @apply opacity-100 scale-100;
+  .nui-code--copied .nui-code__copy .nui-icon__glyph:not(.nui-icon__glyph--leave-active),
+  .nui-code:not(.nui-code--copied) .nui-code__copy .nui-icon__glyph--leave-active {
+    @apply text-success;
   }
   .nui-code__body {
     @apply relative overflow-hidden;

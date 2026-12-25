@@ -13,6 +13,7 @@
           size="sm"
           :aria-label="clipboard.copied.value ? texts.copied : texts.copyCode"
           :icon="clipboard.copied.value ? 'check' : 'copy'"
+          swap-icon
           @click="copy"
         />
       </div>

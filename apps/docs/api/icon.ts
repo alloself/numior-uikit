@@ -15,6 +15,10 @@ const docs: DocsMap = {
         ru: 'Заливает контур иконки цветом текста: из обводки круга получается точка, из флажка — сплошной флажок.',
         en: 'Fills the icon outline with the text color: a circle outline becomes a dot, a flag outline a solid flag.',
       },
+      swap: {
+        ru: 'Плавно меняет иконку, когда меняется `icon`: прежняя уходит в размытие, новая вырастает на её месте. Новая появится, когда загрузится.',
+        en: 'Animates a change of `icon`: the old icon blurs out and the new one grows in its place. The new one appears once it has loaded.',
+      },
     },
     configurator: { props: ['icon'], values: { icon: 'search' } },
   },

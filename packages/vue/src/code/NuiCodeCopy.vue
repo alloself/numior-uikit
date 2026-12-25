@@ -5,20 +5,18 @@
     size="sm"
     class="nui-code__copy"
     :class="{ 'nui-code__copy--floating': floating }"
+    :icon="copied ? 'check' : 'copy'"
+    swap-icon
     :aria-label="label"
     @click="emit('copy')"
-  >
-    <NuiIcon icon="copy" class="nui-code__glyph nui-code__glyph--copy" />
-    <NuiIcon icon="check" class="nui-code__glyph nui-code__glyph--done" />
-  </NuiButton>
+  />
 </template>
 
 <script setup lang="ts">
 import NuiButton from '../button/NuiButton.vue';
-import NuiIcon from '../icon/NuiIcon.vue';
 import type { NuiCodeCopyProps } from './code.types';
 
-const { label, floating = false } = defineProps<NuiCodeCopyProps>();
+const { label, copied, floating = false } = defineProps<NuiCodeCopyProps>();
 
 const emit = defineEmits<{ copy: [] }>();
 </script>

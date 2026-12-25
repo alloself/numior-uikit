@@ -7,13 +7,15 @@
     @click="onClick"
   >
     <span class="nui-button__content">
-      <NuiIcon v-if="icon" :icon="icon" />
+      <NuiIcon v-if="icon" :icon="icon" :swap="swapIcon" />
       <slot />
       <NuiIcon v-if="iconEnd" :icon="iconEnd" class="nui-button__icon-end" />
     </span>
-    <span v-if="loading" class="nui-button__loader">
-      <NuiIcon icon="loader" class="nui-button__spinner" />
-    </span>
+    <Transition v-if="loading !== undefined" name="nui-button__loader-" type="transition">
+      <span v-if="loading" class="nui-button__loader">
+        <NuiIcon icon="loader" class="nui-button__spinner" />
+      </span>
+    </Transition>
   </component>
 </template>
 
@@ -37,12 +39,13 @@ const {
   size = NuiButtonSize.Md,
   type = NuiButtonType.Button,
   disabled = false,
-  loading = false,
+  loading = undefined,
   iconOnly = undefined,
   round = false,
   grip = false,
   icon,
   iconEnd,
+  swapIcon,
   as,
   href,
   to,

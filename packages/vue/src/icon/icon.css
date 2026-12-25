@@ -9,6 +9,24 @@
   .nui-icon--filled > .nui-icon__glyph {
     @apply fill-current;
   }
+  .nui-icon--swap {
+    @apply inline-grid;
+  }
+  .nui-icon--swap > .nui-icon__glyph {
+    @apply row-1 col-1;
+  }
+  .nui-icon__glyph--enter-active {
+    @apply transition-[opacity,scale] duration-normal ease-nui;
+  }
+  .nui-icon__glyph--leave-active {
+    @apply transition-[opacity,scale,filter] duration-normal ease-nui;
+  }
+  .nui-icon__glyph--enter-from {
+    @apply opacity-0 scale-50;
+  }
+  .nui-icon__glyph--leave-to {
+    @apply opacity-0 scale-50 blur-[4px];
+  }
   .nui-icon--appearing .nui-icon__glyph {
     @apply animate-[nui-icon-appear_var(--transition-duration-fast)_var(--ease-nui)];
   }

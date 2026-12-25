@@ -1,4 +1,4 @@
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { vi } from 'vite-plus/test';
 import {
   NuiIcon,
@@ -13,6 +13,7 @@ import { ComponentDriver } from './component';
 export interface IconMountOptions {
   readonly icons?: IconRegistry;
   readonly attrs?: Record<string, unknown>;
+  readonly moving?: boolean;
 }
 
 const GLYPH = '.nui-icon__glyph';
@@ -32,11 +33,14 @@ export const waitForGlyph = async (wrapper: VueWrapper, selector = GLYPH): Promi
 export class IconDriver extends ComponentDriver {
   protected readonly block = 'nui-icon';
 
-  static mount(props: NuiIconProps, { icons, attrs = {} }: IconMountOptions = {}) {
+  static mount(props: NuiIconProps, { icons, attrs = {}, moving = false }: IconMountOptions = {}) {
     const wrapper = mount(NuiIcon, {
       props,
       attrs,
-      global: { plugins: configPlugins(icons === undefined ? undefined : { icons }) },
+      global: {
+        plugins: configPlugins(icons === undefined ? undefined : { icons }),
+        stubs: { transition: !moving },
+      },
     });
 
     return new IconDriver(wrapper);
@@ -44,6 +48,10 @@ export class IconDriver extends ComponentDriver {
 
   async ready(): Promise<void> {
     await waitForGlyph(this.wrapper);
+  }
+
+  async settle(): Promise<void> {
+    await flushPromises();
   }
 
   async finishAppearing(): Promise<void> {
@@ -56,6 +64,16 @@ export class IconDriver extends ComponentDriver {
 
   get glyphClasses(): string[] {
     return this.wrapper.find(GLYPH).classes();
+  }
+
+  get glyphElement(): Element | undefined {
+    return this.wrapper.findAll(GLYPH)[0]?.element;
+  }
+
+  get drawn(): string[] {
+    return this.wrapper
+      .findAll(GLYPH)
+      .map((glyph) => glyph.classes().find((name) => name.startsWith('lucide-')) ?? '');
   }
 
   get rotation(): string | undefined {
