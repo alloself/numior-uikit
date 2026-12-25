@@ -1,11 +1,25 @@
-import { Sun } from '@lucide/vue';
+import { Moon, Sun } from '@lucide/vue';
 import { lazyIcon } from '@numior/primitives';
 import { describe, expect, it } from 'vite-plus/test';
-import { markRaw } from 'vue';
-import { iconAliases } from '../src';
+import { markRaw, type Component } from 'vue';
+import { iconAliases, NuiIcon } from '../src';
 import { IconDriver, kitAliases } from './drivers/icon';
+import { hydrated } from './support/ssr';
 
 const Custom = markRaw(Sun);
+const Other = markRaw(Moon);
+
+const idle = (): void => undefined;
+
+const heldIcon = () => {
+  let load: (glyph: Component) => void = idle;
+
+  const loading = new Promise<Component>((resolve) => {
+    load = resolve;
+  });
+
+  return { icon: markRaw(lazyIcon(() => loading)), load };
+};
 
 describe('NuiIcon', () => {
   it('renders the Lucide default for a known alias as decorative markup', async () => {
@@ -55,6 +69,18 @@ describe('NuiIcon', () => {
     expect(icon.hasModifier('appearing')).toBe(false);
   });
 
+  it('leaves the glyph of the server alone while its own copy loads', async () => {
+    const page = await hydrated(NuiIcon, {
+      server: { icon: Custom },
+      client: { icon: heldIcon().icon },
+    });
+
+    expect(page.root.querySelector('.lucide-sun')).not.toBeNull();
+    expect(page.root.querySelector('.nui-icon--appearing')).toBeNull();
+
+    page.unmount();
+  });
+
   it('shows a glyph that is already loaded without the fade', async () => {
     const loaded = markRaw(lazyIcon(() => Promise.resolve(Custom)));
     const first = IconDriver.mount({ icon: loaded });
@@ -66,6 +92,78 @@ describe('NuiIcon', () => {
     await second.ready();
 
     expect(second.hasModifier('appearing')).toBe(false);
+  });
+
+  it('keeps the shown glyph until the next one has loaded when it animates the change', async () => {
+    const next = heldIcon();
+    const icon = IconDriver.mount({ icon: Custom, swap: true });
+
+    await icon.receive({ icon: next.icon });
+
+    expect(icon.drawn).toEqual(['lucide-sun']);
+
+    next.load(Other);
+    await icon.settle();
+
+    expect(icon.drawn).toEqual(['lucide-moon']);
+  });
+
+  it('moves a shown glyph out while the next one comes in', async () => {
+    const icon = IconDriver.mount({ icon: Custom, swap: true }, { moving: true });
+
+    await icon.receive({ icon: Other });
+
+    expect(icon.drawn).toEqual(['lucide-sun', 'lucide-moon']);
+  });
+
+  it('draws the next glyph at once while the previous one has not loaded', async () => {
+    const icon = IconDriver.mount({ icon: heldIcon().icon, swap: true }, { moving: true });
+
+    await icon.receive({ icon: Custom });
+    await icon.receive({ icon: heldIcon().icon });
+
+    expect(icon.drawn).toEqual(['lucide-sun']);
+    expect(icon.glyphClasses).not.toContain('nui-icon__glyph--enter-active');
+  });
+
+  it('forgets a glyph that loads after the icon has changed again', async () => {
+    const late = heldIcon();
+    const icon = IconDriver.mount({ icon: Custom, swap: true });
+
+    await icon.receive({ icon: late.icon });
+    await icon.receive({ icon: Custom });
+    late.load(Other);
+    await icon.settle();
+
+    expect(icon.drawn).toEqual(['lucide-sun']);
+  });
+
+  it('leaves the glyph alone when the icon turns back before the next one has loaded', async () => {
+    const first = heldIcon();
+    const next = heldIcon();
+    const icon = IconDriver.mount({ icon: first.icon, swap: true });
+
+    first.load(Custom);
+    await icon.settle();
+
+    const before = icon.glyphElement;
+
+    await icon.receive({ icon: next.icon });
+    await icon.receive({ icon: first.icon });
+    next.load(Other);
+    await icon.settle();
+
+    expect(icon.glyphElement).toBe(before);
+  });
+
+  it('keeps the shown glyph when the next one does not load', async () => {
+    const broken = markRaw(lazyIcon(() => Promise.reject(new Error('offline'))));
+    const icon = IconDriver.mount({ icon: Custom, swap: true });
+
+    await icon.receive({ icon: broken });
+    await icon.settle();
+
+    expect(icon.drawn).toEqual(['lucide-sun']);
   });
 
   it('fills closed shapes when asked', async () => {

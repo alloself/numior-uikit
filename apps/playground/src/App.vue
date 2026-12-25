@@ -70,6 +70,15 @@
         <NuiButton :loading="loading" data-testid="loading" @click="loading = true"
           >Сохранить</NuiButton
         >
+        <NuiButton
+          variant="outline"
+          tone="neutral"
+          :icon="added ? 'check' : 'plus'"
+          swap-icon
+          data-testid="swap-icon"
+          @click="added = !added"
+          >В список</NuiButton
+        >
       </div>
       <div class="flex flex-wrap items-center gap-2 tones">
         <NuiButton tone="success" size="sm">Успех</NuiButton>
@@ -212,6 +221,7 @@ const direction = ref<'ltr' | 'rtl'>('ltr');
 const accent = ref('indigo');
 const count = ref(0);
 const loading = ref(false);
+const added = ref(false);
 const nestedDialogOpen = ref(false);
 const workspace = useTemplateRef<HTMLElement>('workspace');
 const { scheme, resolved } = useColorScheme({ scope: workspace });

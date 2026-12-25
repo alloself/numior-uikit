@@ -19,6 +19,7 @@ export interface NuiCodeProps {
 
 export interface NuiCodeCopyProps {
   label: string;
+  copied: boolean;
   floating?: boolean | undefined;
 }
 

@@ -43,6 +43,7 @@
       tone="neutral"
       size="xs"
       :icon="clipboard.copied.value ? 'check' : 'copy'"
+      swap-icon
       :aria-label="clipboard.copied.value ? texts.codeCopied : texts.copyCode"
       @mousedown.prevent
       @click="copy"

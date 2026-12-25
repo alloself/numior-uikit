@@ -2,25 +2,27 @@
   <span
     ref="root"
     class="nui-icon"
-    :class="{ 'nui-icon--filled': filled }"
+    :class="{ 'nui-icon--filled': filled, 'nui-icon--swap': swap }"
     :style="transformStyle"
     aria-hidden="true"
     @animationend="settle"
     @animationcancel="settle"
   >
-    <component :is="glyph" v-if="glyph" class="nui-icon__glyph" focusable="false" />
+    <NuiIconSwap v-if="swap" :glyph="glyph" />
+    <component :is="glyph" v-else-if="glyph" class="nui-icon__glyph" focusable="false" />
   </span>
 </template>
 
 <script setup lang="ts">
 import { iconPending } from '@numior/primitives';
 import { computed, onMounted, useTemplateRef } from 'vue';
+import NuiIconSwap from './NuiIconSwap.vue';
 import { useIcon } from './use-icon';
 import type { NuiIconProps } from './icon.types';
 
 const APPEARING = 'nui-icon--appearing';
 
-const { icon, transform, filled } = defineProps<NuiIconProps>();
+const { icon, transform, filled, swap } = defineProps<NuiIconProps>();
 
 const transformStyle = computed(() =>
   transform === undefined
@@ -37,7 +39,7 @@ const glyph = useIcon(() => icon);
 onMounted(() => {
   const element = root.value;
 
-  if (element === null || !iconPending(glyph.value)) {
+  if (element === null || element.childElementCount > 0 || !iconPending(glyph.value)) {
     return;
   }
 

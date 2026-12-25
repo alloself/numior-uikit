@@ -15,7 +15,12 @@
     <figcaption v-if="hasHeader" class="nui-code__header">
       <span v-if="title" class="nui-code__title">{{ title }}</span>
       <span v-else class="nui-code__language">{{ language }}</span>
-      <NuiCodeCopy v-if="copyable" :label="copyText" @copy="copy" />
+      <NuiCodeCopy
+        v-if="copyable"
+        :label="copyText"
+        :copied="clipboard.copied.value"
+        @copy="copy"
+      />
     </figcaption>
     <div ref="body" class="nui-code__body">
       <div class="nui-code__pre" tabindex="0">
@@ -28,7 +33,13 @@
           />
         </code>
       </div>
-      <NuiCodeCopy v-if="copyable && !hasHeader" :label="copyText" floating @copy="copy" />
+      <NuiCodeCopy
+        v-if="copyable && !hasHeader"
+        :label="copyText"
+        :copied="clipboard.copied.value"
+        floating
+        @copy="copy"
+      />
     </div>
     <button
       v-if="collapsible"

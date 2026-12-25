@@ -21,6 +21,17 @@ export const slowMotion = (scope: Locator, token = '--transition-duration-fast')
     { name: token, value: `${SLOW_MOTION}ms` },
   );
 
+export const finishMotion = (scope: Locator): Promise<void> =>
+  scope.evaluate((root) => {
+    for (const motion of root.getAnimations({ subtree: true })) {
+      if (!(motion instanceof CSSTransition)) {
+        continue;
+      }
+
+      motion.finish();
+    }
+  });
+
 export const startedClosing = async (popover: Locator): Promise<void> => {
   await expect(popover.and(popover.page().locator(':popover-open'))).toHaveCount(0);
 };

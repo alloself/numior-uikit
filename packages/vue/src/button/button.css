@@ -285,6 +285,12 @@
     @apply absolute inset-0 grid place-items-center;
     @apply animate-[nui-button-loader-appear_var(--transition-duration-normal)_var(--ease-nui)];
   }
+  .nui-button__loader--leave-active {
+    @apply transition-[opacity,scale,filter] duration-fast ease-nui;
+  }
+  .nui-button__loader--leave-to {
+    @apply opacity-0 scale-50 blur-[4px];
+  }
   .nui-button__spinner {
     @apply animate-[nui-button-spin_0.8s_linear_infinite];
     animation-play-state: var(--nui-animation-play-state, running);
