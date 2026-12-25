@@ -116,8 +116,9 @@ interface Writing {
   readonly styles: StyleBook;
   readonly strings: StringTable;
   readonly outdated: (sheet: Sheet, row: number, col: number) => boolean;
+  readonly edited: boolean;
   readonly signal: AbortSignal | undefined;
-  readonly totals: { stale: number; spills: number; errors: number };
+  readonly totals: { stale: number; kept: number; spills: number; errors: number };
   readonly recalculateOnOpen: boolean;
   readonly pivots: PivotWriting;
 }
@@ -821,6 +822,7 @@ const writeSheet = async (writing: Writing, plan: SheetPlan, firstNewId: number)
   await writeParts(writing, plan, drawings.appended);
 
   writing.totals.stale += sheetOutput.stale;
+  writing.totals.kept += sheetOutput.kept;
   writing.totals.spills += sheetOutput.spills;
   writing.totals.errors += sheetOutput.errors;
   output.entries.push({ name: plan.part, data: streamOfChunks(sheetOutput.chunks) });
@@ -921,6 +923,9 @@ const writeExternals = (writing: Writing): string[] => {
   );
 };
 
+const needsRecalculation = ({ totals, edited, recalculateOnOpen }: Writing): boolean =>
+  recalculateOnOpen || totals.stale > 0 || (edited && totals.kept > 0);
+
 const writeWorkbookPart = async (writing: Writing): Promise<void> => {
   const { original, output, workbookPart } = writing;
   const workbookText = original === undefined ? '' : await partText(original.archive, workbookPart);
@@ -957,7 +962,7 @@ const writeWorkbookPart = async (writing: Writing): Promise<void> => {
       workbookXml(writing.book, writing.sheets, {
         properties: elementSlice(workbookText, 'workbookPr'),
         pivotCaches: pivotCachesXml(writing, workbookText),
-        recalculate: writing.totals.stale > 0 || writing.recalculateOnOpen,
+        recalculate: needsRecalculation(writing),
         externals,
       }),
     ),
@@ -1002,6 +1007,7 @@ export const writeWorkbook = async (
   }
 
   settleRefused(calculator, refused);
+  calculator.settleKept();
 
   const writing: Writing = {
     book,
@@ -1021,8 +1027,9 @@ export const writeWorkbook = async (
     styles: createStyleBook(book, calculator.locale.numbers, source?.differentials),
     strings: createStringTable(),
     outdated: calculator.outdated(),
+    edited: source?.revision !== book.revision,
     signal: options.signal,
-    totals: { stale: 0, spills: 0, errors: 0 },
+    totals: { stale: 0, kept: 0, spills: 0, errors: 0 },
     recalculateOnOpen: options.recalculateOnOpen === true,
     pivots: { keep: keepPivots, caches: [] },
   };

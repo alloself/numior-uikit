@@ -51,7 +51,7 @@ const filledIn = (
 const carried = (sheet: Sheet, cell: CellEdit, range: CellRange): CellContent | undefined =>
   cell.content?.kind === CellInputKind.Formula
     ? {
-        kind: cell.content.kind,
+        ...cell.content,
         ast: followMove(
           cell.content.ast,
           {

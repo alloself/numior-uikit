@@ -2,6 +2,7 @@ import { maxBy } from 'lodash-es';
 import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
 import type { Calculator } from '../calc/calculator';
 import type { CellContent } from '../calc/calc.types';
+import { computedContent, formulaContent } from '../calc/cell-content';
 import { CellInputKind, CellValueKind, type CellAddress, type CellRange } from '../cell.types';
 import type { CellDecoration } from '../decorations';
 import { parseNumberFormat } from '../format/format-code';
@@ -235,7 +236,7 @@ const placedContent = (
   to: FormulaSite,
 ) =>
   content?.kind === CellInputKind.Formula
-    ? { kind: content.kind, ast: followMove(content.ast, move, from, to) }
+    ? { ...content, ast: followMove(content.ast, move, from, to) }
     : content;
 
 const tiledMerges = (clip: CellClip, area: CellRange): CellRange[] => {
@@ -270,6 +271,14 @@ const movedMerges = (
     ...stepsOf(mergesStep(sheet, [...kept, ...carried])),
   ];
 };
+
+const computedClip = (clip: CellClip): CellClip => ({
+  ...clip,
+  cells: clip.cells.map((cell) => ({
+    ...cell,
+    content: cell.content === undefined ? undefined : computedContent(cell.content),
+  })),
+});
 
 export const createCellClips = (book: Workbook, calculator: Calculator): CellClips => {
   const blank = book.decorations.get(0);
@@ -346,7 +355,8 @@ export const createCellClips = (book: Workbook, calculator: Calculator): CellCli
     return edits;
   };
 
-  const paste = (name: string, clip: CellClip, target: CellRange): ClipPaste | undefined => {
+  const paste = (name: string, source: CellClip, target: CellRange): ClipPaste | undefined => {
+    const clip = computedClip(source);
     const sheet = sheetNamed(name);
     const area = tiledArea(clip, target);
 
@@ -447,7 +457,12 @@ export const createCellClips = (book: Workbook, calculator: Calculator): CellCli
 
       const known = edits.get(owner) ?? [];
 
-      known.push({ row, col, content: { kind: 'formula', ast: followed } });
+      known.push({
+        row,
+        col,
+        content: formulaContent(followed, calculator.keptAt(owner, row, col)),
+      });
+
       edits.set(owner, known);
     });
 
@@ -467,7 +482,7 @@ export const createCellClips = (book: Workbook, calculator: Calculator): CellCli
   };
 
   const laneOf = (sheet: Sheet, cells: readonly CellAddress[]): Lane => ({
-    contents: cells.map((cell) => calculator.contentAt(sheet, cell.row, cell.col)),
+    contents: cells.map((cell) => computedContent(calculator.contentAt(sheet, cell.row, cell.col))),
     formats: cells.map((cell) => formatAt(sheet, cell.row, cell.col)),
     decorations: cells.map((cell) => decorationAt(sheet, cell.row, cell.col)),
   });

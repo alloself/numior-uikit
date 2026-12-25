@@ -28,7 +28,8 @@ import { colsXml, mergesXml, rowAttributes } from './layout-part';
 import { placeInTail } from './tail';
 import type { SheetExtras } from './source';
 import type { StyleBook } from './styles-part';
-import { FormulaState } from '../../core/calc/calc.types';
+import { FormulaState, type FormulaCell } from '../../core/calc/calc.types';
+import { isArray } from '../../core/calc/cell-content';
 
 export interface StringTable {
   index(text: string): number;
@@ -52,6 +53,7 @@ export interface SheetWriting {
 export interface SheetOutput {
   readonly chunks: readonly Bytes[];
   readonly stale: number;
+  readonly kept: number;
   readonly spills: number;
   readonly errors: number;
 }
@@ -64,6 +66,7 @@ interface Sink {
 
 interface CellCounts {
   stale: number;
+  kept: number;
   spills: number;
   errors: number;
 }
@@ -274,23 +277,26 @@ const multiCell = (range: CellRange | undefined): range is CellRange =>
 const fileFormula = (
   writing: SheetWriting,
   place: { readonly row: number; readonly col: number },
-  ast: FormulaNode,
+  { ast, kept }: FormulaCell,
 ): FileFormula => {
   const { sheet, calculator } = writing;
   const spill = calculator.spillOf(sheet, place.row, place.col);
-  const context = bookArrays(writing.book, calculator.functions, sheet);
+  const self = { top: place.row, left: place.col, bottom: place.row, right: place.col };
 
   if (multiCell(spill)) {
     return { ast, array: spill };
   }
+  if (kept !== undefined && isArray(kept)) {
+    return { ast, array: self };
+  }
+
+  const context = bookArrays(writing.book, calculator.functions, sheet);
 
   const legacy = withoutIntersections(ast);
 
   if (sameTree(withImplicitIntersections(legacy, context), ast)) {
     return { ast: legacy, array: undefined };
   }
-
-  const self = { top: place.row, left: place.col, bottom: place.row, right: place.col };
 
   return { ast, array: needsArrayEvaluation(ast, context) ? self : undefined };
 };
@@ -308,7 +314,7 @@ const formulaCellXml = (
     return undefined;
   }
 
-  const written = fileFormula(writing, place, formula.ast);
+  const written = fileFormula(writing, place, formula);
   const printed = printFormula(withFuturePrefixes(written.ast, place), FILE_FORMULAS, place);
 
   if (refusedByExcel(calculator, formula.ast, place, printed)) {
@@ -318,11 +324,13 @@ const formulaCellXml = (
   const text = escapeText(printed);
   const spill = written.array;
   const fresh = formula.state === FormulaState.Fresh || formula.state === FormulaState.Imported;
-  const known = fresh && !writing.outdated(sheet, place.row, place.col);
+  const kept = formula.kept !== undefined && formula.state === FormulaState.Imported;
+  const known = kept || (fresh && !writing.outdated(sheet, place.row, place.col));
   const value = sheet.cells.get(place.row, place.col);
   const [type, inner] = known ? valueParts(value, true, writing.strings, q) : ['', ''];
 
   counts.stale += known ? 0 : 1;
+  counts.kept += kept ? 1 : 0;
   counts.errors += known ? richErrors(value) : 0;
   if (spill === undefined) {
     return `${place.head}${type}><${q}f>${text}</${q}f>${inner}</${q}c>`;
@@ -431,7 +439,7 @@ export const writeSheetPart = async (writing: SheetWriting): Promise<SheetOutput
   const { extras } = writing;
   const q = extras?.prefix ?? '';
   const sink = createSink(writing.signal);
-  const counts: CellCounts = { stale: 0, spills: 0, errors: 0 };
+  const counts: CellCounts = { stale: 0, kept: 0, spills: 0, errors: 0 };
 
   sink.push(HEADER);
   sink.push(extras?.root ?? `<worksheet xmlns="${MAIN}" xmlns:r="${RELATIONSHIPS}">`);

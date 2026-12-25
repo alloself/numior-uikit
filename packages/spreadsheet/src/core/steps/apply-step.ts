@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS } from '../address';
 import type { Calculator } from '../calc/calculator';
 import type { CellContent, ShiftedFormulaCell, ShiftedName } from '../calc/calc.types';
+import { formulaContent } from '../calc/cell-content';
 import { LineAxis, type CellRange } from '../cell.types';
 import type { ConditionalFormat } from '../conditional/conditional.types';
 import type { FormulaNode } from '../formula/formula.types';
@@ -378,7 +379,12 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
         return;
       }
 
-      calculator.setContent(sheet, row, col, { kind: 'formula', ast });
+      calculator.setContent(
+        sheet,
+        row,
+        col,
+        formulaContent(ast, calculator.keptAt(sheet, row, col)),
+      );
     });
 
     book.names.forEach((defined) => {

@@ -153,7 +153,7 @@ export const validDefinedName = (name: string): boolean =>
 const nameKey = (name: string, scope: Sheet | undefined): string =>
   `${String(scope?.id ?? 0)}:${name.toLowerCase()}`;
 
-const createDefinedNames = (): DefinedNames => {
+const createDefinedNames = (count: WriteCount): DefinedNames => {
   const names = new Map<string, DefinedName>();
 
   return {
@@ -164,10 +164,12 @@ const createDefinedNames = (): DefinedNames => {
       const defined: DefinedName = { name, scope, ast };
 
       names.set(nameKey(name, scope), defined);
+      count.writes += 1;
       return defined;
     },
     delete: (name, scope) => {
       names.delete(nameKey(name, scope));
+      count.writes += 1;
     },
     taken: (name) => {
       const wanted = name.toLowerCase();
@@ -182,7 +184,7 @@ const createDefinedNames = (): DefinedNames => {
   };
 };
 
-const createSheetTables = (): SheetTables => {
+const createSheetTables = (count: WriteCount): SheetTables => {
   const tables = new Map<string, SheetTable>();
 
   return {
@@ -205,9 +207,11 @@ const createSheetTables = (): SheetTables => {
       ),
     set: (table) => {
       tables.set(table.name.toLowerCase(), table);
+      count.writes += 1;
     },
     delete: (name) => {
       tables.delete(name.toLowerCase());
+      count.writes += 1;
     },
     forEach: (visit) => {
       tables.forEach((table) => {
@@ -375,8 +379,8 @@ export const createWorkbook = (): Workbook => {
     strings,
     formats,
     decorations: createDecorations(),
-    names: createDefinedNames(),
-    tables: createSheetTables(),
+    names: createDefinedNames(count),
+    tables: createSheetTables(count),
     pivots: createSheetPivots(),
     sheets,
     externals,
@@ -400,6 +404,7 @@ export const createWorkbook = (): Workbook => {
 
       next += 1;
       sheets.splice(Math.min(Math.max(index, 0), sheets.length), 0, created);
+      count.writes += 1;
       return created;
     },
     addExternal: (init) => {
@@ -430,6 +435,7 @@ export const createWorkbook = (): Workbook => {
         return false;
       }
       target.name = name;
+      count.writes += 1;
       return true;
     },
   };

@@ -1,5 +1,6 @@
 import type { Calculator } from '../calc/calculator';
 import type { ShiftedFormulaCell, ShiftedName } from '../calc/calc.types';
+import { formulaContent } from '../calc/cell-content';
 import type { FormulaNode } from '../formula/formula.types';
 import type { DefinedName, Sheet, Workbook } from '../workbook';
 import type { CellEdit, WorkbookStep } from './step.types';
@@ -33,7 +34,7 @@ export const formulaEdits = (rewrites: readonly ShiftedFormulaCell[]): WorkbookS
     edits.push({
       row: rewrite.row,
       col: rewrite.col,
-      content: { kind: 'formula', ast: rewrite.before },
+      content: formulaContent(rewrite.before, rewrite.kept),
     });
 
     bySheet.set(rewrite.sheet, edits);
@@ -56,14 +57,16 @@ const rewriteEach = (
       return;
     }
 
-    found.push({ sheet, row, col, before, after });
+    found.push({ sheet, row, col, before, after, kept: calculator.keptAt(sheet, row, col) });
   });
 
   found.forEach((change) => {
-    calculator.setContent(change.sheet, change.row, change.col, {
-      kind: 'formula',
-      ast: change.after,
-    });
+    calculator.setContent(
+      change.sheet,
+      change.row,
+      change.col,
+      formulaContent(change.after, change.kept),
+    );
   });
 
   return found;

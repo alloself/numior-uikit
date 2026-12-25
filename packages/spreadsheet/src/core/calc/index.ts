@@ -10,6 +10,7 @@ export type {
   Limitation,
   RecalcOptions,
   Recalculation,
+  ValueRows,
 } from './calc.types';
 export {
   createCalculator,

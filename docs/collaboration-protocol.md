@@ -190,7 +190,7 @@
 
 ## Шаги книги
 
-`@numior/spreadsheet/core` использует тот же конверт со схемой `{ name: 'numior-workbook', version: 2 }`. `createStepCodec` переводит шаги
+`@numior/spreadsheet/core` использует тот же конверт со схемой `{ name: 'numior-workbook', version: 3 }`. `createStepCodec` переводит шаги
 в JSON и обратно и проверяет каждое поле, `workbookAuthority` реализует `RoomAuthority` и подходит как образец для сервера.
 
 У каждого листа есть ключ (`Sheet.key`: 1–32 знака `0-9a-z`), один у всех участников: его выдаёт тот, кто создал лист, и шаг `addSheet`

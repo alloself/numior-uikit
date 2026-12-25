@@ -43,6 +43,7 @@ import {
   type ArrayValue,
   type CellContent,
   type FormulaCell,
+  type ValueRows,
   type FormulaPlace,
   type FormulaResult,
   type FunctionRegistry,
@@ -63,6 +64,8 @@ import {
   type Precedent,
   type RecalcPlanner,
 } from './graph';
+import { formulaContent, isArray } from './cell-content';
+import { computable, definedFor } from './computable';
 import { signaturesOf } from './excel-signatures';
 import { dependentsWithin, reachOf, type DependentsOf } from './reach';
 import { createFunctionRegistry } from './registry';
@@ -100,6 +103,8 @@ export interface Calculator {
   ): void;
   setContent(sheet: Sheet, row: number, col: number, content: CellContent): void;
   contentAt(sheet: Sheet, row: number, col: number): CellContent;
+  keptAt(sheet: Sheet, row: number, col: number): ValueRows | undefined;
+  settleKept(): void;
   forEachFormula(visit: (sheet: Sheet, row: number, col: number, ast: FormulaNode) => void): void;
   forEachUser(
     name: string,
@@ -245,16 +250,6 @@ const serialOf = (date: Date): number =>
 
 const oneCell = (range: CellRange): boolean =>
   range.top === range.bottom && range.left === range.right;
-
-const definedFor = (
-  workbook: Workbook,
-  sheet: Sheet,
-  node: Extract<FormulaNode, { readonly kind: typeof FormulaNodeKind.Name }>,
-): DefinedName | undefined => {
-  const home = localSheet(workbook, node, sheet);
-
-  return home === undefined ? undefined : workbook.names.resolve(node.name, home);
-};
 
 const structuredLinks = (
   found: Extract<FormulaNode, { readonly kind: typeof FormulaNodeKind.Structured }>,
@@ -549,6 +544,20 @@ const applyShift = (move: ShiftPlan, axis: LineChange['axis']): void => {
   }
 };
 
+const resultOf = (rows: ValueRows): FormulaResult =>
+  isArray(rows) ? { kind: 'array', rows } : (rows[0]?.[0] ?? EMPTY);
+
+const showsKept = ({ kept, state }: FormulaCell): boolean =>
+  kept !== undefined && state === FormulaState.Imported;
+
+const markOutdated = ({ cell }: FormulaRecord): void => {
+  if (showsKept(cell)) {
+    return;
+  }
+
+  cell.state = 'stale';
+};
+
 const insideSheet = (range: CellRange): boolean =>
   range.bottom < MAX_ROWS && range.right < MAX_COLS;
 
@@ -585,7 +594,6 @@ export const createCalculator = (
   let nextId = 0;
   const pending = new Set<number>();
   const volatiles = new Set<number>();
-  const kept = new Set<number>();
   const versions = new Map<number, number>();
   const lookups = new Map<string, LookupIndex>();
   const unknown = new Set<string>();
@@ -730,7 +738,30 @@ export const createCalculator = (
     spills.waiting(cell.sheet, cell.row, cell.col, (anchor) => pending.add(anchor));
   };
 
+  const keptRows = (record: FormulaRecord): ValueRows | undefined => {
+    const { kept } = record.cell;
+    const area = showsKept(record.cell) ? spills.areaOf(record.id) : undefined;
+
+    if (kept === undefined || area === undefined) {
+      return kept;
+    }
+
+    const { top, left, bottom, right } = area.range;
+
+    return Array.from({ length: bottom - top + 1 }, (_line, row) =>
+      Array.from({ length: right - left + 1 }, (_cell, col) =>
+        record.sheet.cells.get(top + row, left + col),
+      ),
+    );
+  };
+
   const release = (key: number): void => {
+    const record = formulas.get(key);
+
+    if (record?.cell.kept !== undefined) {
+      record.cell = { ...record.cell, kept: keptRows(record) };
+    }
+
     spills.release(key, (cell) => {
       write(cell.sheet, cell.row, cell.col, EMPTY);
       touch(cell);
@@ -830,6 +861,35 @@ export const createCalculator = (
     }
   };
 
+  const placeKept = (record: FormulaRecord, kept: ValueRows): void => {
+    place(record.id, record, resultOf(kept));
+    record.cell.state = 'imported';
+  };
+
+  const computes = ({ cell, sheet }: FormulaRecord): boolean =>
+    computable(cell.ast, {
+      book: workbook,
+      sheet,
+      known: (name) => functions.get(name) !== undefined,
+      judged: new Map(),
+    });
+
+  const standsAsKept = ({ id, cell }: FormulaRecord, kept: ValueRows): boolean =>
+    showsKept(cell) && (!isArray(kept) || spills.areaOf(id) !== undefined);
+
+  const settledAsKept = (record: FormulaRecord): boolean => {
+    const kept = keptRows(record);
+
+    if (kept === undefined || computes(record)) {
+      return false;
+    }
+    if (!standsAsKept(record, kept)) {
+      placeKept(record, kept);
+    }
+
+    return true;
+  };
+
   const pendingInside = (precedent: Precedent): boolean => {
     const { range } = precedent;
 
@@ -869,7 +929,11 @@ export const createCalculator = (
     const listed = pending.delete(key);
     const record = formulas.get(key);
 
-    if (record === undefined || !listed || kept.has(key)) {
+    if (record === undefined || !listed) {
+      return;
+    }
+
+    if (settledAsKept(record)) {
       return;
     }
     if (cycles.has(key)) {
@@ -956,11 +1020,11 @@ export const createCalculator = (
     const record = formulas.get(key);
 
     pending.add(key);
-    if (record === undefined || kept.has(key)) {
+    if (record === undefined) {
       return;
     }
 
-    record.cell.state = 'stale';
+    markOutdated(record);
   };
 
   const reachedBy = (reaching: NonNullable<RecalcOptions['reaching']>): ReadonlySet<number> => {
@@ -1126,7 +1190,6 @@ export const createCalculator = (
       return;
     }
 
-    kept.delete(id);
     unregister(id, formulas.get(id)?.names ?? NO_NAMES);
     formulas.delete(id);
     positions.get(sheet.id)?.delete(cellIndex(row, col));
@@ -1143,14 +1206,26 @@ export const createCalculator = (
       return;
     }
 
+    const record = formulas.get(owner);
+
+    if (record !== undefined && showsKept(record.cell)) {
+      release(owner);
+    }
+
     pending.add(owner);
   };
 
-  const setParsed = (sheet: Sheet, row: number, col: number, parsed: FormulaNode): void => {
+  const setParsed = (
+    sheet: Sheet,
+    row: number,
+    col: number,
+    parsed: FormulaNode,
+    kept?: ValueRows,
+  ): void => {
     const ast = trees.share(sheet.id, col, parsed);
     const known = idAt(sheet.id, row, col);
     const key = known ?? nextId;
-    const cell: FormulaCell = { ast, state: 'stale' };
+    const cell: FormulaCell = { ast, kept, state: 'stale' };
     const links = linksOf(ast, { sheet, row, col }, workbook, argumentReads, namePlaced);
     const traits = traitsOf(ast, functions);
 
@@ -1168,7 +1243,6 @@ export const createCalculator = (
     };
 
     interrupt();
-    kept.delete(key);
     unregister(key, (known === undefined ? undefined : formulas.get(known))?.names ?? NO_NAMES);
     register(key, links.names);
     if (known === undefined) {
@@ -1199,7 +1273,7 @@ export const createCalculator = (
         : rewrite(record.sheet, record.row, record.col, record.cell.ast);
 
     if (ast !== record.cell.ast) {
-      record.cell = { ast, state: record.cell.state };
+      record.cell = { ...record.cell, ast };
     }
 
     const links = linksOf(ast, record, workbook, argumentReads, namePlaced);
@@ -1220,7 +1294,7 @@ export const createCalculator = (
       return;
     }
 
-    record.cell.state = 'stale';
+    markOutdated(record);
     pending.add(key);
   };
 
@@ -1354,6 +1428,7 @@ export const createCalculator = (
         row: record.row,
         col: record.col,
         before: record.cell.ast,
+        kept: keptRows(record),
       });
     }
     if (relink) {
@@ -1410,7 +1485,7 @@ export const createCalculator = (
       if (relink) {
         record.precedents = shiftPrecedents(record.precedents, sheet.id, change);
         graph.set(record.id, record.precedents);
-        record.cell.state = 'stale';
+        markOutdated(record);
         pending.add(record.id);
       } else {
         record.precedents = graph.precedentsOf(record.id);
@@ -1464,7 +1539,7 @@ export const createCalculator = (
       const id = idAt(sheet.id, row, col);
       const record = id === undefined ? undefined : formulas.get(id);
 
-      if (id === undefined || record === undefined || kept.has(id)) {
+      if (id === undefined || record === undefined || showsKept(record.cell)) {
         return false;
       }
       return (
@@ -1486,7 +1561,7 @@ export const createCalculator = (
         pending.delete(key);
       }
       if (imported.keep === true) {
-        kept.add(key);
+        record.cell = { ...record.cell, kept: [[imported.value]] };
       }
       record.cell.state = 'imported';
       write(sheet, row, col, imported.value);
@@ -1499,7 +1574,7 @@ export const createCalculator = (
     setContent: (sheet, row, col, content) => {
       switch (content.kind) {
         case CellInputKind.Formula:
-          setParsed(sheet, row, col, content.ast);
+          setParsed(sheet, row, col, content.ast, content.kept);
           break;
         case CellInputKind.Value:
           setValue(sheet, row, col, content.value);
@@ -1513,7 +1588,7 @@ export const createCalculator = (
       const record = recordAt(sheet, row, col);
 
       if (record !== undefined) {
-        return { kind: 'formula', ast: record.cell.ast };
+        return formulaContent(record.cell.ast, keptRows(record));
       }
 
       const value = sheet.cells.get(row, col);
@@ -1521,6 +1596,22 @@ export const createCalculator = (
       return value.kind === CellValueKind.Empty || spills.owns(formulaKey(sheet.id, row, col))
         ? { kind: 'empty' }
         : { kind: 'value', value };
+    },
+    keptAt: (sheet, row, col) => {
+      const record = recordAt(sheet, row, col);
+
+      return record === undefined ? undefined : keptRows(record);
+    },
+    settleKept: () => {
+      pending.forEach((key) => {
+        const record = formulas.get(key);
+
+        if (record === undefined || !settledAsKept(record)) {
+          return;
+        }
+
+        pending.delete(key);
+      });
     },
     shiftLines,
     shiftNames,
@@ -1561,7 +1652,14 @@ export const createCalculator = (
       locale = next;
       numbers = withYear(next.numbers, moment.getFullYear());
       contexts.clear();
-      formulas.forEach((_record, key) => pending.add(key));
+
+      formulas.forEach((record, key) => {
+        if (showsKept(record.cell)) {
+          return;
+        }
+
+        pending.add(key);
+      });
     },
     functions,
     signatures,
@@ -1585,7 +1683,7 @@ export const createCalculator = (
       }
       if (options.imported === true) {
         formulas.forEach((record, key) => {
-          if (record.cell.state !== FormulaState.Imported || kept.has(key)) {
+          if (record.cell.state !== FormulaState.Imported || record.cell.kept !== undefined) {
             return;
           }
 

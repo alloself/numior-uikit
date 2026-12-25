@@ -5,7 +5,7 @@ import type { Sheet } from '../workbook';
 
 export interface ArrayValue {
   readonly kind: typeof EvalValueKind.Array;
-  readonly rows: readonly (readonly CellValue[])[];
+  readonly rows: ValueRows;
 }
 
 export interface AreasValue {
@@ -28,16 +28,23 @@ export type FormulaResult = CellValue | ArrayValue;
 
 export type FormulaState = (typeof FormulaState)[keyof typeof FormulaState];
 
+export type ValueRows = readonly (readonly CellValue[])[];
+
 export type CellContent =
   | { readonly kind: typeof CellInputKind.Empty }
   | { readonly kind: typeof CellInputKind.Value; readonly value: CellValue }
-  | { readonly kind: typeof CellInputKind.Formula; readonly ast: FormulaNode };
+  | {
+      readonly kind: typeof CellInputKind.Formula;
+      readonly ast: FormulaNode;
+      readonly kept?: ValueRows | undefined;
+    };
 
 export interface ShiftedFormulaCell {
   readonly sheet: Sheet;
   readonly row: number;
   readonly col: number;
   readonly before: FormulaNode;
+  readonly kept?: ValueRows | undefined;
 }
 
 export interface ShiftedName {
@@ -48,6 +55,7 @@ export interface ShiftedName {
 
 export interface FormulaCell {
   readonly ast: FormulaNode;
+  readonly kept?: ValueRows | undefined;
   state: FormulaState;
 }
 

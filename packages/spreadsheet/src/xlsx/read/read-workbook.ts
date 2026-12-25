@@ -193,11 +193,15 @@ const setNames = (calculator: Calculator, part: WorkbookPart, sheets: readonly S
 
     const scope = entry.sheet === undefined ? undefined : sheets[entry.sheet];
 
-    if (!parsed.ok || !validDefinedName(entry.name)) {
+    if (entry.text.trim() === '' || !validDefinedName(entry.name)) {
       return;
     }
 
-    calculator.setName(entry.name, scope, parsed.ast);
+    calculator.setName(
+      entry.name,
+      scope,
+      parsed.ok ? parsed.ast : { kind: 'opaque', text: entry.text },
+    );
   });
 };
 
@@ -341,6 +345,7 @@ const loadSheet = async (
       decorations: context.decorations,
       differentials: context.styles.differentials,
       known: (name) => load.functions.get(name) !== undefined,
+      judged: new Map(),
       recalculate: load.options.recalc === RecalcMode.Chunked,
     },
     load.parts,
@@ -607,6 +612,7 @@ const readBook = async (
     source: {
       bytes,
       readOnly: summary.readOnly,
+      revision: book.revision,
       workbook: office,
       externalLinks: workbook.externalLinks,
       sheets: sheets.map((sheet, index) => ({
