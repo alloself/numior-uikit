@@ -31,6 +31,10 @@ const docs: DocsMap = {
         ru: 'Показывает таблицу данных под графиком. Скрытую таблицу экранный диктор читает и так.',
         en: 'Shows the data table under the chart. A hidden table stays available to screen readers.',
       },
+      decorative: {
+        ru: 'Оставляет только рисунок: без таблицы данных, объявлений и фокуса. Экранный диктор такой график пропускает.',
+        en: 'Leaves only the picture: no data table, announcements, or focus. Screen readers skip such a chart.',
+      },
       legend: {
         ru: 'Выводит легенду, когда серий две и больше, а у круга и кольца — категорий.',
         en: 'Shows the legend for two or more series, or for the categories of a pie or doughnut.',

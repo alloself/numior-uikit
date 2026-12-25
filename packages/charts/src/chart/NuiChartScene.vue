@@ -33,18 +33,18 @@
       </clipPath>
       <g :clip-path="clip">
         <path
-          v-for="bar in scene.bars"
-          :key="`${bar.series}-${bar.index}`"
-          class="nui-chart__bar"
-          :class="barClass(bar)"
-          :d="bar.path"
-        />
-        <path
           v-for="(area, index) in areas"
           :key="`area-${area.series}-${index}`"
           class="nui-chart__area"
           :class="`nui-chart__area--slot-${area.slot}`"
           :d="area.d"
+        />
+        <path
+          v-for="bar in scene.bars"
+          :key="`${bar.series}-${bar.index}`"
+          class="nui-chart__bar"
+          :class="barClass(bar)"
+          :d="bar.path"
         />
       </g>
       <line
@@ -151,7 +151,7 @@ const lined = computed(() => scene.axis !== undefined && scene.bars.length === 0
 const active = (point: ScenePoint): boolean =>
   focus !== undefined &&
   point.index === focus.index &&
-  (focus.series === undefined ? lined.value : point.series === focus.series);
+  (focus.series === undefined ? scene.axis !== undefined : point.series === focus.series);
 
 const markers = computed(() =>
   scene.points.filter((point) => (point.marker || active(point)) && holds(scene.clip, point)),

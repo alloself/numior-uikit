@@ -86,7 +86,7 @@ const mapSeries = (series: SheetChartSeries, map: FormulaMap): SheetChartSeries 
 
   return name === series.name && categories === series.categories && values === series.values
     ? series
-    : { name, categories, values };
+    : { ...series, name, categories, values };
 };
 
 const mapChart = (chart: SheetChart, map: FormulaMap): SheetChart => {

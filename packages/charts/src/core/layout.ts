@@ -1,11 +1,13 @@
-import { layoutBars } from './bars';
-import { layoutLines, stackedTops, topsExtent, type StackTops } from './lines';
+import { sortBy, uniq, uniqBy } from 'lodash-es';
+import { layoutBars, type BarStack } from './bars';
+import { layoutLines, type LineMarks } from './lines';
 import { layoutSlices } from './pies';
 import {
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
-  ChartScale,
+  ChartMark,
+  ChartSeriesAxis,
   ChartStacking,
   NumberStyle,
   SceneLineRole,
@@ -24,25 +26,29 @@ import { estimateWidth, numberFormatter, numberStyle, timeFormatter, truncated }
 import {
   bandScale,
   linearScale,
-  logDomain,
   logScale,
   niceDomain,
   type BandScale,
   type NiceDomain,
 } from './scales';
+import { categoryCount, xValuesOf } from './pairs';
+import {
+  EMPTY_EXTENT,
+  domainOf,
+  finite,
+  finiteSpan,
+  markOf,
+  valueSides,
+  type Extent,
+  type ValueSide,
+  type ValueSides,
+} from './sides';
 import { timeDomain, timeGrain, timeTicks } from './time';
 import { timeZoneOf } from './zone';
 
 interface CategoryLabel {
   readonly index: number;
   readonly text: string;
-}
-
-interface ValueFacts {
-  readonly count: number;
-  readonly log: boolean;
-  readonly low: number;
-  readonly high: number;
 }
 
 interface Across {
@@ -53,17 +59,21 @@ interface Across {
 }
 
 interface ScatterPlacement {
-  readonly at: (index: number) => number;
-  readonly placed: (index: number) => boolean;
+  readonly at: (series: ChartSeries, index: number) => number | undefined;
   readonly lines: readonly SceneLine[];
+}
+
+interface AxisSide extends ValueSide {
+  readonly domain: NiceDomain;
+  readonly texts: readonly string[];
 }
 
 interface FrameBase {
   readonly spec: ChartSpec;
-  readonly facts: ValueFacts;
-  readonly tops: StackTops | undefined;
+  readonly count: number;
+  readonly sides: ValueSides;
   readonly labels: readonly CategoryLabel[];
-  readonly span: readonly [number, number] | undefined;
+  readonly span: Extent | undefined;
 }
 
 interface Frame {
@@ -73,14 +83,17 @@ interface Frame {
   readonly fontSize: number;
   readonly line: number;
   readonly measure: (text: string, fontSize: number) => number;
-  readonly domain: NiceDomain;
-  readonly log: boolean;
-  readonly valueTexts: readonly string[];
+  readonly main: AxisSide;
+  readonly other: AxisSide | undefined;
   readonly count: number;
   readonly labels: readonly CategoryLabel[];
   readonly across: Across | undefined;
-  readonly tops: StackTops | undefined;
-  readonly span: readonly [number, number] | undefined;
+  readonly span: Extent | undefined;
+}
+
+interface SideScale {
+  readonly side: AxisSide;
+  readonly value: (value: number) => number;
 }
 
 export const CHART_FONT_SIZE = 12;
@@ -107,8 +120,6 @@ const ROUNDING = 1e-6;
 
 const MOST_LABELS = 2000;
 
-const EMPTY_EXTENT: readonly [number, number] = [0, 1];
-
 const NO_MOMENTS: Across = { min: 0, max: 1, ticks: [], texts: [] };
 
 const HALF_DAY = 12 * 60 * 60 * 1000;
@@ -116,31 +127,10 @@ const HALF_DAY = 12 * 60 * 60 * 1000;
 const slotsOf = (series: readonly ChartSeries[]): ChartSlot[] =>
   series.map((item, index) => item.slot ?? SLOTS[index] ?? 0);
 
-const finite = (value: number | null | undefined): value is number =>
-  value !== null && value !== undefined && Number.isFinite(value);
-
-const categoryCount = (spec: ChartSpec): number =>
-  spec.categories.kind === ChartCategoriesKind.Text
-    ? spec.categories.labels.length
-    : spec.categories.values.length;
-
-const finiteSpan = (values: readonly number[]): readonly [number, number] | undefined => {
-  let low = Infinity;
-  let high = -Infinity;
-
-  for (const value of values) {
-    if (!Number.isFinite(value)) {
-      continue;
-    }
-
-    low = Math.min(low, value);
-    high = Math.max(high, value);
-  }
-  return low > high ? undefined : [low, high];
-};
-
 const linear = (spec: ChartSpec): boolean =>
-  spec.kind === ChartKind.Line || spec.kind === ChartKind.Area;
+  spec.series.length === 0
+    ? spec.kind !== ChartKind.Column && spec.kind !== ChartKind.Bar
+    : spec.series.every((item) => markOf(spec, item) !== ChartMark.Column);
 
 const pointAt = (frame: Frame, band: BandScale): ((index: number) => number) => {
   const { spec, span } = frame;
@@ -171,117 +161,19 @@ const pointAt = (frame: Frame, band: BandScale): ((index: number) => number) => 
   return (index) => placed[index] ?? start;
 };
 
-const placedSeries = (spec: ChartSpec): readonly ChartSeries[] => {
-  const { categories } = spec;
-
+const placedSeries = (
+  { categories }: ChartSpec,
+  series: readonly ChartSeries[],
+): readonly ChartSeries[] => {
   if (categories.kind === ChartCategoriesKind.Text || categories.values.every(Number.isFinite)) {
-    return spec.series;
+    return series;
   }
-  return spec.series.map((item) => ({
+  return series.map((item) => ({
     ...item,
     values: item.values.map((entry, index) =>
       Number.isFinite(categories.values[index]) ? entry : null,
     ),
   }));
-};
-
-const stackedExtent = (spec: ChartSpec, count: number): readonly [number, number] => {
-  const sums = Array.from({ length: count }, (_unused, index) =>
-    spec.series.reduce(
-      (total, item) => {
-        const value = item.values[index];
-
-        if (!finite(value)) {
-          return total;
-        }
-        return value > 0
-          ? { positive: total.positive + value, negative: total.negative }
-          : { positive: total.positive, negative: total.negative + value };
-      },
-      { positive: 0, negative: 0 },
-    ),
-  );
-
-  return finiteSpan(sums.flatMap((sum) => [sum.positive, sum.negative])) ?? EMPTY_EXTENT;
-};
-
-const positiveOr = (bound: number | undefined, fallback: number): number =>
-  bound !== undefined && bound > 0 ? bound : fallback;
-
-const positiveOnly = (series: ChartSeries): ChartSeries => ({
-  ...series,
-  values: series.values.map((value) => (finite(value) && value > 0 ? value : null)),
-});
-
-const spanAbove = (spec: ChartSpec, floor: number): readonly [number, number] | undefined => {
-  let low = Infinity;
-  let high = -Infinity;
-
-  for (const item of spec.series) {
-    for (const value of item.values) {
-      if (!finite(value) || value <= floor) {
-        continue;
-      }
-
-      low = Math.min(low, value);
-      high = Math.max(high, value);
-    }
-  }
-  return low > high ? undefined : [low, high];
-};
-
-const topsOf = (spec: ChartSpec, count: number): StackTops | undefined => {
-  const stacking = spec.stacking ?? 'none';
-
-  if (!linear(spec) || stacking === ChartStacking.None) {
-    return undefined;
-  }
-  return stackedTops(spec.series, count, stacking === ChartStacking.Percent);
-};
-
-const valueFactsOf = (spec: ChartSpec, count: number, tops: StackTops | undefined): ValueFacts => {
-  const stacking = spec.stacking ?? 'none';
-
-  const stacked = (): readonly [number, number] =>
-    tops === undefined ? stackedExtent(spec, count) : topsExtent(tops);
-
-  if (stacking === ChartStacking.Percent) {
-    return { count, log: false, low: stacked()[0], high: 1 };
-  }
-  if (stacking !== ChartStacking.None) {
-    const [low, high] = stacked();
-
-    return { count, log: false, low, high };
-  }
-
-  const positive = spec.valueAxis?.scale === ChartScale.Log ? spanAbove(spec, 0) : undefined;
-
-  if (positive !== undefined) {
-    return { count, log: true, low: positive[0], high: positive[1] };
-  }
-
-  const [low, high] = spanAbove(spec, -Infinity) ?? EMPTY_EXTENT;
-
-  return { count, log: false, low, high };
-};
-
-const domainOf = (spec: ChartSpec, facts: ValueFacts, ticks: number): NiceDomain => {
-  const axis = spec.valueAxis ?? {};
-
-  if ((spec.stacking ?? 'none') === ChartStacking.Percent) {
-    const bottom = facts.low < 0 ? -1 : 0;
-
-    return niceDomain(bottom, 1, { min: bottom, max: 1, count: ticks });
-  }
-  if (facts.log) {
-    return logDomain(positiveOr(axis.min, facts.low), positiveOr(axis.max, facts.high), ticks);
-  }
-  return niceDomain(facts.low, facts.high, {
-    zero: spec.kind !== ChartKind.Line && spec.kind !== ChartKind.Scatter,
-    min: axis.min,
-    max: axis.max,
-    count: ticks,
-  });
 };
 
 const finiteLabel = (value: number | undefined, format: (value: number) => string): string =>
@@ -329,30 +221,26 @@ const categoryLabels = (count: number, text: (index: number) => string): Categor
   );
 };
 
-const spanOf = (spec: ChartSpec): readonly [number, number] | undefined =>
-  spec.categories.kind === ChartCategoriesKind.Text
-    ? undefined
-    : finiteSpan(spec.categories.values);
+const spanOf = (spec: ChartSpec): Extent | undefined => {
+  const holders = spec.series.length === 0 ? [undefined] : spec.series;
+  const lists = uniq(holders.map((series) => xValuesOf(spec, series)));
+
+  return finiteSpan(lists.flatMap((values) => finiteSpan(values) ?? []));
+};
 
 const baseOf = (spec: ChartSpec, options: LayoutOptions): FrameBase => {
   const count = categoryCount(spec);
-  const tops = topsOf(spec, count);
-  const facts = valueFactsOf(spec, count, tops);
 
   return {
-    spec: facts.log ? { ...spec, series: spec.series.map(positiveOnly) } : spec,
-    facts,
-    tops,
-    labels: categoryLabels(facts.count, categoryText(spec, options, options.locale ?? 'en')),
+    spec,
+    count,
+    sides: valueSides(spec, count),
+    labels: categoryLabels(count, categoryText(spec, options, options.locale ?? 'en')),
     span: spanOf(spec),
   };
 };
 
-const numberAcross = (
-  span: readonly [number, number],
-  options: LayoutOptions,
-  ticks: number,
-): Across => {
+const numberAcross = (span: Extent, options: LayoutOptions, ticks: number): Across => {
   const axis = niceDomain(span[0], span[1], { count: ticks });
 
   const format =
@@ -370,11 +258,7 @@ const numberAcross = (
   };
 };
 
-const timeAcross = (
-  span: readonly [number, number] | undefined,
-  options: LayoutOptions,
-  ticks: number,
-): Across => {
+const timeAcross = (span: Extent | undefined, options: LayoutOptions, ticks: number): Across => {
   if (span === undefined) {
     return NO_MOMENTS;
   }
@@ -419,21 +303,29 @@ const acrossOf = (base: FrameBase, options: LayoutOptions, ticks: number): Acros
   }
 };
 
+const axisSide = (side: ValueSide, options: LayoutOptions, ticks: number): AxisSide => {
+  const domain = domainOf(side, ticks);
+  const largest = Math.max(Math.abs(domain.min), Math.abs(domain.max));
+
+  const format =
+    options.formatNumber ??
+    numberFormatter(options.locale ?? 'en', numberStyle(largest, side.percent));
+
+  return {
+    ...side,
+    domain,
+    texts: domain.ticks.map((tick) => format(tick, side.log ? tick : domain.step, side.place)),
+  };
+};
+
 const frameOf = (
   base: FrameBase,
   size: ChartSize,
   options: LayoutOptions,
   ticks: number,
 ): Frame => {
-  const { spec, facts } = base;
-  const locale = options.locale ?? 'en';
+  const { spec, count, sides, labels, span } = base;
   const fontSize = options.fontSize ?? CHART_FONT_SIZE;
-  const domain = domainOf(spec, facts, ticks);
-  const largest = Math.max(Math.abs(domain.min), Math.abs(domain.max));
-
-  const format =
-    options.formatNumber ??
-    numberFormatter(locale, numberStyle(largest, spec.stacking === ChartStacking.Percent));
 
   return {
     spec,
@@ -442,14 +334,12 @@ const frameOf = (
     fontSize,
     line: Math.ceil(fontSize * 1.25),
     measure: options.measure ?? estimateWidth,
-    domain,
-    log: facts.log,
-    valueTexts: domain.ticks.map((tick) => format(tick, facts.log ? tick : domain.step)),
-    count: facts.count,
-    labels: base.labels,
+    main: axisSide(sides.main, options, ticks),
+    other: sides.other === undefined ? undefined : axisSide(sides.other, options, ticks),
+    count,
+    labels,
     across: acrossOf(base, options, ticks),
-    tops: base.tops,
-    span: base.span,
+    span,
   };
 };
 
@@ -466,15 +356,19 @@ const titleRoom = (frame: Frame, title: string | undefined): number =>
   title === undefined || title === '' ? 0 : frame.line + TICK_GAP;
 
 const valueMapper = (
-  frame: Frame,
+  { domain, log }: AxisSide,
   range: readonly [number, number],
 ): ((value: number) => number) =>
-  frame.log
-    ? logScale([frame.domain.min, frame.domain.max], range)
-    : linearScale([frame.domain.min, frame.domain.max], range);
+  log ? logScale([domain.min, domain.max], range) : linearScale([domain.min, domain.max], range);
 
-const baselineOf = (frame: Frame, value: (value: number) => number): number =>
-  value(frame.log ? frame.domain.min : Math.min(Math.max(0, frame.domain.min), frame.domain.max));
+const baselineOf = ({ domain, log }: AxisSide, value: (value: number) => number): number =>
+  value(log ? domain.min : Math.min(Math.max(0, domain.min), domain.max));
+
+const axisSides = ({ main, other }: Frame): readonly AxisSide[] =>
+  other === undefined ? [main] : [main, other];
+
+const atEnd = ({ place }: AxisSide, { rtl }: Frame): boolean =>
+  (place === ChartSeriesAxis.Secondary) !== rtl;
 
 const spacedOut = (
   labels: readonly CategoryLabel[],
@@ -490,66 +384,57 @@ const spacedOut = (
     return kept;
   }, []);
 
-const clipOf = (frame: Frame, plot: Box): Box | undefined => {
-  const axis = frame.spec.valueAxis;
+const bounded = ({ axis }: AxisSide): boolean => axis.min !== undefined || axis.max !== undefined;
 
-  return axis?.min === undefined && axis?.max === undefined
-    ? undefined
-    : {
+const clipOf = (frame: Frame, plot: Box): Box | undefined =>
+  axisSides(frame).some(bounded)
+    ? {
         x: plot.x - CLIP_SLACK,
         y: plot.y - CLIP_SLACK,
         width: plot.width + CLIP_SLACK * 2,
         height: plot.height + CLIP_SLACK * 2,
-      };
-};
+      }
+    : undefined;
 
 const valueLines = (
-  frame: Frame,
+  { axis, domain, layers, log }: AxisSide,
   plot: Box,
   at: (tick: number) => number,
   horizontal: boolean,
+  leading = true,
 ): SceneLine[] => {
-  const grid = frame.spec.valueAxis?.gridlines ?? true;
-  const zero = frame.log ? undefined : frame.domain.ticks.find((tick) => tick === 0);
+  const ruled = axis.gridlines ?? leading;
+  const based = ruled || leading || layers.some((layer) => layer.mark !== ChartMark.Line);
+  const zero = log || !based ? undefined : domain.ticks.find((tick) => tick === 0);
 
-  return frame.domain.ticks.reduce<SceneLine[]>((lines, tick) => {
-    if (!grid && tick !== zero) {
+  return domain.ticks.reduce<SceneLine[]>((lines, tick) => {
+    if (!ruled && tick !== zero) {
       return lines;
     }
 
     const position = at(tick);
+    const role = tick === zero ? SceneLineRole.Baseline : SceneLineRole.Grid;
 
     lines.push(
       horizontal
-        ? {
-            role: tick === zero ? SceneLineRole.Baseline : SceneLineRole.Grid,
-            x1: position,
-            y1: plot.y,
-            x2: position,
-            y2: plot.y + plot.height,
-          }
-        : {
-            role: tick === zero ? SceneLineRole.Baseline : SceneLineRole.Grid,
-            x1: plot.x,
-            y1: position,
-            x2: plot.x + plot.width,
-            y2: position,
-          },
+        ? { role, x1: position, y1: plot.y, x2: position, y2: plot.y + plot.height }
+        : { role, x1: plot.x, y1: position, x2: plot.x + plot.width, y2: position },
     );
 
     return lines;
   }, []);
 };
 
+const sideRoom = (frame: Frame, side: AxisSide): number =>
+  widest(frame, side.texts) + TICK_GAP + titleRoom(frame, side.axis.title);
+
 const verticalPlot = (frame: Frame, overhang: number): Box => {
-  const { size, rtl, line } = frame;
-
-  const side =
-    widest(frame, frame.valueTexts) + TICK_GAP + titleRoom(frame, frame.spec.valueAxis?.title);
-
+  const { size, line } = frame;
+  const ended = axisSides(frame).find((side) => atEnd(side, frame));
+  const started = axisSides(frame).find((side) => !atEnd(side, frame));
   const bottom = line + TICK_GAP + titleRoom(frame, frame.spec.categoryAxis?.title);
-  const left = PADDING + (rtl ? overhang : side);
-  const right = size.width - PADDING - (rtl ? side : overhang);
+  const left = PADDING + (started === undefined ? overhang : sideRoom(frame, started));
+  const right = size.width - PADDING - (ended === undefined ? overhang : sideRoom(frame, ended));
   const top = PADDING + Math.ceil(frame.fontSize / 2);
 
   return {
@@ -560,35 +445,43 @@ const verticalPlot = (frame: Frame, overhang: number): Box => {
   };
 };
 
-const verticalTicks = (frame: Frame, plot: Box, value: (value: number) => number): SceneText[] => {
-  const tickX = frame.rtl ? plot.x + plot.width + TICK_GAP : plot.x - TICK_GAP;
+const verticalTicks = (
+  frame: Frame,
+  plot: Box,
+  side: AxisSide,
+  value: (value: number) => number,
+): SceneText[] => {
+  const ended = atEnd(side, frame);
 
-  return frame.domain.ticks.map((tick, index) => ({
+  return side.domain.ticks.map((tick, index) => ({
     role: SceneTextRole.ValueTick,
-    text: frame.valueTexts[index] ?? '',
-    x: tickX,
+    text: side.texts[index] ?? '',
+    x: ended ? plot.x + plot.width + TICK_GAP : plot.x - TICK_GAP,
     y: value(tick),
-    anchor: frame.rtl ? 'start' : 'end',
+    anchor: ended ? 'start' : 'end',
     baseline: 'middle',
   }));
 };
 
 const columnScene = (frame: Frame): ChartScene => {
-  const { rtl } = frame;
   const plot = verticalPlot(frame, 0);
+  const right = plot.x + plot.width;
+  const band = bandScale(frame.count, frame.rtl ? [right, plot.x] : [plot.x, right]);
+  const texts: SceneText[] = [];
 
-  const band = bandScale(
-    frame.count,
-    rtl ? [plot.x + plot.width, plot.x] : [plot.x, plot.x + plot.width],
-  );
+  const scales = axisSides(frame).map((side) => {
+    const value = valueMapper(side, [plot.y + plot.height, plot.y]);
 
-  const value = valueMapper(frame, [plot.y + plot.height, plot.y]);
-  const texts = verticalTicks(frame, plot, value);
+    for (const text of verticalTicks(frame, plot, side, value)) {
+      texts.push(text);
+    }
+    return { side, value };
+  });
 
   categoryTicks(frame, plot, pointAt(frame, band), texts);
   titles(frame, plot, texts, false);
 
-  return sceneOf(frame, plot, band, value, texts, false);
+  return sceneOf(frame, plot, band, scales, texts, false);
 };
 
 const categoryTicks = (
@@ -620,9 +513,6 @@ const scaledPlacement = (
   const right = plot.x + plot.width;
   const x = linearScale([across.min, across.max], frame.rtl ? [right, plot.x] : [plot.x, right]);
 
-  const xs =
-    frame.spec.categories.kind === ChartCategoriesKind.Text ? [] : frame.spec.categories.values;
-
   across.ticks.forEach((tick, index) => {
     texts.push({
       role: SceneTextRole.CategoryTick,
@@ -635,8 +525,11 @@ const scaledPlacement = (
   });
 
   return {
-    at: (index) => x(xs[index] ?? 0),
-    placed: (index) => Number.isFinite(xs[index]),
+    at: (series, index) => {
+      const value = xValuesOf(frame.spec, series)[index];
+
+      return finite(value) ? x(value) : undefined;
+    },
     lines: across.ticks.map((tick) => ({
       role: SceneLineRole.Grid,
       x1: x(tick),
@@ -653,32 +546,55 @@ const bandPlacement = (frame: Frame, plot: Box, texts: SceneText[]): ScatterPlac
 
   categoryTicks(frame, plot, band.center, texts);
 
-  return { at: band.center, placed: () => true, lines: [] };
+  return { at: (_series, index) => band.center(index), lines: [] };
 };
 
 const scatterScene = (frame: Frame): ChartScene => {
-  const { across } = frame;
+  const { across, main } = frame;
 
   const overhang =
     across === undefined ? 0 : frame.measure(across.texts.at(-1) ?? '', frame.fontSize) / 2;
 
   const plot = verticalPlot(frame, overhang);
-  const value = valueMapper(frame, [plot.y + plot.height, plot.y]);
-  const texts = verticalTicks(frame, plot, value);
+  const value = valueMapper(main, [plot.y + plot.height, plot.y]);
+  const texts = verticalTicks(frame, plot, main, value);
 
   const placement =
     across === undefined
       ? bandPlacement(frame, plot, texts)
       : scaledPlacement(frame, plot, across, texts);
 
-  const slots = slotsOf(frame.spec.series);
-
   titles(frame, plot, texts, false);
 
-  const series = frame.spec.series.map((item) => ({
-    ...item,
-    values: item.values.map((entry, index) => (placement.placed(index) ? entry : null)),
-  }));
+  const slots = slotsOf(frame.spec.series);
+
+  const points = main.layers.flatMap((layer) =>
+    layer.series.flatMap(
+      (item, order) =>
+        layoutLines(
+          {
+            area: false,
+            at: (index) => placement.at(item, index) ?? 0,
+            value,
+            baseline: baselineOf(main, value),
+            positions: layer.positions.slice(order, order + 1),
+            slots,
+            markers: true,
+            gaps: ChartGaps.Break,
+          },
+          [
+            {
+              ...item,
+              values: item.values.map((entry, index) =>
+                placement.at(item, index) === undefined ? null : entry,
+              ),
+            },
+          ],
+          frame.count,
+          undefined,
+        ).points,
+    ),
+  );
 
   return {
     width: frame.size.width,
@@ -689,21 +605,8 @@ const scatterScene = (frame: Frame): ChartScene => {
     paths: [],
     slices: [],
     axis: undefined,
-    points: layoutLines(
-      {
-        area: false,
-        at: placement.at,
-        value,
-        baseline: baselineOf(frame, value),
-        slots,
-        markers: true,
-        gaps: ChartGaps.Break,
-      },
-      series,
-      frame.count,
-      undefined,
-    ).points,
-    lines: [...valueLines(frame, plot, value, false), ...placement.lines],
+    points,
+    lines: [...valueLines(main, plot, value, false), ...placement.lines],
     texts,
     slots,
   };
@@ -713,10 +616,10 @@ const barCategoryWidth = (frame: Frame): number =>
   Math.min(widestLabel(frame), frame.size.width * CATEGORY_SHARE) + TICK_GAP;
 
 const barPlot = (frame: Frame): Box => {
-  const { size, rtl, line } = frame;
+  const { size, rtl, line, main } = frame;
   const side = barCategoryWidth(frame) + titleRoom(frame, frame.spec.categoryAxis?.title);
-  const bottom = line + TICK_GAP + titleRoom(frame, frame.spec.valueAxis?.title);
-  const overhang = frame.measure(frame.valueTexts.at(-1) ?? '', frame.fontSize) / 2;
+  const bottom = line + TICK_GAP + titleRoom(frame, main.axis.title);
+  const overhang = frame.measure(main.texts.at(-1) ?? '', frame.fontSize) / 2;
   const left = PADDING + (rtl ? overhang : side);
   const right = size.width - PADDING - (rtl ? side : overhang);
 
@@ -729,24 +632,24 @@ const barPlot = (frame: Frame): Box => {
 };
 
 const barScene = (frame: Frame): ChartScene => {
-  const { rtl } = frame;
+  const { rtl, main } = frame;
   const plot = barPlot(frame);
   const categoryWidth = barCategoryWidth(frame);
 
   const band = bandScale(frame.count, [plot.y, plot.y + plot.height]);
 
   const value = valueMapper(
-    frame,
+    main,
     rtl ? [plot.x + plot.width, plot.x] : [plot.x, plot.x + plot.width],
   );
 
   const labelX = rtl ? plot.x + plot.width + TICK_GAP : plot.x - TICK_GAP;
   const texts: SceneText[] = [];
 
-  frame.domain.ticks.forEach((tick, index) => {
+  main.domain.ticks.forEach((tick, index) => {
     texts.push({
       role: SceneTextRole.ValueTick,
-      text: frame.valueTexts[index] ?? '',
+      text: main.texts[index] ?? '',
       x: value(tick),
       y: plot.y + plot.height + TICK_GAP,
       anchor: 'middle',
@@ -767,111 +670,162 @@ const barScene = (frame: Frame): ChartScene => {
 
   titles(frame, plot, texts, true);
 
-  return sceneOf(frame, plot, band, value, texts, true);
+  return sceneOf(frame, plot, band, [{ side: main, value }], texts, true);
 };
 
-const titles = (frame: Frame, plot: Box, texts: SceneText[], horizontal: boolean): void => {
-  const valueTitle = frame.spec.valueAxis?.title;
-  const categoryTitle = frame.spec.categoryAxis?.title;
-  const sideTitle = horizontal ? categoryTitle : valueTitle;
-  const bottomTitle = horizontal ? valueTitle : categoryTitle;
+const sideTitle = (
+  frame: Frame,
+  plot: Box,
+  title: { readonly role: SceneTextRole; readonly text: string; readonly ended: boolean },
+): SceneText => ({
+  role: title.role,
+  text: title.text,
+  x: title.ended ? frame.size.width - PADDING - frame.line / 2 : PADDING + frame.line / 2,
+  y: plot.y + plot.height / 2,
+  anchor: 'middle',
+  baseline: 'middle',
+  rotate: title.ended ? 90 : -90,
+});
 
-  if (sideTitle !== undefined && sideTitle !== '') {
+const titles = (frame: Frame, plot: Box, texts: SceneText[], horizontal: boolean): void => {
+  const category = {
+    role: SceneTextRole.CategoryTitle,
+    text: frame.spec.categoryAxis?.title ?? '',
+    ended: frame.rtl,
+  };
+
+  const values = axisSides(frame).map((side) => ({
+    role: SceneTextRole.ValueTitle,
+    text: side.axis.title ?? '',
+    ended: atEnd(side, frame),
+  }));
+
+  const [below, beside] = horizontal ? [values, [category]] : [[category], values];
+
+  for (const title of beside) {
+    if (title.text === '') {
+      continue;
+    }
+
+    texts.push(sideTitle(frame, plot, title));
+  }
+  for (const { role, text } of below) {
+    if (text === '') {
+      continue;
+    }
+
     texts.push({
-      role: horizontal ? 'category-title' : 'value-title',
-      text: sideTitle,
-      x: frame.rtl ? frame.size.width - PADDING - frame.line / 2 : PADDING + frame.line / 2,
-      y: plot.y + plot.height / 2,
+      role,
+      text,
+      x: plot.x + plot.width / 2,
+      y: frame.size.height - PADDING,
       anchor: 'middle',
-      baseline: 'middle',
-      rotate: frame.rtl ? 90 : -90,
+      baseline: 'bottom',
     });
   }
-  if (bottomTitle === undefined || bottomTitle === '') {
-    return;
+};
+
+const barStacks = ({ side, value }: SideScale): BarStack[] => {
+  const baseline = baselineOf(side, value);
+  const columns = side.layers.find((layer) => layer.mark === ChartMark.Column);
+
+  if (columns === undefined) {
+    return [];
   }
 
-  texts.push({
-    role: horizontal ? 'value-title' : 'category-title',
-    text: bottomTitle,
-    x: plot.x + plot.width / 2,
-    y: frame.size.height - PADDING,
-    anchor: 'middle',
-    baseline: 'bottom',
-  });
+  const { positions, series, stacking } = columns;
+  const percent = stacking === ChartStacking.Percent;
+
+  return stacking === ChartStacking.None
+    ? series.map((item, order) => ({
+        positions: positions.slice(order, order + 1),
+        series: [item],
+        percent,
+        value,
+        baseline,
+      }))
+    : [{ positions, series, percent, value, baseline }];
+};
+
+const lineMarks = (
+  frame: Frame,
+  plot: Box,
+  positions: readonly number[],
+  { side, value }: SideScale,
+): LineMarks[] =>
+  side.layers.reduce<LineMarks[]>((marks, layer) => {
+    if (layer.mark === ChartMark.Column) {
+      return marks;
+    }
+
+    marks.push(
+      layoutLines(
+        {
+          area: layer.mark === ChartMark.Area,
+          at: (index) => positions[index] ?? 0,
+          value,
+          baseline: baselineOf(side, value),
+          positions: layer.positions,
+          slots: slotsOf(frame.spec.series),
+          markers: plot.width / Math.max(frame.count, 1) >= MARKER_ROOM,
+          gaps: frame.spec.gaps ?? ChartGaps.Break,
+        },
+        linear(frame.spec) ? placedSeries(frame.spec, layer.series) : layer.series,
+        frame.count,
+        layer.tops,
+      ),
+    );
+
+    return marks;
+  }, []);
+
+const scaleLines = (
+  { main, other }: Frame,
+  plot: Box,
+  scales: readonly SideScale[],
+  horizontal: boolean,
+): SceneLine[] => {
+  const lines = scales.flatMap(({ side, value }) =>
+    valueLines(side, plot, value, horizontal, side === main),
+  );
+
+  return other === undefined
+    ? lines
+    : uniqBy(
+        sortBy(lines, (line) => (line.role === SceneLineRole.Baseline ? 0 : 1)),
+        (line) => Math.round(line.y1),
+      );
 };
 
 const sceneOf = (
   frame: Frame,
   plot: Box,
   band: BandScale,
-  value: (value: number) => number,
+  scales: readonly SideScale[],
   texts: readonly SceneText[],
   horizontal: boolean,
 ): ChartScene => {
-  const slots = slotsOf(frame.spec.series);
-  const baseline = baselineOf(frame, value);
-  const stacking = frame.spec.stacking ?? 'none';
-  const { count } = frame;
-
-  if (linear(frame.spec)) {
-    const at = pointAt(frame, band);
-    const positions = Array.from({ length: count }, (_unused, index) => at(index));
-
-    return {
-      width: frame.size.width,
-      height: frame.size.height,
-      plot,
-      clip: clipOf(frame, plot),
-      bars: [],
-      slices: [],
-      axis: { horizontal, positions },
-      ...layoutLines(
-        {
-          area: frame.spec.kind === ChartKind.Area,
-          at: (index) => positions[index] ?? 0,
-          value,
-          baseline,
-          slots,
-          markers: plot.width / Math.max(count, 1) >= MARKER_ROOM,
-          gaps: frame.spec.gaps ?? ChartGaps.Break,
-        },
-        placedSeries(frame.spec),
-        count,
-        frame.tops,
-      ),
-      lines: valueLines(frame, plot, value, horizontal),
-      texts,
-      slots,
-    };
-  }
+  const { spec, size, count } = frame;
+  const slots = slotsOf(spec.series);
+  const at = pointAt(frame, band);
+  const positions = Array.from({ length: count }, (_unused, index) => at(index));
+  const marks = scales.flatMap((scale) => lineMarks(frame, plot, positions, scale));
 
   return {
-    width: frame.size.width,
-    height: frame.size.height,
+    width: size.width,
+    height: size.height,
     plot,
     clip: clipOf(frame, plot),
-    paths: [],
-    points: [],
-    slices: [],
-    axis: {
-      horizontal,
-      positions: Array.from({ length: count }, (_unused, index) => band.center(index)),
-    },
     bars: layoutBars(
-      {
-        horizontal,
-        mirrored: frame.rtl && !horizontal,
-        band,
-        value,
-        baseline,
-        stacking,
-        slots,
-      },
-      frame.spec.series,
+      { horizontal, mirrored: frame.rtl && !horizontal, band, slots },
+      sortBy(scales.flatMap(barStacks), (stack) => stack.positions[0]),
       count,
     ),
-    lines: valueLines(frame, plot, value, horizontal),
+    paths: marks.flatMap((mark) => mark.paths),
+    points: marks.flatMap((mark) => mark.points),
+    slices: [],
+    axis: { horizontal, positions },
+    lines: scaleLines(frame, plot, scales, horizontal),
     texts,
     slots,
   };
@@ -910,10 +864,11 @@ const pieScene = (spec: ChartSpec, size: ChartSize): ChartScene => {
 };
 
 const ticksFit = (frame: Frame): boolean => {
-  const count = frame.domain.ticks.length;
+  const { main } = frame;
+  const count = Math.max(main.domain.ticks.length, frame.other?.domain.ticks.length ?? 0);
 
   if (frame.spec.kind === ChartKind.Bar) {
-    return (widest(frame, frame.valueTexts) + TICK_GAP * 2) * count <= barPlot(frame).width;
+    return (widest(frame, main.texts) + TICK_GAP * 2) * count <= barPlot(frame).width;
   }
 
   const across =

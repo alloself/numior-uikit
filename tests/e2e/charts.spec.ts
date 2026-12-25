@@ -64,6 +64,25 @@ test.describe('charts', () => {
     await expect(charts.rows(charts.lines).nth(3)).toHaveText(/51\s*—/);
   });
 
+  test('draws a line with its own scale over stacked columns and reads both on hover', async ({
+    playground,
+    charts,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await charts.mixed.scrollIntoViewIfNeeded();
+
+    await expect(charts.marks(charts.mixed)).toHaveCount(12);
+    await expect(charts.strokes(charts.mixed)).toHaveCount(1);
+    await expect(charts.valueTicks(charts.mixed, 'start').first()).toHaveText('0');
+    await expect(charts.valueTicks(charts.mixed, 'end').last()).toHaveText('4');
+
+    await charts.pointAt(charts.mixed, 'Июль');
+
+    await expect(charts.tooltip(charts.mixed)).toContainText('Конверсия, %');
+    await expect(charts.tooltip(charts.mixed)).toContainText('2,3');
+  });
+
   test('cuts pies and doughnut rings by category and lists the categories', async ({
     playground,
     charts,

@@ -16,6 +16,8 @@ import {
   DrawingPlacement,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartSeriesAxis,
   SheetChartStacking,
   type DrawingAnchor,
   type DrawingMark,
@@ -165,6 +167,8 @@ const isSeries: Guard<SheetChartSeries> = shapeOf({
   name: optional(anyOf(isFormula, isString)),
   categories: optional(isFormula),
   values: optional(isFormula),
+  mark: optional(oneOf(...Object.values(SheetChartMark))),
+  axis: optional(oneOf(...Object.values(SheetChartSeriesAxis))),
 });
 
 const isChart: Guard<SheetChart> = shapeOf({

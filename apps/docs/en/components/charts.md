@@ -46,6 +46,16 @@ Set `stacking` to put the series on top of each other.
 
 With `percent`, every column adds up to 100% and shows the share of each status. Lines and areas stack the same way.
 
+### Columns and a line
+
+Draw a series as a line or an area with `mark`, and give it a second scale with `axis: 'secondary'`.
+
+<Example name="charts/Mixed" />
+
+The second scale stands on the other side of the chart. Its title, bounds and grid come from `secondaryAxis`. The series of `column`, `line` and `area` charts accept a mark and a scale of their own.
+
+The series drawn as the chart's `kind` are stacked, separately on each scale. With `stacking: 'percent'`, give a line on the same scale as shares from 0 to 1. Next to columns, dates are spaced evenly.
+
 ### Horizontal bars
 
 Set `kind: 'bar'` when the category names are long.
@@ -82,7 +92,9 @@ Set `kind: 'scatter'` and pass numbers in `{ kind: 'number' }` categories.
 
 <Example name="charts/Scatter" />
 
-The categories place each point along the horizontal axis, and the series values place it along the vertical one. Name the axes in `categoryAxis.title` and `valueAxis.title`: the same titles name the rows of the tooltip.
+The categories place each point along the horizontal axis, and the series values place it along the vertical one. When every series has places of its own, pass them in its `x` and leave the categories empty: `{ kind: 'number', values: [] }`.
+
+Name the axes in `categoryAxis.title` and `valueAxis.title`: the same titles name the rows of the tooltip.
 
 ### Value selection
 
@@ -130,6 +142,7 @@ interface ChartSpec {
   stacking?: 'none' | 'stacked' | 'percent';
   gaps?: 'break' | 'connect';
   valueAxis?: ChartValueAxis;
+  secondaryAxis?: ChartValueAxis;
   categoryAxis?: { title?: string };
   hole?: number;
 }
@@ -143,7 +156,10 @@ interface ChartSeries {
   id: string;
   name: string;
   values: (number | null)[];
+  x?: number[];
   slot?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  mark?: 'column' | 'line' | 'area';
+  axis?: 'primary' | 'secondary';
 }
 
 interface ChartValueAxis {

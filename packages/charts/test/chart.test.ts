@@ -92,6 +92,16 @@ describe('NuiChart', () => {
     expect(chart.markerCount).toBe(5);
   });
 
+  it('leaves out the table, the announcements and the focus of a decorative chart', async () => {
+    const chart = chartOf({ spec: revenue, props: { decorative: true } });
+
+    await chart.hover(chart.categoryTickX('Q2') + 6, MIDDLE);
+
+    expect(chart.tooltip?.title).toBe('Q2');
+    expect(chart.tableHeaders).toEqual([]);
+    expect([chart.focusable, chart.hiddenFromReaders]).toEqual([false, true]);
+  });
+
   it('leaves the legend out on request', () => {
     const chart = chartOf({ spec: revenue, props: { legend: false } });
 
@@ -142,6 +152,55 @@ describe('NuiChart', () => {
     await chart.hover(chart.categoryTickX('Q3') + 6, MIDDLE);
 
     expect(chart.tooltip?.rows).toEqual(['Online —', 'Stores 59 · 100%']);
+  });
+
+  it('lists the pairs of a scatter chart whose series have their own x', async () => {
+    const chart = chartOf({
+      spec: {
+        kind: 'scatter',
+        categories: { kind: 'number', values: [] },
+        series: [
+          { id: 'north', name: 'North', x: [10, 20], values: [1, null] },
+          { id: 'south', name: 'South', x: [15], values: [3] },
+        ],
+        valueAxis: { title: 'Growth' },
+      },
+      config: { locale: 'en-US' },
+    });
+
+    expect(chart.tableHeaders).toEqual(['Series', 'X', 'Growth']);
+
+    expect(chart.tableRows).toEqual([
+      ['North', '10', '1'],
+      ['North', '20', '—'],
+      ['South', '15', '3'],
+    ]);
+
+    await chart.press('ArrowRight');
+    await chart.press('ArrowRight');
+
+    expect(chart.tooltip?.title).toBe('South');
+    expect(chart.tooltip?.rows).toEqual(['X 15', 'Growth 3']);
+  });
+
+  it('marks the point of a line over the hovered column and counts shares only in the stack', async () => {
+    const chart = chartOf({
+      spec: {
+        ...revenue,
+        stacking: 'percent',
+        series: [
+          ...revenue.series,
+          { id: 'visits', name: 'Visits', values: [4, 5, 6, 7], mark: 'line', axis: 'secondary' },
+        ],
+      },
+      config: { locale: 'en-US' },
+    });
+
+    await chart.hover(chart.categoryTickX('Q2') + 6, MIDDLE);
+
+    expect(chart.tooltip?.rows).toEqual(['Online 51.5 · 45.8%', 'Stores 61 · 54.2%', 'Visits 5']);
+    expect(chart.activePoints).toBe(1);
+    expect(chart.crosshairX).toBeUndefined();
   });
 
   it('follows a crosshair on lines and marks the points it crosses', async () => {

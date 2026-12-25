@@ -16,7 +16,7 @@
         :label="shown.label"
         :legend="shown.legend"
         height="fill"
-        :focusable="false"
+        decorative
       />
     </span>
   </template>

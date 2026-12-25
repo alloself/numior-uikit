@@ -46,6 +46,16 @@ const revenue: ChartSpec = {
 
 Со значением `percent` каждый столбец занимает всю высоту, и видно, как меняются доли статусов. Линии и области складываются так же.
 
+### Столбцы и линия
+
+Задайте серии свой вид в `mark`, а для второй шкалы — `axis: 'secondary'`.
+
+<Example name="charts/Mixed" />
+
+Вторая шкала стоит с другой стороны графика. Подпись, границы и сетку ей задаёт `secondaryAxis`. Свой вид и шкалу принимают серии графиков `column`, `line` и `area`.
+
+В стопку складываются серии того вида, что указан в `kind`, на каждой шкале отдельно. При `stacking: 'percent'` линию на той же шкале задавайте долями от 0 до 1. Если рядом с линией есть столбцы, даты стоят через равные промежутки.
+
 ### Горизонтальные столбцы
 
 Возьмите `kind: 'bar'`, если подписи категорий длинные.
@@ -82,7 +92,9 @@ const revenue: ChartSpec = {
 
 <Example name="charts/Scatter" />
 
-Категории задают место точки по горизонтали, а значения серий — по вертикали. Подпишите оси в `categoryAxis.title` и `valueAxis.title`: эти же названия подсказка ставит рядом со значениями точки.
+Категории задают место точки по горизонтали, а значения серий — по вертикали. Если точки серий стоят на разных местах, передайте каждой свои числа в `x`, а категории оставьте пустыми: `{ kind: 'number', values: [] }`.
+
+Подпишите оси в `categoryAxis.title` и `valueAxis.title`: эти же названия подсказка ставит рядом со значениями точки.
 
 ### Выбор значения
 
@@ -130,6 +142,7 @@ interface ChartSpec {
   stacking?: 'none' | 'stacked' | 'percent';
   gaps?: 'break' | 'connect';
   valueAxis?: ChartValueAxis;
+  secondaryAxis?: ChartValueAxis;
   categoryAxis?: { title?: string };
   hole?: number;
 }
@@ -143,7 +156,10 @@ interface ChartSeries {
   id: string;
   name: string;
   values: (number | null)[];
+  x?: number[];
   slot?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  mark?: 'column' | 'line' | 'area';
+  axis?: 'primary' | 'secondary';
 }
 
 interface ChartValueAxis {

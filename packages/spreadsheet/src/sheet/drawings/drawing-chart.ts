@@ -1,7 +1,10 @@
+import { isEqual } from 'lodash-es';
 import {
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
+  ChartMark,
+  ChartSeriesAxis,
   ChartStacking,
   type ChartCategories,
   type ChartSeries,
@@ -13,11 +16,14 @@ import {
   FormulaReferenceKind,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartSeriesAxis,
   SheetChartStacking,
   type CellRange,
   type FormulaNode,
   type Sheet,
   type SheetChart,
+  type SheetChartSeries,
 } from '../../core';
 import { cellText } from '../sheet-cells';
 import { placedRange } from '../sheet-navigation';
@@ -45,6 +51,17 @@ const STACKINGS: Readonly<Record<SheetChartStacking, ChartStacking>> = {
   [SheetChartStacking.None]: ChartStacking.None,
   [SheetChartStacking.Stacked]: ChartStacking.Stacked,
   [SheetChartStacking.Percent]: ChartStacking.Percent,
+};
+
+const MARKS: Readonly<Record<SheetChartMark, ChartMark>> = {
+  [SheetChartMark.Column]: ChartMark.Column,
+  [SheetChartMark.Line]: ChartMark.Line,
+  [SheetChartMark.Area]: ChartMark.Area,
+};
+
+const AXES: Readonly<Record<SheetChartSeriesAxis, ChartSeriesAxis>> = {
+  [SheetChartSeriesAxis.Primary]: ChartSeriesAxis.Primary,
+  [SheetChartSeriesAxis.Secondary]: ChartSeriesAxis.Secondary,
 };
 
 const GAPS: Readonly<Record<SheetChartGaps, ChartGaps>> = {
@@ -105,20 +122,13 @@ const nameOf = (
   return text === '' ? source.seriesName(index + 1) : text;
 };
 
-const categoriesOf = (chart: SheetChart, source: ChartSource, count: number): ChartCategories => {
-  const cells = cellsOf(chart.series[0]?.categories, source);
+const labelsOf = (chart: SheetChart, source: ChartSource, count: number): ChartCategories => {
+  const lead =
+    chart.series.find((series) => series.axis !== SheetChartSeriesAxis.Secondary) ??
+    chart.series[0];
 
-  if (chart.kind === SheetChartKind.Scatter) {
-    return {
-      kind: ChartCategoriesKind.Number,
-      values: Array.from({ length: count }, (_, index) => {
-        const cell = cells[index];
-        const value = cell === undefined ? null : valueOf(cell);
+  const cells = cellsOf(lead?.categories, source);
 
-        return value ?? index + 1;
-      }),
-    };
-  }
   return {
     kind: ChartCategoriesKind.Text,
     labels: Array.from({ length: count }, (_, index) => {
@@ -129,19 +139,64 @@ const categoriesOf = (chart: SheetChart, source: ChartSource, count: number): Ch
   };
 };
 
+const isText = (cell: ChartCell): boolean =>
+  cell.sheet.cells.get(cell.row, cell.col).kind === CellValueKind.String;
+
+const xValuesOf = (entry: SheetChartSeries, source: ChartSource, count: number): number[] => {
+  const cells = cellsOf(entry.categories, source);
+  const numbered = cells.some(isText);
+
+  return Array.from({ length: count }, (_, index) => {
+    const cell = numbered ? undefined : cells[index];
+    const value = cell === undefined ? null : valueOf(cell);
+
+    return value ?? index + 1;
+  });
+};
+
+const pairsOf = (
+  chart: SheetChart,
+  source: ChartSource,
+  series: readonly ChartSeries[],
+  count: number,
+): Pick<ChartSpec, 'categories' | 'series'> => {
+  const own = chart.series.map((entry) => xValuesOf(entry, source, count));
+  const [first = []] = own;
+  const shared = own.every((values) => isEqual(values, first));
+
+  return {
+    categories: { kind: ChartCategoriesKind.Number, values: shared ? first : [] },
+    series: shared
+      ? series
+      : series.map((entry, index) => ({
+          ...entry,
+          x: own[index]?.slice(0, entry.values.length),
+        })),
+  };
+};
+
+export const isMixedChart = ({ series }: SheetChart): boolean =>
+  series.some((entry) => entry.mark !== undefined || entry.axis !== undefined);
+
 export const chartSpecOf = (chart: SheetChart, source: ChartSource): ChartSpec => {
   const series = chart.series.map((entry, index): ChartSeries => ({
     id: `series-${String(index)}`,
     name: nameOf(entry.name, index, source),
     values: cellsOf(entry.values, source).map(valueOf),
+    mark: entry.mark === undefined ? undefined : MARKS[entry.mark],
+    axis: entry.axis === undefined ? undefined : AXES[entry.axis],
   }));
 
   const count = series.reduce((longest, entry) => Math.max(longest, entry.values.length), 0);
 
+  const plotted =
+    chart.kind === SheetChartKind.Scatter
+      ? pairsOf(chart, source, series, count)
+      : { categories: labelsOf(chart, source, count), series };
+
   return {
+    ...plotted,
     kind: KINDS[chart.kind],
-    categories: categoriesOf(chart, source, count),
-    series,
     stacking: STACKINGS[chart.stacking],
     gaps: GAPS[chart.gaps],
     hole: chart.hole,

@@ -16,6 +16,10 @@ export type BarEnd = (typeof BarEnd)[keyof typeof BarEnd];
 
 export type ChartKind = (typeof ChartKind)[keyof typeof ChartKind];
 
+export type ChartMark = (typeof ChartMark)[keyof typeof ChartMark];
+
+export type ChartSeriesAxis = (typeof ChartSeriesAxis)[keyof typeof ChartSeriesAxis];
+
 export type ChartStacking = (typeof ChartStacking)[keyof typeof ChartStacking];
 
 export type ChartGaps = (typeof ChartGaps)[keyof typeof ChartGaps];
@@ -28,7 +32,10 @@ export interface ChartSeries {
   readonly id: string;
   readonly name: string;
   readonly values: readonly ChartValue[];
+  readonly x?: readonly number[] | undefined;
   readonly slot?: ChartSlot | undefined;
+  readonly mark?: ChartMark | undefined;
+  readonly axis?: ChartSeriesAxis | undefined;
 }
 
 export type ChartCategories =
@@ -55,6 +62,7 @@ export interface ChartSpec {
   readonly stacking?: ChartStacking | undefined;
   readonly gaps?: ChartGaps | undefined;
   readonly valueAxis?: ChartValueAxis | undefined;
+  readonly secondaryAxis?: ChartValueAxis | undefined;
   readonly categoryAxis?: ChartCategoryAxis | undefined;
   readonly hole?: number | undefined;
 }
@@ -75,7 +83,9 @@ export interface LayoutOptions {
   readonly timeZone?: string | undefined;
   readonly fontSize?: number | undefined;
   readonly measure?: ((text: string, fontSize: number) => number) | undefined;
-  readonly formatNumber?: ((value: number, step: number) => string) | undefined;
+  readonly formatNumber?:
+    | ((value: number, step: number, axis?: ChartSeriesAxis) => string)
+    | undefined;
   readonly formatTime?: ((value: number, unit: TimeUnit) => string) | undefined;
 }
 
@@ -180,6 +190,10 @@ export const ChartKind = {
   Doughnut: 'doughnut',
   Scatter: 'scatter',
 } as const;
+
+export const ChartMark = { Column: 'column', Line: 'line', Area: 'area' } as const;
+
+export const ChartSeriesAxis = { Primary: 'primary', Secondary: 'secondary' } as const;
 
 export const ChartStacking = { None: 'none', Stacked: 'stacked', Percent: 'percent' } as const;
 

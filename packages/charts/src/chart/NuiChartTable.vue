@@ -8,16 +8,13 @@
       </caption>
       <thead>
         <tr>
-          <th scope="col">{{ categoryTitle }}</th>
-          <th v-for="series in spec.series" :key="series.id" scope="col">{{ series.name }}</th>
+          <th v-for="(title, index) in table.head" :key="index" scope="col">{{ title }}</th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-for="(category, index) in categories" :key="index">
-          <th scope="row">{{ category }}</th>
-          <td v-for="series in spec.series" :key="series.id">
-            {{ valueText(series.values[index], locale) }}
-          </td>
+      <tbody v-for="group in table.groups" :key="group.id">
+        <tr v-for="(row, index) in group.rows" :key="index">
+          <th scope="row">{{ row.title }}</th>
+          <td v-for="(cell, column) in row.cells" :key="column">{{ cell }}</td>
         </tr>
       </tbody>
     </table>
@@ -26,11 +23,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { categoryTexts, valueText } from './chart-table';
+import { chartTable } from './chart-table';
 import type { NuiChartTableProps } from './chart.types';
 
-const { spec, label, locale, categoryName, categoryTitle, shown } =
+const { spec, label, locale, categoryName, categoryTitle, seriesTitle, shown } =
   defineProps<NuiChartTableProps>();
 
-const categories = computed(() => categoryTexts(spec, categoryName));
+const table = computed(() =>
+  chartTable(spec, { locale, categoryName, categoryTitle, seriesTitle }),
+);
 </script>

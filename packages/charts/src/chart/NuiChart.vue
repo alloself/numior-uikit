@@ -3,7 +3,8 @@
     class="nui-chart"
     :class="{ 'nui-chart--interactive': !empty, 'nui-chart--fill': filled }"
     :aria-label="label"
-    :tabindex="empty || !focusable ? undefined : 0"
+    :aria-hidden="decorative || undefined"
+    :tabindex="empty || decorative || !focusable ? undefined : 0"
     :style="filled ? undefined : { '--_height': `${String(height)}px` }"
     @keydown="pointer.onKeydown"
     @blur="pointer.onBlur"
@@ -38,13 +39,15 @@
         </template>
       </NuiChartTooltip>
     </div>
-    <p class="nui-chart__live" aria-live="polite">{{ announcement }}</p>
+    <p v-if="!decorative" class="nui-chart__live" aria-live="polite">{{ announcement }}</p>
     <NuiChartTable
+      v-if="!decorative"
       :spec="spec"
       :label="label"
       :locale="resolvedLocale"
       :category-name="categoryNameOf"
       :category-title="spec.categoryAxis?.title ?? texts.category"
+      :series-title="texts.series"
       :shown="showTable"
     />
   </figure>
@@ -72,8 +75,9 @@ import {
 } from './chart.types';
 import { useChartFrame } from './use-chart-frame';
 import { useChartPointer } from './use-chart-pointer';
-import { ChartAxis, ChartCategoriesKind, ChartKind } from '../core/chart.types';
+import { ChartAxis, ChartKind } from '../core/chart.types';
 import { CHART_FONT_SIZE } from '../core/layout';
+import { categoryCount } from '../core/pairs';
 
 const {
   spec,
@@ -84,6 +88,7 @@ const {
   timeZone = 'UTC',
   showTable = false,
   legend = true,
+  decorative = false,
 } = defineProps<NuiChartProps>();
 
 const selected = defineModel<ChartHit | null>('selected', { default: null });
@@ -145,9 +150,7 @@ const round = computed(() => spec.kind === ChartKind.Pie || spec.kind === ChartK
 const empty = computed(
   () =>
     spec.series.length === 0 ||
-    (spec.categories.kind === ChartCategoriesKind.Text
-      ? spec.categories.labels.length === 0
-      : spec.categories.values.length === 0) ||
+    categoryCount(spec) === 0 ||
     (round.value && scene.value.slices.length === 0),
 );
 

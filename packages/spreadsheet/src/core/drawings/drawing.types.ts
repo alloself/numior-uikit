@@ -10,6 +10,10 @@ export type SheetChartKind = (typeof SheetChartKind)[keyof typeof SheetChartKind
 
 export type SheetChartStacking = (typeof SheetChartStacking)[keyof typeof SheetChartStacking];
 
+export type SheetChartMark = (typeof SheetChartMark)[keyof typeof SheetChartMark];
+
+export type SheetChartSeriesAxis = (typeof SheetChartSeriesAxis)[keyof typeof SheetChartSeriesAxis];
+
 export type SheetChartGaps = (typeof SheetChartGaps)[keyof typeof SheetChartGaps];
 
 export interface DrawingMark {
@@ -45,6 +49,8 @@ export interface SheetChartSeries {
   readonly name: FormulaNode | string | undefined;
   readonly categories: FormulaNode | undefined;
   readonly values: FormulaNode | undefined;
+  readonly mark?: SheetChartMark | undefined;
+  readonly axis?: SheetChartSeriesAxis | undefined;
 }
 
 export interface SheetChart {
@@ -105,6 +111,10 @@ export const SheetChartKind = {
   Doughnut: 'doughnut',
   Scatter: 'scatter',
 } as const;
+
+export const SheetChartMark = { Column: 'column', Line: 'line', Area: 'area' } as const;
+
+export const SheetChartSeriesAxis = { Primary: 'primary', Secondary: 'secondary' } as const;
 
 export const SheetChartStacking = { None: 'none', Stacked: 'stacked', Percent: 'percent' } as const;
 

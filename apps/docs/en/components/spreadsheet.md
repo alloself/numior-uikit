@@ -231,6 +231,9 @@ A picture has its own menu: a right click, a long press on a phone, or `Shift+F1
 picture. The menu offers «Delete», and a chart also offers «Chart settings». A read-only book shows
 no picture menu.
 
+In a chart from a file, columns, lines and areas can stand together on one scale or two. The sheet
+draws, moves and resizes such a chart, but offers no settings for it yet.
+
 ### Refused actions
 
 An action the sheet did not apply is explained by a note in the bottom corner of the sheet. This

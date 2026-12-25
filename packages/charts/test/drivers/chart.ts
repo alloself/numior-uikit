@@ -284,6 +284,10 @@ export class ChartDriver {
     return line.exists() ? Number(line.attributes('x1')) : undefined;
   }
 
+  get hiddenFromReaders(): boolean {
+    return this.wrapper.find('.nui-chart').attributes('aria-hidden') === 'true';
+  }
+
   get focusable(): boolean {
     return this.wrapper.find('.nui-chart').attributes('tabindex') === '0';
   }

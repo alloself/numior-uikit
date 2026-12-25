@@ -3,6 +3,7 @@ import type { NuiMessageCatalog } from '@numior/primitives';
 export interface NuiChartMessages {
   readonly legend: string;
   readonly category: string;
+  readonly series: string;
   readonly empty: string;
 }
 
@@ -11,11 +12,13 @@ export const chartMessages: NuiMessageCatalog<NuiChartMessages> = {
   en: {
     legend: 'Legend',
     category: 'Category',
+    series: 'Series',
     empty: 'No data to show',
   },
   ru: {
     legend: 'Легенда',
     category: 'Категория',
+    series: 'Серия',
     empty: 'Нет данных для графика',
   },
 };

@@ -92,7 +92,7 @@ export const useSheetDrawingMenu = (options: DrawingMenuOptions): DrawingMenu =>
       },
     };
 
-    if (shown.kind !== ShownDrawingKind.Chart) {
+    if (shown.kind !== ShownDrawingKind.Chart || !shown.adjustable) {
       return [remove];
     }
 

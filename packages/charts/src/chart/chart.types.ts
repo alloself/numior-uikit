@@ -13,9 +13,15 @@ export interface NuiChartProps {
   timeZone?: string | undefined;
   showTable?: boolean | undefined;
   legend?: boolean | undefined;
+  decorative?: boolean | undefined;
 }
 
-export type CategoryName = (index: number) => string;
+export interface PairTitles {
+  readonly x: string;
+  readonly y: string;
+}
+
+export type CategoryName = (index: number, series?: number) => string;
 
 export interface NuiChartLegendItem {
   readonly id: string;
@@ -68,6 +74,7 @@ export interface NuiChartTableProps {
   locale: string;
   categoryName: CategoryName;
   categoryTitle: string;
+  seriesTitle: string;
   shown: boolean;
 }
 

@@ -13,6 +13,7 @@ export interface LineFrame {
   readonly at: (index: number) => number;
   readonly value: (value: number) => number;
   readonly baseline: number;
+  readonly positions: readonly number[];
   readonly slots: readonly ChartSlot[];
   readonly markers: boolean;
   readonly gaps: ChartGaps;
@@ -259,8 +260,9 @@ export const layoutLines = (
 
   let floor: Run | undefined;
 
-  series.forEach((item, position) => {
-    const runs = runsOf(frame, item, position, tops?.[position], count);
+  series.forEach((item, order) => {
+    const position = frame.positions[order] ?? order;
+    const runs = runsOf(frame, item, position, tops?.[order], count);
     const drawn = pathsOf(frame, runs, position, floor);
 
     if (tops !== undefined) {

@@ -13,6 +13,15 @@ const heights: ChartSpec = {
   categoryAxis: { title: 'Height, cm' },
 };
 
+const stores: ChartSpec = {
+  kind: 'scatter',
+  categories: { kind: 'number', values: [] },
+  series: [
+    { id: 'north', name: 'North', x: [10, 20, 30], values: [1, 2, 3] },
+    { id: 'south', name: 'South', x: [0, 40], values: [3, 1] },
+  ],
+};
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const HOUR = 60 * 60 * 1000;
@@ -69,6 +78,59 @@ const pointsOf = (scene: ChartScene, series: number, field: 'x' | 'index'): numb
   }, []);
 
 describe('scatter layout', () => {
+  it('places every series by its own x', () => {
+    const scene = layoutChart(stores, SIZE);
+    const width = scene.plot.width / 40;
+
+    expect(textsOf(scene, 'category-tick')).toEqual(['0', '10', '20', '30', '40']);
+
+    expect(scene.points.map(({ series, index, x }) => [series, index, x])).toEqual([
+      [0, 0, expect.closeTo(scene.plot.x + 10 * width)],
+      [0, 1, expect.closeTo(scene.plot.x + 20 * width)],
+      [0, 2, expect.closeTo(scene.plot.x + 30 * width)],
+      [1, 0, expect.closeTo(scene.plot.x)],
+      [1, 1, expect.closeTo(scene.plot.x + 40 * width)],
+    ]);
+  });
+
+  it('takes the shared x for a series without its own', () => {
+    const shared = { id: 'east', name: 'East', values: [2, 2] };
+
+    const scene = layoutChart(
+      {
+        ...stores,
+        categories: { kind: 'number', values: [20, 80] },
+        series: [...stores.series, shared],
+      },
+      SIZE,
+    );
+
+    const east = scene.points.filter((point) => point.series === 2);
+
+    expect(east).toHaveLength(2);
+    expect(east[0]?.x).toBeCloseTo(scene.points[1]?.x ?? 0);
+    expect(east[1]?.x).toBeGreaterThan(scene.points[4]?.x ?? 0);
+  });
+
+  it('leaves the shared x out of the scale when every series has its own', () => {
+    const scene = layoutChart(
+      { ...stores, categories: { kind: 'number', values: [0, 1000] } },
+      SIZE,
+    );
+
+    expect(textsOf(scene, 'category-tick').at(-1)).toBe('40');
+  });
+
+  it('reads the own x of a series only on a scatter chart', () => {
+    const lines = layoutChart(
+      { ...stores, kind: 'line', categories: { kind: 'number', values: [1, 2, 3] } },
+      SIZE,
+    );
+
+    expect(lines.axis?.positions).toHaveLength(3);
+    expect(lines.points[3]?.x).toBe(lines.points[0]?.x);
+  });
+
   it('places a marker at every pair with a numeric x and leaves the rest out', () => {
     const scene = layoutChart(heights, SIZE);
 

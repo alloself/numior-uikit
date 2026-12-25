@@ -19,5 +19,13 @@ export type {
   ChartValue,
   ChartValueAxis,
 } from './core';
-export { ChartCategoriesKind, ChartGaps, ChartKind, ChartScale, ChartStacking } from './core';
+export {
+  ChartCategoriesKind,
+  ChartGaps,
+  ChartKind,
+  ChartMark,
+  ChartScale,
+  ChartSeriesAxis,
+  ChartStacking,
+} from './core';
 export { NuiChartHeight, NuiChartTooltipSide } from './chart/chart.types';
