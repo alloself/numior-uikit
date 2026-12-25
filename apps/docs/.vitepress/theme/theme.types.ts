@@ -165,6 +165,12 @@ export interface DocsTexts {
   readonly themePreset: string;
   readonly themePresets: Readonly<Record<ThemePreset, string>>;
   readonly themeColor: string;
+  readonly ownColor: string;
+  readonly ownColorCode: string;
+  readonly ownColorPick: string;
+  readonly ownColorError: string;
+  readonly labelContrast: string;
+  readonly labelContrastLow: string;
   readonly themeRadius: string;
   readonly themeFont: string;
   readonly themeFonts: Readonly<Record<ThemeFont, string>>;
@@ -331,8 +337,14 @@ export interface HomeScreenViewProps {
 export interface ThemeChoice {
   readonly preset: ThemePreset;
   readonly palette: string;
+  readonly color?: string | undefined;
   readonly radius: string;
   readonly font: ThemeFont;
+}
+
+export interface LabelContrast {
+  readonly wcag: number;
+  readonly apca: number;
 }
 
 export interface ThemeSources {
@@ -363,6 +375,7 @@ export interface ThemeStepViewProps extends ThemeStepProps {
 
 export interface ThemeBuilderProps {
   preview: Component;
+  locale: ExampleLocale;
   texts: DocsTexts;
 }
 

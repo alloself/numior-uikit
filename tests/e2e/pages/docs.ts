@@ -370,6 +370,19 @@ export class DocsThemeBuilder {
     await this.page.getByRole('option', { name: label, exact: true }).click();
   }
 
+  get colorCode(): Locator {
+    return this.options.getByRole('textbox', { name: 'Код цвета' });
+  }
+
+  async writeColor(code: string): Promise<void> {
+    await this.colorCode.fill(code);
+    await this.colorCode.press('Enter');
+  }
+
+  async pickInWindow(color: string): Promise<void> {
+    await this.options.getByLabel('Открыть окно выбора цвета').fill(color);
+  }
+
   async showCode(): Promise<void> {
     await this.options.getByRole('button', { name: 'Код темы' }).click();
   }
