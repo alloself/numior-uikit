@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { anchorOf, hitAt, hitsOf, layoutChart, type ChartScene, type ChartSpec } from '../src/core';
 
+interface Bubble {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
 const SIZE = { width: 480, height: 320 };
 
 const shops: ChartSpec = {
@@ -10,6 +16,15 @@ const shops: ChartSpec = {
 };
 
 const radiiOf = (scene: ChartScene): number[] => scene.points.map((point) => point.radius ?? 0);
+
+const bubbleOf = (scene: ChartScene, place: number): Bubble => {
+  const point = scene.points[place];
+
+  if (point?.radius === undefined) {
+    throw new Error(`there is no bubble ${String(place)}`);
+  }
+  return { x: point.x, y: point.y, radius: point.radius };
+};
 
 const ticksOf = (scene: ChartScene, role: string): string[] =>
   scene.texts.reduce<string[]>((found, text) => {
@@ -81,10 +96,11 @@ describe('bubble layout', () => {
       SIZE,
     );
 
-    const [first, second] = scene.points;
+    const first = bubbleOf(scene, 0);
+    const second = bubbleOf(scene, 1);
 
-    expect(first?.x).toBeLessThan(second?.x ?? 0);
-    expect((second?.radius ?? 0) / (first?.radius ?? 1)).toBeCloseTo(0.5);
+    expect(first.x).toBeLessThan(second.x);
+    expect(second.radius / first.radius).toBeCloseTo(0.5);
   });
 
   it('finds the smaller of two bubbles under the pointer and stands at its edge', () => {
@@ -97,13 +113,11 @@ describe('bubble layout', () => {
       SIZE,
     );
 
-    const [large, small] = scene.points;
-    const x = large?.x ?? 0;
-    const y = large?.y ?? 0;
+    const { x, y, radius } = bubbleOf(scene, 0);
 
     expect(hitAt(scene, { x, y })).toEqual({ index: 1, series: 0 });
-    expect(hitAt(scene, { x: x + (large?.radius ?? 0) - 2, y })).toEqual({ index: 0, series: 0 });
-    expect(anchorOf(scene, { index: 1, series: 0 }).reach).toBe(small?.radius);
+    expect(hitAt(scene, { x: x + radius - 2, y })).toEqual({ index: 0, series: 0 });
+    expect(anchorOf(scene, { index: 1, series: 0 }).reach).toBe(bubbleOf(scene, 1).radius);
   });
 
   it('finds the later of two equal bubbles over their overlap by the nearest centre', () => {
@@ -116,13 +130,11 @@ describe('bubble layout', () => {
       SIZE,
     );
 
-    const [first, second] = scene.points;
-    const y = first?.y ?? 0;
-    const middle = ((first?.x ?? 0) + (second?.x ?? 0)) / 2;
+    const { x, y } = bubbleOf(scene, 0);
+    const second = bubbleOf(scene, 1);
+    const indexAt = (at: number) => hitAt(scene, { x: at, y })?.index;
 
-    expect(hitAt(scene, { x: first?.x ?? 0, y })?.index).toBe(0);
-    expect(hitAt(scene, { x: second?.x ?? 0, y })?.index).toBe(1);
-    expect(hitAt(scene, { x: middle, y })?.index).toBe(1);
+    expect([indexAt(x), indexAt(second.x), indexAt((x + second.x) / 2)]).toEqual([0, 1, 1]);
   });
 
   it('leaves the bubbles past a bounded scale out of the pointer and the arrows', () => {

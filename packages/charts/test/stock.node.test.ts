@@ -36,6 +36,15 @@ const valueTicksOf = (scene: ChartScene): string[] =>
     return ticks;
   }, []);
 
+const candleOf = (scene: ChartScene, place: number): ChartScene['candles'][number] => {
+  const candle = scene.candles[place];
+
+  if (candle === undefined) {
+    throw new Error(`there is no candle ${String(place)}`);
+  }
+  return candle;
+};
+
 describe('stock layout', () => {
   it('draws a candle per category and fills the ones that close lower', () => {
     const scene = layoutChart(shares, SIZE);
@@ -52,22 +61,19 @@ describe('stock layout', () => {
 
   it('starts the scale at the prices and keeps the candles in proportion', () => {
     const scene = layoutChart(shares, SIZE);
-    const [first, second] = scene.candles;
+    const [first, second] = [candleOf(scene, 0), candleOf(scene, 1)];
 
     expect(valueTicksOf(scene)).not.toContain('0');
-    expect(spanOf(first?.path ?? '') / spanOf(second?.path ?? '')).toBeCloseTo(1, 1);
+    expect(spanOf(first.path) / spanOf(second.path)).toBeCloseTo(1, 1);
   });
 
   it('marks the close at the end side of the line when there is no open', () => {
     const closes = { ...shares, series: shares.series.slice(1) };
-    const [candle] = layoutChart(closes, SIZE).candles;
-    const [mirrored] = layoutChart(closes, { ...SIZE }, { rtl: true }).candles;
+    const candle = candleOf(layoutChart(closes, SIZE), 0);
+    const mirrored = candleOf(layoutChart(closes, { ...SIZE }, { rtl: true }), 0);
 
-    expect(candle?.path).toMatch(new RegExp(`H${String((candle?.x ?? 0) + (candle?.half ?? 0))}$`));
-
-    expect(mirrored?.path).toMatch(
-      new RegExp(`H${String((mirrored?.x ?? 0) - (mirrored?.half ?? 0))}$`),
-    );
+    expect(candle.path.endsWith(`H${String(candle.x + candle.half)}`)).toBe(true);
+    expect(mirrored.path.endsWith(`H${String(mirrored.x - mirrored.half)}`)).toBe(true);
   });
 
   it('skips a day without quotes and draws what a partial day has', () => {
