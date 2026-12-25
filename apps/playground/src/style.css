@@ -99,7 +99,7 @@ label:has(> input[type='checkbox']) {
 }
 .scale-hand {
   --color-primary: oklch(0.511 0.096 186.39);
-  --color-primary-foreground: oklch(0.9 0.1 100);
+  --color-primary-foreground: oklch(0.96 0.08 100);
   --color-primary-3: oklch(0.8 0.1 20);
   --color-primary-hover: oklch(0.4 0.1 300);
   --color-success-foreground: light-dark(oklch(0.9 0.05 200), oklch(0.35 0.1 300));

@@ -43,7 +43,7 @@ const LABEL_SCOPES: readonly StateScope[] = ['page', 'light', 'dark', 'accent', 
 const IDLE_BUTTONS: readonly IdleButton[] = ['disabled', 'link', 'loading'];
 
 const HAND = {
-  label: parseColour('oklch(0.9 0.1 100)'),
+  label: parseColour('oklch(0.96 0.08 100)'),
   step: parseColour('oklch(0.8 0.1 20)'),
   hover: parseColour('oklch(0.4 0.1 300)'),
   successLabel: {
