@@ -40,7 +40,8 @@ import { NuiBreadcrumbs } from '@numior/kit';
 
 <Example name="breadcrumbs/Custom" />
 
-Разделители и меню «…» компонент выводит сам.
+Слот получает `item`, `index` и `current`, а разделители и меню «…» компонент выводит сам. Текущий
+шаг отметьте в своей разметке атрибутом `aria-current="page"`.
 
 ## Поведение
 

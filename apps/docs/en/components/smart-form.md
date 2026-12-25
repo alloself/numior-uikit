@@ -19,9 +19,9 @@ Use Smart form when the form is made of plain "label, control, error" rows:
 - forms whose description comes from the server as JSON, such as questionnaires from an admin;
 - forms with conditional fields, repeatable groups and steps.
 
-For a custom layout or your own blocks between fields, build a
-[plain form](/en/components/form) from `NuiForm` and `NuiFormField`. Both run on the same
-`useForm`, so validation and submission stay the same when a form moves from one to the other.
+For a custom layout, your own blocks between fields or a field that does not fit the grid, use a
+[plain form](/en/components/form). It is built from `NuiForm` and `NuiFormField`. Both run on the
+same `useForm`, so validation and submission stay the same when a form moves from one to the other.
 
 ## How it works
 
@@ -98,9 +98,9 @@ room. Set `inline="grow"` to stretch them to the full width.
 ## Configuration
 
 `field('email', Component, options)` describes a field: the key of the value in the form, the
-component and the options. The options repeat the props of
-`NuiFormField`, such as `label`, `required` and `rules`, and add `props`, `when`, `area` and
-`model`. `props` goes to the component and takes an object or a function of the form values.
+component and the options. The options repeat the props of `NuiFormField`, such as `label`,
+`description`, `required` and `rules`, and add `props`, `when`, `area` and `model`. `props` goes to
+the component and takes an object or a function of the form values when they depend on other fields.
 
 TypeScript infers the value type from the key and checks it against the component
 model. When the component keeps its value in a named model in place of `v-model`, name it:
@@ -121,9 +121,9 @@ list: `field('tags', NuiCombobox, { model: 'values', props: { multiple: true, op
 
 ## Conditions and layout
 
-A field, a section or a group shows while its `when(values)` returns `true`. In a repeatable
-group, `when` gets the values of its row and the row itself. A hidden field is neither validated
-nor submitted, but its value is kept and comes back with the field.
+A field, a section or a group shows while its `when(values, row)` returns `true`. In a repeatable
+group, `when` gets the values of its row and the row itself. A hidden field is neither validated nor
+submitted, but its value is kept and comes back with the field.
 
 Set `layout` on the form, a section, a step or the rows of a group. It is written like the CSS
 `grid-template-areas` property, such as `'"name email" "company company"'`. An area is named after
@@ -154,9 +154,30 @@ if (parsed.kind === FormConfigResultKind.Ok) {
 }
 ```
 
-Each entry has a `kind` of `field`, `section` or `array`. A field names its
-component with a string `type` from the set and its value with a `name` path, such as
-`address.city`.
+A description sent by the server looks like this:
+
+```json
+[
+  {
+    "kind": "field",
+    "type": "text",
+    "name": "name",
+    "label": "Name",
+    "rules": [{ "rule": "required" }]
+  },
+  {
+    "kind": "field",
+    "type": "text",
+    "name": "company",
+    "label": "Company",
+    "when": { "path": "kind", "equals": "company" }
+  }
+]
+```
+
+Each entry has a `kind` of `field`, `section` or `array`. A field names its component with a string
+`type` from the set and its value with a `name` path, such as `address.city`. Sections and
+repeatable groups list their own `fields`.
 
 A field also takes `props`, `rules` and a `when` condition. The rules are `required`, `email`,
 `min`, `max` and `pattern`, written as objects such as `{ "rule": "min", "limit": 2 }`. A

@@ -4,7 +4,8 @@
 
 <Example name="collaboration/Comments" />
 
-Выделите текст и нажмите кнопку комментария в панели у выделения.
+Выделите текст и нажмите кнопку комментария в панели у выделения. Кнопка «Обсуждения» открывает
+список всех обсуждений.
 
 ## Хранение комментариев
 
@@ -13,11 +14,13 @@
 
 <SignatureReference :names="['CommentsAdapter', 'CommentThread']" />
 
-`create`, `reply` и `resolve` возвращают обсуждение целиком, каким его сохранил сервер. Привязку
-`anchor` адаптер хранит как есть: в ней id блоков и смещения в тексте.
+Каждый метод возвращает промис, а `create`, `reply` и `resolve` отдают в нём обсуждение целиком,
+каким его сохранил сервер. Привязку `anchor` адаптер хранит как есть: в ней id блоков и смещения в
+тексте.
 
-Добавьте `move`, и новое место отметки сохранится после перезагрузки страницы. Через
-`subscribe` редактор узнаёт о новых и изменённых обсуждениях соавторов без перезагрузки.
+Добавьте `move`, и новое место отметки сохранится после перезагрузки страницы. Через `subscribe`
+редактор узнаёт о новых и изменённых обсуждениях соавторов без перезагрузки. Оба метода
+необязательны.
 
 ## Подключение к редактору
 
@@ -50,6 +53,7 @@ import {
 } from '@numior/kit/collaboration/vue';
 import type { DocJSON } from '@numior/kit/editor-core';
 import { NuiEditor, type NuiEditorApi } from '@numior/kit/editor';
+import { shopComments } from './shop-comments';
 
 const document = shallowRef<DocJSON>();
 const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');

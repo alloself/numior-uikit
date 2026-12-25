@@ -70,9 +70,12 @@ export const webSocketTransport = (url: string | URL): CollabTransport => ({
 });
 ```
 
-A transport over WebRTC or over a connection your app already keeps is written the same way.
+A transport over Socket.IO, WebRTC or a connection your app already keeps is written the same way.
+Pass it to `useCollabEditor` as `transport`.
+
 After a close, the client waits a pause that grows from 200 ms to 10 s and opens the transport
-again.
+again. The `retry` option of `createCollabClient` changes these limits, and `useCollabEditor` has no
+such option.
 
 <SignatureReference :names="['CollabTransport', 'TransportListener', 'TransportConnection']" />
 
@@ -103,6 +106,9 @@ The server replies:
 | `pong`     | none                                    | Answers `ping`                                                             |
 | `error`    | `code`                                  | `schema` when the schemas differ, `protocol` when a rule is broken         |
 
+`sent` is the number of steps the author sent before the rebase. It lets the author recognize its own
+batch when the connection dropped before `accepted` arrived.
+
 For an editor document, the snapshot is what `toJSON` from `@numior/kit/editor-core` returns. The
 server does not need to read presence: it passes the state on as it came.
 
@@ -115,7 +121,8 @@ server does not need to read presence: it passes the state on as it came.
 3. When a `hello` comes with a `clientId` that is already in the room, drop the old connection.
    The others get its presence as `null`.
 4. On `steps` from the current version, apply the steps, answer `accepted` and send `steps` to
-   everyone else. A step that does not apply means `rejected` with `invalid`, and the log stays.
+   everyone else. If one step does not apply, answer `rejected` with `invalid` and write nothing of
+   the batch.
 5. On `steps` from an older version, rebase the batch over the missed steps, write it and return
    the written steps in `accepted`. When rebasing is impossible, answer `rejected` with `stale`.
 6. Check every step against the schema and apply it to the server copy before writing it. Never
@@ -141,8 +148,11 @@ message that breaks the format.
 
 ## Server on Node
 
-`createRoom` takes an authority over one document and returns a room. Call `join` with the peer
-and its `hello`, `receive` for every next message and `leave` when the socket closes:
+Build the server from `createRoom` and `editorAuthority`. The room keeps the participants of one
+document and speaks the protocol, and `editorAuthority` checks the edits against the schema.
+
+Call `join` with the peer and its `hello`, `receive` for every next message and `leave` when the
+socket closes. This server uses the `ws` package:
 
 ```ts
 import { WebSocketServer, type RawData } from 'ws';
@@ -237,7 +247,11 @@ server.on('connection', (socket) => {
 });
 ```
 
-`readDocument` stands for your database: it returns the saved document, for example
+The first message of a client is `hello` with the document name, and the server picks the room by
+it. `parseClientMessage` checks the fields of a message. When it cannot read one, the server answers
+with a `protocol` error and closes the socket.
+
+`readDocument` stands for your database: it returns the saved document as a `Doc`, for example
 `fromHTML(contentSchema, html)`. Store `snapshot()` of each authority from time to time:
 
 ```ts
@@ -255,13 +269,19 @@ setInterval(saveDocuments, 30_000);
 The room keeps its log in memory and starts again from version 0 after a restart. Clients that
 knew a later version then stop with `diverged` and open the document anew with Open again.
 
+If the log has to survive a restart, write your own room by the [protocol](#protocol) and keep the
+log in your database.
+
 <SignatureReference :names="['createRoom', 'Room', 'RoomPeer']" />
 
 ### Edit checks
 
 The room knows the document only through an authority with `schema`, `snapshot`, `apply` and an
-optional `rebase`. `apply` returns `false` for a step that does not fit, and the batch is rejected
-as `invalid`.
+optional `rebase`. `schema` is the name and the version that the room compares with `hello`, and
+`snapshot` returns the document for new participants.
+
+`apply` runs the steps on its copy of the document. It returns `false` for a step that does not fit,
+and the batch is rejected as `invalid`.
 
 `rebase` moves a late batch over the steps it missed and returns the written steps. Without it,
 the room answers `stale` to every late batch, and the client catches up and sends it again.
@@ -269,6 +289,8 @@ the room answers `stale` to every late batch, and the client catches up and send
 `editorAuthority(doc)` is the authority for an editor document. It checks each step against the
 schema and keeps the last 4096 steps for rebasing; the `window` option changes that number. For
 a document of your own kind, write an object with the same fields.
+
+A batch older than the window gets `stale` as well: the client rebases it and sends it again.
 
 <SignatureReference :names="['RoomAuthority', 'editorAuthority', 'EditorAuthorityOptions']" />
 
@@ -279,16 +301,15 @@ A spreadsheet book goes through the same room with `workbookAuthority` from
 
 ```ts
 import { createRoom } from '@numior/kit/collaboration/room';
-import { bookSteps, workbookAuthority } from '@numior/kit/spreadsheet/core';
-import { readBook } from './books';
+import { workbookAuthority } from '@numior/kit/spreadsheet/core';
 
-const { book, calculator } = readBook('price-list');
-
-const room = createRoom(workbookAuthority(bookSteps(book, calculator)));
+const room = createRoom(workbookAuthority([{ kind: 'addSheet', name: 'Sheet1', index: 0 }]));
 ```
 
-`bookSteps` returns the steps that build the saved book from an empty one. The client side of a
-book is on the [Spreadsheet](/en/components/spreadsheet) page.
+The steps passed to `workbookAuthority` build the initial book. For a saved book,
+`bookSteps(book, calculator)` from the same entry returns them.
+
+The client side of a book is on the [Spreadsheet](/en/components/spreadsheet#editing-together) page.
 
 ## Access checks
 
@@ -328,28 +349,30 @@ The client takes a closed socket for a lost connection and keeps trying with a g
 Each `link()` is the transport of one client:
 
 ```ts
-import { contentSchema } from '@numior/kit/content';
 import { createLoopback, editorAuthority } from '@numior/kit/collaboration/room';
+import { contentSchema } from '@numior/kit/content';
 import { fromHTML } from '@numior/kit/editor-core';
 
-const room = createLoopback({
+const loopback = createLoopback({
   authorityFor: () => editorAuthority(fromHTML(contentSchema, '<p>Oslo armchair</p>')),
   latency: 80,
 });
 
-const annaLink = room.link();
-const mariaLink = room.link();
+const annaLink = loopback.link();
+const mariaLink = loopback.link();
 ```
 
-Messages pass through JSON and a timer, as over a network, and `latency` sets the delay in
-milliseconds. `setOnline(false)` cuts one link off until `setOnline(true)` brings it back.
+Pass a link to `useCollabEditor` as `transport`. Messages pass through JSON and a timer, as over a
+network, and `latency` sets the delay in milliseconds. `setOnline(false)` cuts one link off until
+`setOnline(true)` brings it back.
 
 <SignatureReference :names="['createLoopback', 'LoopbackOptions', 'LoopbackLink']" />
 
 ## Yjs
 
-`@numior/kit/collaboration/yjs` keeps the document in a shared Yjs document. It works without this
-protocol: there are no steps and no log, and you choose how the Yjs document travels.
+If your documents already live in Yjs, connect `yjsBinding` from `@numior/kit/collaboration/yjs`. It
+keeps the document in a `Y.Doc` and works without this protocol: there are no steps and no log. You
+choose the server and how the edits travel.
 
 Yjs does not ship with Numior UI, so add it to your app:
 
@@ -375,7 +398,7 @@ bun add yjs
 
 ```ts
 import { computed, useTemplateRef } from 'vue';
-import { Doc } from 'yjs';
+import * as Y from 'yjs';
 import { editorLink, yjsBinding } from '@numior/kit/collaboration/yjs';
 import { contentSchema } from '@numior/kit/content';
 import type { NuiEditorApi } from '@numior/kit/editor';
@@ -384,9 +407,9 @@ const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');
 
 const api = computed(() => editor.value?.editor);
 
-const shared = new Doc();
+const ydoc = new Y.Doc();
 
-const binding = yjsBinding(shared, 'description', {
+const binding = yjsBinding(ydoc, 'document', {
   schema: contentSchema,
   ...editorLink(() => api.value),
 });
@@ -395,7 +418,8 @@ const binding = yjsBinding(shared, 'description', {
 `editorLink` takes the state and the sending of edits from the editor handle. A setup without an
 editor passes `getState` and `dispatch` itself.
 
-Give the editor `binding.plugin` in `plugins` and `binding.ids` in `ids`:
+Give the editor `binding.plugin` in `plugins` and `binding.ids` in `ids`; `useCollabEditor` is not
+needed here:
 
 ```vue
 <NuiEditor ref="editor" :plugins="[binding.plugin]" :ids="binding.ids" />
@@ -412,7 +436,7 @@ The `Y.Doc` stays out of reactive state: in a plain constant, a `shallowRef` or 
 Behind a Vue proxy Yjs cannot find its own types and throws when it encodes an update.
 
 The second argument names the document inside the `Y.Doc`. Blocks live in a `Y.Map` of that name,
-each under its id. The order of top-level blocks lives in a `Y.Array` named `description:order`.
+each under its id. The order of top-level blocks lives in a `Y.Array` named `document:order`.
 
 A block with a line of text is a `Y.XmlText`, and a container keeps a list of its children's ids.
 The type of a block sits in a `nui:type` field, and a paragraph has none.
@@ -424,9 +448,9 @@ When two people move one block to different places at once, it stays at the firs
 document order. A block moved into a quote that a coauthor deleted at the same time goes to the end
 of the document.
 
-The first write puts the name and the version of the schema into a `Y.Map` named
-`description:meta`. A binding with a schema of another name or version does not write or repair
-the document. It still shows the edits of coauthors while they fit its schema.
+The first write puts the name and the version of the schema into a `Y.Map` named `document:meta`. A
+binding with a schema of another name or version does not write or repair the document. It still
+shows the edits of coauthors while they fit its schema.
 
 When the Yjs tree does not fit the schema or carries another one, the binding calls `onInvalid` and
 writes nothing. Close the editor for editing then. The binding gives no carets of coauthors and no
@@ -449,7 +473,7 @@ const compacted = (stored: Uint8Array): Uint8Array => {
 
   Y.applyUpdate(old, stored);
 
-  const doc = yjsBinding(old, 'description', { schema: contentSchema, ...idle }).read();
+  const doc = yjsBinding(old, 'document', { schema: contentSchema, ...idle }).read();
 
   if (doc === undefined) {
     return stored;
@@ -457,7 +481,7 @@ const compacted = (stored: Uint8Array): Uint8Array => {
 
   const fresh = new Y.Doc();
 
-  yjsBinding(fresh, 'description', { schema: contentSchema, ...idle }).seed(doc);
+  yjsBinding(fresh, 'document', { schema: contentSchema, ...idle }).seed(doc);
   return Y.encodeStateAsUpdate(fresh);
 };
 ```

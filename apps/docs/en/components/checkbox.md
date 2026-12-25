@@ -4,8 +4,8 @@ A checkbox for a consent or a setting.
 
 <Example name="checkbox/Basic" />
 
-Pass the text in the default slot or in `label`. The hint and the error work as on the
-[Field](/en/components/field) page.
+Pass the text in the default slot or in `label`. The hint and the error go to `description` and
+`error`, as in a [Field](/en/components/field).
 
 ## Installation
 
@@ -15,7 +15,7 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 
 ## Usage
 
-Change the size and the states of the checkbox.
+Change the size, the states and the hint of the checkbox.
 
 <Configurator name="NuiCheckbox" />
 
@@ -23,7 +23,7 @@ Change the size and the states of the checkbox.
 
 ### Several options
 
-Pass the options to the group in `options`.
+Pass the options to `NuiCheckboxGroup` in `options`.
 
 <Example name="checkbox/Group" />
 
@@ -36,6 +36,8 @@ Set `orientation="horizontal"`.
 
 <Example name="checkbox/Horizontal" />
 
+Checkboxes that do not fit in the row wrap to the next one.
+
 ### Partial selection
 
 Turn on `indeterminate` when only some items are checked.
@@ -45,7 +47,8 @@ Turn on `indeterminate` when only some items are checked.
 ## Accessibility
 
 The checkbox is a native `<input type="checkbox">`, so the keyboard and screen readers handle it
-as usual. The group is a `<fieldset>`, and its label is the `<legend>`.
+as usual. Tab reaches it, and its value goes into the form data. The group is a `<fieldset>`, and its
+label is the `<legend>`.
 
 <KeyboardReference name="NuiCheckbox" />
 

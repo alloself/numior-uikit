@@ -4,7 +4,8 @@ A field for text that takes several lines.
 
 <Example name="textarea/Basic" />
 
-Set the height in lines with `rows`.
+Set the height in lines with `rows`. The label, the hint and the error work as described on the
+[Field](/en/components/field) page.
 
 ## Installation
 
@@ -37,13 +38,14 @@ Add the `.lazy` modifier.
 While text is typed through an input method editor, the model does not change: the value reaches
 it when the composition ends.
 
-The text reaches the model when the user leaves the field, and `.trim` drops the spaces at both
-ends.
+The text reaches the model when the user leaves the field, and `.trim` drops the spaces and the
+empty lines at both ends.
 
 ## Accessibility
 
-The field is a native `<textarea>`, and attributes and event handlers go straight to it. A screen
-reader reads the label, the hint and the error together with the field.
+The field is a native `<textarea>`, and attributes, classes and event handlers go straight to it.
+The label is linked to it through `for`, and the hint and the error text through `aria-describedby`.
+A screen reader reads them together with the field.
 
 ## API
 

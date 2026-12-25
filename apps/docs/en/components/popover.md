@@ -39,7 +39,8 @@ Esc and a click outside close the panel. Tab moves from the button into the pane
 through the page.
 
 The `attrs` give the button `aria-expanded` and `aria-controls`, so a screen reader announces
-whether the panel is open.
+whether the panel is open. Any button that gets the `attrs` works, and with `trigger="hover"` a link
+does too.
 
 The panel stays in the markup next to the button, so it inherits the theme and the text direction
 of its surroundings. A parent with `overflow: hidden` does not clip it.

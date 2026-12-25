@@ -41,7 +41,7 @@ interface LastPick {
   readonly at: number;
 }
 
-const CAPTION = 'Budget, thousands: start a formula with =';
+const CAPTION = 'Budget, thousand $: start a formula with =';
 const OPERATOR = /[=(+\-*/,;:]$/;
 const REFERENCE = /([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?/g;
 const TONES = ['var(--color-primary)', 'var(--color-success)', 'var(--color-warning)'];

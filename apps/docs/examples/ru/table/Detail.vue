@@ -65,7 +65,7 @@ const skuOf = (line: OrderLine): string => line.sku;
 const isActive = (order: Order): boolean => order.status !== 'cancelled';
 
 const deliveryOf = (order: Order): string =>
-  `${DELIVERIES[order.delivery]}, оплата ${PAYMENTS[order.payment].toLowerCase()}`;
+  `${DELIVERIES[order.delivery]} · ${PAYMENTS[order.payment]}`;
 
 const expanded = ref<TableNodeId[]>([20401]);
 </script>

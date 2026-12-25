@@ -18,15 +18,15 @@ Change the look and the padding.
 
 ## Anatomy
 
-| Part                 | What it holds                                         |
-| -------------------- | ----------------------------------------------------- |
-| `NuiCard`            | The frame, the padding, the link or the button        |
-| `NuiCardHeader`      | The title and the description, `actions` on the right |
-| `NuiCardTitle`       | The title, an `<h3>` by default                       |
-| `NuiCardDescription` | A muted line under the title                          |
-| `NuiCardContent`     | The main text                                         |
-| `NuiCardFooter`      | Buttons at the bottom                                 |
-| `NuiCardMedia`       | An edge-to-edge image with a set aspect ratio         |
+| Part                 | What it holds                                                             |
+| -------------------- | ------------------------------------------------------------------------- |
+| `NuiCard`            | The frame, the padding, the link or the button                            |
+| `NuiCardHeader`      | The title and the description, buttons on the right in the `actions` slot |
+| `NuiCardTitle`       | The title, an `<h3>` by default                                           |
+| `NuiCardDescription` | A muted line under the title                                              |
+| `NuiCardContent`     | The main text                                                             |
+| `NuiCardFooter`      | Buttons at the bottom                                                     |
+| `NuiCardMedia`       | An edge-to-edge image with a set aspect ratio                             |
 
 ## Examples
 
@@ -74,7 +74,7 @@ A link card and a button card need a title, a `NuiCardTitle` or the `title` prop
 reader names the link or the button by this title, not by the whole card text. The focus ring
 goes around the whole card.
 
-A card with `loading` tells a screen reader that its content is still loading.
+A card with `loading` gets `aria-busy`, which tells a screen reader that its content is still loading.
 
 <KeyboardReference name="NuiCard" />
 

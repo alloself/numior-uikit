@@ -100,9 +100,9 @@ or a reset. It is the place to save a height once per gesture.
 The table is marked up as `role="grid"`, and a tree, groups and row details as `treegrid`. Tab
 enters the table once, and the arrows move the focus between cells.
 
-`aria-rowindex` and `aria-colindex` count rows that are not rendered at the moment. Headers report
-the sorting through `aria-sort`, and rows report their state through `aria-selected`,
-`aria-expanded` and `aria-level`.
+`aria-rowindex` and `aria-colindex` also count the rows and columns that are not rendered at the
+moment. Headers report the sorting through `aria-sort`, and rows report their state through
+`aria-selected`, `aria-expanded` and `aria-level`.
 
 Selected cells get `aria-selected`, and screen readers announce the selection size and the result
 of a copy. Checkbox and menu button names come from the dictionary.

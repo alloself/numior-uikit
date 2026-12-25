@@ -14,8 +14,9 @@ import type { DocJSON } from '@numior/kit/editor-core';
 ```
 
 `@numior/kit/editor-core` holds the document model: the `DocJSON` type and functions such as `fromHTML`.
-`@numior/kit/content` describes the blocks and renders a finished document, and `@numior/kit/table` draws
-the tables inside it.
+`@numior/kit/content` describes the blocks and renders a finished document, and `@numior/kit/table`
+draws the tables inside it. The styles of these two modules shape the document in the editor as
+well.
 
 ## Saving the document
 
@@ -24,6 +25,9 @@ Bind the document with `v-model`. By default the model holds an HTML string.
 Set `format="json"` to keep the document as an object:
 
 <Example name="editor/Json" />
+
+JSON can go straight to your database and render on the site with [NuiContent](/en/editor/content),
+with no HTML to parse.
 
 An HTML model updates 300 ms after the last edit, and a JSON model after every edit. Both update
 at once when the editor loses focus or its form is submitted.
@@ -41,8 +45,10 @@ By default the editor shows both bars: formatting on top and a bar over the sele
 block type, such as a heading or a code block, is picked in the bar over the selection.
 
 Touch screens have no bar over the selection, so there the block type moves to the top bar. It
-sits there with `toolbar="fixed"` as well. On a phone, the top bar docks above the on-screen
-keyboard while you type.
+sits there with `toolbar="fixed"` as well.
+
+On a phone, the top bar docks above the on-screen keyboard while you type and gets buttons to indent
+and outdent list items.
 
 With `none`, there are no bars: text is styled with shortcuts, Markdown and the slash menu.
 
@@ -60,26 +66,24 @@ the document.
 
 ## Markdown shortcuts
 
-Type a marker and a space at the start of a line to change the block:
+Markdown turns into blocks and styles as you type:
 
-| You type        | You get                                                  |
-| --------------- | -------------------------------------------------------- |
-| `#` to `######` | Heading of levels 1 to 6                                 |
-| `>`             | Quote                                                    |
-| `-` or `*`      | Bulleted list                                            |
-| `1.`            | Numbered list that starts from this number               |
-| `[ ]` or `[x]`  | To-do list, with the item checked after `x`              |
-| Three backticks | Code block; a language name after them sets its language |
+| You type                    | You get                                                                  |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `#` to `######` and a space | Heading of levels 1 to 6                                                 |
+| `>` and a space             | Quote                                                                    |
+| `-` or `*` and a space      | Bulleted list                                                            |
+| `1.` and a space            | Numbered list that starts from this number                               |
+| `[ ]` or `[x]` and a space  | To-do list with the item empty or checked                                |
+| ` ``` ` and a space         | Code block; the language goes right after the backticks, as in ` ```ts ` |
+| `---`                       | Divider                                                                  |
+| `**bold**`                  | **bold**                                                                 |
+| `*italic*`                  | _italic_                                                                 |
+| `` `code` ``                | `code`                                                                   |
+| `~~strikethrough~~`         | ~~strikethrough~~                                                        |
 
-Typing `---` at the start of a line adds a divider. A style applies when you type the closing
-marker after a word:
-
-| You type     | You get       |
-| ------------ | ------------- |
-| `**bold**`   | Bold          |
-| `*italic*`   | Italic        |
-| `~~strike~~` | Strikethrough |
-| `` `code` `` | Inline code   |
+Block markers work at the start of a line, and a style applies when you type the closing marker.
+Backspace right after a replacement brings back the typed characters.
 
 ## Read only
 
@@ -96,7 +100,7 @@ Take the `editor` object from a template ref to call the editor from your code:
 
 ```vue
 <template>
-  <NuiEditor ref="editor" v-model="document" aria-label="Product description" />
+  <NuiEditor ref="editor" v-model="document" label="Product description" />
 </template>
 
 <script setup lang="ts">
@@ -118,9 +122,9 @@ useHotkey('mod+s', save);
 </script>
 ```
 
-`flush()` writes the latest edits to the model at once, so the shortcut saves what is on the
-screen. `run` applies a command from `@numior/kit/editor-core`, and `revealNode` scrolls to a block
-by its id.
+`flush()` writes the latest edits to the model at once, so the shortcut saves what is on the screen.
+`focus()` puts the caret into the text, and `run()` applies a command from
+`@numior/kit/editor-core`. `revealNode()` scrolls to a block by its id.
 
 `coordsAt`, `posAt`, `contentBox` and `watchLayout` help you draw your own layer in the `overlay`
 slot, such as the carets of co-authors.
@@ -129,13 +133,18 @@ slot, such as the carets of co-authors.
 
 ## Accessibility
 
-The text area is a multiline text box named by `label` or `aria-label`. Alt+F10 moves the focus
-into the formatting bar, the arrow keys walk its buttons, and Escape returns to the text.
+The text area is a multiline text box named by `label` or `aria-label`. The formatting bar is one
+tab stop. Alt+F10 moves the focus into it, the arrow keys walk its buttons, and Escape returns to
+the text.
 
 In the slash and @ menus the focus stays in the text, and screen readers announce the highlighted
-option. On a Mac, press ⌘ in place of Ctrl.
+option. They also hear the result of a file upload and the reason a file was refused.
+
+A to-do item reads as a checkbox with the text of the item.
 
 <KeyboardReference name="NuiEditor" />
+
+On a Mac, press ⌘ in place of Ctrl.
 
 ## API
 

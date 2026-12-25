@@ -4,7 +4,7 @@
 
 <Example name="date-range-picker/Basic" />
 
-Период хранится объектом `{ start, end }`.
+Период хранится объектом `{ start, end }`, где каждая дата — строка `YYYY-MM-DD` или `null`.
 
 ## Установка
 

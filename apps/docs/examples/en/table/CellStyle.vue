@@ -5,7 +5,7 @@
     :get-key="keyOf"
     :cell-style="styleOf"
     gridlines
-    caption="Plan and actual, thousand ₽"
+    caption="Plan and actual, thousand $"
   />
 </template>
 

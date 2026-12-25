@@ -26,7 +26,8 @@ import { NuiDrawer } from '@numior/kit';
 
 <Example name="drawer/Form" />
 
-Кнопка в подвале связана с формой атрибутом `form`, поэтому Enter в поле тоже сохраняет клиента.
+Подвал лежит вне вашего `<form>`, поэтому свяжите кнопку отправки с формой атрибутом `form`. Тогда
+Enter в поле тоже сохранит клиента.
 
 ### Панель поверх панели
 
@@ -49,7 +50,9 @@ import { NuiDrawer } from '@numior/kit';
 
 ## Доступность
 
-Свойства, событие `close` и работа с фокусом у панели те же, что у [Dialog](/components/dialog).
+Панель — это [Dialog](/components/dialog) у края экрана. Фокус, Esc, объявления экранного диктора и
+событие `close` работают так же. Свойства тоже те же, кроме `side` и `size`, а `placement` и `bare` у
+панели нет.
 
 <KeyboardReference name="NuiDialog" />
 

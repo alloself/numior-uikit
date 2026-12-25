@@ -4,7 +4,8 @@ A single-line text field.
 
 <Example name="input/Basic" />
 
-The label, the hint and the error work as described on the [Field](/en/components/field) page.
+Set the label, the hint and the error in `label`, `description` and `error`: they work as described
+on the [Field](/en/components/field) page.
 
 ## Installation
 
@@ -57,9 +58,9 @@ the spaces at both ends.
 
 ## Accessibility
 
-A screen reader reads the label, the hint and the error together with the field. Attributes such
-as `autocomplete` and `inputmode` go to the `<input>` itself, and `class` and `style` go to the
-frame around it.
+A screen reader reads the label, the hint and the error together with the field. The `placeholder`,
+`name`, `autocomplete` and `inputmode` attributes and event handlers go to the `<input>` itself, and
+`class` and `style` go to the frame around it.
 
 ## API
 

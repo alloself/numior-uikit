@@ -81,7 +81,7 @@ const columns: NuiTableColumn<Plan>[] = [
   },
   {
     key: 'price',
-    label: '₽ per month',
+    label: '$ per month',
     type: 'number',
     width: 120,
     flex: 1,

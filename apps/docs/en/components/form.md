@@ -4,9 +4,12 @@ A form that checks the values and submits them.
 
 <Example name="form/Schema" />
 
-- `useForm` creates the form: the initial values, the validation and the submit handler.
+A form has three parts:
+
+- `useForm` creates the form: the initial values, the validation and the `onSubmit` handler.
 - `NuiForm` renders it with a submit button and a block for errors of the whole form.
-- `NuiFormField` connects one control and shows its label, hint and error.
+- `NuiFormField` connects one control: it passes the value through `v-bind="field"` and shows the
+  label, the hint and the error.
 
 A field names the key of its level: `name="email"`. For a nested object pass the branch
 `form.at('address')` to `form`, and for a field of a list row pass `row.form`. TypeScript checks
@@ -88,9 +91,9 @@ Render the rows in `NuiFieldArray` and bind the row fields to the row branch `ro
 In a list of plain values, such as `tags: string[]`, the index is the name of the field:
 `:form="form.at('tags')" :name="row.index"`.
 
-When only `min` rows are left, the remove buttons disappear. At `max` the add button is disabled
-and a note about the limit appears. With `reorderable`, the rows move by their grips with the
-mouse or the keyboard.
+When only `min` rows are left, the remove buttons disappear. At `max` the add button is disabled,
+and "Row limit reached: 5" appears next to it. With `reorderable`, the rows move by their grips
+with the mouse or the keyboard.
 
 A screen reader treats each row as a group named "Row 2", and `rowLabel` sets your own name, such
 as "Item 2". A schema error with the path of a row, such as `lines.1`, shows under the row and is
@@ -128,6 +131,8 @@ hints of its own. `onSubmit(values, helpers)` gets the values without hidden fie
 - `setErrors` and `setFieldError`, which put errors under fields;
 - `setFormErrors`, which puts messages into the error block above the fields;
 - `resetForm`, which restores or replaces the initial values.
+
+Pass `snapshot` to your API when the form has no hidden fields.
 
 While `onSubmit` runs, the button shows a loading indicator and keeps its width and focus, and a
 second press does nothing. When validation fails, focus moves to the first field with an error.
@@ -179,7 +184,8 @@ A screen reader reads the label, the hint and the error together with the field 
 invalid value. The error block above the fields is announced at once after every failed submit.
 
 In a repeated group, adding, removing and moving rows are announced too, and focus moves into a
-new row. A row moves from the keyboard on its grip:
+new row. After a removal, focus moves to a neighboring row or to the add button. A row moves from the
+keyboard on its grip:
 
 | Key                | Action                                      |
 | ------------------ | ------------------------------------------- |

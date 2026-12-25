@@ -162,8 +162,8 @@ const docs: DocsMap = {
         en: 'Marks elements outside the table, such as a formula bar, whose focus keeps a cell edit open: `(target) → true`. A click on them keeps the cell selection. When focus leaves such an element, end the edit with `commitEdit` or `cancelEdit`.',
       },
       growEditor: {
-        ru: 'Размещает текстовый редактор точно по границам ячейки с рамкой выделения. С длинным текстом редактор расширяется поверх соседних ячеек целыми колонками, как в Excel: у ячеек с выравниванием по концу влево, у остальных вправо. Дальше края видимой области редактор не растёт, и текст прокручивается внутри поля.',
-        en: 'Puts the text editor exactly on the bounds of its cell with the selection frame. Long text grows it over the neighboring cells by whole columns, as in Excel, toward the start in end-aligned cells. It stops at the edge of the visible area, where the text starts to scroll inside the field.',
+        ru: 'Размещает текстовый редактор точно по границам ячейки с рамкой выделения. С длинным текстом он растёт на целые соседние колонки, как в Excel: у ячеек с выравниванием по концу — к началу строки, у остальных — к концу. Дальше края видимой области редактор не растёт, и текст прокручивается внутри поля.',
+        en: 'Puts the text editor exactly on the bounds of its cell with the selection frame. Long text grows it over neighboring cells by whole columns, as in Excel: toward the start in end-aligned cells, toward the end in the rest. It stops at the edge of the visible area, where the text starts to scroll inside the field.',
       },
       picking: {
         ru: 'Включает выбор ссылок для формул: `(draft) → true`, пока черновик ждёт ссылку, например кончается оператором. Тогда клик, протяжка и стрелки в редакторе не завершают правку, а отправляют событие `pick`.',

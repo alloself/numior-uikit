@@ -27,7 +27,8 @@ import { NuiList, NuiListItem } from '@numior/kit';
 
 <Example name="list/Selectable" />
 
-С `single` выбранное значение приходит в `v-model`, с `multiple` — в `v-model:values`.
+С `single` выбранное значение приходит в `v-model`, с `multiple` — в `v-model:values`. Отключённая
+строка остаётся на виду, но выбрать её нельзя.
 
 ### Меню разделов
 
@@ -35,7 +36,8 @@ import { NuiList, NuiListItem } from '@numior/kit';
 
 <Example name="list/Nav" />
 
-Из таких строк собрано боковое меню [Sidebar](/components/sidebar).
+Из таких строк собрано боковое меню [Sidebar](/components/sidebar). Строка показывает счётчик из
+`badge` и сочетание клавиш из `shortcut`.
 
 ### Группы
 

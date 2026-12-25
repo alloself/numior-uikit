@@ -31,6 +31,7 @@ import { computed, shallowRef, useTemplateRef } from 'vue';
 import { NuiEditorHistory, useEditorHistory } from '@numior/kit/collaboration/vue';
 import type { DocJSON } from '@numior/kit/editor-core';
 import { NuiEditor, type NuiEditorApi } from '@numior/kit/editor';
+import { shopHistory } from './shop-history';
 
 const document = shallowRef<DocJSON>();
 const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');
@@ -45,8 +46,8 @@ const history = useEditorHistory({
 </script>
 ```
 
-Версии в панели идут от новых к старым. Открытая версия показывает, что поменялось с предыдущей, а
-«Показать изменения» выключает отметки.
+Версии в панели идут от новых к старым. Открытая версия показана только для чтения и отмечает, что
+поменялось с предыдущей. «Показать изменения» выключает отметки.
 
 Восстановление — одна правка документа: её отменяет Ctrl+Z, а соавторы получают её, как любую
 другую.
@@ -63,7 +64,7 @@ const history = useEditorHistory({
 
 Когда двое одновременно меняют одно значение, например ячейку таблицы, остаётся то, что сервер
 записал последним. Перезаписанное значение видит тот, чья правка победила: в панели под списком
-версий его можно вернуть или показать в документе.
+версий его можно вернуть, показать в документе или скрыть.
 
 Набор текста к таким значениям не относится: одновременные правки текста сливаются, и остаются обе.
 Перезаписанные значения на сервер не уходят: их хранит вкладка, а с

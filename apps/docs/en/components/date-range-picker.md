@@ -22,9 +22,10 @@ Pick a period and change the number of months, the size and the states of the fi
 ## Behavior
 
 - Both dates are typed the same way as in a [Date picker](/en/components/date-picker).
-- When the end comes before the start, the field swaps them once the focus leaves the date.
+- When the end comes before the start, the field swaps them once the focus leaves the date or Enter
+  is pressed.
 - In the calendar the first click picks the start, and the second picks the end and closes the
-  calendar.
+  calendar. A ready-made period from `presets` takes one click.
 - The clear button from `clearable` resets both dates.
 
 ## Accessibility

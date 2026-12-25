@@ -11,8 +11,10 @@ Pick a version in the list to open it, or press Save version to keep the current
 Versions live in your app. The editor reads them through an adapter with `versions` and `load`,
 and `save` adds a new one.
 
-Without `save`, the panel has no Save version button, and the list shows only the versions your
-app saved itself.
+Without `save`, the panel has no Save version button, and the list shows only the versions your app
+saved itself, for example once an hour.
+
+The `label` of a version shows on the first line, and the date next to the name of the author.
 
 <SignatureReference :names="['HistoryAdapter', 'DocumentVersion']" />
 
@@ -23,7 +25,7 @@ the panel:
 
 ```vue
 <template>
-  <NuiEditor ref="editor" v-model="document" format="json" aria-label="Product description" />
+  <NuiEditor ref="editor" v-model="document" format="json" label="Product description" />
   <NuiEditorHistory :history="history" />
 </template>
 
@@ -32,26 +34,26 @@ import { computed, shallowRef, useTemplateRef } from 'vue';
 import { NuiEditorHistory, useEditorHistory } from '@numior/kit/collaboration/vue';
 import type { DocJSON } from '@numior/kit/editor-core';
 import { NuiEditor, type NuiEditorApi } from '@numior/kit/editor';
-import { versionsOf } from './versions';
+import { shopHistory } from './shop-history';
 
 const document = shallowRef<DocJSON>();
-
 const editor = useTemplateRef<{ editor: NuiEditorApi }>('editor');
-
 const api = computed(() => editor.value?.editor);
 
 const history = useEditorHistory({
   doc: 'oslo-chair',
   user: { id: 'anna', name: 'Anna Turner' },
-  adapter: versionsOf('oslo-chair'),
+  adapter: shopHistory,
   editor: () => api.value,
 });
 </script>
 ```
 
-An open version shows as a read-only document, with its changes marked on request. Restore this
-version puts it into the editor as one edit: Undo brings the text back, and co-authors get it like
-any other edit.
+The panel lists versions from new to old. An open version shows as a read-only document and marks
+what changed since the previous one. Show changes turns the marks off.
+
+Restore this version puts it into the editor as one edit: Undo brings the text back, and co-authors
+get it like any other edit.
 
 <SignatureReference :names="['useEditorHistory', 'UseEditorHistoryOptions', 'CollabHistory']" />
 
@@ -64,13 +66,14 @@ alternative.
 Pass `alternatives` from `useCollabEditor` to the panel to list these values under the versions:
 
 ```vue
-<template>
-  <NuiEditorHistory :history="history" :alternatives="alternatives" />
-</template>
+<NuiEditorHistory :history="history" :alternatives="alternatives" />
 ```
 
-Each value can be put back, shown in the document or hidden. The values stay on the device of the
-client that found them and do not reach other people.
+Each value can be put back, shown in the document or hidden. Typing leaves no such values: text
+edits made at once are merged, and both stay.
+
+The values do not reach the server or other people. The tab keeps them, and with
+[`@numior/kit/offline`](/en/editor/offline) the browser does too.
 
 ## API
 

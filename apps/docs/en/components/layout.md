@@ -22,24 +22,26 @@ Set `header="full"`.
 
 <Example name="layout/Full" />
 
-Put a table of contents or other side content into the `end` slot. Add `sticky` to keep the menu
-and that column in place while the page scrolls.
+Put a table of contents or other side content into the `end` slot, a column on the right. Add
+`sticky` to keep the menu and that column in place while the page scrolls. Each of them scrolls on
+its own.
 
 ## Behavior
 
 - The `footer` slot adds a footer: under the menu and the content with `header="full"`, under the
   content only with `header="inset"`.
-- On screens up to 48rem wide the menu opens over the page in a
-  [Drawer](/en/components/drawer). `NuiSidebarTrigger` opens it, and picking an item closes it.
-- `mobileQuery` sets the screen width at which the menu moves into the drawer.
+- On a phone the menu moves into a [Drawer](/en/components/drawer). `NuiSidebarTrigger` opens it,
+  and picking an item closes it.
+- The `mobileQuery` media query decides when the menu moves into the drawer. By default it matches a
+  screen up to 48rem wide.
 - Ctrl+B, or Cmd+B on a Mac, collapses and expands the menu unless the focus is in a text field.
 - A top bar beside the menu starts on the `--spacing-layout-gutter` line of the content. Over a sidebar
   with `collapsible="icon"`, a full top bar centers its button in the icon column and starts the
   rest on the same line. Give your content the same gutter, for example with
   `px-layout-gutter`.
 
-The server renders the layout of a wide screen, and on a phone the menu stays hidden until
-scripts load.
+Until scripts load, the screen counts as wide, so the page from the server looks the same as the
+first frame in the browser. On a phone the menu stays hidden until then.
 
 ## Accessibility
 

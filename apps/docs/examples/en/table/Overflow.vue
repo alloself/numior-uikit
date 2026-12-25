@@ -6,7 +6,7 @@
     :cell-style="styleOf"
     :column-menu="false"
     gridlines
-    caption="Plans, ₽"
+    caption="Plans, $"
   />
 </template>
 

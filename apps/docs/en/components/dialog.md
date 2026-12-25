@@ -58,8 +58,8 @@ its parent.
 ## Accessibility
 
 - A screen reader announces the `title` and the `description` when the dialog opens.
-- The focus moves into the dialog on opening and returns to the button that opened it on
-  closing.
+- The focus moves to the first interactive element of the dialog, and the close button comes last.
+  On closing, it returns to the button that opened the dialog.
 - The page under the dialog ignores the pointer and the keyboard, and it neither scrolls nor
   shifts sideways.
 

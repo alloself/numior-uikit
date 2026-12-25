@@ -35,7 +35,8 @@ import { NuiToggleGroup } from '@numior/kit';
 
 <Example name="toggle-group/Multiple" />
 
-Значения нажатых кнопок приходят массивом в `v-model:values`.
+Значения нажатых кнопок приходят массивом в `v-model:values`. Отжать можно все кнопки, а с
+`required` последняя нажатая остаётся нажатой.
 
 ## Поведение
 
@@ -53,8 +54,10 @@ import { NuiToggleGroup } from '@numior/kit';
 | Без `multiple` | `radiogroup` | `radio` с `aria-checked`  |
 | С `multiple`   | `group`      | `button` с `aria-pressed` |
 
-Имя группы задайте в `label`. Tab попадает только на одну кнопку группы, а по остальным ходят
-стрелки. При направлении текста справа налево стрелки влево и вправо меняются местами.
+Имя группы задайте в `label`.
+
+Tab попадает только на нажатую кнопку, а если нажатых нет — на первую. По остальным ходят стрелки.
+При направлении текста справа налево стрелки влево и вправо меняются местами.
 
 <KeyboardReference name="NuiToggleGroup" />
 

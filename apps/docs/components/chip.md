@@ -14,7 +14,7 @@ import { NuiChip } from '@numior/kit';
 
 ## Использование
 
-Подберите цвет, заливку и размер чипа.
+Подберите цвет, заливку и размер чипа или добавьте кнопку удаления.
 
 <Configurator name="NuiChip" />
 
@@ -38,7 +38,7 @@ import { NuiChip } from '@numior/kit';
 значения, чтобы экранный диктор различал кнопки.
 
 Tab доходит до кнопки удаления. С `:remove-tabbable="false"` Tab её пропускает, как в
-[Combobox](/components/combobox), где чипы удаляются с клавиатуры прямо из поля.
+[Combobox](/components/combobox), где чипы удаляет Backspace прямо из поля.
 
 ## API
 

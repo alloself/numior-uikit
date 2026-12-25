@@ -56,8 +56,8 @@ const docs: DocsMap = {
         en: 'Shows a "Loading" row in the list.',
       },
       customValue: {
-        ru: 'Функция, которая превращает введённый текст в значение. Enter добавляет его, если в списке ничего не выделено.',
-        en: 'Function that turns the typed text into a value. Enter adds it when no option is highlighted.',
+        ru: 'Функция, которая превращает введённый текст в значение. Его добавляет Enter, если в списке ничего не выделено, или уход из поля.',
+        en: 'Function that turns the typed text into a value. Enter adds it when no option is highlighted, and so does leaving the field.',
       },
       loop: {
         ru: 'С последнего варианта стрелка переходит на первый и обратно. По умолчанию включено.',

@@ -4,7 +4,7 @@
 
 <Example name="checkbox/Basic" />
 
-Подпись передайте в слот, а пояснение и ошибку — в `description` и `error`, как у
+Подпись передайте в слот или в `label`, а пояснение и ошибку — в `description` и `error`, как у
 [Field](/components/field).
 
 ## Установка
@@ -47,7 +47,8 @@ import { NuiCheckbox, NuiCheckboxGroup } from '@numior/kit';
 ## Доступность
 
 Флажок построен на нативном `<input type="checkbox">`, поэтому попадает в порядок табуляции и
-в данные формы. Группа выводится как `<fieldset>`, а её `label` — как `<legend>`.
+в данные формы. Клавиатура и экранный диктор работают с ним как обычно. Группа выводится как
+`<fieldset>`, а её `label` — как `<legend>`.
 
 <KeyboardReference name="NuiCheckbox" />
 

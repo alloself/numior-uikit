@@ -14,7 +14,7 @@ import { NuiEmpty } from '@numior/kit';
 
 ## Usage
 
-Change the size or hide the icon.
+Change the size and the text or hide the icon.
 
 <Configurator name="NuiEmpty" />
 
@@ -26,8 +26,9 @@ Set `size="sm"`.
 
 <Example name="empty/Compact" />
 
-[List](/en/components/list), [Tree](/en/components/tree), `NuiSelect` and `NuiCombobox` show such
-a placeholder on their own when they are empty.
+[List](/en/components/list) and [Tree](/en/components/tree) show such a placeholder on their own when
+they are empty. So do [Select](/en/components/select), [Combobox](/en/components/combobox) and
+[Command](/en/components/command).
 
 ## Accessibility
 

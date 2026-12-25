@@ -3,7 +3,7 @@
 The side menu of an app.
 
 It stays beside the content in a [Layout](/en/components/layout), while a
-[Drawer](/en/components/drawer) opens over the page.
+[Drawer](/en/components/drawer) opens over the page for a single task.
 
 <Example name="sidebar/Basic" />
 
@@ -44,7 +44,8 @@ Set `variant="floating"`.
 ## Behavior
 
 - In the icon rail, an item label shows in a tooltip.
-- A nested list opens next to the rail on hover. A click pins it, and Escape closes it.
+- A nested list opens next to the rail on hover. A click pins it. Escape, a click outside it or a
+  second click on the button closes it.
 - `NuiSidebarSub` with `active` is expanded from the first frame, on the server too.
 - `side="end"` puts the panel on the right, and on the left in right-to-left text.
 - A group with `collapsible` gets a button in its heading that collapses the group.
