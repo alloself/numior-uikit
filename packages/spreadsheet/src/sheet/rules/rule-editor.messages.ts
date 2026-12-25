@@ -1,6 +1,6 @@
 import type { NuiMessageCatalog } from '@numior/primitives';
 import type { CellIsOperator, TextOperator } from '../../core/conditional/conditional.types';
-import type { AverageChoice, RuleField, RuleFormKind } from './rules.types';
+import type { AverageChoice, RuleFault, RuleField, RuleFormKind } from './rules.types';
 
 export interface NuiSpreadsheetRuleEditorMessages {
   readonly newRule: string;
@@ -39,7 +39,7 @@ export interface NuiSpreadsheetRuleEditorMessages {
   readonly save: string;
   readonly cancel: string;
   readonly saved: string;
-  readonly error: (params: { readonly field: RuleField }) => string;
+  readonly error: (params: RuleFault) => string;
 }
 
 const EN_KINDS: Readonly<Record<RuleFormKind, string>> = {
@@ -227,6 +227,12 @@ const EN_ERRORS: Readonly<Record<RuleField, string>> = {
   rank: 'Enter a whole number from 1',
 };
 
+const EN_LIMITED =
+  'Excel does not take arrays, unions, tables, other books or several sheets here. Compute it in a cell and refer to the cell';
+
+const RU_LIMITED =
+  'Excel не принимает здесь массивы, объединения, таблицы, другие книги и несколько листов. Посчитайте в ячейке и сошлитесь на неё';
+
 const RU_ERRORS: Readonly<Record<RuleField, string>> = {
   area: 'Укажите диапазоны, например B2:B10',
   first: 'Введите число или формулу',
@@ -291,7 +297,7 @@ export const spreadsheetRuleEditorMessages: NuiMessageCatalog<NuiSpreadsheetRule
     save: 'Done',
     cancel: 'Cancel',
     saved: 'Rule saved',
-    error: ({ field }) => EN_ERRORS[field],
+    error: ({ field, limited }) => (limited ? EN_LIMITED : EN_ERRORS[field]),
   },
   ru: {
     newRule: 'Новое правило',
@@ -331,6 +337,6 @@ export const spreadsheetRuleEditorMessages: NuiMessageCatalog<NuiSpreadsheetRule
     save: 'Готово',
     cancel: 'Отмена',
     saved: 'Правило сохранено',
-    error: ({ field }) => RU_ERRORS[field],
+    error: ({ field, limited }) => (limited ? RU_LIMITED : RU_ERRORS[field]),
   },
 };

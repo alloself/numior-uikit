@@ -22,6 +22,7 @@ import {
   TimePeriod,
   type Threshold,
 } from '../../core/conditional/conditional.types';
+import { takenInRule } from '../../core/conditional/rule-formulas';
 import type { StyleColor } from '../../core/decorations';
 import {
   AverageChoice,
@@ -30,6 +31,7 @@ import {
   RuleFormKind,
   type CustomLook,
   type ParsedValue,
+  type RuleFault,
   type RuleReading,
   type RuleForm,
   type RuleFormResult,
@@ -300,30 +302,33 @@ const parsedValue = (text: string, reading: RuleReading): ParsedValue => {
   const trimmed = text.trim();
 
   if (trimmed === '') {
-    return { ok: false };
+    return { ok: false, limited: false };
   }
 
   const parsed = parseFormula(trimmed, reading.locale.formulas, reading.origin, {
     signatures: reading.signatures,
   });
 
-  return parsed.ok ? { ok: true, ast: parsed.ast } : { ok: false };
+  if (!parsed.ok) {
+    return { ok: false, limited: false };
+  }
+  return takenInRule(parsed.ast) ? { ok: true, ast: parsed.ast } : { ok: false, limited: true };
 };
 
-const refused = (field: RuleField): RuleFormResult => ({ ok: false, field });
+const faultAt = (field: RuleField, limited = false): RuleFault => ({ field, limited });
 
 const twoValues = (operator: CellIsOperator): boolean =>
   operator === CellIsOperator.Between || operator === CellIsOperator.NotBetween;
 
-const cellIsRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleField => {
+const cellIsRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleFault => {
   const first = parsedValue(form.first, reading);
   const second = twoValues(form.operator) ? parsedValue(form.second, reading) : undefined;
 
   if (!first.ok) {
-    return RuleField.First;
+    return faultAt(RuleField.First, first.limited);
   }
   if (second !== undefined && !second.ok) {
-    return RuleField.Second;
+    return faultAt(RuleField.Second, second.limited);
   }
   return {
     kind: ConditionalRuleKind.CellIs,
@@ -333,11 +338,11 @@ const cellIsRule = (form: RuleForm, reading: RuleReading): ConditionalRule | Rul
   };
 };
 
-const rankRule = (form: RuleForm): ConditionalRule | RuleField => {
+const rankRule = (form: RuleForm): ConditionalRule | RuleFault => {
   const rank = Number(form.rank.trim());
 
   if (!Number.isInteger(rank) || rank < 1 || (form.percent && rank > 100)) {
-    return RuleField.Rank;
+    return faultAt(RuleField.Rank);
   }
   return {
     kind: ConditionalRuleKind.Top,
@@ -348,17 +353,17 @@ const rankRule = (form: RuleForm): ConditionalRule | RuleField => {
   };
 };
 
-const expressionRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleField => {
+const expressionRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleFault => {
   const parsed = parsedValue(form.formula, reading);
 
   return parsed.ok
     ? { kind: ConditionalRuleKind.Expression, formula: parsed.ast, style: formStyle(form) }
-    : RuleField.Formula;
+    : faultAt(RuleField.Formula, parsed.limited);
 };
 
-const textRule = (form: RuleForm): ConditionalRule | RuleField =>
+const textRule = (form: RuleForm): ConditionalRule | RuleFault =>
   form.text === ''
-    ? RuleField.Text
+    ? faultAt(RuleField.Text)
     : {
         kind: ConditionalRuleKind.Text,
         operator: form.textOperator,
@@ -431,7 +436,7 @@ const markRule = (form: RuleForm): ConditionalRule => {
   }
 };
 
-const formRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleField => {
+const formRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleFault => {
   switch (form.kind) {
     case RuleFormKind.CellIs:
       return cellIsRule(form, reading);
@@ -450,8 +455,7 @@ const formRule = (form: RuleForm, reading: RuleReading): ConditionalRule | RuleF
   }
 };
 
-const isField = (value: ConditionalRule | RuleField): value is RuleField =>
-  typeof value === 'string';
+const isFault = (value: ConditionalRule | RuleFault): value is RuleFault => 'field' in value;
 
 export const ruleOf = (
   form: RuleForm,
@@ -461,13 +465,13 @@ export const ruleOf = (
   const ranges = parseArea(form.area);
 
   if (ranges === undefined) {
-    return refused(RuleField.Area);
+    return { ok: false, fault: faultAt(RuleField.Area) };
   }
 
   const rule = formRule(form, { locale, origin: originOf(ranges), signatures });
 
-  return isField(rule)
-    ? refused(rule)
+  return isFault(rule)
+    ? { ok: false, fault: rule }
     : { ok: true, draft: { ranges, rule, stopIfTrue: form.stopIfTrue } };
 };
 

@@ -1,9 +1,40 @@
 import type { CellAddress } from '../../core/cell.types';
 import { EN_FORMULAS } from '../../core/formula/locale';
 import { parseFormula } from '../../core/formula/parser';
-import type { FormulaParse } from '../../core/formula/formula.types';
+import {
+  FormulaNodeKind,
+  FormulaReferenceKind,
+  type FormulaNode,
+  type FormulaParse,
+} from '../../core/formula/formula.types';
+import { foldFormula, operandsOf, withChildren } from '../../core/formula/walk';
+import { SPILL_FUNCTION } from '../ooxml.types';
 
 const FUTURE_PREFIXES = /_xl(?:fn|ws|pm)\./gu;
 
-export const parseFileFormula = (text: string, origin?: CellAddress): FormulaParse =>
-  parseFormula(text.replaceAll(FUTURE_PREFIXES, ''), EN_FORMULAS, origin);
+const spillOf = (node: FormulaNode): FormulaNode | undefined => {
+  if (node.kind !== FormulaNodeKind.Call || node.name !== SPILL_FUNCTION) {
+    return undefined;
+  }
+
+  const [cell, ...rest] = node.args;
+
+  return cell?.kind === FormulaReferenceKind.Cell && rest.length === 0
+    ? { ...cell, kind: FormulaReferenceKind.Spill }
+    : undefined;
+};
+
+const withSpills = (ast: FormulaNode): FormulaNode =>
+  foldFormula<FormulaNode>(
+    ast,
+    (node, parts) => spillOf(node) ?? withChildren(node, parts),
+    operandsOf,
+  );
+
+export const parseFileFormula = (text: string, origin?: CellAddress): FormulaParse => {
+  const parsed = parseFormula(text.replaceAll(FUTURE_PREFIXES, ''), EN_FORMULAS, origin);
+
+  return parsed.ok && text.includes(SPILL_FUNCTION)
+    ? { ok: true, ast: withSpills(parsed.ast) }
+    : parsed;
+};

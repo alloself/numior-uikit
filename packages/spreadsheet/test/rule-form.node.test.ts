@@ -162,33 +162,72 @@ describe('conditional rule form', () => {
 
     expect(ruleOf({ ...form, area: 'nope' }, EN_LOCALE, signatures)).toEqual({
       ok: false,
-      field: 'area',
+      fault: { field: 'area', limited: false },
     });
 
-    expect(ruleOf(form, EN_LOCALE, signatures)).toEqual({ ok: false, field: 'first' });
+    expect(ruleOf(form, EN_LOCALE, signatures)).toEqual({
+      ok: false,
+      fault: { field: 'first', limited: false },
+    });
 
     expect(ruleOf({ ...form, operator: 'between', first: '1' }, EN_LOCALE, signatures)).toEqual({
       ok: false,
-      field: 'second',
+      fault: { field: 'second', limited: false },
     });
 
     expect(ruleOf({ ...form, kind: 'top', rank: '0' }, EN_LOCALE, signatures)).toEqual({
       ok: false,
-      field: 'rank',
+      fault: { field: 'rank', limited: false },
     });
 
     expect(
       ruleOf({ ...form, kind: 'expression', formula: '=SUM(' }, EN_LOCALE, signatures),
     ).toEqual({
       ok: false,
-      field: 'formula',
+      fault: { field: 'formula', limited: false },
     });
 
     expect(ruleOf({ ...form, kind: 'text' }, EN_LOCALE, signatures)).toEqual({
       ok: false,
-      field: 'text',
+      fault: { field: 'text', limited: false },
     });
   });
+
+  it.each([
+    ['an array', '=SUM({1,2})>2'],
+    ['a union', '=SUM(($A$1,$B$2))>3'],
+    ['an intersection', '=SUM($A$1:$B$2 $B$1:$B$5)>3'],
+    ['a range up to a function', '=SUM($A$1:INDEX($B:$B,2))>3'],
+    ['a table', '=SUM(Deals[Sum])>3'],
+  ])('refuses %s in a rule the way Excel 16 does', (_name, text) => {
+    const form = formOf(undefined, [area(0, 0)], EN_LOCALE);
+
+    const expression = ruleOf(
+      { ...form, kind: 'expression', formula: text },
+      EN_LOCALE,
+      signatures,
+    );
+
+    const bounds = { ...form, operator: 'between', first: '1', second: text } as const;
+
+    expect(expression).toEqual({ ok: false, fault: { field: 'formula', limited: true } });
+
+    expect(ruleOf(bounds, EN_LOCALE, signatures)).toEqual({
+      ok: false,
+      fault: { field: 'second', limited: true },
+    });
+  });
+
+  it.each(['=SUM(($A$1:$B$2))>3', '=SUM(Jan!$B$2)>3', '=SUM($H$1#)>3', '=LET(x,2,x>1)', '=@D1>1'])(
+    'takes %s in a rule the way Excel 16 does',
+    (text) => {
+      const form = formOf(undefined, [area(0, 3)], EN_LOCALE);
+
+      expect(ruleOf({ ...form, kind: 'expression', formula: text }, EN_LOCALE, signatures).ok).toBe(
+        true,
+      );
+    },
+  );
 
   it('builds scales, bars and icon sets with even thresholds', () => {
     const form = formOf(undefined, [area(0, 0, 9, 0)], EN_LOCALE);

@@ -128,10 +128,13 @@ const WHOLE = { top: 0, left: 0, bottom: MAX_ROWS - 1, right: MAX_COLS - 1 };
 
 const localFormula = (ast: FormulaNode): string =>
   printFormula(
-    mapReferences(ast, (reference) =>
-      reference.kind === FormulaReferenceKind.Structured
-        ? reference
-        : { ...reference, book: undefined },
+    withFuturePrefixes(
+      mapReferences(ast, (reference) =>
+        reference.kind === FormulaReferenceKind.Structured
+          ? reference
+          : { ...reference, book: undefined },
+      ),
+      ORIGIN,
     ),
     FILE_FORMULAS,
     ORIGIN,

@@ -121,7 +121,9 @@ export interface RuleForm {
   readonly source: ConditionalRule | undefined;
 }
 
-export type ParsedValue = { readonly ok: true; readonly ast: FormulaNode } | { readonly ok: false };
+export type ParsedValue =
+  | { readonly ok: true; readonly ast: FormulaNode }
+  | { readonly ok: false; readonly limited: boolean };
 
 export interface RuleReading {
   readonly locale: BookLocale;
@@ -129,9 +131,14 @@ export interface RuleReading {
   readonly signatures: SignatureOf;
 }
 
+export interface RuleFault {
+  readonly field: RuleField;
+  readonly limited: boolean;
+}
+
 export type RuleFormResult =
   | { readonly ok: true; readonly draft: RuleDraft }
-  | { readonly ok: false; readonly field: RuleField };
+  | { readonly ok: false; readonly fault: RuleFault };
 
 export interface RuleSwatch {
   readonly key: string;
@@ -150,7 +157,7 @@ export interface SheetSwatchesProps {
 export interface RuleEditorPartProps {
   readonly texts: NuiSpreadsheetRuleEditorMessages;
   readonly looks: RuleLooks;
-  readonly error?: RuleField | undefined;
+  readonly error?: RuleFault | undefined;
 }
 
 export interface SheetRuleEditorProps extends RuleEditorPartProps {
@@ -160,7 +167,7 @@ export interface SheetRuleEditorProps extends RuleEditorPartProps {
 export interface RuleEditing {
   readonly target: PlacedRule | undefined;
   readonly form: RuleForm;
-  readonly error: RuleField | undefined;
+  readonly error: RuleFault | undefined;
 }
 
 export const RulePreviewKind = {

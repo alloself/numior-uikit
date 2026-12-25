@@ -10,6 +10,7 @@ import {
   pivotCaptions,
   textValue,
   type ConditionalFormat,
+  type ConditionalRule,
   type PivotDefinition,
   parseCell,
   parseFormula,
@@ -76,6 +77,8 @@ const formulaCell = (row: number, text: string) => {
   }
   return { row, col: 0, content: { kind: 'formula', ast: parsed.ast } } as const;
 };
+
+const astOf = (text: string) => formulaCell(0, text).content.ast;
 
 const at = (address: string): { readonly row: number; readonly col: number } => {
   const cell = parseCell(address);
@@ -840,6 +843,121 @@ describe('writing xlsx', () => {
     expect(text).toContain('<f>1+1</f>');
     expect(cells?.get(20, 0)).toEqual({ kind: 'error', code: '#VALUE!' });
     expect(cells?.get(21, 0)).toEqual({ kind: 'string', value: long });
+  });
+
+  it('leaves out and names the rules that make Excel refuse the whole file', async () => {
+    const read = await opened(await xlsxPackage({}));
+    const ranges = [{ top: 0, left: 3, bottom: 2, right: 3 }];
+    const bold = { font: { bold: true } };
+
+    const rules: readonly ConditionalRule[] = [
+      { kind: 'expression', formula: astOf('=SUM({1,2})>2'), style: bold },
+      { kind: 'cellIs', operator: 'greaterThan', formulas: [astOf('=SUM((A1,B2))')], style: bold },
+      {
+        kind: 'dataBar',
+        min: { kind: 'min' },
+        max: { kind: 'formula', value: astOf('=SUM(A1:A5 A2:B2)') },
+        color: { kind: 'rgb', argb: 'FFFF0000' },
+        showValue: true,
+      },
+      { kind: 'expression', formula: astOf('=SUM($A$1:$B$2)>3'), style: bold },
+    ];
+
+    createStepper(read.book, read.calculator).apply({
+      kind: 'setConditional',
+      sheet: 'Sales',
+      formats: rules.map((rule, index) => ({
+        ranges,
+        rules: [{ rule, priority: index + 1, stopIfTrue: false }],
+      })),
+    });
+
+    const refused = await writeWorkbook(read.book, read.calculator, { source: read.source });
+
+    const lossy = await writeWorkbook(read.book, read.calculator, {
+      source: read.source,
+      lossy: true,
+    });
+
+    const text = await partOf(
+      lossy.ok ? lossy.bytes : new Uint8Array(),
+      'xl/worksheets/sheet1.xml',
+    );
+
+    expect(refused.report.losses).toEqual([{ sheet: 'Sales', reason: 'refused-rule' }]);
+    expect(text.match(/<cfRule\b/gu)).toHaveLength(1);
+    expect(text).toContain('<formula>SUM($A$1:$B$2)&gt;3</formula>');
+  });
+
+  it('repairs the rules of a book that an older version saved damaged', async () => {
+    const rules = ['SUM($A$1#)&gt;3', 'SUM({1,2})&gt;2'].map(
+      (text, index) =>
+        `<conditionalFormatting sqref="D1:D3"><cfRule type="expression" priority="${String(
+          index + 1,
+        )}"><formula>${text}</formula></cfRule></conditionalFormatting>`,
+    );
+
+    const sheet = SALES_SHEET.replace('</sheetData>', `</sheetData>${rules.join('')}`);
+    const read = await opened(await xlsxPackage({ 'xl/worksheets/sheet1.xml': sheet }));
+    const refused = await writeWorkbook(read.book, read.calculator, { source: read.source });
+
+    const lossy = await writeWorkbook(read.book, read.calculator, {
+      source: read.source,
+      lossy: true,
+    });
+
+    const text = await partOf(
+      lossy.ok ? lossy.bytes : new Uint8Array(),
+      'xl/worksheets/sheet1.xml',
+    );
+
+    expect(refused.report.losses).toEqual([{ sheet: 'Sales', reason: 'refused-rule' }]);
+    expect(text).not.toContain('{1,2}');
+    expect(text).toContain('<formula>SUM(_xlfn.ANCHORARRAY($A$1))&gt;3</formula>');
+  });
+
+  it('keeps an automatic data bar linked to its extension when a rule beside it is left out', async () => {
+    const read = await opened(await xlsxPackage({}));
+    const ranges = [{ top: 0, left: 3, bottom: 2, right: 3 }];
+
+    const bar: ConditionalRule = {
+      kind: 'dataBar',
+      min: { kind: 'autoMin' },
+      max: { kind: 'autoMax' },
+      color: { kind: 'rgb', argb: 'FFFF0000' },
+      showValue: true,
+    };
+
+    const broken: ConditionalRule = {
+      kind: 'expression',
+      formula: astOf('=SUM({1,2})>2'),
+      style: { font: { bold: true } },
+    };
+
+    createStepper(read.book, read.calculator).apply({
+      kind: 'setConditional',
+      sheet: 'Sales',
+      formats: [broken, bar].map((rule, index) => ({
+        ranges,
+        rules: [{ rule, priority: index + 1, stopIfTrue: false }],
+      })),
+    });
+
+    const lossy = await writeWorkbook(read.book, read.calculator, {
+      source: read.source,
+      lossy: true,
+    });
+
+    const text = await partOf(
+      lossy.ok ? lossy.bytes : new Uint8Array(),
+      'xl/worksheets/sheet1.xml',
+    );
+
+    const link = /<x14:id>(?<id>[^<]+)<\/x14:id>/u.exec(text)?.groups?.['id'];
+
+    expect(link).toBeDefined();
+    expect(text).toContain(`<x14:cfRule type="dataBar" id="${link ?? ''}"`);
+    expect(text).not.toContain('SUM({1,2})');
   });
 
   it('writes back as they were the formulas it could not read', async () => {
