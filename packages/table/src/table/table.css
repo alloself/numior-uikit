@@ -54,6 +54,7 @@
     --_content-min: auto;
     --_body-size: var(--_content-size);
     --_body-min: var(--_content-min);
+    --_wrap-pad: 0px;
     --_foot-overlap: 1px;
     --_foot-size: calc(var(--_row) - 2px);
     --_empty-min: calc(var(--_height) - var(--_head-size) - var(--_foot));
@@ -74,6 +75,7 @@
     --_cell-layer: auto;
     --_content-size: auto;
     --_content-min: calc(var(--_row) - 1px);
+    --_wrap-pad: --spacing(2);
     --_foot-overlap: 0px;
     --_foot-size: auto;
     --_empty-min: auto;
@@ -90,6 +92,7 @@
   .nui-table--fluid {
     --_body-size: auto;
     --_body-min: calc(var(--_row) - 1px);
+    --_wrap-pad: --spacing(2);
   }
   .nui-table--captioned {
     --_clip-start: 0px;
@@ -462,7 +465,7 @@
     @apply inset-bs-0 inset-s-0 inline-full block-full;
   }
   .nui-table__cell--wrap > .nui-table__content {
-    @apply pbs-[calc(--spacing(2)_+_var(--_snap,0px))] pbe-2;
+    @apply pbs-[calc(var(--_wrap-pad)_+_var(--_snap,0px))] pbe-(--_wrap-pad);
   }
   .nui-table__cell--align-center .nui-table__content {
     @apply justify-center text-center;
@@ -491,7 +494,17 @@
     @apply text-clip;
   }
   .nui-table__cell--wrap > .nui-table__content.nui-table__content--text {
-    @apply text-clip whitespace-normal leading-label;
+    @apply text-clip whitespace-pre-line leading-label;
+  }
+  .nui-table__gauge {
+    @apply absolute inset-bs-0 inset-s-0 invisible;
+  }
+  .nui-table__gauge-text {
+    @apply block whitespace-pre-line wrap-anywhere leading-label;
+    unicode-bidi: plaintext;
+  }
+  .nui-table__gauge-text--align-end {
+    @apply tabular-nums;
   }
   .nui-table__cell--select .nui-table__content {
     @apply px-0;
@@ -840,7 +853,7 @@
     @apply whitespace-normal wrap-anywhere;
   }
   .nui-table__cell--wrap .nui-table__text {
-    @apply overflow-visible text-clip whitespace-normal leading-label;
+    @apply overflow-visible text-clip whitespace-pre-line leading-label;
   }
   .nui-table__empty-cell {
     @apply p-0;

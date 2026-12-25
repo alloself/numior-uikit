@@ -21,7 +21,7 @@ test.describe('signup form', () => {
     await expect(signup.errorOf(signup.terms)).toHaveText('Нужно принять условия');
     await expect.poll(async () => (await signup.readOutput()).submitCount).toBe(1);
 
-    const error = await rgbOf(signup.errorOf(signup.login), 'color');
+    const error = await rgbOf(signup.errorOf(signup.login), '--color-error');
     await expectRgb(signup.frameOf(signup.login), 'border-top-color', error);
     await expectRgb(signup.frameOf(signup.login), 'outline-color', error);
 
@@ -38,7 +38,7 @@ test.describe('signup form', () => {
     await expect(signup.terms).toBeFocused();
     expect(await signup.isFocusVisible(signup.terms)).toBe(true);
 
-    const error = await rgbOf(signup.errorOf(signup.terms), 'color');
+    const error = await rgbOf(signup.errorOf(signup.terms), '--color-error');
     await expectRgb(signup.checkboxBoxOf(signup.terms), 'outline-color', error);
     expect((await signup.readOutput()).submitted).toBe(0);
   });

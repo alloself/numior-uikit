@@ -44,6 +44,9 @@ import {
   type NuiTablePins,
   type NuiTableWidths,
   type NuiTableColumnOrder,
+  type NuiTableRowFit,
+  type NuiTableWrappedSize,
+  type NuiTableWrappedText,
   type NuiTableColumnFit,
   type NuiTableColumnResize,
   type NuiTableRowResize,
@@ -95,6 +98,7 @@ export interface TableMountOptions<T> {
   readonly width?: number;
   readonly onEdit?: (event: NuiTableEditEvent<T>) => void;
   readonly onColumnFit?: (event: NuiTableColumnFit) => void;
+  readonly onRowFit?: (event: NuiTableRowFit) => void;
   readonly height?: number;
   readonly auto?: boolean;
   readonly dir?: 'ltr' | 'rtl';
@@ -169,6 +173,7 @@ export interface TableHostListeners<T> {
   readonly onReorder: (event: NuiTableReorderEvent<T>) => void;
   readonly onColumnResize: (changes: readonly NuiTableColumnResize[]) => void;
   readonly onColumnFit: (event: NuiTableColumnFit) => void;
+  readonly onRowFit: (event: NuiTableRowFit) => void;
   readonly onRowResize: (changes: readonly NuiTableRowResize[]) => void;
   readonly onWindow: (next: NuiTableWindow) => void;
   readonly onPick: (range: NuiTableRange) => void;
@@ -188,6 +193,7 @@ interface TableEvents<T> {
   readonly reorders: NuiTableReorderEvent<T>[];
   readonly resizes: (readonly NuiTableColumnResize[])[];
   readonly fits: string[];
+  readonly rowFits: string[];
   readonly rowResizes: (readonly NuiTableRowResize[])[];
   readonly edits: NuiTableEditEvent<T>[];
   readonly refusals: NuiTableEditRefusal<T>[];
@@ -437,6 +443,7 @@ export class TableDriver<T> {
       reorders: [],
       resizes: [],
       fits: [],
+      rowFits: [],
       rowResizes: [],
       edits: [],
       refusals: [],
@@ -463,6 +470,10 @@ export class TableDriver<T> {
       onColumnFit: (event) => {
         events.fits.push(event.key);
         settings.onColumnFit?.(event);
+      },
+      onRowFit: (event) => {
+        events.rowFits.push(event.key);
+        settings.onRowFit?.(event);
       },
       onRowResize: (changes) => {
         events.rowResizes.push(changes);
@@ -1201,6 +1212,10 @@ export class TableDriver<T> {
     return this.events.fits;
   }
 
+  get rowFits(): readonly string[] {
+    return this.events.rowFits;
+  }
+
   get rowResizes(): readonly (readonly NuiTableRowResize[])[] {
     return this.events.rowResizes;
   }
@@ -1305,6 +1320,14 @@ export class TableDriver<T> {
 
   fitWidth(text: string, style?: NuiTableCellStyle): number | undefined {
     return this.exposed.value?.fitWidth(text, style);
+  }
+
+  wrappedSizes(texts: readonly NuiTableWrappedText[]): readonly NuiTableWrappedSize[] | undefined {
+    return this.exposed.value?.wrappedSizes(texts);
+  }
+
+  get gauges(): number {
+    return this.wrapper.element.querySelectorAll('.nui-table__gauge').length;
   }
 
   cellAtPoint(position: number, col: number): NuiTableCellPosition | undefined {

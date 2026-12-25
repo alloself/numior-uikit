@@ -131,6 +131,7 @@
         @column-resize="lineSizes.commitWidths"
         @column-fit="lineSizes.fitWidth"
         @row-resize="lineSizes.commitHeights"
+        @row-fit="lineSizes.fitHeight"
         @window="lineSizes.setWindow"
       >
         <template #overlay="{ rectOf }">
@@ -599,6 +600,7 @@ const editing = useSheetEditing({
 });
 
 const lineSizes = useSheetLineSizes({
+  book: () => book,
   sheet: () => shownSheet.value,
   cells: () => cells.value,
   ranges: () => formula.ranges.value,
@@ -611,6 +613,7 @@ const lineSizes = useSheetLineSizes({
 
     return need === undefined ? undefined : Math.max(LEAST_COLUMN_WIDTH, need);
   },
+  wrappedSizes: (texts) => grid.value?.wrappedSizes(texts),
   notify,
   announce,
 });
@@ -788,6 +791,7 @@ const lines = useSheetLines({
     ...chartInsert.tools(),
     ...pictureInsert.tools(),
   ],
+  fitRows: lineSizes.fitRows,
 });
 
 const references = useSheetReferences({

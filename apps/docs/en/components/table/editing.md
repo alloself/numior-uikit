@@ -144,6 +144,10 @@ A table without a row window (`height: 'auto'`) returns `undefined` and does not
 line. It counts the font of the cell style, the cell paddings, the grid line and the room for an
 icon. The method returns `undefined` until the table is mounted.
 
+`wrappedSizes(texts)` tells how many lines each text takes in a cell that wraps and how many pixels
+high it is, and returns `{ lines, height }`. An item of the list is `{ text, width, style }`, where
+`width` is the column width in pixels. Pass all texts in one call: the table lays them out at once.
+
 List in `keepEditing` the elements that can take the focus without ending the edit. Ctrl+Enter in
 the editor writes the value to every selected cell in columns of the same type.
 

@@ -209,18 +209,24 @@ Drag the right edge of a column header or the bottom edge of a row number. On th
 `Alt` with an arrow on a column header or on a row number.
 
 A double click on the edge of a column header fits the width to the longest text of its cells. An
-empty column returns to the width of the sheet. A double click on the edge of a row number returns
-the default height.
+empty column returns to the width of the sheet.
+
+A double click on the edge of a row number fits the height to wrapped text and to the font size.
+The “Fit row height” item of the cell menu does the same.
 
 The fit reads the cells on screen and the first cells from the top, up to 10,000 per gesture. When
 a column has more cells, the sheet says so in a note. Hidden rows and cells merged across several
 columns are left out.
 
+The height fit reads up to 200,000 cells and up to 2,000 different wrapped texts, those on screen
+first. Rows it has not reached keep their height, and the sheet says so in a note. Merged cells are
+left out.
+
 The size is stored in the book per sheet: `Ctrl+Z` undoes it, XLSX files keep it and co-authors see
 it. The book step is written once, at the end of the gesture.
 
 When several whole rows or columns are selected, the edge of one of them sizes all of them. A
-double click fits the width of every selected column.
+double click fits each of them.
 
 With the whole sheet selected the default size changes and the sizes of single rows and columns
 are dropped. The sheet does not size more than 20,000 rows in one gesture and refuses with the

@@ -26,6 +26,7 @@ import {
   type NuiTableWidths,
   type TableRowCells,
 } from '../table.types';
+import { isTaken } from './taken-event';
 import type { TableContext } from './table-context';
 
 export interface ColumnsAreaOptions<T> {
@@ -214,13 +215,8 @@ export const useColumnsArea = <T>(
   });
 
   const fitColumn = (key: string): void => {
-    let taken = false;
-
-    table.emit('columnFit', {
-      key,
-      preventDefault: () => {
-        taken = true;
-      },
+    const taken = isTaken((preventDefault) => {
+      table.emit('columnFit', { key, preventDefault });
     });
 
     if (taken) {

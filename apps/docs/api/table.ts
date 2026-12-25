@@ -317,6 +317,10 @@ const docs: DocsMap = {
         ru: 'Двойной клик по краю заголовка колонки, до сброса ширины. Передаёт `{ key, preventDefault }`: после `preventDefault()` таблица не сбрасывает ширину и не объявляет сброс — ширину задаёт приложение.',
         en: 'A double click on the edge of a column header, before the width is reset. Carries `{ key, preventDefault }`: after `preventDefault()` the table neither resets the width nor announces a reset, and the app sets the width.',
       },
+      rowFit: {
+        ru: 'Двойной клик по краю номера строки, до сброса высоты. Передаёт `{ key, preventDefault }`: после `preventDefault()` таблица не сбрасывает высоту и не объявляет сброс — высоту задаёт приложение. Приходит и для строки без своей высоты.',
+        en: 'A double click on the edge of a row number, before the height is reset. Carries `{ key, preventDefault }`: after `preventDefault()` the table neither resets the height nor announces a reset, and the app sets the height. It also comes for a row without its own height.',
+      },
       rowResize: {
         ru: 'Высоту строки поменяли: перетаскивание закончилось, сделан шаг с клавиатуры или высота сброшена. Передаёт список `{ key, height }`, где `key` — ключ строки строкой; `height: undefined` значит сброс. Во время перетаскивания меняется только `v-model:rowHeights`.',
         en: 'A row height changed: a drag ended, a keyboard step was made or the height was reset. Carries a list of `{ key, height }` with the row key as a string; `height: undefined` means a reset. During a drag only `v-model:rowHeights` changes.',

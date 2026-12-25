@@ -57,6 +57,10 @@ export interface NuiSpreadsheetMessages {
   readonly widthsFitted: string;
   readonly widthsReset: string;
   readonly widthsFittedPartly: string;
+  readonly fitRowHeight: string;
+  readonly heightsFitted: string;
+  readonly heightsReset: string;
+  readonly heightsFittedPartly: string;
   readonly pivotCells: string;
   readonly actionRefused: string;
   readonly recalculating: (params: { readonly share: string }) => string;
@@ -326,6 +330,11 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     widthsReset: 'Column width reset',
     widthsFittedPartly:
       'The width fits the cells on screen and the first ones from the top: there are too many cells to measure them all',
+    fitRowHeight: 'Fit row height',
+    heightsFitted: 'The row height fits its content',
+    heightsReset: 'Row height reset',
+    heightsFittedPartly:
+      'Some rows kept their height: there are too many cells to measure them all',
     pivotCells: 'Cells of a pivot table cannot be changed',
     actionRefused: 'The action was not applied',
     recalculating: ({ share }) => `Recalculating ${share}`,
@@ -477,6 +486,10 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     widthsReset: 'Ширина колонки сброшена',
     widthsFittedPartly:
       'Ширина подобрана по ячейкам на экране и первым сверху: ячеек слишком много, чтобы измерить все',
+    fitRowHeight: 'Подобрать высоту строк',
+    heightsFitted: 'Высота строк подобрана по содержимому',
+    heightsReset: 'Высота строк сброшена',
+    heightsFittedPartly: 'У части строк высота прежняя: ячеек слишком много, чтобы измерить все',
     pivotCells: 'Ячейки сводной таблицы изменить нельзя',
     actionRefused: 'Действие не выполнено',
     recalculating: ({ share }) => `Пересчёт ${share}`,

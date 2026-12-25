@@ -12,6 +12,8 @@ import type {
   NuiTableCellPosition,
   NuiTableScrollAnchor,
   NuiTableSourceCell,
+  NuiTableWrappedSize,
+  NuiTableWrappedText,
 } from '@numior/table';
 import type { NuiListEntry, NuiMenuEntry, NuiSize, NuiTabDescriptor } from '@numior/vue';
 import type { VersionRead } from '@numior/primitives';
@@ -353,6 +355,7 @@ export interface SheetLinesOptions {
   readonly extra: () => NuiSpreadsheetContextMenu | undefined;
   readonly cells: () => readonly NuiMenuEntry[];
   readonly tools: () => readonly NuiMenuEntry[];
+  readonly fitRows: () => void;
 }
 
 export type CellMeasure = (
@@ -360,7 +363,12 @@ export type CellMeasure = (
   style: NuiTableCellStyle | undefined,
 ) => number | undefined;
 
+export type WrapMeasure = (
+  texts: readonly NuiTableWrappedText[],
+) => readonly NuiTableWrappedSize[] | undefined;
+
 export interface SheetLineSizesOptions {
+  readonly book: () => Workbook;
   readonly sheet: () => Sheet | undefined;
   readonly cells: () => SheetCells | undefined;
   readonly ranges: () => NuiTableRanges;
@@ -369,6 +377,7 @@ export interface SheetLineSizesOptions {
   readonly messages: ComputedRef<NuiSpreadsheetMessages>;
   readonly refuse: Refuse;
   readonly measure: CellMeasure;
+  readonly wrappedSizes: WrapMeasure;
   readonly notify: (text: string) => void;
   readonly announce: (text: string) => void;
 }

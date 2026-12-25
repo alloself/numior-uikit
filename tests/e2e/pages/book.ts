@@ -123,6 +123,26 @@ export class BookSection extends SheetKeys {
     await this.columnEdge(name).dblclick();
   }
 
+  async fitRow(label: string): Promise<void> {
+    await this.rowEdge(label).scrollIntoViewIfNeeded();
+    await this.rowEdge(label).dblclick();
+  }
+
+  textRoom(row: string, column: number): Promise<number> {
+    return this.cell(row, column)
+      .locator('.nui-table__content')
+      .evaluate((content) => {
+        const range = document.createRange();
+
+        range.selectNodeContents(content);
+
+        const text = range.getBoundingClientRect();
+        const box = content.getBoundingClientRect();
+
+        return Math.min(text.top - box.top, box.bottom - text.bottom);
+      });
+  }
+
   async dragColumnEdge(name: string, dx: number): Promise<void> {
     await this.columnEdge(name).scrollIntoViewIfNeeded();
     await dragAcross(this.columnEdge(name), dx);

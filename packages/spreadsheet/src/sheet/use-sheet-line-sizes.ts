@@ -1,7 +1,7 @@
 import type {
   NuiTableColumnFit,
   NuiTableColumnResize,
-  NuiTableRanges,
+  NuiTableRowFit,
   NuiTableRowHeights,
   NuiTableRowResize,
   NuiTableSpan,
@@ -21,10 +21,21 @@ import { autofitColumns, type Autofit } from './sheet-autofit';
 import { pixelsToChars, pixelsToPoints } from './sheet-cells';
 import { layoutStepOf } from './sheet-layout-step';
 import {
+  LINES_AT_ONCE,
+  coversAxis,
+  linesIn,
+  placeOf,
+  spansFor,
+  wholeSpans,
+  type AxisPlace,
+  type LineSpan,
+} from './sheet-line-spans';
+import {
   NuiSpreadsheetRefusalReason,
   type SheetCells,
   type SheetLineSizesOptions,
 } from './sheet.types';
+import { useSheetRowFit } from './use-sheet-row-fit';
 
 export interface SheetLineSizes {
   readonly widths: ShallowRef<NuiTableWidths>;
@@ -32,14 +43,11 @@ export interface SheetLineSizes {
   setHeights(next: NuiTableRowHeights): void;
   commitWidths(changes: readonly NuiTableColumnResize[]): void;
   fitWidth(event: NuiTableColumnFit): void;
+  fitHeight(event: NuiTableRowFit): void;
+  fitRows(): void;
   commitHeights(changes: readonly NuiTableRowResize[]): void;
   setWindow(window: NuiTableWindow): void;
   forget(): void;
-}
-
-interface LineSpan {
-  readonly first: number;
-  readonly last: number;
 }
 
 interface LineSize {
@@ -47,46 +55,9 @@ interface LineSize {
   readonly size: number | undefined;
 }
 
-interface AxisPlace {
-  readonly axis: LineAxis;
-  readonly count: number;
-  readonly across: number;
-  readonly lineAt: (position: number) => number;
-}
-
-const LINES_AT_ONCE = 20_000;
-
 const NO_WIDTHS: NuiTableWidths = {};
 
 const NO_HEIGHTS: NuiTableRowHeights = {};
-
-const placeOf = (cells: SheetCells, axis: LineAxis): AxisPlace =>
-  axis === LineAxis.Rows
-    ? { axis, count: cells.source.rows, across: cells.source.cols, lineAt: cells.rowAt }
-    : { axis, count: cells.source.cols, across: cells.source.rows, lineAt: cells.colAt };
-
-const wholeSpans = (ranges: NuiTableRanges, place: AxisPlace): LineSpan[] =>
-  ranges.reduce<LineSpan[]>((spans, { from, to }) => {
-    const rows = place.axis === LineAxis.Rows;
-    const along = rows ? [from.row, to.row] : [from.col, to.col];
-    const other = rows ? [from.col, to.col] : [from.row, to.row];
-    const [start = 0, end = 0] = along.toSorted((a, b) => a - b);
-    const [low = 0, high = 0] = other.toSorted((a, b) => a - b);
-
-    if (low === 0 && high === place.across - 1) {
-      spans.push({ first: start, last: end });
-    }
-    return spans;
-  }, []);
-
-const holds = (span: LineSpan, position: number): boolean =>
-  position >= span.first && position <= span.last;
-
-const spansFor = (selected: readonly LineSpan[], position: number): readonly LineSpan[] =>
-  selected.some((span) => holds(span, position)) ? selected : [{ first: position, last: position }];
-
-const coversAxis = (spans: readonly LineSpan[], place: AxisPlace): boolean =>
-  spans.some((span) => span.first === 0 && span.last === place.count - 1);
 
 const spreadSizes = (
   place: AxisPlace,
@@ -135,9 +106,6 @@ const withDefault = (
       ? { ...layout.defaults, rowHeight: size }
       : { ...layout.defaults, colWidth: size },
 });
-
-const linesIn = (spans: readonly LineSpan[]): number =>
-  spans.reduce((total, span) => total + span.last - span.first + 1, 0);
 
 const spansOf = (selected: readonly LineSpan[], changes: readonly LineSize[]): LineSpan[] => {
   const [only, ...rest] = changes;
@@ -244,6 +212,8 @@ export const useSheetLineSizes = (options: SheetLineSizesOptions): SheetLineSize
     draft.value = undefined;
   };
 
+  const rowFit = useSheetRowFit(options, { shown: () => shown, forget });
+
   const fitted = (
     sheet: Sheet,
     cells: SheetCells,
@@ -341,6 +311,8 @@ export const useSheetLineSizes = (options: SheetLineSizesOptions): SheetLineSize
       draft.value = next;
     },
     fitWidth,
+    fitHeight: rowFit.fitHeight,
+    fitRows: rowFit.fitRows,
     commitWidths: (changes) => {
       commit(LineAxis.Cols, widthChanges(changes));
     },
