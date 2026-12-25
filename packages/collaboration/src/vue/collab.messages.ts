@@ -21,6 +21,7 @@ export interface NuiCollabMessages {
   readonly reportUnsent: (context: { readonly count: number }) => string;
   readonly failureTitle: string;
   readonly failureSchema: string;
+  readonly failureOutdated: string;
   readonly failureInvalid: string;
   readonly failureProtocol: string;
   readonly failureDiverged: string;
@@ -76,6 +77,8 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
     failureTitle: 'Your changes are no longer sent',
     failureSchema:
       'This page runs an older version of the application than the document needs. Reload the page.',
+    failureOutdated:
+      'You were away for too long, and your changes can no longer be merged into the document.',
     failureInvalid: 'The server did not accept one of your changes.',
     failureProtocol: 'The server sent a reply this page could not read.',
     failureDiverged:
@@ -129,6 +132,8 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
     failureTitle: 'Правки больше не отправляются',
     failureSchema:
       'Страница работает на версии приложения старее той, что нужна документу. Обновите страницу.',
+    failureOutdated:
+      'Вас долго не было, и ваши правки уже нельзя соединить с документом на сервере.',
     failureInvalid: 'Сервер не принял одну из ваших правок.',
     failureProtocol: 'Сервер прислал ответ, который страница не смогла прочитать.',
     failureDiverged:

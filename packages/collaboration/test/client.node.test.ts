@@ -346,6 +346,7 @@ describe('collaboration client', () => {
 
   it.each([
     [ServerErrorCode.Schema, CollabFailure.Schema],
+    [ServerErrorCode.Outdated, CollabFailure.Outdated],
     [ServerErrorCode.Protocol, CollabFailure.Protocol],
   ])('stops on the server error %s', (code, reason) => {
     const driver = online();
@@ -353,6 +354,47 @@ describe('collaboration client', () => {
     driver.deliver({ kind: ServerMessageKind.Error, code });
 
     expect(driver.client.status()).toEqual({ kind: CollabStatusKind.Failed, reason });
+  });
+
+  it('takes it for a broken server when a client without a document is called outdated', () => {
+    const driver = createClientDriver({ version: null });
+
+    driver.open();
+    driver.deliver({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
+
+    expect(driver.client.status()).toEqual({
+      kind: CollabStatusKind.Failed,
+      reason: CollabFailure.Protocol,
+    });
+  });
+
+  it('takes it for a broken server when the version just sent is called outdated', () => {
+    const driver = createClientDriver({ version: null });
+
+    driver.open();
+    driver.welcome(4, {});
+    driver.deliver({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
+
+    expect(driver.client.status()).toEqual({
+      kind: CollabStatusKind.Failed,
+      reason: CollabFailure.Protocol,
+    });
+  });
+
+  it('believes the server that a document from an earlier connection is outdated', () => {
+    const driver = createClientDriver({ version: null });
+
+    driver.open();
+    driver.welcome(4, {});
+    driver.drop();
+    vi.advanceTimersByTime(RETRY);
+    driver.open();
+    driver.deliver({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
+
+    expect(driver.client.status()).toEqual({
+      kind: CollabStatusKind.Failed,
+      reason: CollabFailure.Outdated,
+    });
   });
 
   it.each([
@@ -626,5 +668,17 @@ describe('collaboration client', () => {
 
     expect(driver.opens()).toBe(1);
     expect(driver.statuses().at(-1)).toBe(CollabStatusKind.Offline);
+  });
+
+  it('says once that it went offline, whenever the socket reports its end', () => {
+    const driver = online();
+
+    driver.client.stop();
+
+    const told = driver.statuses().length;
+
+    driver.drop();
+
+    expect(driver.statuses()).toHaveLength(told);
   });
 });

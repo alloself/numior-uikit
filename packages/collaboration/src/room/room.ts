@@ -22,6 +22,10 @@ export interface RoomAuthority {
     | undefined;
 }
 
+export interface RoomOptions {
+  readonly keepLog?: number | undefined;
+}
+
 export interface RoomPeer {
   readonly clientId: string;
   readonly send: (message: ServerMessage) => void;
@@ -34,11 +38,16 @@ export interface Room {
   readonly leave: (peer: RoomPeer) => void;
 }
 
+const MONTH = 30 * 24 * 60 * 60 * 1000;
+
 const sameStamp = (left: SchemaStamp, right: SchemaStamp): boolean =>
   left.name === right.name && left.version === right.version;
 
-export const createRoom = (authority: RoomAuthority): Room => {
-  const log = createStepLog();
+export const createRoom = (
+  authority: RoomAuthority,
+  { keepLog = MONTH }: RoomOptions = {},
+): Room => {
+  const log = createStepLog(keepLog);
   const peers = new Set<RoomPeer>();
   const presence = new Map<RoomPeer, unknown>();
 
@@ -61,8 +70,8 @@ export const createRoom = (authority: RoomAuthority): Room => {
     announce(peer, state);
   };
 
-  const protocolError = (peer: RoomPeer): void => {
-    peer.send({ kind: ServerMessageKind.Error, code: ServerErrorCode.Protocol });
+  const refuse = (peer: RoomPeer, code: ServerErrorCode): void => {
+    peer.send({ kind: ServerMessageKind.Error, code });
   };
 
   const reject = (peer: RoomPeer, seq: number, reason: RejectReason): void => {
@@ -108,10 +117,17 @@ export const createRoom = (authority: RoomAuthority): Room => {
 
   const onPull = (peer: RoomPeer, message: PullMessage): void => {
     if (message.from > log.version()) {
-      protocolError(peer);
+      refuse(peer, ServerErrorCode.Protocol);
       return;
     }
-    for (const batch of log.batchesSince(message.from)) {
+
+    const batches = log.batchesSince(message.from);
+
+    if (batches === undefined) {
+      refuse(peer, ServerErrorCode.Outdated);
+      return;
+    }
+    for (const batch of batches) {
       peer.send({ kind: ServerMessageKind.Steps, ...batch });
     }
   };
@@ -140,9 +156,14 @@ export const createRoom = (authority: RoomAuthority): Room => {
   return {
     join: (peer, hello) => {
       if (!sameStamp(hello.schema, authority.schema)) {
-        peer.send({ kind: ServerMessageKind.Error, code: ServerErrorCode.Schema });
+        refuse(peer, ServerErrorCode.Schema);
         return false;
       }
+      if (hello.version !== null && !log.reaches(hello.version)) {
+        refuse(peer, ServerErrorCode.Outdated);
+        return false;
+      }
+
       supersede(peer);
       peers.add(peer);
 
@@ -174,7 +195,7 @@ export const createRoom = (authority: RoomAuthority): Room => {
           peer.send({ kind: ServerMessageKind.Pong });
           break;
         case ClientMessageKind.Hello:
-          protocolError(peer);
+          refuse(peer, ServerErrorCode.Protocol);
           break;
       }
     },

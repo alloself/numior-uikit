@@ -16,6 +16,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { createCollabClient } from '../client/client';
 import {
   CollabBlockKind,
+  CollabFailure,
   CollabRestoreKind,
   CollabStatusKind,
   type CollabAlternative,
@@ -37,6 +38,7 @@ import {
 } from '../editor/presence';
 import type { EditorPresence, RemotePeer } from '../editor/presence.types';
 import { restoredDocument } from '../editor/restored';
+import { isFieldFilled } from '../filled-field';
 import type { CollabAlternatives, CollabEditor, UseCollabEditorOptions } from './collab.types';
 import { sharedAlternatives } from './shared-alternatives';
 
@@ -48,6 +50,9 @@ const newClientId = (): string => Math.random().toString(36).slice(2, 10);
 
 const isConfirmed = (state: EditorState | undefined): boolean =>
   state !== undefined && collabProgress(state)?.pending === 0;
+
+const isOutdated = (status: CollabStatus): boolean =>
+  status.kind === CollabStatusKind.Failed && status.reason === CollabFailure.Outdated;
 
 const samePlace = (state: EditorState, before: EditorState): boolean =>
   state.doc === before.doc &&
@@ -75,6 +80,7 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
   let present: ReadonlyMap<string, unknown> = new Map();
   let sentPresence: EditorPresence | undefined;
   let awaitingEditor = false;
+  let rejoining = false;
   let stopped = false;
 
   const shared = sharedAlternatives({
@@ -108,6 +114,10 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
     name: 'collabBridge',
     props: {
       stateChanged: (state, before) => {
+        if (rejoining) {
+          return;
+        }
+
         latest = state;
         peers.value = remotePeers(state);
 
@@ -127,11 +137,37 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
     },
   });
 
-  const load = (loaded: Doc, version: number, unconfirmed?: readonly UnconfirmedStep[]): void => {
+  const show = (loaded: Doc, version: number, unconfirmed?: readonly UnconfirmedStep[]): void => {
     ids.value = sessionIds;
     plugins.value = [collab({ version, unconfirmed }), remotePresence(), bridge];
     document.value = toJSON(loaded);
     ready.value = true;
+  };
+
+  const open = (loaded: Doc, version: number): void => {
+    rejoining = false;
+    readOnly.value = report.value !== undefined;
+    show(loaded, version);
+  };
+
+  const replace = async (loaded: Doc, version: number): Promise<void> => {
+    ready.value = false;
+
+    await nextTick();
+
+    if (stopped) {
+      return;
+    }
+
+    open(loaded, version);
+  };
+
+  const load = (loaded: Doc, version: number): void => {
+    if (rejoining) {
+      void replace(loaded, version);
+    } else {
+      open(loaded, version);
+    }
   };
 
   const connect = (): void => {
@@ -158,6 +194,13 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
       transport,
       document: held,
       onStatus: (next) => {
+        const unsent = held.pending().length;
+
+        if (isOutdated(next) && unsent === 0 && !isFieldFilled()) {
+          reopen();
+          return;
+        }
+
         status.value = next;
 
         if (next.kind === CollabStatusKind.Online) {
@@ -169,7 +212,7 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
           return;
         }
 
-        failure.value = { reason: next.reason, unsent: held.pending().length };
+        failure.value = { reason: next.reason, unsent };
         readOnly.value = true;
       },
       onPresence: (next) => {
@@ -202,7 +245,7 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
 
     if (read?.ok === true) {
       status.value = { kind: CollabStatusKind.Offline };
-      load(read.doc, version);
+      show(read.doc, version);
     } else {
       connect();
     }
@@ -237,7 +280,7 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
     clientId = restored.clientId;
     shared.keep(restored.alternatives);
     awaitingEditor = true;
-    load(recovered.doc, restored.version, recovered.unconfirmed);
+    show(recovered.doc, restored.version, recovered.unconfirmed);
   };
 
   const putBack = (state: EditorState, { nodeId, attr, value }: CollabAlternative): void => {
@@ -278,28 +321,26 @@ export const useCollabEditor = (options: UseCollabEditorOptions): CollabEditor =
     },
   };
 
-  const rejoin = async (): Promise<void> => {
-    if (failure.value === undefined) {
-      return;
-    }
+  const reopen = (): void => {
     client?.stop();
-    client = undefined;
+    shared.pause();
+    rejoining = ready.value;
     tracking = undefined;
     latest = undefined;
     sentPresence = undefined;
     present = new Map();
     failure.value = undefined;
-    readOnly.value = report.value !== undefined;
-    ready.value = false;
+    readOnly.value = true;
     status.value = { kind: CollabStatusKind.Connecting };
+    connect();
+  };
 
-    await nextTick();
-
-    if (stopped) {
+  const rejoin = (): void => {
+    if (failure.value === undefined) {
       return;
     }
 
-    connect();
+    reopen();
   };
 
   onMounted(() => {

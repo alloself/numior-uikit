@@ -152,6 +152,7 @@ export const CollabStatusKind = {
 
 export const CollabFailure = {
   Schema: 'schema',
+  Outdated: 'outdated',
   Invalid: 'invalid',
   Protocol: 'protocol',
   Diverged: 'diverged',

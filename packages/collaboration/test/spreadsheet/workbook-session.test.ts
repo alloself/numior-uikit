@@ -83,6 +83,47 @@ describe('a shared book opened with useCollabWorkbook', () => {
     expect(book.toldPlacesSinceHello).toEqual(['plan!2:2']);
   });
 
+  it('shows the unsent changes to someone who was away for too long', async () => {
+    const book: WorkbookSessionDriver = await opened();
+
+    await book.welcome([[0, 0, 'Rent']], 3);
+    await book.enter(2, 0, 'Food');
+    await book.outlive();
+
+    expect(book.alert).toContain('You were away for too long');
+    expect(book.alert).toContain('1 change of yours was not sent');
+    expect(book.text(2, 0)).toBe('Food');
+    await expect(book.opensForEditing(1, 0)).resolves.toBe(false);
+  });
+
+  it('opens the book again by itself when nothing was left unsent', async () => {
+    const book: WorkbookSessionDriver = await opened();
+
+    await book.welcome([[0, 0, 'Rent']], 3);
+    await book.outlive();
+
+    expect(book.alert).toBeUndefined();
+    await expect(book.opensForEditing(1, 0)).resolves.toBe(false);
+
+    await book.welcome([[0, 0, 'Taxes']], 9);
+
+    expect(book.helloVersions).toEqual([null, 3, null]);
+    expect(book.text(1, 0)).toBe('Taxes');
+    await expect(book.opensForEditing(1, 0)).resolves.toBe(true);
+  });
+
+  it('does not replace the book under someone who is typing into a cell', async () => {
+    const book: WorkbookSessionDriver = await opened();
+
+    await book.welcome([[0, 0, 'Rent']], 3);
+    await book.startTyping(2, 0, 'Food');
+    await book.outlive();
+
+    expect(book.alert).toContain('You were away for too long');
+    expect(book.offersToOpenAgain).toBe(true);
+    expect(book.helloVersions).toEqual([null, 3]);
+  });
+
   it('opens no connection while it renders on the server', async () => {
     await expect(WorkbookSessionDriver.renderOnServer()).resolves.toBe(0);
   });

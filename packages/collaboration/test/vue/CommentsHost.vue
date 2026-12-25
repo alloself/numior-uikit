@@ -1,5 +1,6 @@
 <template>
   <NuiEditor
+    v-if="!closed"
     ref="editor"
     v-model="value"
     format="json"
@@ -30,12 +31,13 @@ import {
 
 const LABEL = 'Document';
 
-const { initial, adapter, user, labels, shared } = defineProps<{
+const { initial, adapter, user, labels, shared, closed } = defineProps<{
   initial: DocJSON;
   adapter: CommentsAdapter;
   user: PresenceUser;
   labels?: NuiEditorCommentsProps['labels'];
   shared?: boolean;
+  closed?: boolean;
 }>();
 
 const value = ref(initial);

@@ -2,9 +2,9 @@
 
 The server is yours: the editor knows only the transport and the protocol of messages.
 
-The server sets the one order of edits. It keeps a log of steps, and the version of a document is
-the number of steps in the log. A client applies its own steps at once and sends them from the
-version it knows.
+The server sets the one order of edits and writes them to a log. The version of a document is the
+number of all steps ever written, even those removed from the log. A client applies its own steps at
+once and sends them from the version it knows.
 
 When someone else was first, the server rebases the late batch over the steps it missed and
 writes the result. The author gets the written steps back, and they replace the ones it sent.
@@ -96,15 +96,15 @@ The client sends:
 
 The server replies:
 
-| `kind`     | Fields                                  | Meaning                                                                    |
-| ---------- | --------------------------------------- | -------------------------------------------------------------------------- |
-| `welcome`  | `version`, `presence`, `snapshot?`      | Answers `hello`; the snapshot comes only for `version: null`               |
-| `accepted` | `seq`, `version`, `steps?`              | The batch is written; `steps` are the steps written in its place           |
-| `rejected` | `seq`, `reason`, `version`              | The batch is refused as `stale` or `invalid`; `version` is the current one |
-| `steps`    | `version`, `clientId`, `steps`, `sent?` | Steps from the log; `version` is the one before the first step             |
-| `presence` | `clientId`, `state`                     | Where another participant is; `null` when they leave                       |
-| `pong`     | none                                    | Answers `ping`                                                             |
-| `error`    | `code`                                  | `schema` when the schemas differ, `protocol` when a rule is broken         |
+| `kind`     | Fields                                  | Meaning                                                                                                                   |
+| ---------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `welcome`  | `version`, `presence`, `snapshot?`      | Answers `hello`; the snapshot comes only for `version: null`                                                              |
+| `accepted` | `seq`, `version`, `steps?`              | The batch is written; `steps` are the steps written in its place                                                          |
+| `rejected` | `seq`, `reason`, `version`              | The batch is refused as `stale` or `invalid`; `version` is the current one                                                |
+| `steps`    | `version`, `clientId`, `steps`, `sent?` | Steps from the log; `version` is the one before the first step                                                            |
+| `presence` | `clientId`, `state`                     | Where another participant is; `null` when they leave                                                                      |
+| `pong`     | none                                    | Answers `ping`                                                                                                            |
+| `error`    | `code`                                  | `schema` when the schemas differ, `outdated` when the edits since that version are gone, `protocol` when a rule is broken |
 
 `sent` is the number of steps the author sent before the rebase. It lets the author recognize its own
 batch when the connection dropped before `accepted` arrived.
@@ -134,8 +134,9 @@ server does not need to read presence: it passes the state on as it came.
 9. On `ping`, answer `pong` at once. Close connections that stop answering, or a lost participant
    stays present for everyone else.
 10. Answer `error` with `protocol` to a message that cannot be read and to a second `hello`.
-11. Never cut the log. A client that worked offline for a long time asks for steps from its old
-    version.
+11. Remove steps only from the start of the log and keep the versions. Answer `error` with `outdated`
+    to a client that asks for the removed part. Keep the snapshot for new clients no older than the
+    start of the log.
 
 The message types come from `@numior/kit/collaboration`: `ClientMessage`, `ServerMessage` and the
 types of single messages, such as `HelloMessage` and `StepsMessage`.
@@ -269,10 +270,20 @@ setInterval(saveDocuments, 30_000);
 The room keeps its log in memory and starts again from version 0 after a restart. Clients that
 knew a later version then stop with `diverged` and open the document anew with Open again.
 
+The room removes edits older than 30 days: they are already part of the document. `keepLog` sets
+another period in milliseconds:
+
+```ts
+const room = createRoom(authority, { keepLog: 90 * 24 * 60 * 60 * 1000 });
+```
+
+Whoever was offline longer gets the document from the server again. If they still have unsent edits,
+the document opens read-only with the reason `outdated`, so the edits can be copied.
+
 If the log has to survive a restart, write your own room by the [protocol](#protocol) and keep the
 log in your database.
 
-<SignatureReference :names="['createRoom', 'Room', 'RoomPeer']" />
+<SignatureReference :names="['createRoom', 'RoomOptions', 'Room', 'RoomPeer']" />
 
 ### Edit checks
 

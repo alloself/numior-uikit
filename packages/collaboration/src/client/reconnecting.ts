@@ -83,6 +83,17 @@ export const createReconnecting = (
     attempts += 1;
   };
 
+  const drop = (): void => {
+    const stale = connection;
+
+    if (stale === undefined) {
+      return;
+    }
+
+    lost();
+    stale.close();
+  };
+
   return {
     start: open,
     send: (message) => {
@@ -91,20 +102,11 @@ export const createReconnecting = (
     settle: () => {
       attempts = 0;
     },
-    restart: () => {
-      const stale = connection;
-
-      if (stale === undefined) {
-        return;
-      }
-
-      lost();
-      stale.close();
-    },
+    restart: drop,
     stop: () => {
       stopped = true;
       clearTimeout(timer);
-      connection?.close();
+      drop();
     },
   };
 };

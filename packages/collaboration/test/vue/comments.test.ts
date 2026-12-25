@@ -79,6 +79,21 @@ describe('NuiEditorComments', () => {
     expect(view.adapter.created()).toBe(0);
   });
 
+  it('closes the draft when its editor is replaced by a new one', async () => {
+    const view = CommentsDriver.mount();
+
+    await view.loaded();
+
+    await view.select(1, 4);
+    await view.press('Add comment');
+
+    expect(view.writing).toBe(true);
+
+    await view.openEditorAgain();
+
+    expect(view.writing).toBe(false);
+  });
+
   it('keeps the draft and reports a refused comment', async () => {
     const view = CommentsDriver.mount();
 

@@ -915,9 +915,12 @@ describe('workbook steps through the collaboration envelope', () => {
             });
 
             net.mend();
+
+            const statuses = [ann.status(), bob.status()];
+
             net.close();
 
-            expect([ann.status(), bob.status()]).toEqual(BOTH_ONLINE);
+            expect(statuses).toEqual(BOTH_ONLINE);
             expect(ann.dump()).toBe(bob.dump());
             expect(net.newcomer()).toBe(ann.dump());
           },

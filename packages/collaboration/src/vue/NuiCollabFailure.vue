@@ -38,6 +38,8 @@ const reasonOf = (kind: CollabFailure, texts: NuiCollabMessages): string => {
   switch (kind) {
     case CollabFailure.Schema:
       return texts.failureSchema;
+    case CollabFailure.Outdated:
+      return texts.failureOutdated;
     case CollabFailure.Invalid:
       return texts.failureInvalid;
     case CollabFailure.Protocol:

@@ -145,6 +145,7 @@ reason and the number of edits that never reached the server:
 | Reason     | When                                                                   |
 | ---------- | ---------------------------------------------------------------------- |
 | `schema`   | The page and the server use different document schemas                 |
+| `outdated` | The user was offline longer than the server keeps edits                |
 | `invalid`  | The server refused one of the edits                                    |
 | `protocol` | The server broke the protocol or sent a message the client cannot read |
 | `diverged` | The client knows a later version than the server                       |
@@ -167,7 +168,8 @@ server again. There is no button for `schema`: only a page reload helps there.
 - `editorAuthority` on the server rebases a late batch over the last 4096 steps. An older batch
   comes back as `stale`, and the client catches up and sends it again.
 - After a failure the client does not reconnect until `rejoin` is called, so no edits are lost
-  without the user knowing.
+  without the user knowing. With `outdated` and nothing unsent the document opens again by itself,
+  unless the user is filling in a field at that moment.
 
 A spreadsheet book is edited together through `useCollabWorkbook`, described on the
 [Spreadsheet](/en/components/spreadsheet#editing-together) page.

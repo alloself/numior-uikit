@@ -7,7 +7,7 @@ import {
   type ServerMessage,
 } from '../src/protocol/protocol.types.ts';
 import { parseClientMessage } from '../src/room/client-messages.ts';
-import { createRoom, type Room, type RoomAuthority, type RoomPeer } from '../src/room/room.ts';
+import type { Room, RoomPeer } from '../src/room/room.ts';
 
 interface Session {
   readonly room: Room;
@@ -16,7 +16,7 @@ interface Session {
 
 export interface CollabServerOptions {
   readonly port: number;
-  readonly authorityFor: (doc: string) => RoomAuthority;
+  readonly roomFor: (doc: string) => Room;
   readonly heartbeat?: number | undefined;
   readonly onError?: ((error: unknown) => void) | undefined;
 }
@@ -48,7 +48,7 @@ const sender =
 
 export const startCollabServer = async ({
   port,
-  authorityFor,
+  roomFor,
   heartbeat = HEARTBEAT,
   onError,
 }: CollabServerOptions): Promise<CollabServer> => {
@@ -75,7 +75,7 @@ export const startCollabServer = async ({
       return known;
     }
 
-    const room = createRoom(authorityFor(doc));
+    const room = roomFor(doc);
 
     rooms.set(doc, room);
     return room;
