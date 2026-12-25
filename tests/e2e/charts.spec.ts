@@ -77,10 +77,10 @@ test.describe('charts', () => {
     await expect(charts.valueTicks(charts.mixed, 'start').first()).toHaveText('0');
     await expect(charts.valueTicks(charts.mixed, 'end').last()).toHaveText('4');
 
-    await charts.pointAt(charts.mixed, 'Июль');
+    await charts.pointAt(charts.mixed, 'Май');
 
     await expect(charts.tooltip(charts.mixed)).toContainText('Конверсия, %');
-    await expect(charts.tooltip(charts.mixed)).toContainText('2,3');
+    await expect(charts.tooltip(charts.mixed)).toContainText('2,1');
   });
 
   test('cuts pies and doughnut rings by category and lists the categories', async ({
