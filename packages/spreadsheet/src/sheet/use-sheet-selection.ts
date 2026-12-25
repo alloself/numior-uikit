@@ -19,9 +19,6 @@ export const selectionKey = (selection: NuiSpreadsheetSelection | undefined): st
         ...selection.ranges.map(rangeKey),
       ].join('/');
 
-export const lineRange = (cells: SheetCells, range: NuiTableRange): CellRange =>
-  cells.rangeOf(range);
-
 const cellRange = (cell: CellAddress): CellRange => ({
   top: cell.row,
   left: cell.col,
@@ -34,17 +31,12 @@ const positionOf = (cells: SheetCells, cell: CellAddress): NuiTableCellPosition 
   col: cells.colNear(cell.col),
 });
 
-export const tableRangeOf = (cells: SheetCells, area: CellRange): NuiTableRange => ({
-  from: positionOf(cells, { row: area.top, col: area.left }),
-  to: positionOf(cells, { row: area.bottom, col: area.right }),
-});
-
 const tableRangesOf = (cells: SheetCells, next: NuiSpreadsheetSelection): NuiTableRange[] => {
   const single =
     next.ranges.length === 1 &&
     rangeKey(next.ranges[0] ?? cellRange(next.active)) === rangeKey(cellRange(next.active));
 
-  return single ? [] : next.ranges.map((range) => tableRangeOf(cells, range));
+  return single ? [] : next.ranges.map((range) => cells.tableRangeOf(range));
 };
 
 export const useSheetSelection = (options: SheetSelectionOptions): SheetSelection => {
@@ -57,7 +49,7 @@ export const useSheetSelection = (options: SheetSelectionOptions): SheetSelectio
     }
 
     const active = cells.cellOf(position.row, position.col);
-    const ranges = options.formula.ranges.value.map((range) => lineRange(cells, range));
+    const ranges = options.formula.ranges.value.map((range) => cells.rangeOf(range));
 
     return { active, ranges: ranges.length === 0 ? [cellRange(active)] : ranges };
   });

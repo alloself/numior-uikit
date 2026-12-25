@@ -1,8 +1,14 @@
+export interface ShownLines {
+  readonly first: number;
+  readonly last: number;
+}
+
 export interface LineIndex {
   readonly count: number;
   readonly lineAt: (position: number) => number;
   readonly positionOf: (line: number) => number | undefined;
   readonly positionNear: (line: number) => number;
+  readonly shownIn: (from: number, to: number) => ShownLines | undefined;
 }
 
 const lowerBound = (sorted: Int32Array, value: number): number => {
@@ -52,5 +58,11 @@ export const createLineIndex = (total: number, hidden: readonly number[]): LineI
     },
     positionNear: (line) =>
       Math.max(0, Math.min(line - lowerBound(sorted, line), total - sorted.length - 1)),
+    shownIn: (from, to) => {
+      const first = from - lowerBound(sorted, from);
+      const last = to - lowerBound(sorted, to + 1);
+
+      return last < first ? undefined : { first, last };
+    },
   };
 };

@@ -26,7 +26,6 @@ import {
   type Workbook,
 } from '../../core';
 import { NuiSpreadsheetRefusalReason } from '../sheet.types';
-import { tableRangeOf } from '../use-sheet-selection';
 import { useSheetPopover } from '../use-sheet-popover';
 import { spreadsheetPivotMessages } from './pivot-panel.messages';
 import type {
@@ -287,7 +286,7 @@ export const useSheetPivots = (options: SheetPivotsOptions): SheetPivots => {
       ? footprint
       : { top: footprint.top, left: footprint.left, bottom: footprint.top, right: footprint.left };
 
-    return rectOf(tableRangeOf(cells, area));
+    return rectOf(cells.tableRangeOf(area));
   };
 
   const change = (next: PivotDefinition): void => {

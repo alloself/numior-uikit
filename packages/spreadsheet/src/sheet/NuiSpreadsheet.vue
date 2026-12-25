@@ -137,7 +137,7 @@
           <NuiSpreadsheetDrawings
             :drawings="drawings"
             :rect-of="rectOf"
-            :near="lineNear"
+            :table-range-of="table.cells.tableRangeOf"
             :frozen-rows="table.cells.frozenRows"
             :frozen-cols="table.cells.frozenCols"
             :selected="drawingEdit.selectedId.value"
@@ -347,7 +347,6 @@ import NuiSpreadsheetStatus from './NuiSpreadsheetStatus.vue';
 import NuiSpreadsheetTabs from './NuiSpreadsheetTabs.vue';
 import NuiSpreadsheetChartPopover from './drawings/NuiSpreadsheetChartPopover.vue';
 import NuiSpreadsheetDrawings from './drawings/NuiSpreadsheetDrawings.vue';
-import type { LineNear } from './drawings/drawings.types';
 import { useSheetChartInsert } from './drawings/use-sheet-chart-insert';
 import { useSheetChartSettings } from './drawings/use-sheet-chart-settings';
 import { useSheetDrawingEdit } from './drawings/use-sheet-drawing-edit';
@@ -394,7 +393,7 @@ import { useSheetRecalc } from './use-sheet-recalc';
 import { SHEET_SEGMENTS } from './sheet-segments';
 import { useSheetReferences } from './use-sheet-references';
 import { useSheetPlaces } from './use-sheet-places';
-import { tableRangeOf, useSheetSelection } from './use-sheet-selection';
+import { useSheetSelection } from './use-sheet-selection';
 
 const RULES_ICON = markRaw(PaintRoller);
 
@@ -667,11 +666,6 @@ const drawings = useSheetDrawings({
   messages: () => messages.value,
   revision: versionOf(() => editing.revision.stamp + recalc.revision.stamp + layoutRevision.stamp),
 });
-
-const lineNear: LineNear = {
-  row: (line) => cells.value?.rowNear(line) ?? line,
-  col: (line) => cells.value?.colNear(line) ?? line,
-};
 
 const clipboard = useSheetClipboard({
   book: () => book,
@@ -1133,7 +1127,7 @@ const litFrames = computed((): readonly SheetClipFrame[] => {
     ? []
     : ranges.map((range, at) => ({
         key: `lit-${String(at)}`,
-        range: tableRangeOf(current, range),
+        range: current.tableRangeOf(range),
       }));
 });
 

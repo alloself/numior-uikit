@@ -22,7 +22,7 @@ import {
   type Sheet,
   type Workbook,
 } from '../core';
-import { createLineIndex, type LineIndex } from './line-index';
+import { createLineIndex, type LineIndex, type ShownLines } from './line-index';
 import {
   createConditionalLooks,
   createLookKeys,
@@ -95,45 +95,32 @@ const hiddenLines = (lines: LineLayouts): number[] => {
   return hidden;
 };
 
-const firstShown = (index: LineIndex, from: number, to: number): number | undefined => {
-  for (let line = from; line <= to; line += 1) {
-    const position = index.positionOf(line);
+const shownNear = (index: LineIndex, from: number, to: number): ShownLines => {
+  const near = index.positionNear(from);
 
-    if (position !== undefined) {
-      return position;
-    }
-  }
-  return undefined;
-};
-
-const lastShown = (index: LineIndex, from: number, to: number): number | undefined => {
-  for (let line = to; line >= from; line -= 1) {
-    const position = index.positionOf(line);
-
-    if (position !== undefined) {
-      return position;
-    }
-  }
-  return undefined;
+  return index.shownIn(from, to) ?? { first: near, last: near };
 };
 
 const shownKey = (position: number, column: number): number => position * MAX_COLS + column;
 
+const spanning = (down: ShownLines, across: ShownLines): NuiTableRange => ({
+  from: { row: down.first, col: across.first },
+  to: { row: down.last, col: across.last },
+});
+
 const mergesOf = (sheet: Sheet, rows: LineIndex, cols: LineIndex): ShownMerges =>
   sheet.layout.merges.reduce<ShownMerges>(
     (found, merge) => {
-      const top = firstShown(rows, merge.top, merge.bottom);
-      const left = firstShown(cols, merge.left, merge.right);
-      const bottom = lastShown(rows, merge.top, merge.bottom);
-      const right = lastShown(cols, merge.left, merge.right);
+      const down = rows.shownIn(merge.top, merge.bottom);
+      const across = cols.shownIn(merge.left, merge.right);
 
-      if (top === undefined || left === undefined || bottom === undefined || right === undefined) {
+      if (down === undefined || across === undefined) {
         return found;
       }
-      found.ranges.push({ from: { row: top, col: left }, to: { row: bottom, col: right } });
+      found.ranges.push(spanning(down, across));
 
-      if (rows.lineAt(top) !== merge.top || cols.lineAt(left) !== merge.left) {
-        found.anchors.set(shownKey(top, left), { row: merge.top, col: merge.left });
+      if (rows.lineAt(down.first) !== merge.top || cols.lineAt(across.first) !== merge.left) {
+        found.anchors.set(shownKey(down.first, across.first), { row: merge.top, col: merge.left });
       }
       return found;
     },
@@ -141,7 +128,7 @@ const mergesOf = (sheet: Sheet, rows: LineIndex, cols: LineIndex): ShownMerges =
   );
 
 const frozenOf = (index: LineIndex, count: number): number =>
-  count <= 0 ? 0 : (index.positionOf(count - 1) ?? firstShown(index, 0, count - 1) ?? -1) + 1;
+  (index.shownIn(0, count - 1)?.last ?? -1) + 1;
 
 const rowHeightsOf = (sheet: Sheet, rows: LineIndex): Record<number, number> => {
   const heights: Record<number, number> = {};
@@ -304,6 +291,9 @@ export const sheetCells = ({
     }, lines);
   };
 
+  const tableRangeOf = ({ top, left, bottom, right }: CellRange): NuiTableRange =>
+    spanning(shownNear(rows, top, bottom), shownNear(cols, left, right));
+
   const lookAt = (row: number, col: number): NuiTableSourceCell | undefined => {
     const value = sheet.cells.get(row, col);
     const decoration = decorationIdAt(sheet, row, col);
@@ -391,6 +381,7 @@ export const sheetCells = ({
     lookAt,
     cellOf,
     rangeOf,
+    tableRangeOf,
     rowAt: rows.lineAt,
     colAt: cols.lineAt,
     rowNear: rows.positionNear,

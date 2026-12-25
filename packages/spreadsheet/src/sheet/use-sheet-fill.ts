@@ -19,7 +19,6 @@ import {
   type SheetFillSession,
   type SheetFillTarget,
 } from './sheet.types';
-import { tableRangeOf } from './use-sheet-selection';
 
 const PRIMARY_BUTTON = 0;
 
@@ -161,7 +160,7 @@ export const useSheetFill = (options: SheetFillOptions): SheetFill => {
     const cells = options.cells();
     const range = idle() ? undefined : source();
 
-    return cells === undefined || range === undefined ? undefined : tableRangeOf(cells, range);
+    return cells === undefined || range === undefined ? undefined : cells.tableRangeOf(range);
   });
 
   const preview = computed(() => {
@@ -170,7 +169,7 @@ export const useSheetFill = (options: SheetFillOptions): SheetFill => {
 
     return cells === undefined || current?.target === undefined
       ? undefined
-      : tableRangeOf(cells, shownOf(current.source, current.target));
+      : cells.tableRangeOf(shownOf(current.source, current.target));
   });
 
   const clearing = computed(() => {
@@ -179,7 +178,7 @@ export const useSheetFill = (options: SheetFillOptions): SheetFill => {
 
     return cells === undefined || target?.kind !== FillTargetKind.Clear
       ? undefined
-      : tableRangeOf(cells, target.range);
+      : cells.tableRangeOf(target.range);
   });
 
   const fillWith = (from: CellRange, to: CellRange, mode: FillMode, shown: CellRange): void => {

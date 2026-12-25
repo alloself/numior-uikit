@@ -1,8 +1,13 @@
+import type { NuiTableRange } from '@numior/table';
 import { describe, expect, it } from 'vite-plus/test';
+import type { CellRange } from '../src/core';
 import { boxOf } from '../src/sheet/drawings/drawing-box';
 import type { DrawingSpan } from '../src/sheet/drawings/drawings.types';
 
-const NEAR = { row: (line: number): number => line, col: (line: number): number => line };
+const allShown = ({ top, left, bottom, right }: CellRange): NuiTableRange => ({
+  from: { row: top, col: left },
+  to: { row: bottom, col: right },
+});
 
 const NO_FROZEN = { rows: 0, cols: 0 };
 
@@ -15,7 +20,21 @@ const spanAt = (row: number, col: number, dx = 0, dy = 0): DrawingSpan => ({
   height: 300,
 });
 
-const placeOf = (span: DrawingSpan, frozen = NO_FROZEN) => boxOf(span, NEAR, () => COVERED, frozen);
+const placeOf = (span: DrawingSpan, frozen = NO_FROZEN) =>
+  boxOf(span, allShown, () => COVERED, frozen);
+
+describe('drawings over hidden lines', () => {
+  it.each([
+    ['rows', { width: 400, height: 0 }],
+    ['columns', { width: 0, height: 300 }],
+  ])('leaves a drawing out while all its %s are hidden', (_lines, cells) => {
+    expect(placeOf({ ...spanAt(4, 2), ...cells, cells })).toBeUndefined();
+  });
+
+  it('keeps a drawing with a size of its own where its lines are hidden', () => {
+    expect(placeOf(spanAt(4, 2))).toBeDefined();
+  });
+});
 
 describe('drawing edges and grid lines', () => {
   it('laps a drawing that stands on the grid onto the lines of its neighbours', () => {
@@ -96,6 +115,6 @@ describe('drawing edges and grid lines', () => {
   });
 
   it('has no place for a range outside the table', () => {
-    expect(boxOf(spanAt(4, 2), NEAR, () => undefined, NO_FROZEN)).toBeUndefined();
+    expect(boxOf(spanAt(4, 2), allShown, () => undefined, NO_FROZEN)).toBeUndefined();
   });
 });

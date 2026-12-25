@@ -1,5 +1,5 @@
 import { Key } from '@numior/primitives';
-import type { NuiTableDraft, NuiTableRange, NuiTableCellPosition } from '@numior/table';
+import type { NuiTableDraft, NuiTableRange } from '@numior/table';
 import { useEventListener } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import {
@@ -14,13 +14,14 @@ import {
   type Sheet,
   type TextShift,
 } from '../core';
-import {
+import { draggedRange, type ReferenceDrag } from './reference-drag';
+import type {
+  FormulaSegment,
   FrameGrip,
-  type FormulaSegment,
-  type ReferenceFrame,
-  type SheetCells,
-  type SheetReferences,
-  type SheetReferencesOptions,
+  ReferenceFrame,
+  SheetCells,
+  SheetReferences,
+  SheetReferencesOptions,
 } from './sheet.types';
 import {
   caretFieldIn,
@@ -41,10 +42,7 @@ interface WaitingLines {
   readonly sheet: string;
 }
 
-interface GripSession {
-  readonly grip: FrameGrip;
-  readonly origin: NuiTableRange;
-  readonly grab: NuiTableCellPosition;
+interface GripSession extends ReferenceDrag {
   readonly text: string;
   readonly span: ReferenceSpan;
   readonly caret: number | undefined;
@@ -53,13 +51,6 @@ interface GripSession {
 const TONES = 8;
 
 const PRIMARY_BUTTON = 0;
-
-const CORNERS = new Set<FrameGrip>([
-  FrameGrip.TopStart,
-  FrameGrip.TopEnd,
-  FrameGrip.BottomStart,
-  FrameGrip.BottomEnd,
-]);
 
 const FORMULA_START = '=';
 
@@ -110,13 +101,8 @@ const onThisSheet = (span: ReferenceSpan, sheet: Sheet): boolean =>
   !span.external &&
   (span.sheet === undefined || span.sheet.toLowerCase() === sheet.name.toLowerCase());
 
-const tableRange = (cells: SheetCells, span: ReferenceSpan): NuiTableRange => ({
-  from: { row: cells.rowNear(span.range.top), col: cells.colNear(span.range.left) },
-  to: { row: cells.rowNear(span.range.bottom), col: cells.colNear(span.range.right) },
-});
-
 const frameOf = (cells: SheetCells, span: ReferenceSpan, tone: number): ReferenceFrame => {
-  const range = tableRange(cells, span);
+  const range = cells.tableRangeOf(span.range);
 
   return {
     key: String(span.start),
@@ -130,62 +116,6 @@ const frameOf = (cells: SheetCells, span: ReferenceSpan, tone: number): Referenc
 
 const referenceText = (cells: SheetCells, range: NuiTableRange): string =>
   formatRange(cells.rangeOf(range));
-
-const clampShift = (shift: number, low: number, high: number, last: number): number =>
-  Math.min(Math.max(shift, -low), last - high);
-
-const moved = (
-  session: GripSession,
-  cell: NuiTableCellPosition,
-  cells: SheetCells,
-): NuiTableRange => {
-  const { origin, grab } = session;
-
-  const rows = clampShift(
-    cell.row - grab.row,
-    origin.from.row,
-    origin.to.row,
-    cells.source.rows - 1,
-  );
-
-  const cols = clampShift(
-    cell.col - grab.col,
-    origin.from.col,
-    origin.to.col,
-    cells.source.cols - 1,
-  );
-
-  return {
-    from: { row: origin.from.row + rows, col: origin.from.col + cols },
-    to: { row: origin.to.row + rows, col: origin.to.col + cols },
-  };
-};
-
-const fixedCorner = (origin: NuiTableRange, grip: FrameGrip): NuiTableCellPosition => {
-  switch (grip) {
-    case FrameGrip.TopStart: {
-      return origin.to;
-    }
-    case FrameGrip.TopEnd: {
-      return { row: origin.to.row, col: origin.from.col };
-    }
-    case FrameGrip.BottomStart: {
-      return { row: origin.from.row, col: origin.to.col };
-    }
-    default: {
-      return origin.from;
-    }
-  }
-};
-
-const draggedRange = (
-  session: GripSession,
-  cell: NuiTableCellPosition,
-  cells: SheetCells,
-): NuiTableRange =>
-  CORNERS.has(session.grip)
-    ? { from: fixedCorner(session.origin, session.grip), to: cell }
-    : moved(session, cell, cells);
 
 const spanAtCaret = (spans: readonly ReferenceSpan[], caret: number): ReferenceSpan | undefined =>
   spans.find((span) => span.start <= caret && caret <= span.end) ??
@@ -310,6 +240,7 @@ export const useSheetReferences = (options: SheetReferencesOptions): SheetRefere
 
     session = {
       grip,
+      range: frame.span.range,
       origin: frame.range,
       grab,
       text: textOf(draft.value),
@@ -330,11 +261,7 @@ export const useSheetReferences = (options: SheetReferencesOptions): SheetRefere
       return;
     }
 
-    const result = retarget(
-      current.text,
-      current.span,
-      cells.rangeOf(draggedRange(current, cell, cells)),
-    );
+    const result = retarget(current.text, current.span, draggedRange(current, cell, cells));
 
     if (result.text === textOf(draft.value)) {
       return;

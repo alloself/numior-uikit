@@ -71,8 +71,7 @@ const rangeAfter = (
   if (moved === undefined) {
     return undefined;
   }
-  const start = near(cells, { row: moved.top, col: moved.left });
-  const end = near(cells, { row: moved.bottom, col: moved.right });
+  const { from: start, to: end } = cells.tableRangeOf(moved);
 
   return {
     from: { row: held.up ? end.row : start.row, col: held.back ? end.col : start.col },

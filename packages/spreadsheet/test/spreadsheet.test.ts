@@ -956,6 +956,22 @@ describe('NuiSpreadsheet', () => {
     expect(sheet.announcement).toBe('There is no cell or name “zz”');
   });
 
+  it('selects no row below a range that ends in a hidden row', async () => {
+    const book = salesBook();
+    const sales = book.sheets[0];
+
+    if (sales !== undefined) {
+      sales.layout = { ...sales.layout, rows: lineLayoutsOf([[3, HIDDEN_LINE]]) };
+    }
+
+    const sheet = sheetOf({ book, label: 'Sales book' });
+
+    await sheet.goTo('A2:B4');
+
+    expect(sheet.rangedCells).toBe(4);
+    expect(sheet.selection).toMatchObject({ ranges: [{ top: 1, left: 0, bottom: 2, right: 1 }] });
+  });
+
   it('expands the formula bar, keeps it read-only on a read-only sheet and hides it on request', async () => {
     const sheet = sheetOf({ book: salesBook(), label: 'Sales book', readonly: true });
 
