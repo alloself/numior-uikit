@@ -65,6 +65,21 @@ export const ordersXlsx = async (): Promise<XlsxFile> => {
   return fileOf('orders.xlsx', book, createCalculator(book, { locale: EN_LOCALE }));
 };
 
+export const wrappedXlsx = async (): Promise<XlsxFile> => {
+  const book = createWorkbook();
+  const notes = book.addSheet('Notes');
+  const wrapped = book.decorations.id({ alignment: { wrap: true } });
+  const large = book.decorations.id({ font: { size: 28 } });
+
+  notes.cells.set(0, 0, textValue('Note'));
+  notes.cells.set(1, 0, textValue('The order waits for the second truck'));
+  notes.decorations.set(1, 0, wrapped);
+  notes.cells.set(2, 0, textValue('Large'));
+  notes.decorations.set(2, 0, large);
+
+  return fileOf('notes.xlsx', book, createCalculator(book, { locale: EN_LOCALE }));
+};
+
 const withRightToLeftSheet = async (file: XlsxFile): Promise<XlsxFile> => {
   const read = readZip(new Uint8Array(file.buffer));
 

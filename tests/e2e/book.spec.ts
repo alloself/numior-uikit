@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { rgbDelta, type Rgb } from './helpers/color';
 import { boxOf } from './helpers/geometry';
-import { ordersXlsx, pricesXlsx } from './helpers/xlsx';
+import { ordersXlsx, pricesXlsx, wrappedXlsx } from './helpers/xlsx';
 import type { Theme } from './pages/playground';
 
 const PINK: Rgb = [255, 199, 206];
@@ -631,6 +631,35 @@ test.describe('book', () => {
     await book.undo();
     await book.undo();
     await expect.poll(() => book.columnWidth('C')).toBe(before);
+  });
+
+  test('fits a row to its wrapped text or large font and takes it back on undo', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.openFile(await wrappedXlsx());
+    await expect(book.cell('1', 0)).toHaveText('Note');
+
+    const before = await book.rowHeight('2');
+
+    expect(await book.textRoom('2', 0)).toBeLessThan(0);
+
+    await book.fitRow('2');
+
+    await expect.poll(() => book.textRoom('2', 0)).toBeGreaterThanOrEqual(0);
+
+    await book.fitRow('3');
+
+    await expect.poll(() => book.rowHeight('3')).toBe(48);
+
+    await book.fitRow('1');
+    await book.cell('1', 0).click();
+    await book.undo();
+    await book.undo();
+    await expect.poll(() => book.rowHeight('2')).toBe(before);
   });
 
   test('keeps the height of a dragged row on its sheet, undoes it and resets it by a double click', async ({

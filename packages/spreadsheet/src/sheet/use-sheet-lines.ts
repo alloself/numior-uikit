@@ -3,6 +3,7 @@ import {
   BetweenHorizontalStart,
   BetweenVerticalEnd,
   BetweenVerticalStart,
+  FoldVertical,
 } from '@lucide/vue';
 import type { NuiMenuEntry } from '@numior/vue';
 import { markRaw } from 'vue';
@@ -30,6 +31,8 @@ const ROW_BELOW = markRaw(BetweenHorizontalEnd);
 const COL_BEFORE = markRaw(BetweenVerticalStart);
 
 const COL_AFTER = markRaw(BetweenVerticalEnd);
+
+const ROW_FIT = markRaw(FoldVertical);
 
 const spanOf = (range: CellRange, rows: boolean): LineSpan =>
   rows ? { first: range.top, last: range.bottom } : { first: range.left, last: range.right };
@@ -86,6 +89,15 @@ export const useSheetLines = (options: SheetLinesOptions): SheetLines => {
     options.editing.apply(steps, (refusal) => refusalText(refusal, options.messages.value));
   };
 
+  const fitItems = (): NuiMenuEntry[] => [
+    {
+      key: 'rows-fit',
+      label: options.messages.value.fitRowHeight,
+      icon: ROW_FIT,
+      onSelect: options.fitRows,
+    },
+  ];
+
   const lineItems = (selection: NuiSpreadsheetSelection, axis: LineAxis): NuiMenuEntry[] => {
     const rows = axis === LineAxis.Rows;
     const groups = groupsOf(selection, rows);
@@ -108,6 +120,7 @@ export const useSheetLines = (options: SheetLinesOptions): SheetLines => {
         icon: rows ? ROW_BELOW : COL_AFTER,
         onSelect: () => change(StepKind.InsertLines, axis, groups, true),
       },
+      ...(rows ? fitItems() : []),
       {
         key: `${axis}-delete`,
         label: rows ? texts.deleteRows({ count }) : texts.deleteCols({ count }),

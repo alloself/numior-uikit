@@ -5,6 +5,7 @@ import { useTableRowDrag, type TableRowDrag } from '../use-table-row-drag';
 import { useTableRowResize, type TableRowResize } from '../use-table-row-resize';
 import type { TableSelectionKey } from '../use-table-selection';
 import type { NuiTableCellPosition, NuiTableRowHeights, TableBodyRow } from '../table.types';
+import { isTaken } from './taken-event';
 import type { TableContext } from './table-context';
 
 export interface RowMovesAreaOptions<T> {
@@ -41,14 +42,19 @@ export const useRowMovesArea = <T>(
 
   const dragEnabled = computed(() => own.draggable() && !table.loading() && !own.queried());
 
+  const keyAt = (position: number): string | undefined => {
+    const node = table.engine.value.nodeAt(table.pageStart() + position);
+
+    return node?.kind === TableNodeKind.Row ? String(node.id) : undefined;
+  };
+
+  const sizing = (): boolean => own.sizable() && !table.loading();
+
   const rowResize = useTableRowResize({
-    enabled: () => own.sizable() && !table.loading(),
+    enabled: sizing,
     heights: own.heights,
     rowSize: table.rowSize,
-    keyAt: (position) => {
-      const node = table.engine.value.nodeAt(table.pageStart() + position);
-      return node?.kind === TableNodeKind.Row ? String(node.id) : undefined;
-    },
+    keyAt,
     labelAt: own.labelAt,
     messages: table.messages,
     announce: table.announce,
@@ -127,7 +133,17 @@ export const useRowMovesArea = <T>(
   };
 
   const onRowResetSize = (_key: string, position: number | undefined): void => {
-    if (position === undefined) {
+    const key = position === undefined || !sizing() ? undefined : keyAt(position);
+
+    if (position === undefined || key === undefined) {
+      return;
+    }
+
+    const taken = isTaken((preventDefault) => {
+      table.emit('rowFit', { key, preventDefault });
+    });
+
+    if (taken) {
       return;
     }
 

@@ -14,6 +14,7 @@ interface TextMetrics {
 export interface TextMeasure {
   needOf(text: string, style?: TextStyle): number;
   widthOf(text: string, style?: TextStyle, icon?: boolean): number | undefined;
+  roomIn(width: number, style?: TextStyle, icon?: boolean): number | undefined;
 }
 
 type TextStyle = Readonly<Record<string, string>> | undefined;
@@ -34,6 +35,9 @@ const GAP_REMS = 0.25;
 
 const iconRoom = (metrics: TextMetrics, size: string | undefined): number =>
   Math.round((sizeOf(metrics, size) * ICON_EMS) / ICON_STEP) * ICON_STEP + metrics.gap;
+
+const aroundOf = (metrics: TextMetrics, style: TextStyle, icon: boolean): number =>
+  (icon ? iconRoom(metrics, style?.['font-size']) : 0) + 2 * metrics.padding + metrics.frame;
 
 const BODY = '.nui-table__body';
 
@@ -174,13 +178,14 @@ export const useTextMeasure = (
       const found = metricsNow();
       const width = found === undefined ? undefined : measured(fontOf(found, style), text);
 
-      if (found === undefined || width === undefined) {
-        return undefined;
-      }
+      return found === undefined || width === undefined
+        ? undefined
+        : Math.ceil(width + aroundOf(found, style, icon));
+    },
+    roomIn: (width, style, icon = false) => {
+      const found = metricsNow();
 
-      const lead = icon ? iconRoom(found, style?.['font-size']) : 0;
-
-      return Math.ceil(width + lead + 2 * found.padding + found.frame);
+      return found === undefined ? undefined : Math.max(0, width - aroundOf(found, style, icon));
     },
   };
 };

@@ -746,6 +746,7 @@ export interface NuiTableEvents<T> {
   columnResize: [changes: readonly NuiTableColumnResize[]];
   columnFit: [event: NuiTableColumnFit];
   rowResize: [changes: readonly NuiTableRowResize[]];
+  rowFit: [event: NuiTableRowFit];
 }
 
 export type NuiTableSort = readonly TableSort[];
@@ -770,6 +771,22 @@ export interface NuiTableColumnResize {
 export interface NuiTableColumnFit {
   readonly key: string;
   readonly preventDefault: () => void;
+}
+
+export interface NuiTableRowFit {
+  readonly key: string;
+  readonly preventDefault: () => void;
+}
+
+export interface NuiTableWrappedText {
+  readonly text: string;
+  readonly width: number;
+  readonly style?: NuiTableCellStyle | undefined;
+}
+
+export interface NuiTableWrappedSize {
+  readonly lines: number;
+  readonly height: number;
 }
 
 export interface NuiTableRowResize {
@@ -891,6 +908,7 @@ export interface NuiTableExposed {
   moveActive(position: NuiTableCellPosition): boolean;
   invalidate(ranges?: NuiTableRanges): void;
   fitWidth(text: string, style?: NuiTableCellStyle): number | undefined;
+  wrappedSizes(texts: readonly NuiTableWrappedText[]): readonly NuiTableWrappedSize[] | undefined;
 }
 
 export type TablePaneName = (typeof TablePaneName)[keyof typeof TablePaneName];

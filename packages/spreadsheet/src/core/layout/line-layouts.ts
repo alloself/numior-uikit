@@ -188,11 +188,12 @@ const withLineChanges = <T>(
 export const withLineSizes = (
   lines: LineLayouts,
   sizes: ReadonlyMap<number, number | undefined>,
+  custom = true,
 ): LineLayouts =>
   withLineChanges(lines, sizes, (layout, size) => ({
     ...layout,
     size,
-    custom: size !== undefined,
+    custom: custom && size !== undefined,
   }));
 
 export const withLineStyles = (

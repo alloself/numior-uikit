@@ -84,7 +84,8 @@ selects a range of rows. On the keyboard Space and Enter on a row number do the 
 
 The `resizable` option adds a handle at the bottom edge of a row number to change the row height.
 Heights are kept in `v-model:rowHeights` by row key, and a double click on the handle restores
-the default height.
+the default height. The `rowFit` event comes before that: after `preventDefault()` you set the
+height.
 
 On the keyboard `Alt` with the up and down arrows changes the height. With `height` the set
 height is exact, and when rows grow with their content it is a minimum. Row heights have no

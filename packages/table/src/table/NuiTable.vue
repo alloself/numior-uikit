@@ -259,6 +259,7 @@ import NuiTableUtilityCell from './NuiTableUtilityCell.vue';
 import { tableMessages } from './table.messages';
 import { anchorOf } from './table-merges';
 import { useTextMeasure } from './use-text-measure';
+import { useWrappedSizes } from './use-wrapped-sizes';
 import { cellTextOf, cellValueOf } from './table-format';
 import { columnTreeOf } from './table-columns';
 import { orderLeaves } from './table-order';
@@ -401,6 +402,7 @@ const frame = useTemplateRef<HTMLElement>('frame');
 
 const handles = provideTableHandles();
 const textMeasure = useTextMeasure(root, () => `${size}:${String(gridlines)}`);
+const wrappedSizes = useWrappedSizes(root, textMeasure);
 const sortNow = computed<NuiTableSort>((previous) => keepEqual(sort.value, previous));
 const filtersNow = computed<NuiTableFilters>((previous) => keepEqual(filters.value, previous));
 const groupByNow = computed<NuiTableGroupBy>((previous) => keepEqual(groupBy.value, previous));
@@ -1021,5 +1023,6 @@ defineExpose<NuiTableExposed>({
   moveActive: moveActiveCell,
   invalidate,
   fitWidth: (text, style) => textMeasure.widthOf(text, style?.style, style?.icon !== undefined),
+  wrappedSizes,
 });
 </script>
