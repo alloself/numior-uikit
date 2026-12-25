@@ -29,7 +29,8 @@ import type {
 import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
 import { fromOklch, sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
-import { inlineThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
+import { sharedTextReader } from '../support/shared-text.ts';
+import { computedThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
 
 type BaseOf = (scale: string) => Oklab;
 
@@ -37,7 +38,6 @@ const STEPS: readonly FittedStep[] = [...MIXED_STEPS, ...FORMULA_STEPS, SHIFTED_
 const TONES: readonly Tone[] = Object.values(Tone);
 const SAMPLE_EVERY = 29;
 const SAME_STEP = 0.00002;
-const SHARED_READ = /var\((--nui-scale-[a-z0-9-]+)\)/g;
 const SWEEP_STEPS = 256;
 const FILL_STATES: readonly FillState[] = Object.values(FillState);
 
@@ -78,14 +78,15 @@ export class ScaleStyles {
 
   private readonly themeKeys: ReadonlyMap<string, string>;
 
-  private readonly expansions = new Map<string, string>();
+  private readonly expanded: (text: string) => string;
 
   constructor(model: ScaleModel) {
     this.model = model;
     this.sheet = scaleSheet(model);
     this.shared = new Map(this.sheet.shared.map(({ name, value }) => [name, value]));
 
-    this.themeKeys = inlineThemeKeys();
+    this.expanded = sharedTextReader(this.sheet.shared);
+    this.themeKeys = computedThemeKeys();
   }
 
   get registered(): readonly string[] {
@@ -126,7 +127,14 @@ export class ScaleStyles {
     const { schemes, accent, states, shared } = this.sheet;
 
     return uniq(
-      [...shared, ...schemes.light, ...schemes.dark, ...accent, ...states].reduce<string[]>(
+      [
+        ...shared,
+        ...schemes.light,
+        ...schemes.dark,
+        ...accent.primary,
+        ...accent.otherScales,
+        ...states,
+      ].reduce<string[]>(
         (names, { name, value }) => (SHIFTED_LIGHTNESS.test(value) ? [...names, name] : names),
         [],
       ),
@@ -296,20 +304,7 @@ export class ScaleStyles {
   }
 
   gapToModel(scheme: Scheme, mixDigits?: number): number {
-    return (
-      max(
-        themes().map((baseOf) => {
-          const computed = this.computed(this.sheet.schemes[scheme], scheme, baseOf, mixDigits);
-          const greys = greyScaleOf(this.model, scheme, baseOf(GREY));
-
-          const toneGaps = TONES.map((tone) =>
-            this.gapOf(computed, tone, scaleOf(this.model, scheme, baseOf(tone), mixDigits)),
-          );
-
-          return Math.max(this.gapOf(computed, GREY, greys), max(toneGaps) ?? 0);
-        }),
-      ) ?? 0
-    );
+    return this.widestGap(this.sheet.schemes[scheme], scheme, mixDigits);
   }
 
   stepTenOutsideSrgb(scheme: Scheme): number {
@@ -323,15 +318,28 @@ export class ScaleStyles {
   }
 
   accentGapToModel(scheme: Scheme): number {
+    const { primary, otherScales } = this.sheet.accent;
+
+    return this.widestGap([...primary, ...otherScales], scheme);
+  }
+
+  private widestGap(
+    declarations: readonly Declaration[],
+    scheme: Scheme,
+    mixDigits?: number,
+  ): number {
     return (
       max(
-        sampleBases(SAMPLE_EVERY).map((base) =>
-          this.gapOf(
-            this.computed(this.sheet.accent, scheme, () => base),
-            Tone.Primary,
-            scaleOf(this.model, scheme, base),
-          ),
-        ),
+        themes().map((baseOf) => {
+          const computed = this.computed(declarations, scheme, baseOf, mixDigits);
+          const greys = greyScaleOf(this.model, scheme, baseOf(GREY));
+
+          const toneGaps = TONES.map((tone) =>
+            this.gapOf(computed, tone, scaleOf(this.model, scheme, baseOf(tone), mixDigits)),
+          );
+
+          return Math.max(this.gapOf(computed, GREY, greys), max(toneGaps) ?? 0);
+        }),
       ) ?? 0
     );
   }
@@ -357,22 +365,6 @@ export class ScaleStyles {
       lookup: () => ({ ...base, alpha: 1 }),
       dark: scheme === Scheme.Dark,
     });
-  }
-
-  private expanded(text: string): string {
-    const known = this.expansions.get(text);
-
-    if (known !== undefined) {
-      return known;
-    }
-
-    const full = text.replace(SHARED_READ, (_, shared: string) =>
-      this.expanded(this.shared.get(shared) ?? ''),
-    );
-
-    this.expansions.set(text, full);
-
-    return full;
   }
 
   private gapOf(

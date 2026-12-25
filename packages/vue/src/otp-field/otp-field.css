@@ -3,7 +3,7 @@
     --_height: var(--spacing-control-md);
     --_font-size: var(--text-control-md);
     --_border: var(--color-border);
-    --_active: --theme(--color-ring inline);
+    --_active: --theme(--color-ring);
 
     @apply box-border relative inline-flex max-inline-full text-foreground font-sans;
     @apply text-(length:--_font-size) leading-control isolate;

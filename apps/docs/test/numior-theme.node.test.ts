@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
+import { labelOf } from '../../../packages/tokens/scale/label.ts';
+import { Tone } from '../../../packages/tokens/scale/scale.types.ts';
 import { DocsAccent } from '../.vitepress/theme/theme.types';
-import { contrastOf, mixColors, overlayColor, parseColor, type Oklab } from './support/color';
+import { contrastOf, mixColors, overlayColor, parseColor, type LabColor } from './support/color';
 
 type Scheme = 'light' | 'dark';
 type Tokens = ReadonlyMap<string, string>;
@@ -140,7 +142,7 @@ const withFallback = (tokens: Tokens, name: string, fallback: string | undefined
 const mixShare = (tokens: Tokens, share?: string, shareToken?: string): number =>
   Number.parseFloat(share ?? tokens.get(shareToken ?? '') ?? '') / 100;
 
-const colorOf = (tokens: Tokens, name: string): Oklab => {
+const colorOf = (tokens: Tokens, name: string): LabColor => {
   const value = tokens.get(name);
 
   if (value === undefined) {
@@ -166,7 +168,21 @@ const colorOf = (tokens: Tokens, name: string): Oklab => {
   );
 };
 
-const softOf = (tokens: Tokens, role: string, layer: string): Oklab => {
+const withLabels = (tokens: Tokens, scheme: Scheme): Tokens =>
+  new Map([
+    ...tokens,
+    ...Object.values(Tone).map((tone): [string, string] => {
+      const [lightness, first, second] = colorOf(tokens, `color-${tone}`);
+      const { l, a, b } = labelOf(scheme, { l: lightness, a: first, b: second });
+
+      return [`nui-${tone}-label`, `oklab(${l} ${a} ${b})`];
+    }),
+  ]);
+
+const themeOf = (scheme: Scheme, css = ''): Tokens =>
+  withLabels(tokensOf(css, scheme, kitTokens(scheme)), scheme);
+
+const softOf = (tokens: Tokens, role: string, layer: string): LabColor => {
   const share = SOFT_RE.exec(tokens.get(`color-${role}-soft`) ?? '')?.[2];
 
   if (share === undefined) {
@@ -311,7 +327,7 @@ describe('Numior theme of the docs site', () => {
 
   it('keeps every text readable on its surface in both schemes', () => {
     const failures = SCHEMES.flatMap((scheme) => {
-      const tokens = tokensOf(numior, scheme, kitTokens(scheme));
+      const tokens = themeOf(scheme, numior);
 
       return failing([
         ...textPairs(tokens, TEXTS),
@@ -340,8 +356,8 @@ describe('Numior theme of the docs site', () => {
 
   it('keeps the neutral fill apart from a row at rest, on hover and when pressed', () => {
     const failures = SCHEMES.flatMap((scheme) => {
-      const kit = kitTokens(scheme);
-      const site = tokensOf(numior, scheme, kitTokens(scheme));
+      const kit = themeOf(scheme);
+      const site = themeOf(scheme, numior);
 
       return [
         ...failing(fillPairs(kit, [NEUTRAL_FILL])).map((line) => `kit ${scheme}: ${line}`),
@@ -356,7 +372,7 @@ describe('Numior theme of the docs site', () => {
   it('keeps the kit palette readable under every accent of the palette menu', () => {
     const failures = SCHEMES.flatMap((scheme) =>
       Object.values(DocsAccent).flatMap((accent) => {
-        const tokens = tokensOf(accentCss(accent), scheme, kitTokens(scheme));
+        const tokens = themeOf(scheme, accentCss(accent));
 
         return failing([
           ...textPairs(tokens, ['color-primary']),

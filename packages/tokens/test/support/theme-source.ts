@@ -17,7 +17,7 @@ const GREY_COLOUR = new RegExp(String.raw`--color-gray:\s*${OKLCH}`);
 const SPACE = /\s+/g;
 const OPENED = /\(\s+/g;
 const CLOSED = /\s+\)/g;
-const THEME_INLINE = /@theme inline\s*\{([^}]*)\}/g;
+const THEME_COMPUTED = /@theme reference\s*\{([^}]*)\}/g;
 const DECLARATION = /(--[\w-]+):\s*([^;]+);/g;
 const DARK_OFFSET = 3;
 
@@ -26,9 +26,9 @@ export const spaced = (text: string): string =>
 
 export const sourceOf = (name: string): string => readFileSync(new URL(name, SOURCE), 'utf8');
 
-export const inlineThemeKeys = (): Map<string, string> =>
+export const computedThemeKeys = (): Map<string, string> =>
   new Map(
-    Array.from(sourceOf('theme.css').matchAll(THEME_INLINE), ([, block = '']) => block).flatMap(
+    Array.from(sourceOf('theme.css').matchAll(THEME_COMPUTED), ([, block = '']) => block).flatMap(
       (block) =>
         Array.from(block.matchAll(DECLARATION), ([, name = '', value = '']): [string, string] => [
           name,

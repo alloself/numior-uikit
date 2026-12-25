@@ -16,13 +16,16 @@ Numior UI написан на Tailwind 4, и его тема — это тема
 @layer components {
   .nui-button {
     --_tone: var(--color-primary);
-    --_tone-foreground: var(--color-primary-foreground);
+    --_tone-foreground: --theme(--color-primary-foreground);
 
     @apply px-(--_padding) border border-transparent rounded bg-(--_tone) font-sans;
     @apply text-(--_tone-foreground) cursor-pointer;
   }
 }
 ```
+
+`--theme()` подставляет цвет темы вместе с расчётом: подпись берётся из ключа
+`--color-primary-foreground`, если он задан, а иначе считается от `--color-primary`.
 
 Эти файлы собирает Tailwind вашего приложения, в том же проходе, что и классы в шаблонах. Поэтому у
 страницы одна тема: `bg-primary` в разметке и фон кнопки читают один ключ `--color-primary`. Как
@@ -56,14 +59,15 @@ Tailwind: `--color-*`, `--radius-*`, `--font-*`, `--spacing`. Меняются �
 
 @theme {
   --color-primary: light-dark(#ae3f10, #e0561a);
-  --color-primary-foreground: light-dark(#ffffff, #030304);
   --radius-base: 0.25rem;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Новые значения получат компоненты и классы вроде `bg-primary` и `rounded-md`. Оттенки наведения
-и нажатия рассчитаются из `--color-primary`, мягкий фон — из него и цвета слоя под ним.
+Новые значения получат компоненты и классы вроде `bg-primary` и `rounded-md`. Подпись на заливке,
+оттенки наведения и нажатия рассчитаются из `--color-primary`, мягкий фон — из него и цвета слоя
+под ним. Любой рассчитанный цвет можно задать и своим ключом.
+
 Все ключи собраны в [Темах оформления](/guide/theming#токены), а тема этого сайта разобрана по
 шагам в руководстве [Своя тема](/guide/custom-theme).
 

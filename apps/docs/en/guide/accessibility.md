@@ -52,5 +52,6 @@ skeleton and indeterminate progress only slow down.
   page. `NuiLayout` adds this link on its own.
 - Give every page an `h1` heading and do not skip heading levels. The `headingLevel` prop sets
   the heading level of sections in Collapsible and Accordion.
-- If you change the `--color-<role>` and `--color-<role>-foreground` colors, check the text
-  contrast on the new background.
+- If you change a `--color-<role>` color, check its label, which the browser picks by APCA. On a
+  color of medium brightness, such as the red `#e53935`, the WCAG contrast of a white label can be
+  below 4.5. A tool like axe reports it: take a darker color or set `--color-<role>-foreground`.

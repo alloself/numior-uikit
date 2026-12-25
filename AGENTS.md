@@ -37,7 +37,9 @@ that its features are implemented. Component and test conventions live in the sk
   `data-*` attributes and no `[data-…]` selectors anywhere: variants, states, theme, color
   scheme, accent and density are classes.
   Scopes never re-declare theme keys: a nested scheme sets only `color-scheme`, derived keys
-  live in `@theme inline` and are read through `--theme()` or utilities, never `var()`.
+  live in `@theme reference` (colors, read as `--theme(--color-x)`) or `@theme inline` (sizes) and
+  are read through `--theme()` or utilities, never `var()`. One exception: the accent classes
+  declare the computed `--color-primary-foreground` (`.archcore/colour-scale.adr.md`).
 - Never restyle a component of another package from outside: no selector whose subject is its
   block, part or modifier, no styled own class on its tag; use props, own wrappers or a kit API
   (`pnpm check:styles`).

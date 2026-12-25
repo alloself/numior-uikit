@@ -288,8 +288,8 @@
     @apply ms-auto;
   }
   .nui-sidebar-sub--active > .nui-list-item__inner {
-    --_row-color: --theme(--color-primary-soft-foreground inline);
-    --_row-icon: --theme(--color-primary-soft-foreground inline);
+    --_row-color: --theme(--color-primary-soft-foreground);
+    --_row-icon: --theme(--color-primary-soft-foreground);
     --_row-weight: 500;
   }
   .nui-sidebar-sub--flyout-open > .nui-list-item__inner {

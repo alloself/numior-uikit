@@ -1,12 +1,12 @@
 import { clamp, mapValues, sumBy } from 'lodash-es';
 import { inkOf } from './contrast.ts';
-import { chromaOf } from './oklab.ts';
+import { BLACK, WHITE, chromaOf } from './oklab.ts';
 import {
   CHROMA_SCALE,
   FORMULA_STEPS,
   INK_FILL_STEP,
   INK_STEP,
-  LABEL_STEP,
+  TURNED_STEP,
   MIDDLE_LIGHTNESS,
   PRESSED_STEP,
   PRESSED_TINT,
@@ -38,10 +38,6 @@ import type {
 export const TERMS: readonly Term[] = Object.values(Term);
 
 export const MIX_SOURCES: readonly MixSource[] = [...FORMULA_STEPS, Paper.White, Paper.Black];
-
-const WHITE: Oklab = { l: 1, a: 0, b: 0 };
-
-const BLACK: Oklab = { l: 0, a: 0, b: 0 };
 
 export const featuresOf = (base: Oklab, bounds: BaseBounds): BaseFeatures => {
   const chroma = Math.max(chromaOf(base), bounds.chromaFloor);
@@ -95,7 +91,7 @@ const turnOf = (lightness: number): number =>
   clamp((MIDDLE_LIGHTNESS - lightness) * SWITCH_GAIN, -1, 1);
 
 const towardLabel = (lightness: number, turn: number): number =>
-  lightness + (turn * LABEL_STEP.rise) / (lightness + LABEL_STEP.offset);
+  lightness + (turn * TURNED_STEP.rise) / (lightness + TURNED_STEP.offset);
 
 const blended = (share: number, regular: Oklab, labelled: Oklab): Oklab => ({
   l: labelled.l + share * (regular.l - labelled.l),

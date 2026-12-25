@@ -238,7 +238,12 @@ export const SCALE_SCOPES: readonly ScaleScope[] = [
   { name: 'light', label: 'Светлая область', theme: 'nui-theme--light' },
   { name: 'dark', label: 'Тёмная область', theme: 'nui-theme--dark' },
   { name: 'accent', label: 'Акцент emerald', theme: 'nui-theme--accent-emerald' },
-  { name: 'own', label: 'Свой цвет на своём классе', theme: 'scale-own nui-theme--accent' },
+  { name: 'own', label: 'Свои цвета на своём классе', theme: 'scale-own nui-theme--accent' },
+  {
+    name: 'hand',
+    label: 'Подпись, ступень и наведение заданы вручную',
+    theme: 'scale-hand nui-theme--accent',
+  },
 ];
 
 export const STATE_SCOPES: readonly ScaleScope[] = [

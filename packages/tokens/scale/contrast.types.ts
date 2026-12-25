@@ -31,6 +31,12 @@ export interface InkRule {
   readonly secondPass: Readonly<Record<Scheme, number>>;
 }
 
+export interface LabelRule {
+  readonly whiteBelow: number;
+  readonly tintFrom: number;
+  readonly tintTo: number;
+}
+
 export const WCAG: Wcag = {
   weights: [0.2126, 0.7152, 0.0722],
   flare: 0.05,
@@ -55,6 +61,13 @@ export const INK_RULE: InkRule = {
   ratio: { least: 4.5, reserve: 0.07 },
   contrast: { least: 60, reserve: 0.55 },
   secondPass: { [Scheme.Light]: 1.5, [Scheme.Dark]: 2 },
+};
+
+export const LABEL_LUMINANCE = 0.27 ** LIGHTNESS_ROOT;
+
+export const LABEL_RULE: Readonly<Record<Scheme, LabelRule>> = {
+  [Scheme.Light]: { whiteBelow: 0.415, tintFrom: 0.57, tintTo: 0.625 },
+  [Scheme.Dark]: { whiteBelow: 0.3, tintFrom: 0.42, tintTo: 0.465 },
 };
 
 const aimOf = ({ least, reserve }: Threshold): number => least + reserve;

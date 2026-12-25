@@ -24,9 +24,8 @@ both the components and Tailwind classes such as `bg-primary`.
 
 ### Accent
 
-A role color is a pair: `--color-primary` for the fill and `--color-primary-foreground` for the
-text on it. Each value goes into `light-dark()`: the first for the light scheme, the second for the
-dark one.
+The `--color-primary` key sets the color of a role. The value goes into `light-dark()`: the first
+for the light scheme, the second for the dark one.
 
 ```css preview
 @theme {
@@ -36,9 +35,13 @@ dark one.
 }
 ```
 
-Hover, press, focus and the soft fill follow from `--color-primary` on their own, so the color
-is set opaque. When a computed shade does not fit, set its key: that is how the site theme darkens
-the text on the soft fill.
+The label on the fill, hover, press, focus and the soft fill follow from `--color-primary` on their
+own, so the color is set opaque. When a computed color does not fit, set its key. That is how the
+site theme takes its own near-white and near-black for the label and darkens the text on the soft
+fill.
+
+The browser picks the label by APCA contrast: white or a dark one tinted with the fill, whichever
+reads better. On a color of medium brightness both read worse, so check small text on it by eye.
 
 ### Surfaces and text
 
@@ -119,13 +122,12 @@ The [Tailwind](/en/guide/tailwind) guide shows how to add the preset.
 
 ## Theme one part of a page
 
-To theme a single block, set base keys on your own class and add the `nui-theme--accent` class
+To theme a single block, set its colors on your own class and add the `nui-theme--accent` class
 to the block:
 
 ```css
 .promo {
   --color-primary: light-dark(#0f766e, #5eead4);
-  --color-primary-foreground: light-dark(#ffffff, #042f2e);
 }
 ```
 
@@ -135,21 +137,22 @@ to the block:
 </section>
 ```
 
-The `nui-theme--accent` class recomputes the scale steps `--color-primary-1…12` from the color of
-the block. Without it the steps stay those of the page theme. The rule of the class lives in
-`accents.css`, and the [Theming](/en/guide/theming#setup) guide shows how to add that file.
+The `nui-theme--accent` class recomputes the label on a fill and the scale steps from the colors of
+the block. It covers `primary`, `success`, `warning`, `error`, `info` and the gray `--color-gray`.
+Without the class the label and the steps stay those of the page theme.
 
-The soft background, focus and hover inside the block follow its colors on their own. A
-derived key such as `--color-primary-soft` has no effect on a class: its value is computed
-where it is used. To make the block dark on a light page, add the `nui-theme--dark` class.
+The rule of the class lives in `accents.css`, and the [Theming](/en/guide/theming#setup) guide shows
+how to add that file.
 
-The `nui-theme--accent` class leaves the steps of the other tones and of gray alone. A scheme
-class on the block, `nui-theme--light` or `nui-theme--dark`, recomputes them along with the accent
-scale.
+The soft background, focus and hover inside the block follow its colors without this class too. A
+block can set any computed color itself, for example `--color-primary-foreground` or
+`--color-primary-soft-foreground`.
 
-A block sets its own soft accent text and code line highlight with
-`--color-theme-soft-foreground` and `--color-theme-syntax-highlight`. The derived keys take their
-values, and an accent class `nui-theme--accent-<name>` inside the block resets them.
+Colors set by hand in the page theme also apply inside the block. The one exception is the
+`primary` label: the class computes it again. Set the other ones once more on the block when the
+page theme does not suit it.
+
+To make the block dark on a light page, add the `nui-theme--dark` class.
 
 ## The theme file of this site
 
@@ -159,4 +162,5 @@ This is the theme you are reading the docs in:
 
 On the site these values sit on the `docs-theme--numior` class of `<html>`. There the soft text
 and the code line highlight come from `--color-theme-soft-foreground` and
-`--color-theme-syntax-highlight`. Picking a built-in accent in the header removes that class.
+`--color-theme-syntax-highlight`: a built-in accent inside the page resets them. An accent picked in
+the header removes the class itself.

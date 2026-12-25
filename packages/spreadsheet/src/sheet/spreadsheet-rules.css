@@ -110,7 +110,7 @@
     .nui-spreadsheet-rules__actions {
       @apply absolute inset-y-0 inset-e-0 items-center px-1 rounded;
       background:
-        linear-gradient(--theme(--color-hover inline), --theme(--color-hover inline)),
+        linear-gradient(--theme(--color-hover), --theme(--color-hover)),
         var(--color-surface-overlay);
     }
   }

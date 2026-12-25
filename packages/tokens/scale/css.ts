@@ -1,5 +1,6 @@
 import { ceil, round, sortBy } from 'lodash-es';
 import { inkRegistered, inkShared, inkStages } from './contrast-css.ts';
+import { labelKey, labelProperty, labelShared, labelValue } from './label-css.ts';
 import { MIX_SOURCES } from './predict.ts';
 import {
   ALPHA_FLOOR,
@@ -12,12 +13,13 @@ import {
   GREY,
   INK_FILL_STEP,
   INK_STEP,
-  LABEL_STEP,
+  TURNED_STEP,
   MIDDLE_LIGHTNESS,
   MIXED_STEPS,
   PRESSED_STEP,
   PRESSED_TINT,
   SHIFTED_STEP,
+  SRGB_CHANNELS,
   STATE_ROOM,
   SWITCH_GAIN,
   Scheme,
@@ -25,6 +27,7 @@ import {
   Tone,
 } from './scale.types.ts';
 import type {
+  AccentRules,
   BaseBounds,
   Declaration,
   FittedStep,
@@ -51,7 +54,6 @@ const FILL_STATES: readonly FillState[] = Object.values(FillState);
 const POLYNOMIAL_STEPS: readonly PolynomialStep[] = [...FORMULA_STEPS, SHIFTED_STEP];
 const STEPS: readonly FittedStep[] = sortBy([...MIXED_STEPS, ...POLYNOMIAL_STEPS]);
 const ALL_STEPS: readonly ScaleStep[] = [1, 2, 3, 4, 5, 6, 7, 8, BASE_STEP, 10, 11, 12];
-const SRGB_CHANNELS = ['r', 'g', 'b'] as const;
 const LIGHT_SCOPES = [':root', '.nui-theme--system', '.nui-theme--light'];
 const SYSTEM_DARK_SCOPES = [':root:not(.nui-theme--light)', '.nui-theme--system'];
 const DARK_SCOPES = ['.nui-theme--dark'];
@@ -130,7 +132,7 @@ const channelProperty = (scheme: Scheme, step: PolynomialStep, axis: Axis): stri
 const stateProperty = (scheme: Scheme, state: FillState): string =>
   `--nui-scale-${scheme}-${state}`;
 
-const labelProperty = (state: FillState): string => `--nui-scale-label-${state}`;
+const turnedProperty = (state: FillState): string => `--nui-scale-turned-${state}`;
 
 const roomProperty = (scheme: Scheme): string => `--nui-scale-${scheme}-room`;
 
@@ -176,7 +178,7 @@ const channelsOf = (
 };
 
 const towardLabel = (lightness: string): string =>
-  `${lightness} + ${read(TURN)} * ${numeral(LABEL_STEP.rise)} / (${lightness} + ${numeral(LABEL_STEP.offset)})`;
+  `${lightness} + ${read(TURN)} * ${numeral(TURNED_STEP.rise)} / (${lightness} + ${numeral(TURNED_STEP.offset)})`;
 
 const roomOf = (scheme: Scheme): string => {
   const lightness = grouped(channelProperty(scheme, SHIFTED_STEP, Axis.L));
@@ -207,9 +209,9 @@ const regularChannel = (scheme: Scheme, state: FillState, axis: Axis): string =>
 
 const stateChannels = (scheme: Scheme, state: FillState): string => {
   const [lightness, a, b] = AXES.map((axis) => {
-    const labelled = axis === Axis.L ? grouped(labelProperty(state)) : `(${OWN_CHANNELS[axis]})`;
+    const turned = axis === Axis.L ? grouped(turnedProperty(state)) : `(${OWN_CHANNELS[axis]})`;
 
-    return `calc(${labelled} + ${read(roomProperty(scheme))} * (${regularChannel(scheme, state, axis)} - ${labelled}))`;
+    return `calc(${turned} + ${read(roomProperty(scheme))} * (${regularChannel(scheme, state, axis)} - ${turned}))`;
   });
 
   return `${lightness} ${a} ${b} / 1`;
@@ -220,10 +222,10 @@ const statesShared = (): Declaration[] => [
     name: TURN,
     value: `clamp(-1, (${numeral(MIDDLE_LIGHTNESS)} - alpha) * ${SWITCH_GAIN}, 1)`,
   },
-  { name: labelProperty(FillState.Hover), value: towardLabel(OWN_CHANNELS.l) },
+  { name: turnedProperty(FillState.Hover), value: towardLabel(OWN_CHANNELS.l) },
   {
-    name: labelProperty(FillState.Pressed),
-    value: towardLabel(grouped(labelProperty(FillState.Hover))),
+    name: turnedProperty(FillState.Pressed),
+    value: towardLabel(grouped(turnedProperty(FillState.Hover))),
   },
   { name: DARK_TINT, value: tintOf() },
   ...SCHEMES.flatMap((scheme) => [
@@ -249,6 +251,7 @@ const sharedOf = (model: ScaleModel): Declaration[] => [
   { name: DATA_CHANNELS, value: dataChannels(model.base) },
   ...statesShared(),
   ...inkShared(),
+  ...labelShared(),
 ];
 
 const stateValue = (scheme: Scheme, state: FillState, tone: Tone): string =>
@@ -357,7 +360,7 @@ const alphaShared = (scheme: Scheme): Declaration[] => [
 ];
 
 const solidOf = (scale: string, step: ScaleStep): string =>
-  step === BASE_STEP ? `var(--color-${scale})` : read(stepProperty(scale, step));
+  `var(--color-${scale}-${step}, ${read(step === BASE_STEP ? `--color-${scale}` : stepProperty(scale, step))})`;
 
 const alphaValue = (solid: string): string =>
   `color(from color(from ${solid} srgb r g b / calc(${read(ALPHA_COVER)})) srgb ${read(ALPHA_CHANNELS)})`;
@@ -368,31 +371,55 @@ const alphasOf = (scale: string): Declaration[] =>
     value: alphaValue(solidOf(scale, step)),
   }));
 
-const schemeOf = (model: ScaleModel, scheme: Scheme): Declaration[] => [
-  ...TONES.flatMap((tone) => [dataOf(tone), ...toneSteps(model, scheme, tone)]),
-  ...STEPS.map((step) => ({
+const toneColours = (model: ScaleModel, scheme: Scheme, tone: Tone): Declaration[] => [
+  ...toneSteps(model, scheme, tone),
+  { name: labelProperty(tone), value: labelValue(scheme, tone) },
+];
+
+const greySteps = (model: ScaleModel, scheme: Scheme): Declaration[] =>
+  STEPS.map((step) => ({
     name: stepProperty(GREY, step),
     value: greyValue(model.grey[scheme][step], step),
-  })),
+  }));
+
+const schemeOf = (model: ScaleModel, scheme: Scheme): Declaration[] => [
+  ...TONES.flatMap((tone) => [dataOf(tone), ...toneColours(model, scheme, tone)]),
+  ...greySteps(model, scheme),
   ...alphaShared(scheme),
 ];
 
-const accentOf = (model: ScaleModel): Declaration[] => {
-  const dark = toneSteps(model, Scheme.Dark, Tone.Primary);
+const inBothSchemes = (coloursOf: (scheme: Scheme) => readonly Declaration[]): Declaration[] => {
+  const dark = coloursOf(Scheme.Dark);
 
-  return [
-    dataOf(Tone.Primary),
-    ...toneSteps(model, Scheme.Light, Tone.Primary).map(({ name, value }, index) => ({
-      name,
-      value: `light-dark(${value}, ${dark[index]?.value ?? value})`,
-    })),
-  ];
+  return coloursOf(Scheme.Light).map(({ name, value }, index) => ({
+    name,
+    value: `light-dark(${value}, ${dark[index]?.value ?? value})`,
+  }));
 };
+
+const scopeOf = (model: ScaleModel, tone: Tone): Declaration[] => [
+  dataOf(tone),
+  ...inBothSchemes((scheme) => toneColours(model, scheme, tone)),
+];
+
+const accentOf = (model: ScaleModel): AccentRules => ({
+  primary: scopeOf(model, Tone.Primary),
+  otherScales: [
+    ...TONES.flatMap((tone) => (tone === Tone.Primary ? [] : scopeOf(model, tone))),
+    ...inBothSchemes((scheme) => greySteps(model, scheme)),
+  ],
+  primaryLabel: inBothSchemes((scheme) => [
+    { name: labelKey(Tone.Primary), value: labelValue(scheme, Tone.Primary) },
+  ]),
+});
 
 export const scaleSheet = (model: ScaleModel): ScaleSheet => ({
   registered: [
     ...[...TONES, GREY].flatMap((scale) => STEPS.map((step) => stepProperty(scale, step))),
-    ...TONES.flatMap((tone) => inkRegistered(stepProperty(tone, INK_STEP))),
+    ...TONES.flatMap((tone) => [
+      ...inkRegistered(stepProperty(tone, INK_STEP)),
+      labelProperty(tone),
+    ]),
   ],
   shared: sharedOf(model),
   schemes: {
@@ -432,4 +459,9 @@ export const accentSelectors = (css: string): string[] =>
   Array.from(new Set(Array.from(css.matchAll(ACCENT_SELECTOR), ([selector]) => selector)));
 
 export const renderAccentScale = (sheet: ScaleSheet, selectors: readonly string[]): string =>
-  `${rule([`:where(${[ACCENT_SCOPE, ...selectors].join(', ')})`], sheet.accent)}\n`;
+  [
+    rule([`:where(${[ACCENT_SCOPE, ...selectors].join(', ')})`], sheet.accent.primary),
+    rule([`:where(${ACCENT_SCOPE})`], [...sheet.accent.otherScales, ...sheet.accent.primaryLabel]),
+    rule(selectors, sheet.accent.primaryLabel),
+    '',
+  ].join('\n\n');

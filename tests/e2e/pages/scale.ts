@@ -4,7 +4,7 @@ import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
 import { ROUNDED_MIX_DIGITS } from '../../../packages/tokens/test/support/css-colour.ts';
 import { parseAlpha, parseColour, type AlphaReading, type ScaleReading } from '../helpers/scale';
 
-export type ScaleScope = 'page' | 'light' | 'dark' | 'accent' | 'own';
+export type ScaleScope = 'page' | 'light' | 'dark' | 'accent' | 'own' | 'hand';
 
 export type StateScope = ScaleScope | 'edge' | 'reverse';
 
@@ -15,6 +15,11 @@ export interface ButtonStates {
   readonly label: Oklab;
   readonly hovered: Oklab;
   readonly pressed: Oklab;
+}
+
+export interface LabelledFill {
+  readonly fill: Oklab;
+  readonly label: Oklab;
 }
 
 export interface PaintStates {
@@ -46,9 +51,16 @@ export class ScaleSection {
     return this.page.getByTestId(`scale-${scope}-button-${tone}`);
   }
 
+  async labelOf(scope: StateScope, tone: string): Promise<LabelledFill> {
+    const button = this.button(scope, tone);
+    const [fill, label] = await Promise.all([this.paintOf(button), this.inkOf(button)]);
+
+    return { fill: parseColour(fill), label: parseColour(label) };
+  }
+
   async statesOf(scope: StateScope, tone: string): Promise<ButtonStates> {
     const button = this.button(scope, tone);
-    const label = parseColour(await button.evaluate((element) => getComputedStyle(element).color));
+    const label = parseColour(await this.inkOf(button));
     const { rest, hovered, pressed } = await this.paintsOf(button);
 
     return {
@@ -84,6 +96,10 @@ export class ScaleSection {
 
   private paintOf(button: Locator): Promise<string> {
     return button.evaluate((element) => getComputedStyle(element).backgroundColor);
+  }
+
+  private inkOf(button: Locator): Promise<string> {
+    return button.evaluate((element) => getComputedStyle(element).color);
   }
 
   private fillsOf(row: string): Promise<string[]> {

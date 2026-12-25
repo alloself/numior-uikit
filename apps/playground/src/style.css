@@ -13,8 +13,8 @@ a {
   cursor: pointer;
 }
 .workspace {
-  --demo-neutral-fill: --theme(--color-neutral-soft inline);
-  --demo-warning-fill: --theme(--color-warning-soft inline);
+  --demo-neutral-fill: --theme(--color-neutral-soft);
+  --demo-warning-fill: --theme(--color-warning-soft);
 
   box-sizing: border-box;
   min-block-size: 100dvh;
@@ -94,7 +94,15 @@ label:has(> input[type='checkbox']) {
 }
 .scale-own {
   --color-primary: light-dark(oklch(0.511 0.096 186.39), oklch(0.855 0.138 181.07));
-  --color-primary-foreground: light-dark(oklch(1 0 0), oklch(0.277 0.046 192.52));
+  --color-success: light-dark(oklch(0.87 0.17 95), oklch(0.45 0.12 280));
+  --color-gray: light-dark(oklch(0.55 0.04 60), oklch(0.55 0.04 200));
+}
+.scale-hand {
+  --color-primary: oklch(0.511 0.096 186.39);
+  --color-primary-foreground: oklch(0.9 0.1 100);
+  --color-primary-3: oklch(0.8 0.1 20);
+  --color-primary-hover: oklch(0.4 0.1 300);
+  --color-success-foreground: light-dark(oklch(0.9 0.05 200), oklch(0.35 0.1 300));
 }
 .scale-edge {
   --color-primary: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
@@ -228,7 +236,7 @@ label:has(> input[type='checkbox']) {
   block-size: 1.75rem;
   border-radius: --theme(--radius-sm inline);
   background: var(--color-primary);
-  color: var(--color-primary-foreground);
+  color: --theme(--color-primary-foreground);
   font-size: 0.875rem;
 }
 .nui-sidebar--rail .layout-brand {

@@ -26,28 +26,28 @@
     @apply flex-initial;
   }
   .nui-stepper__item--complete {
-    --_ring: --theme(--color-primary-soft inline);
-    --_fill: --theme(--color-primary-soft inline);
-    --_ink: --theme(--color-primary-soft-foreground inline);
+    --_ring: --theme(--color-primary-soft);
+    --_fill: --theme(--color-primary-soft);
+    --_ink: --theme(--color-primary-soft-foreground);
     --_label: var(--color-foreground);
     --_connector-fill: 1;
   }
   .nui-stepper__item--current {
     --_ring: var(--color-primary);
     --_fill: var(--color-primary);
-    --_ink: var(--color-primary-foreground);
+    --_ink: --theme(--color-primary-foreground);
     --_label: var(--color-foreground);
-    --_halo: --theme(--color-primary-soft inline);
+    --_halo: --theme(--color-primary-soft);
     --_row-weight: 500;
   }
   .nui-stepper__item--error {
     --_ring: var(--color-error);
-    --_fill: --theme(--color-error-soft inline);
-    --_ink: --theme(--color-error-soft-foreground inline);
+    --_fill: --theme(--color-error-soft);
+    --_ink: --theme(--color-error-soft-foreground);
     --_label: var(--color-error);
   }
   .nui-stepper__item--current.nui-stepper__item--error {
-    --_halo: --theme(--color-error-soft inline);
+    --_halo: --theme(--color-error-soft);
   }
   .nui-stepper__item--disabled {
     @apply opacity-disabled;

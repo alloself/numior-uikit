@@ -3,8 +3,8 @@
     --_cell: 2.25rem;
     --_radius: --theme(--radius-sm inline);
     --_font-size: var(--text-sm);
-    --_range-bg: --theme(--color-primary-soft inline);
-    --_range-fg: --theme(--color-primary-soft-foreground inline);
+    --_range-bg: --theme(--color-primary-soft);
+    --_range-fg: --theme(--color-primary-soft-foreground);
     --_slide: 0.75rem;
 
     @apply box-border grid gap-3 inline-fit max-inline-full p-3 text-foreground font-sans;
@@ -114,7 +114,7 @@
     @apply bg-transparent bg-none;
   }
   .nui-calendar__cell--preview {
-    --_range-bg: color-mix(in oklab, --theme(--color-primary-soft inline) 60%, transparent);
+    --_range-bg: color-mix(in oklab, --theme(--color-primary-soft) 60%, transparent);
   }
   .nui-calendar__day {
     @apply inline-(--_cell) block-(--_cell) p-0 rounded-(--_radius) text-inherit cursor-pointer;

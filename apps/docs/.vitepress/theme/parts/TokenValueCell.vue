@@ -45,6 +45,8 @@ const lead = computed(() => {
       return texts.tokenEquals;
     case TokenDerivationKind.Step:
       return texts.tokenStepOf;
+    case TokenDerivationKind.Label:
+      return texts.tokenLabelOf;
     case TokenDerivationKind.Hover:
       return texts.tokenHoverStepOf;
     case TokenDerivationKind.Pressed:

@@ -124,8 +124,9 @@ const {
   selector of the file. Selectors, specificity and order stay as written: no merged rules, no
   `:where`/`:is` and no nesting.
 - Values come from theme keys. Base keys are read through `var()` or utilities; derived keys
-  (soft colours, `--color-ring`, `--color-hover`, radii) only through utilities or
-  `--theme(--x inline)`, never `var()`. A scale step inside an expression is `--spacing(N)`.
+  only through utilities or `--theme()`, never `var()`: colours (soft colours, labels on a fill,
+  `--color-ring`, `--color-hover`) as `--theme(--color-x)`, so a value set by hand wins, sizes
+  (radii) as `--theme(--x inline)`. A scale step inside an expression is `--spacing(N)`.
 - `@keyframes` and `@property` stay as written. An animation is
   `animate-[name_duration_easing_infinite]` with `animation-play-state` as a declaration. In
   the engine zones of the table, book, editor and collaboration (selectors of `ENGINE_GEOMETRY`

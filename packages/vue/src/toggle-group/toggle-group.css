@@ -116,8 +116,8 @@
     @apply rounded-es rounded-ee;
   }
   .nui-toggle-group__item--selected {
-    --_rest: --theme(--color-primary-soft inline);
-    --_label: --theme(--color-primary-soft-foreground inline);
+    --_rest: --theme(--color-primary-soft);
+    --_label: --theme(--color-primary-soft-foreground);
 
     @apply z-1 text-(--_label);
     border-color: color-mix(in oklab, var(--color-primary) 50%, var(--color-border));

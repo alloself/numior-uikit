@@ -1,7 +1,7 @@
 import { expect, test } from '../fixtures';
 import { expectRgb } from '../helpers/color';
 import { boxOf } from '../helpers/geometry';
-import { alphaStepGap, stepGap } from '../helpers/scale';
+import { alphaStepGap, labelTextGap, stepGap } from '../helpers/scale';
 
 const SECTION_TOP = 80;
 const SAME_COLOUR = 0.0005;
@@ -327,6 +327,21 @@ test('the tokens page computes a step of the scale from the base colour of the k
 
   expect(stepGap(fills[0], KIT_PRIMARY, 'light', 3)).toBeLessThan(SAME_COLOUR);
   expect(stepGap(fills[1], KIT_PRIMARY_DARK, 'dark', 3)).toBeLessThan(SAME_COLOUR);
+});
+
+test('the tokens page computes the label on a fill from the base colour of the kit in both schemes', async ({
+  docs,
+}) => {
+  await docs.open('/theme/tokens', 'dark');
+
+  await expect(docs.tokenRow('--color-primary-foreground')).toContainText(
+    'подпись, рассчитанная от --color-primary',
+  );
+
+  const fills = await docs.tokenSwatchFills('--color-primary-foreground');
+
+  expect(labelTextGap(fills[0], KIT_PRIMARY, 'light')).toBeLessThan(SAME_COLOUR);
+  expect(labelTextGap(fills[1], KIT_PRIMARY_DARK, 'dark')).toBeLessThan(SAME_COLOUR);
 });
 
 test('the tokens page computes an alpha step as the translucent pair of its solid step in both schemes', async ({

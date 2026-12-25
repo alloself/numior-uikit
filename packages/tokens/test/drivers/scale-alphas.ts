@@ -8,7 +8,7 @@ import type { AlphaColour, Oklab, ScaleModel, ScaleSheet, Srgb } from '../../sca
 import { readColour } from '../support/css-colour.ts';
 import { fromOklch, sampleBases } from '../support/gamut.ts';
 import { publishedAlphas } from '../support/radix-alpha.ts';
-import { inlineThemeKeys, kitColours, kitGrey, spaced } from '../support/theme-source.ts';
+import { computedThemeKeys, kitColours, kitGrey, spaced } from '../support/theme-source.ts';
 
 const LEVELS = 255;
 const SAMPLE_EVERY = 29;
@@ -16,8 +16,12 @@ const SCHEME_TEXT = /var\((--nui-scale-alpha-[a-z]+)\)/g;
 const ALPHA_KEY = /^--color-[a-z]+-a\d+$/;
 const KEY_PARTS = /^--color-([a-z]+)-a(\d+)$/;
 const ANY_SOLID = `--color-${Tone.Primary}-a${BASE_STEP}`;
-const ANY_SOLID_READ = `var(--color-${Tone.Primary})`;
 const FITS_SLACK = 0.000001;
+
+const solidRead = (scale: string, step: number): string =>
+  `var(--color-${scale}-${step}, var(${step === BASE_STEP ? `--color-${scale}` : `--nui-${scale}-${step}`}))`;
+
+const ANY_SOLID_READ = solidRead(Tone.Primary, BASE_STEP);
 
 const EDGE_SOLIDS: readonly Oklab[] = [
   fromOklch(1, 0, 0),
@@ -51,7 +55,7 @@ export class ScaleAlphas {
 
   private readonly sheet: ScaleSheet;
 
-  private readonly themeKeys = inlineThemeKeys();
+  private readonly themeKeys = computedThemeKeys();
 
   constructor(model: ScaleModel) {
     this.model = model;
@@ -82,12 +86,9 @@ export class ScaleAlphas {
     return this.sheet.alphas.reduce<string[]>((off, { name, value }) => {
       const [, scale = '', step = ''] = KEY_PARTS.exec(name) ?? [];
 
-      const solid =
-        Number(step) === BASE_STEP ? `var(--color-${scale})` : `var(--nui-${scale}-${step})`;
+      const read = solidRead(scale, Number(step));
 
-      return value === this.valueOf(ANY_SOLID).replace(ANY_SOLID_READ, solid)
-        ? off
-        : [...off, name];
+      return value === this.valueOf(ANY_SOLID).replace(ANY_SOLID_READ, read) ? off : [...off, name];
     }, []);
   }
 
@@ -212,9 +213,9 @@ export class ScaleAlphas {
   }
 
   private written(scheme: Scheme, solid: Oklab): AlphaColour {
-    const text = this.valueOf(ANY_SOLID).replace(SCHEME_TEXT, (_, name: string) =>
-      this.schemeText(scheme, name),
-    );
+    const text = this.valueOf(ANY_SOLID)
+      .replace(ANY_SOLID_READ, 'var(--solid)')
+      .replace(SCHEME_TEXT, (_, name: string) => this.schemeText(scheme, name));
 
     const colour = readColour(text, {
       lookup: () => ({ ...solid, alpha: 1 }),

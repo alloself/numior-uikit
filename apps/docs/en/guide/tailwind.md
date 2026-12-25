@@ -17,13 +17,17 @@ This is how the button starts:
 @layer components {
   .nui-button {
     --_tone: var(--color-primary);
-    --_tone-foreground: var(--color-primary-foreground);
+    --_tone-foreground: --theme(--color-primary-foreground);
 
     @apply px-(--_padding) border border-transparent rounded bg-(--_tone) font-sans;
     @apply text-(--_tone-foreground) cursor-pointer;
   }
 }
 ```
+
+`--theme()` reads a theme color together with its computation. The label comes from the
+`--color-primary-foreground` key when it is set. Otherwise the browser computes it from
+`--color-primary`.
 
 The Tailwind of your app builds these files in the same pass as the classes in your templates. So
 the page has one theme: `bg-primary` in your markup and the button background read the same
@@ -59,15 +63,16 @@ in any Tailwind project, with your own `@theme` block after the preset:
 
 @theme {
   --color-primary: light-dark(#ae3f10, #e0561a);
-  --color-primary-foreground: light-dark(#ffffff, #030304);
   --radius-base: 0.25rem;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-The components and classes such as `bg-primary` and `rounded-md` pick up the new values. The
-hover and pressed shades are computed from `--color-primary`, the soft fill from it and the layer
-below. [Theming](/en/guide/theming#tokens) lists every key, and
+The components and classes such as `bg-primary` and `rounded-md` pick up the new values. The label
+on a fill and the hover and pressed shades are computed from `--color-primary`, the soft fill from
+it and the layer below. Any computed color can also be set with a key of its own.
+
+[Theming](/en/guide/theming#tokens) lists every key, and
 [Custom theme](/en/guide/custom-theme) walks through the theme of this site step by step.
 
 ## Theme classes

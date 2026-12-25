@@ -100,6 +100,12 @@ export interface TokenStep {
   readonly base: string;
 }
 
+export interface TokenLabel {
+  readonly kind: typeof TokenDerivationKind.Label;
+  readonly source: string;
+  readonly base: string;
+}
+
 export interface TokenHover {
   readonly kind: typeof TokenDerivationKind.Hover;
   readonly source: string;
@@ -121,6 +127,7 @@ export type TokenDerivation =
   | TokenAlias
   | TokenMix
   | TokenStep
+  | TokenLabel
   | TokenHover
   | TokenPressed
   | TokenAlpha;
@@ -207,6 +214,7 @@ export interface DocsTexts {
   readonly tokenOver: string;
   readonly tokenOverSurface: string;
   readonly tokenStepOf: string;
+  readonly tokenLabelOf: string;
   readonly tokenHoverStepOf: string;
   readonly tokenPressedStepOf: string;
   readonly tokenAlphaOf: string;
@@ -539,6 +547,7 @@ export const TokenDerivationKind = {
   Alias: 'alias',
   Mix: 'mix',
   Step: 'step',
+  Label: 'label',
   Hover: 'hover',
   Pressed: 'pressed',
   Alpha: 'alpha',

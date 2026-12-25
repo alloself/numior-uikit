@@ -68,8 +68,8 @@ vuetifyjs.com, весь интерфейс доки — из компонент�
 `--color-syntax-*` (keyword, string, number, function, type, tag, attribute, property, comment,
 punctuation, highlight) с контрастом ≥ 4.5 к поверхности кода в обеих схемах; пресеты акцента
 в отдельном `@numior/tokens/accents.css` классами `nui-theme--accent-<имя>` (indigo, blue,
-violet, emerald, teal, rose, orange, amber, slate) — пресет задаёт только пару
-`--color-primary` и `--color-primary-foreground`; `-soft`, `-soft-foreground` и `--color-ring`
+violet, emerald, teal, rose, orange, amber, slate) — пресет задаёт только
+`--color-primary`, подпись на заливке считается от него (`colour-scale.adr.md`); `-soft`, `-soft-foreground` и `--color-ring`
 производные и считаются по месту, поэтому акцент работает и на вложенной области (с
 2026-11-14, `tailwind-first.adr.md`, п. 3). Сборка CSS-пакетов (`scripts/build-css.ts`)
 инлайнит относительные `@import`, как сборка `@numior/vue`.

@@ -16,7 +16,11 @@ Page and panel backgrounds, three levels of text, and borders. `light-dark()` ho
 
 ## Tones
 
-Each tone has four tokens: a fill, the text on it, a soft fill and the text on the soft fill. The soft fill is derived from the main one, so you rarely set it yourself. The neutral tone also has a middle step, `--color-neutral-muted`, for counts in rows: the share `--neutral-muted-mix` of the neutral over the surface.
+Each tone has four tokens: a fill, the label on it, a soft fill and the text on the soft fill. The soft fill is derived from the main one, so you rarely set it yourself. The neutral tone also has a middle step, `--color-neutral-muted`, for counts in rows: the share `--neutral-muted-mix` of the neutral over the surface.
+
+The browser computes the label on a fill from the tone color too. It is white or dark with a tint of the fill, whichever reads better by APCA.
+
+To use another one, set `--color-primary-foreground` in `@theme` or on your own class. The label of `secondary` and `neutral` is not computed: set it together with the fill.
 
 <TokenReference section="tones" />
 
@@ -24,7 +28,9 @@ Each tone has four tokens: a fill, the text on it, a soft fill and the text on t
 
 Each tone and gray has a scale modeled on Radix: the steps run from the background to the text. The browser computes steps 1–8 and 10–12 from the base color, and step 9 is the base color itself.
 
-Set your own `--color-primary` in `@theme` and its scale follows. A block with its own `--color-primary` on a class needs the `nui-theme--accent` class for that. The [Custom theme](/en/guide/custom-theme#theme-one-part-of-a-page) guide has an example.
+Set your own `--color-primary` in `@theme` and its scale follows. The other tones and `--color-gray` work the same way. A step set by hand wins over the computed one.
+
+A block with its own colors on a class needs the `nui-theme--accent` class for that. The [Custom theme](/en/guide/custom-theme#theme-one-part-of-a-page) guide has an example.
 
 Take colored text from step 11. On steps 1–5 of its own tone its contrast is at least 4.5 by WCAG and Lc 60 by APCA. When the formula gives weaker text, the browser changes its lightness, and your own `--color-primary` follows the same rule.
 
@@ -36,7 +42,7 @@ Gray text, `gray-11`, keeps the same thresholds on gray steps 1–5. So does you
 
 Each step has a translucent pair: `--color-primary-a1…a12`, and the same for the other tones and gray. Over white in the light scheme and over `#111111` in the dark one it looks like the solid step. On any other background that background shows through, so alpha steps suit borders and fills on colored layers.
 
-The browser computes an alpha step from the solid step of its scope: `bg-primary-a3`, `border-gray-a6` or `--theme(--color-gray-a6)` in your own CSS. A block with its own `--color-primary` needs the `nui-theme--accent` class for it, as for the solid steps.
+The browser computes an alpha step from the solid step of its scope: `bg-primary-a3`, `border-gray-a6` or `--theme(--color-gray-a6)` in your own CSS. A block with its own color needs the `nui-theme--accent` class for it, as for the solid steps.
 
 In the dark scheme the pair lightens the background, and lightening cannot make a channel darker than `#111111`. An exact pair would be almost opaque. So some steps of saturated kit colors differ from the solid ones by up to 14 levels of 255, as in Radix alpha scales.
 

@@ -77,6 +77,20 @@ describe('token sections', () => {
     expect(rowOf(TokenSection.Scale, '--color-gray')?.derivation).toBeUndefined();
   });
 
+  it('reads the label of a scale tone as a colour computed from its fill', () => {
+    expect(rowOf(TokenSection.Tones, '--color-success-foreground')).toMatchObject({
+      sample: TokenSample.Color,
+      value: 'var(--nui-success-label)',
+      derivation: {
+        kind: 'label',
+        source: '--color-success',
+        base: rowOf(TokenSection.Tones, '--color-success')?.value,
+      },
+    });
+
+    expect(rowOf(TokenSection.Tones, '--color-neutral-foreground')?.derivation).toBeUndefined();
+  });
+
   it('gives the alpha steps a section of their own and reads each as the translucent pair of its solid step', () => {
     expect(namesOf(TokenSection.Alphas)).toHaveLength(ALPHA_STEPS);
     expect(namesOf(TokenSection.Scale).filter((name) => ALPHA_NAME.test(name))).toEqual([]);
@@ -181,7 +195,7 @@ describe('token sections', () => {
     const rows = Object.values(TokenSection).flatMap((section) => tokenRowsOf(THEME, section));
 
     const unread = rows.reduce<string[]>((names, row) => {
-      const made = row.sample === TokenSample.Color && row.light.includes('var(');
+      const made = row.name.startsWith('--color-') && row.light.includes('var(');
 
       if (made && row.derivation === undefined) {
         names.push(row.name);
