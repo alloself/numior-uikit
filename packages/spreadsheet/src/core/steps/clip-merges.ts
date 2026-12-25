@@ -1,14 +1,14 @@
-import { containsCell } from '../address';
+import { containsCell, formatRange, rangesMeet } from '../address';
 import type { CellRange } from '../cell.types';
 import { layoutDelta } from '../layout/merge-layout';
 import type { Sheet } from '../workbook';
-import { StepKind, type CellEdit, type WorkbookStep } from './step.types';
-
-export const rangesMeet = (left: CellRange, right: CellRange): boolean =>
-  left.top <= right.bottom &&
-  right.top <= left.bottom &&
-  left.left <= right.right &&
-  right.left <= left.right;
+import {
+  StepKind,
+  type CellEdit,
+  type CellsStep,
+  type MergedCells,
+  type WorkbookStep,
+} from './step.types';
 
 export const rangeHolds = (outer: CellRange, inner: CellRange): boolean =>
   inner.top >= outer.top &&
@@ -36,6 +36,33 @@ export const outsideCovered = <E extends Pick<CellEdit, 'row' | 'col'>>(
   merges.length === 0
     ? edits
     : edits.filter((edit) => !merges.some((merge) => covers(merge, edit.row, edit.col)));
+
+export const insideMerged = (
+  sheet: Sheet,
+  merged: MergedCells | undefined,
+  edits: readonly CellEdit[],
+): readonly CellEdit[] => {
+  if (merged === undefined || merged.undone === true) {
+    return edits;
+  }
+
+  const standing = new Set(sheet.layout.merges.map(formatRange));
+  const lost = merged.ranges.filter((range) => !standing.has(formatRange(range)));
+
+  return lost.length === 0
+    ? edits
+    : edits.filter((edit) => !lost.some((range) => containsCell(range, edit.row, edit.col)));
+};
+
+export const mergedBack = (merged: MergedCells | undefined): Pick<CellsStep, 'merged'> => {
+  if (merged === undefined) {
+    return {};
+  }
+
+  const { ranges, undone } = merged;
+
+  return { merged: undone === true ? { ranges } : { ranges, undone: true } };
+};
 
 export const mergesStep = (
   sheet: Sheet,

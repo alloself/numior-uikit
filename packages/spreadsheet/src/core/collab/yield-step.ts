@@ -1,7 +1,16 @@
-import { containsCell } from '../address';
+import { containsCell, formatRange } from '../address';
 import { CellInputKind, LineAxis, type CellRange } from '../cell.types';
+import { EMPTY_LAYOUT } from '../layout/line-layouts';
+import { layoutDelta } from '../layout/merge-layout';
 import { cellKey } from '../steps/contents';
-import { StepKind, type CellEdit, type LinesStep, type WorkbookStep } from '../steps/step.types';
+import {
+  StepKind,
+  type CellEdit,
+  type CellsStep,
+  type LayoutStep,
+  type LinesStep,
+  type WorkbookStep,
+} from '../steps/step.types';
 import { RemoteChangeKind, type RemoteChange } from './collab.types';
 import { changesOver, stepOver } from './rebase-queue';
 import { changesOf } from './remote-change';
@@ -17,14 +26,34 @@ interface YieldTrace {
   readonly state: Yielding;
 }
 
+interface MergeTouches {
+  readonly added: Set<string>;
+  readonly removed: Set<string>;
+}
+
 interface Touches {
   readonly cells: ReadonlyMap<string, ReadonlyMap<number, CellEdit>>;
   readonly formats: ReadonlyMap<string, readonly CellRange[]>;
+  readonly merges: ReadonlyMap<string, MergeTouches>;
 }
 
 const indexes = new WeakMap<readonly WorkbookStep[], Touches>();
 
 const sheetKey = (name: string): string => name.toLowerCase();
+
+const noteMerges = (merges: Map<string, MergeTouches>, step: LayoutStep): void => {
+  const known = merges.get(sheetKey(step.sheet)) ?? { added: new Set(), removed: new Set() };
+
+  step.base?.merges.forEach((merge) => {
+    known.removed.add(formatRange(merge));
+  });
+
+  step.layout.merges.forEach((merge) => {
+    known.added.add(formatRange(merge));
+  });
+
+  merges.set(sheetKey(step.sheet), known);
+};
 
 const touchesOf = (touched: readonly WorkbookStep[]): Touches => {
   const known = indexes.get(touched);
@@ -34,6 +63,7 @@ const touchesOf = (touched: readonly WorkbookStep[]): Touches => {
   }
   const cells = new Map<string, Map<number, CellEdit>>();
   const formats = new Map<string, CellRange[]>();
+  const merges = new Map<string, MergeTouches>();
 
   touched.forEach((step) => {
     if (step.kind === StepKind.SetCells) {
@@ -48,10 +78,12 @@ const touchesOf = (touched: readonly WorkbookStep[]): Touches => {
       cells.set(sheetKey(step.sheet), sheet);
     } else if (step.kind === StepKind.SetFormat) {
       formats.set(sheetKey(step.sheet), [...(formats.get(sheetKey(step.sheet)) ?? []), step.range]);
+    } else if (step.kind === StepKind.SetLayout) {
+      noteMerges(merges, step);
     }
   });
 
-  const built = { cells, formats };
+  const built = { cells, formats, merges };
 
   indexes.set(touched, built);
   return built;
@@ -96,6 +128,81 @@ const yieldedEdit = (
   return sameEdit(kept, edit) ? edit : kept;
 };
 
+const mergesOnly = (step: LayoutStep): LayoutStep | undefined => {
+  if (step.base === undefined) {
+    return undefined;
+  }
+
+  const delta = layoutDelta(
+    { ...EMPTY_LAYOUT, merges: step.base.merges },
+    { ...EMPTY_LAYOUT, merges: step.layout.merges },
+  );
+
+  return delta === undefined ? undefined : { ...step, ...delta };
+};
+
+const editOf = (step: WorkbookStep): WorkbookStep | undefined => {
+  switch (step.kind) {
+    case StepKind.SetCells:
+    case StepKind.SetFormat:
+      return step;
+    case StepKind.SetLayout:
+      return mergesOnly(step);
+    default:
+      return undefined;
+  }
+};
+
+const mergesWithout = (
+  merges: readonly CellRange[],
+  dropped: ReadonlySet<string>,
+): readonly CellRange[] => merges.filter((merge) => !dropped.has(formatRange(merge)));
+
+const cellsWritten = (step: CellsStep, inverse: WorkbookStep): CellsStep => {
+  if (inverse.kind !== StepKind.SetCells || inverse.cells.length === step.cells.length) {
+    return step;
+  }
+
+  const written = new Set(inverse.cells.map((cell) => cellKey(cell.row, cell.col)));
+
+  return {
+    ...step,
+    cells: step.cells.filter((cell) => written.has(cellKey(cell.row, cell.col))),
+  };
+};
+
+const mergesStanding = (step: LayoutStep, merges: readonly CellRange[]): LayoutStep => {
+  if (step.base === undefined || step.layout.merges.length + step.base.merges.length === 0) {
+    return step;
+  }
+
+  const standing = new Set(merges.map(formatRange));
+
+  return {
+    ...step,
+    layout: {
+      ...step.layout,
+      merges: step.layout.merges.filter((merge) => standing.has(formatRange(merge))),
+    },
+    base: { ...step.base, merges: mergesWithout(step.base.merges, standing) },
+  };
+};
+
+export const writtenBy = (
+  step: WorkbookStep,
+  inverse: WorkbookStep,
+  merges: (sheet: string) => readonly CellRange[],
+): WorkbookStep => {
+  switch (step.kind) {
+    case StepKind.SetCells:
+      return cellsWritten(step, inverse);
+    case StepKind.SetLayout:
+      return mergesStanding(step, merges(step.sheet));
+    default:
+      return step;
+  }
+};
+
 export const foreignEdits = (
   steps: readonly WorkbookStep[],
   local: readonly WorkbookStep[],
@@ -105,12 +212,11 @@ export const foreignEdits = (
   return steps
     .flatMap(flattened)
     .reduceRight<WorkbookStep[]>((found, part) => {
-      if (part.kind === StepKind.SetCells || part.kind === StepKind.SetFormat) {
-        const moved = stepOver(part, later);
+      const edit = editOf(part);
+      const moved = edit === undefined ? undefined : stepOver(edit, later);
 
-        if (moved !== undefined) {
-          found.push(moved);
-        }
+      if (moved !== undefined) {
+        found.push(moved);
       }
       later = [...changesOf(part), ...later];
       return found;
@@ -136,32 +242,27 @@ export const touchedOver = (
       }, []);
 };
 
-export const yieldStep = (
-  step: WorkbookStep,
-  touched: readonly WorkbookStep[],
+const yieldedLayout = (
+  step: LayoutStep,
+  theirs: MergeTouches | undefined,
 ): WorkbookStep | undefined => {
-  if (step.kind === StepKind.Batch) {
-    const steps = step.steps.reduce<WorkbookStep[]>((kept, part) => {
-      const left = yieldStep(part, touched);
-
-      if (left !== undefined) {
-        kept.push(left);
-      }
-      return kept;
-    }, []);
-
-    if (steps.length === 0) {
-      return undefined;
-    }
-    return steps.length === step.steps.length &&
-      steps.every((part, index) => part === step.steps[index])
-      ? step
-      : { ...step, steps };
-  }
-  if (step.kind !== StepKind.SetCells) {
+  if (theirs === undefined || step.base === undefined) {
     return step;
   }
-  const touches = touchesOf(touched);
+
+  const merges = mergesWithout(step.layout.merges, theirs.removed);
+  const old = mergesWithout(step.base.merges, theirs.added);
+
+  if (merges.length === step.layout.merges.length && old.length === step.base.merges.length) {
+    return step;
+  }
+
+  const delta = layoutDelta({ ...step.base, merges: old }, { ...step.layout, merges });
+
+  return delta === undefined ? undefined : { ...step, ...delta };
+};
+
+const yieldedCells = (step: CellsStep, touches: Touches): WorkbookStep | undefined => {
   const theirs = touches.cells.get(sheetKey(step.sheet));
   const ranges = touches.formats.get(sheetKey(step.sheet)) ?? [];
 
@@ -185,6 +286,42 @@ export const yieldStep = (
     cells.every((edit, index) => edit === step.cells[index])
     ? step
     : { ...step, cells };
+};
+
+export const yieldStep = (
+  step: WorkbookStep,
+  touched: readonly WorkbookStep[],
+): WorkbookStep | undefined => {
+  if (step.kind === StepKind.Batch) {
+    let current = touched;
+
+    const steps = step.steps.reduce<WorkbookStep[]>((kept, part) => {
+      const left = yieldStep(part, current);
+
+      current = touchedOver(current, part);
+
+      if (left !== undefined) {
+        kept.push(left);
+      }
+      return kept;
+    }, []);
+
+    if (steps.length === 0) {
+      return undefined;
+    }
+    return steps.length === step.steps.length &&
+      steps.every((part, index) => part === step.steps[index])
+      ? step
+      : { ...step, steps };
+  }
+  switch (step.kind) {
+    case StepKind.SetCells:
+      return yieldedCells(step, touchesOf(touched));
+    case StepKind.SetLayout:
+      return yieldedLayout(step, touchesOf(touched).merges.get(sheetKey(step.sheet)));
+    default:
+      return step;
+  }
 };
 
 const isRemoval = (step: WorkbookStep): step is LinesStep => step.kind === StepKind.DeleteLines;

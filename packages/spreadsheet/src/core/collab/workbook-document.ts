@@ -1,3 +1,4 @@
+import type { CellRange } from '../cell.types';
 import type { LineChange } from '../formula/rewrite';
 import { mergeLayouts } from '../layout/merge-layout';
 import { createStepper } from '../steps/apply-step';
@@ -28,7 +29,7 @@ import { freeNames, type TakenNames } from './free-names';
 import { changesOver, stepOver } from './rebase-queue';
 import { changesOf, linesAfter } from './remote-change';
 import { flattened, settleForStep, snapshotSteps } from './schema';
-import { foreignEdits, yieldPass } from './yield-step';
+import { foreignEdits, writtenBy, yieldPass } from './yield-step';
 
 interface Unconfirmed {
   readonly step: WorkbookStep;
@@ -45,6 +46,7 @@ interface Taken {
 interface Received {
   readonly changes: readonly RemoteChange[];
   readonly shown: readonly WorkbookStep[];
+  readonly written: readonly WorkbookStep[];
 }
 
 const sameWires = (left: readonly unknown[], right: readonly unknown[]): boolean =>
@@ -180,10 +182,13 @@ export const createWorkbookDocument = ({
     return moving;
   };
 
+  const mergesOn = (key: string): readonly CellRange[] => book.keyed(key)?.layout.merges ?? [];
+
   const applyRemote = (steps: readonly WorkbookStep[]): Received | undefined => {
     const changes: RemoteChange[] = [];
     const inverses: WorkbookStep[] = [];
     const shown: WorkbookStep[] = [];
+    const written: WorkbookStep[] = [];
 
     for (const step of steps) {
       const taken = take(step);
@@ -200,11 +205,12 @@ export const createWorkbookDocument = ({
       }
       inverses.push(taken.result.inverse);
       shown.push(taken.local);
+      written.push(writtenBy(taken.keyed, taken.result.inverse, mergesOn));
       for (const entry of changesOf(taken.keyed)) {
         changes.push(entry);
       }
     }
-    return { changes, shown };
+    return { changes, shown, written };
   };
 
   const historyOver = (
@@ -314,7 +320,7 @@ export const createWorkbookDocument = ({
       const moving = replay(remote.changes, before ?? names);
 
       rebaseHistory(before, moving);
-      yieldHistory(steps);
+      yieldHistory(remote.written);
       notify(remote.shown, moving);
       return true;
     },

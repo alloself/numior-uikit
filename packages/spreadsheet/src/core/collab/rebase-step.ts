@@ -16,6 +16,8 @@ import { PivotSourceKind, type PivotSource, type PivotSpec } from '../pivot/pivo
 import {
   StepKind,
   type CellEdit,
+  type CellsStep,
+  type MergedCells,
   type SheetStep,
   type TableSpec,
   type WorkbookStep,
@@ -244,12 +246,25 @@ const setPivotOver = (
   return pivot === undefined ? undefined : { ...step, pivot };
 };
 
+const mergedOver = (
+  merged: MergedCells | undefined,
+  change: RemoteChange,
+  home: string,
+): Pick<CellsStep, 'merged'> =>
+  merged === undefined ||
+  change.kind !== RemoteChangeKind.Lines ||
+  !sameName(home, change.change.sheet)
+    ? {}
+    : { merged: { ...merged, ranges: shiftRanges(merged.ranges, change.change) } };
+
 const sheetStepOver = (step: SheetStep, change: RemoteChange): WorkbookStep | undefined => {
   switch (step.kind) {
     case StepKind.SetCells: {
       const cells = cellsOver(step.cells, change, step.sheet);
 
-      return cells.length === 0 ? undefined : { ...step, cells };
+      return cells.length === 0
+        ? undefined
+        : { ...step, cells, ...mergedOver(step.merged, change, step.sheet) };
     }
     case StepKind.SetFormat: {
       const range = rangeOver(step.range, change, step.sheet);

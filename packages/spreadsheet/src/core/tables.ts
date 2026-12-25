@@ -94,12 +94,6 @@ export const structuredRange = (
   };
 };
 
-export const rangesMeet = (left: CellRange, right: CellRange): boolean =>
-  left.top <= right.bottom &&
-  right.top <= left.bottom &&
-  left.left <= right.right &&
-  right.left <= left.right;
-
 const taken = (names: readonly string[], name: string, skip: number): boolean =>
   names.some((other, index) => index !== skip && other.toLowerCase() === name.toLowerCase());
 

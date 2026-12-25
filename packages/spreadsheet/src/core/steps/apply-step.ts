@@ -20,6 +20,7 @@ import {
   type Sheet,
   type Workbook,
 } from '../workbook';
+import { insideMerged, mergedBack } from './clip-merges';
 import { WHOLE_SHEET, cellContentsIn } from './contents';
 import { createRewriter, formulaEdits, nameEdits } from './rewrites';
 import {
@@ -211,7 +212,9 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     return done({ kind: 'setName', name, scope: scope?.name, ast: previous?.ast });
   };
 
-  const setCells = (sheet: Sheet, { cells, moves }: CellsStep): StepResult => {
+  const setCells = (sheet: Sheet, { cells: wanted, moves, merged }: CellsStep): StepResult => {
+    const cells = insideMerged(sheet, merged, wanted);
+
     const previous = cells
       .map((cell): CellEdit => ({
         row: cell.row,
@@ -237,6 +240,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
       sheet: sheet.name,
       cells: previous,
       ...(moves === true ? { moves } : {}),
+      ...mergedBack(merged),
     };
 
     if (renamed) {

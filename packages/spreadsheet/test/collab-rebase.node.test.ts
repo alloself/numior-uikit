@@ -1,13 +1,18 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import {
   EN_FORMULAS,
+  formatRange,
   lineLayoutsOf,
   parseFormula,
+  parseRange,
   printFormula,
+  type CellRange,
   type LineLayout,
   type SheetLayout,
   type WorkbookStep,
 } from '../src/core';
+import { rangesMeet } from '../src/core/address';
 import { RemoteChangeKind, type RemoteChange } from '../src/core/collab/collab.types';
 import { layoutDelta, mergeLayouts, patchLayout } from '../src/core/layout/merge-layout';
 import { rebaseStep } from '../src/core/collab/rebase-step';
@@ -331,6 +336,43 @@ const picture = (id: string, media: string): SheetDrawing => ({
   content: { kind: 'picture', media, type: 'image/png', bytes: new Uint8Array([1, 2, 3]) },
 });
 
+const rangesAt = (...addresses: string[]): CellRange[] =>
+  addresses.map((address) => {
+    const range = parseRange(address);
+
+    if (range === undefined) {
+      throw new Error(`${address} is not a range`);
+    }
+    return range;
+  });
+
+const isApart = (range: CellRange, others: readonly CellRange[]): boolean =>
+  !others.some((other) => rangesMeet(other, range));
+
+const MERGES = fc
+  .array(
+    fc.record({
+      top: fc.nat({ max: 5 }),
+      left: fc.nat({ max: 5 }),
+      down: fc.nat({ max: 2 }),
+      right: fc.integer({ min: 1, max: 2 }),
+    }),
+    { maxLength: 8 },
+  )
+  .map((boxes) =>
+    boxes.reduce<CellRange[]>((apart, { top, left, down, right }) => {
+      const range = { top, left, bottom: top + down, right: left + right };
+
+      return isApart(range, apart) ? [...apart, range] : apart;
+    }, []),
+  );
+
+const without = (merges: readonly CellRange[], others: readonly CellRange[]): CellRange[] => {
+  const places = new Set(others.map(formatRange));
+
+  return merges.filter((merge) => !places.has(formatRange(merge)));
+};
+
 const layoutWith = (patch: Partial<SheetLayout>): SheetLayout => ({ ...EMPTY_LAYOUT, ...patch });
 
 const wide = (size: number): LineLayout => ({ ...LINE, size });
@@ -486,6 +528,16 @@ describe('merging layouts', () => {
     expect(merged.merges).toEqual(merges);
   });
 
+  it('keeps merged cells of both sides, the own ones where they meet', () => {
+    const merged = mergeLayouts(
+      layoutWith({ merges: rangesAt('A1:B2', 'D1:E2') }),
+      layoutWith({ merges: rangesAt('D1:E2', 'A4:C5') }),
+      layoutWith({ merges: rangesAt('A1:B2', 'B5:D6', 'G1:H1') }),
+    );
+
+    expect(merged.merges.map(formatRange)).toEqual(['G1:H1', 'A4:C5']);
+  });
+
   it('merges drawings by id', () => {
     const merged = mergeLayouts(
       layoutWith({ drawings: [drawing('a', 'a'), drawing('b', 'b'), drawing('c', 'c')] }),
@@ -541,6 +593,90 @@ describe('patching layouts', () => {
     expect(patched.cols.get(1)?.size).toBe(70);
     expect(patched.view).toEqual({ ...view, frozenRows: 0, zoom: 80 });
     expect(namesOf(patched)).toEqual(['a', 'theirs']);
+  });
+
+  it('leaves merged cells set since and drops the own ones that meet them', () => {
+    const patched = patchLayout(
+      layoutWith({ merges: rangesAt('A1:B2') }),
+      layoutWith({ merges: rangesAt('A4:C5', 'J1:K1') }),
+      layoutWith({ merges: rangesAt('A1:B2', 'B5:D6', 'G1:H1') }),
+    );
+
+    expect(patched.merges.map(formatRange)).toEqual(['G1:H1', 'J1:K1', 'B5:D6']);
+  });
+
+  it('leaves the merge that stands when the wider one in its place is refused', () => {
+    const patched = patchLayout(
+      layoutWith({ merges: rangesAt('A1:B2') }),
+      layoutWith({ merges: rangesAt('A1:C3') }),
+      layoutWith({ merges: rangesAt('A1:B2', 'C3:D4') }),
+    );
+
+    expect(patched.merges.map(formatRange)).toEqual(['A1:B2', 'C3:D4']);
+  });
+
+  it('keeps every merge that stands apart and never two over each other', () => {
+    fc.assert(
+      fc.property(MERGES, MERGES, MERGES, (base, mine, theirs) => {
+        const removed = without(base, mine);
+        const standing = without(theirs, removed);
+        const wanted = without(mine, base);
+
+        const added = wanted.filter(
+          (merge) =>
+            isApart(merge, without(standing, [merge])) && isApart(merge, without(removed, theirs)),
+        );
+
+        const kept = without(removed, without(removed, theirs)).filter(
+          (merge) => !isApart(merge, without(wanted, added)) && isApart(merge, added),
+        );
+
+        const { merges } = patchLayout(
+          layoutWith({ merges: base }),
+          layoutWith({ merges: mine }),
+          layoutWith({ merges: theirs }),
+        );
+
+        expect(new Set(merges.map(formatRange))).toEqual(
+          new Set([...standing, ...added, ...kept].map(formatRange)),
+        );
+
+        expect(merges.every((merge) => isApart(merge, without(merges, [merge])))).toBe(true);
+      }),
+    );
+  });
+
+  it('gives the same merges from a difference as from the whole lists', () => {
+    fc.assert(
+      fc.property(MERGES, MERGES, MERGES, (base, mine, theirs) => {
+        const whole = { base: layoutWith({ merges: base }), layout: layoutWith({ merges: mine }) };
+        const delta = layoutDelta(whole.base, whole.layout) ?? whole;
+        const current = layoutWith({ merges: theirs });
+
+        expect(
+          layoutDelta(
+            patchLayout(delta.base, delta.layout, current),
+            patchLayout(whole.base, whole.layout, current),
+          ),
+        ).toBeUndefined();
+      }),
+    );
+  });
+
+  it('keeps in a difference only the merged cells that differ, whatever their order', () => {
+    const delta = layoutDelta(
+      layoutWith({ merges: rangesAt('A1:B2', 'D1:E2') }),
+      layoutWith({ merges: rangesAt('G1:H1', 'D1:E2') }),
+    );
+
+    const reordered = layoutDelta(
+      layoutWith({ merges: rangesAt('A1:B2', 'D1:E2') }),
+      layoutWith({ merges: rangesAt('D1:E2', 'A1:B2') }),
+    );
+
+    expect(delta?.base.merges).toEqual(rangesAt('A1:B2'));
+    expect(delta?.layout.merges).toEqual(rangesAt('G1:H1'));
+    expect(reordered).toBeUndefined();
   });
 
   it('finds no difference between layouts that hold the same', () => {

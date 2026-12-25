@@ -1,10 +1,10 @@
-import { MAX_COLS, MAX_ROWS } from '../address';
+import { MAX_COLS, MAX_ROWS, rangesMeet } from '../address';
 import type { CellContent } from '../calc/calc.types';
 import type { Calculator } from '../calc/calculator';
 import { CellInputKind, type CellRange } from '../cell.types';
 import { followMove } from '../formula/follow-move';
 import type { Sheet, Workbook } from '../workbook';
-import { mergesStep, rangesMeet } from './clip-merges';
+import { mergesStep } from './clip-merges';
 import { cellContentsIn, cellKey } from './contents';
 import { StepKind, type CellEdit, type WorkbookStep } from './step.types';
 
@@ -137,7 +137,12 @@ export const mergeCells = (
   const steps: WorkbookStep[] = layout === undefined ? [] : [layout];
 
   if (edits.cells.length > 0) {
-    steps.push({ kind: StepKind.SetCells, sheet: sheet.name, cells: edits.cells });
+    steps.push({
+      kind: StepKind.SetCells,
+      sheet: sheet.name,
+      cells: edits.cells,
+      merged: { ranges },
+    });
   }
   return { steps, dropped: edits.dropped };
 };

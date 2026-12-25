@@ -1,3 +1,5 @@
+import { formatRange, rangesMeet } from '../address';
+import type { CellRange } from '../cell.types';
 import { DrawingKind, type SheetDrawing } from '../drawings/drawing.types';
 import { EMPTY_LAYOUT, lineLayoutsOf } from './line-layouts';
 import type { LineLayout, LineLayouts, SheetLayout, SheetView } from './layout.types';
@@ -5,6 +7,13 @@ import type { LineLayout, LineLayouts, SheetLayout, SheetView } from './layout.t
 type Choice = <T>(base: T, mine: T, theirs: T, same: (left: T, right: T) => boolean) => T;
 
 type LineEntry = [line: number, layout: LineLayout];
+
+type Meetings = ReadonlyMap<CellRange, readonly CellRange[]>;
+
+interface Swept {
+  readonly range: CellRange;
+  readonly added: boolean;
+}
 
 export interface LayoutDelta {
   readonly layout: SheetLayout;
@@ -163,12 +172,122 @@ const sameDrawings = (left: readonly SheetDrawing[], right: readonly SheetDrawin
   (left.length === right.length &&
     left.every((drawing, index) => sameDrawing(drawing, right[index])));
 
+const mergesByPlace = (merges: readonly CellRange[]): Map<string, CellRange> =>
+  new Map(merges.map((merge) => [formatRange(merge), merge]));
+
+const mergesApart = (
+  merges: readonly CellRange[],
+  others: readonly CellRange[],
+): readonly CellRange[] => {
+  if (merges === others || merges.length === 0) {
+    return [];
+  }
+
+  const known = mergesByPlace(others);
+
+  return merges.filter((merge) => !known.has(formatRange(merge)));
+};
+
+const sameMerges = (left: readonly CellRange[], right: readonly CellRange[]): boolean =>
+  left.length === right.length && mergesApart(left, right).length === 0;
+
+const byPlace = (left: CellRange, right: CellRange): number =>
+  left.top - right.top || left.left - right.left;
+
+const sweepOf = (added: readonly CellRange[], others: readonly CellRange[]): readonly Swept[] =>
+  [
+    ...added.map((range): Swept => ({ range, added: true })),
+    ...others.map((range): Swept => ({ range, added: false })),
+  ].toSorted((left, right) => left.range.top - right.range.top);
+
+const meetings = (added: readonly CellRange[], others: readonly CellRange[]): Meetings => {
+  const found = new Map<CellRange, CellRange[]>();
+  let open: readonly Swept[] = [];
+
+  if (added.length === 0 || others.length === 0) {
+    return found;
+  }
+
+  for (const swept of sweepOf(added, others)) {
+    open = open.filter(({ range }) => range.bottom >= swept.range.top);
+
+    for (const each of open) {
+      if (each.added === swept.added || !rangesMeet(each.range, swept.range)) {
+        continue;
+      }
+
+      const [merge, other] = swept.added ? [swept.range, each.range] : [each.range, swept.range];
+
+      found.set(merge, [...(found.get(merge) ?? []), other]);
+    }
+    open = [...open, swept];
+  }
+  return found;
+};
+
+const mergesChanged = (
+  base: readonly CellRange[],
+  late: readonly CellRange[],
+  standing: readonly CellRange[],
+): readonly CellRange[] => {
+  const result = mergesByPlace(standing);
+  const removed = mergesByPlace(mergesApart(base, late));
+  const added = mergesApart(late, base);
+  const replaced = meetings(added, [...removed.values()]);
+  const met = meetings(added, standing);
+  const refused = new Set<CellRange>();
+
+  for (const merge of added) {
+    const old = replaced.get(merge) ?? [];
+    const stand = met.get(merge) ?? [];
+
+    if (old.length === stand.length && stand.every((each) => removed.has(formatRange(each)))) {
+      continue;
+    }
+
+    refused.add(merge);
+  }
+
+  const taken = added.filter((merge) => !refused.has(merge));
+  const freed = new Set(taken.flatMap((merge) => replaced.get(merge) ?? []));
+  const kept = new Set([...refused].flatMap((merge) => replaced.get(merge) ?? []));
+
+  removed.forEach((merge, place) => {
+    if (kept.has(merge) && !freed.has(merge)) {
+      return;
+    }
+
+    result.delete(place);
+  });
+
+  taken.forEach((merge) => {
+    result.set(formatRange(merge), merge);
+  });
+
+  return [...result.values()].toSorted(byPlace);
+};
+
+const mergeMerges = (
+  choose: Choice,
+  base: readonly CellRange[],
+  mine: readonly CellRange[],
+  theirs: readonly CellRange[],
+): readonly CellRange[] => {
+  if (sameMerges(mine, base)) {
+    return theirs;
+  }
+
+  const standing = choose(base, mine, theirs, () => false);
+
+  return mergesChanged(base, standing === mine ? theirs : mine, standing);
+};
+
 const merging =
   (choose: Choice) =>
   (base: SheetLayout, mine: SheetLayout, theirs: SheetLayout): SheetLayout => ({
     rows: mergeLines(choose, base.rows, mine.rows, theirs.rows),
     cols: mergeLines(choose, base.cols, mine.cols, theirs.cols),
-    merges: choose(base.merges, mine.merges, theirs.merges, sameJSON),
+    merges: mergeMerges(choose, base.merges, mine.merges, theirs.merges),
     view: mergeView(choose, base.view, mine.view, theirs.view),
     defaults: choose(base.defaults, mine.defaults, theirs.defaults, sameJSON),
     xml: choose(base.xml, mine.xml, theirs.xml, sameJSON),
@@ -200,7 +319,6 @@ export const layoutDelta = (base: SheetLayout, layout: SheetLayout): LayoutDelta
     return undefined;
   }
 
-  const [oldMerges, merges] = apart(base.merges, layout.merges, EMPTY_LAYOUT.merges);
   const [oldXml, xml] = apart(base.xml, layout.xml, undefined);
   const [oldParts, parts] = apart(base.parts, layout.parts, EMPTY_LAYOUT.parts);
 
@@ -208,7 +326,7 @@ export const layoutDelta = (base: SheetLayout, layout: SheetLayout): LayoutDelta
     base: {
       rows: linesApart(base.rows, layout.rows),
       cols: linesApart(base.cols, layout.cols),
-      merges: oldMerges,
+      merges: mergesApart(base.merges, layout.merges),
       view: base.view,
       defaults: base.defaults,
       xml: oldXml,
@@ -218,7 +336,7 @@ export const layoutDelta = (base: SheetLayout, layout: SheetLayout): LayoutDelta
     layout: {
       rows: linesApart(layout.rows, base.rows),
       cols: linesApart(layout.cols, base.cols),
-      merges,
+      merges: mergesApart(layout.merges, base.merges),
       view: layout.view,
       defaults: layout.defaults,
       xml,
@@ -234,7 +352,7 @@ export const layoutDelta = (base: SheetLayout, layout: SheetLayout): LayoutDelta
       delta.layout.cols.size ===
       0 &&
     delta.base.drawings.length + delta.layout.drawings.length === 0 &&
-    merges === oldMerges &&
+    delta.base.merges.length + delta.layout.merges.length === 0 &&
     xml === oldXml &&
     parts === oldParts &&
     sameJSON(base.view, layout.view) &&
