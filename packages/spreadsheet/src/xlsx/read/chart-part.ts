@@ -1,14 +1,20 @@
+import { clamp, sortBy } from 'lodash-es';
 import {
+  LARGEST_BUBBLE_SCALE,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartQuote,
   SheetChartStacking,
   type SheetChart,
+  type SheetChartBubbles,
 } from '../../core/drawings/drawing.types';
 import type { FormulaNode } from '../../core/formula/formula.types';
 import { OoxmlAttribute, OoxmlElement } from '../ooxml.types';
 import type { XmlAttribute, XmlName } from '../xml/xml.types';
 import type { ZipArchive } from '../zip/zip.types';
-import { plottedChart, type PlotGroup } from './chart-groups';
+import { plottedChart, type PlotGroup, type PlottedSeries } from './chart-groups';
 import { XlsxPartError, attributeOf, numberOf, readPart, type PartOptions } from './ooxml';
 import { parseFileFormula } from './file-formula';
 
@@ -24,6 +30,7 @@ interface SeriesDraft {
   name: FormulaNode | string | undefined;
   categories: FormulaNode | undefined;
   values: FormulaNode | undefined;
+  sizes?: FormulaNode | undefined;
   order: number;
 }
 
@@ -32,6 +39,7 @@ interface GroupDraft {
   readonly axes: string[];
   readonly series: SeriesDraft[];
   direction: string | undefined;
+  style: string | undefined;
   grouping: string | undefined;
 }
 
@@ -44,13 +52,20 @@ interface ChartDraft {
   readonly groups: GroupDraft[];
   readonly categoryAxes: AxisDraft[];
   hole: number | undefined;
+  bubbleScale: number | undefined;
+  bubbleMeasure: string | undefined;
   blanks: string | undefined;
   legend: boolean;
   title: string | undefined;
   titleDeleted: boolean;
 }
 
-const SeriesField = { Name: 'name', Categories: 'categories', Values: 'values' } as const;
+const SeriesField = {
+  Name: 'name',
+  Categories: 'categories',
+  Values: 'values',
+  Sizes: 'sizes',
+} as const;
 
 const Capture = { Formula: 'formula', Value: 'value', Title: 'title' } as const;
 
@@ -60,9 +75,15 @@ const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 
 const BAR_DIRECTION = 'bar';
 
+const FILLED_RADAR = 'filled';
+
 const SPAN_BLANKS = 'span';
 
 const DEFAULT_HOLE = 50;
+
+const DEFAULT_BUBBLE_SCALE = 100;
+
+const BUBBLE_WIDTH = 'w';
 
 const PLOTS: ReadonlyMap<string, SheetChartKind | undefined> = new Map([
   [OoxmlElement.BarChart, undefined],
@@ -71,6 +92,9 @@ const PLOTS: ReadonlyMap<string, SheetChartKind | undefined> = new Map([
   [OoxmlElement.PieChart, SheetChartKind.Pie],
   [OoxmlElement.DoughnutChart, SheetChartKind.Doughnut],
   [OoxmlElement.ScatterChart, SheetChartKind.Scatter],
+  [OoxmlElement.RadarChart, SheetChartKind.Radar],
+  [OoxmlElement.BubbleChart, SheetChartKind.Bubble],
+  [OoxmlElement.StockChart, SheetChartKind.Stock],
 ]);
 
 const FOREIGN_PLOTS = new Set([
@@ -79,14 +103,18 @@ const FOREIGN_PLOTS = new Set([
   'area3DChart',
   'pie3DChart',
   'ofPieChart',
-  'radarChart',
-  'stockChart',
   'surfaceChart',
   'surface3DChart',
-  'bubbleChart',
 ]);
 
 const CATEGORY_AXES = new Set<string>([OoxmlElement.CatAx, OoxmlElement.DateAx]);
+
+const { Open, High, Low, Close } = SheetChartQuote;
+
+const QUOTES: ReadonlyMap<number, readonly SheetChartQuote[]> = new Map([
+  [3, [High, Low, Close]],
+  [4, [Open, High, Low, Close]],
+]);
 
 const SERIES_FIELDS: ReadonlyMap<string, SeriesField> = new Map([
   [OoxmlElement.Tx, SeriesField.Name],
@@ -94,6 +122,7 @@ const SERIES_FIELDS: ReadonlyMap<string, SeriesField> = new Map([
   [OoxmlElement.XVal, SeriesField.Categories],
   [OoxmlElement.Val, SeriesField.Values],
   [OoxmlElement.YVal, SeriesField.Values],
+  [OoxmlElement.BubbleSize, SeriesField.Sizes],
 ]);
 
 const STACKINGS: ReadonlyMap<string | undefined, SheetChartStacking> = new Map([
@@ -111,11 +140,31 @@ const formulaOf = (text: string): FormulaNode | undefined => {
   return parsed.ok ? parsed.ast : undefined;
 };
 
-const kindOf = ({ plot, direction }: GroupDraft): SheetChartKind | undefined => {
-  if (plot === OoxmlElement.BarChart) {
-    return direction === BAR_DIRECTION ? SheetChartKind.Bar : SheetChartKind.Column;
+const kindOf = ({ plot, direction, series }: GroupDraft): SheetChartKind | undefined => {
+  switch (plot) {
+    case OoxmlElement.BarChart:
+      return direction === BAR_DIRECTION ? SheetChartKind.Bar : SheetChartKind.Column;
+    case OoxmlElement.StockChart:
+      return QUOTES.has(series.length) ? SheetChartKind.Stock : undefined;
+    default:
+      return PLOTS.get(plot);
   }
-  return PLOTS.get(plot);
+};
+
+const seriesOf = ({ plot, style, series }: GroupDraft): readonly PlottedSeries[] => {
+  if (style === FILLED_RADAR) {
+    return series.map((entry) => ({ ...entry, mark: SheetChartMark.Area }));
+  }
+  if (plot !== OoxmlElement.StockChart) {
+    return series;
+  }
+
+  const quotes = QUOTES.get(series.length) ?? [];
+
+  return sortBy(series, (entry) => entry.order).map((entry, index) => ({
+    ...entry,
+    quote: quotes[index],
+  }));
 };
 
 const groupOf = (draft: GroupDraft, axes: readonly AxisDraft[]): PlotGroup => ({
@@ -123,7 +172,7 @@ const groupOf = (draft: GroupDraft, axes: readonly AxisDraft[]): PlotGroup => ({
   stacking: STACKINGS.get(draft.grouping) ?? SheetChartStacking.None,
   axes: draft.axes.join(' '),
   labelled: axes.some(({ id, hidden }) => !hidden && id !== undefined && draft.axes.includes(id)),
-  series: draft.series,
+  series: seriesOf(draft),
 });
 
 const labelOf = ([first, ...rest]: readonly GroupDraft[]): string => {
@@ -132,6 +181,14 @@ const labelOf = ([first, ...rest]: readonly GroupDraft[]): string => {
   }
   return rest.length === 0 ? first.plot : 'combo';
 };
+
+const bubblesOf = (draft: ChartDraft): SheetChartBubbles => ({
+  scale: clamp((draft.bubbleScale ?? DEFAULT_BUBBLE_SCALE) / 100, 0, LARGEST_BUBBLE_SCALE),
+  by:
+    draft.bubbleMeasure === BUBBLE_WIDTH
+      ? SheetChartBubbleMeasure.Width
+      : SheetChartBubbleMeasure.Area,
+});
 
 const chartOf = (draft: ChartDraft): ChartReading => {
   const plotted = plottedChart(draft.groups.map((group) => groupOf(group, draft.categoryAxes)));
@@ -149,6 +206,7 @@ const chartOf = (draft: ChartDraft): ChartReading => {
       gaps: draft.blanks === SPAN_BLANKS ? SheetChartGaps.Connect : SheetChartGaps.Break,
       hole:
         plotted.kind === SheetChartKind.Doughnut ? (draft.hole ?? DEFAULT_HOLE) / 100 : undefined,
+      bubbles: plotted.kind === SheetChartKind.Bubble ? bubblesOf(draft) : undefined,
     },
   };
 };
@@ -164,6 +222,8 @@ const createChartDrafter = () => {
     groups: [],
     categoryAxes: [],
     hole: undefined,
+    bubbleScale: undefined,
+    bubbleMeasure: undefined,
     blanks: undefined,
     legend: false,
     title: undefined,
@@ -196,6 +256,13 @@ const createChartDrafter = () => {
       case OoxmlElement.HoleSize:
         draft.hole = numberOf(valueOf(attributes)?.replace('%', ''), DEFAULT_HOLE);
         return true;
+      case OoxmlElement.BubbleScale:
+        draft.bubbleScale = numberOf(valueOf(attributes)?.replace('%', ''), DEFAULT_BUBBLE_SCALE);
+
+        return true;
+      case OoxmlElement.SizeRepresents:
+        draft.bubbleMeasure = valueOf(attributes);
+        return true;
       case OoxmlElement.DispBlanksAs:
         draft.blanks = valueOf(attributes);
         return true;
@@ -212,6 +279,9 @@ const createChartDrafter = () => {
     switch (local) {
       case OoxmlElement.BarDir:
         target.direction = valueOf(attributes);
+        return true;
+      case OoxmlElement.RadarStyle:
+        target.style = valueOf(attributes);
         return true;
       case OoxmlElement.Grouping:
         target.grouping = valueOf(attributes);
@@ -285,6 +355,7 @@ const createChartDrafter = () => {
         axes: [],
         series: [],
         direction: undefined,
+        style: undefined,
         grouping: undefined,
       };
 

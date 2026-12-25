@@ -48,6 +48,7 @@
       :category-name="categoryNameOf"
       :category-title="spec.categoryAxis?.title ?? texts.category"
       :series-title="texts.series"
+      :size-title="sizeTitle"
       :shown="showTable"
     />
   </figure>
@@ -78,6 +79,7 @@ import { useChartPointer } from './use-chart-pointer';
 import { ChartAxis, ChartKind } from '../core/chart.types';
 import { CHART_FONT_SIZE } from '../core/layout';
 import { categoryCount } from '../core/pairs';
+import { quoted } from '../core/sides';
 
 const {
   spec,
@@ -145,6 +147,8 @@ const scene = computed(() =>
 
 const categoryNameOf = computed(() => categoryName(spec, resolvedLocale.value, timeZone));
 
+const sizeTitle = computed(() => spec.bubbles?.title ?? texts.value.size);
+
 const round = computed(() => spec.kind === ChartKind.Pie || spec.kind === ChartKind.Doughnut);
 
 const empty = computed(
@@ -164,11 +168,12 @@ const legendItems = computed((): NuiChartLegendItem[] => {
       slot: slots[index] ?? 0,
     }));
   }
-  return spec.series.map((series, index) => ({
-    id: series.id,
-    name: series.name,
-    slot: slots[index] ?? 0,
-  }));
+  return spec.series.reduce<NuiChartLegendItem[]>((items, series, index) => {
+    if (!quoted(spec, series)) {
+      items.push({ id: series.id, name: series.name, slot: slots[index] ?? 0 });
+    }
+    return items;
+  }, []);
 });
 
 const pointer = useChartPointer({
@@ -208,7 +213,14 @@ const tooltip = computed(() => {
 
   return {
     hit,
-    content: tooltipContent(spec, scene.value, hit, resolvedLocale.value, categoryNameOf.value),
+    content: tooltipContent(
+      spec,
+      scene.value,
+      hit,
+      resolvedLocale.value,
+      categoryNameOf.value,
+      sizeTitle.value,
+    ),
     x: anchor.x,
     y: anchor.y,
     reach: anchor.reach,

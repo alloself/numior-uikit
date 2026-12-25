@@ -96,6 +96,34 @@ The categories place each point along the horizontal axis, and the series values
 
 Name the axes in `categoryAxis.title` and `valueAxis.title`: the same titles name the rows of the tooltip.
 
+### A third value
+
+Set `kind: 'bubble'` and pass the sizes of the circles in `sizes`.
+
+<Example name="charts/Bubbles" />
+
+The size sets the area of the circle, or its width with `bubbles.by: 'width'`. The tooltip and the table take the name of this value from `bubbles.title`. A point without a size, or with a zero or negative one, is not drawn.
+
+The largest circle is a quarter of the shorter side of the chart wide. The number in `bubbles.scale` multiplies the size of every circle: with `0.5` they are half as wide.
+
+### Prices of a day
+
+Set `kind: 'stock'` and mark the price series in `quote`.
+
+<Example name="charts/Stock" />
+
+The line runs from the lowest price of the day to the highest one, and the box runs from open to close. The box is filled when the price fell over the day. Without an `open` series, a notch at the closing price replaces the box.
+
+A series without `quote` is drawn as a line or by its `mark`. The days stand at even steps, so weekends leave no empty places.
+
+### Comparison by several traits
+
+Set `kind: 'radar'` to give every category a spoke of its own.
+
+<Example name="charts/Radar" />
+
+The spokes go clockwise from the top one, and the scale starts at zero in the center. A series with `mark: 'area'` is filled. This chart has no second scale, no stacking and no axis titles.
+
 ### Value selection
 
 Bind `v-model:selected` to show the orders of the month the user picks.
@@ -136,7 +164,17 @@ Set `showTable` to show the data table to everyone. Set `:focusable="false"` to 
 
 ```ts
 interface ChartSpec {
-  kind: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter';
+  kind:
+    | 'column'
+    | 'bar'
+    | 'line'
+    | 'area'
+    | 'pie'
+    | 'doughnut'
+    | 'scatter'
+    | 'radar'
+    | 'bubble'
+    | 'stock';
   categories: ChartCategories;
   series: ChartSeries[];
   stacking?: 'none' | 'stacked' | 'percent';
@@ -145,6 +183,7 @@ interface ChartSpec {
   secondaryAxis?: ChartValueAxis;
   categoryAxis?: { title?: string };
   hole?: number;
+  bubbles?: { title?: string; scale?: number; by?: 'area' | 'width' };
 }
 
 type ChartCategories =
@@ -157,9 +196,11 @@ interface ChartSeries {
   name: string;
   values: (number | null)[];
   x?: number[];
+  sizes?: (number | null)[];
   slot?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   mark?: 'column' | 'line' | 'area';
   axis?: 'primary' | 'secondary';
+  quote?: 'open' | 'high' | 'low' | 'close';
 }
 
 interface ChartValueAxis {

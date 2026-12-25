@@ -14,10 +14,12 @@ export {
 } from './scales';
 export { timeTicks, type TimeTicks } from './time';
 export {
+  ChartBubbleMeasure,
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
   ChartMark,
+  ChartQuote,
   ChartScale,
   ChartSeriesAxis,
   ChartStacking,
@@ -28,6 +30,7 @@ export {
 } from './chart.types';
 export type {
   Box,
+  ChartBubbles,
   ChartCategories,
   ChartCategoryAxis,
   ChartHit,
@@ -41,9 +44,12 @@ export type {
   LayoutOptions,
   SceneAxis,
   SceneBar,
+  SceneCandle,
   SceneLine,
   ScenePath,
   ScenePoint,
+  SceneRadial,
+  SceneRing,
   SceneSlice,
   SceneText,
 } from './chart.types';

@@ -8,7 +8,7 @@ import {
   insertDrawing,
   type CellRange,
   type DrawingAnchor,
-  type SheetChartKind,
+  type InsertedChartKind,
 } from '../../core';
 import { applyLayout } from '../sheet-layout-step';
 import { NuiSpreadsheetRefusalReason } from '../sheet.types';
@@ -31,7 +31,7 @@ export const useSheetChartInsert = (
       : chartAnchorAt(start.row, start.col, spot.end());
   };
 
-  const insert = (kind: SheetChartKind): void => {
+  const insert = (kind: InsertedChartKind): void => {
     const sheet = options.sheet();
     const picked = options.selection.current.value?.ranges[0];
 

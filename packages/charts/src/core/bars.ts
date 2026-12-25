@@ -1,5 +1,6 @@
 import type { BandScale } from './scales';
 import { BarEnd, type Box, type ChartSeries, type ChartSlot, type SceneBar } from './chart.types';
+import { fixed } from './geometry';
 
 export interface BarFrame {
   readonly horizontal: boolean;
@@ -37,8 +38,6 @@ const MAX_THICKNESS = 24;
 const SURFACE_GAP = 2;
 
 const RADIUS = 4;
-
-const fixed = (value: number): string => String(Math.round(value * 100) / 100);
 
 const pathOf = (box: Box, end: BarEnd | undefined): string => {
   const { x, y, width, height } = box;

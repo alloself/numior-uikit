@@ -15,6 +15,7 @@ import {
   textValue,
   type CellRange,
   type FormulaNode,
+  type InsertedChartKind,
   type SheetChart,
   type SheetDrawing,
   type Sheet,
@@ -67,10 +68,14 @@ const TABLE: readonly Row[] = [
   ['Mar', 30, 9],
 ];
 
+const { Bubble: _bubble, Stock: _stock, ...INSERTED } = SheetChartKind;
+
+const INSERTED_KINDS: readonly InsertedChartKind[] = Object.values(INSERTED);
+
 const chartIn = (
   rows: readonly Row[],
   range: CellRange,
-  kind: SheetChartKind,
+  kind: InsertedChartKind,
 ): SheetChart | undefined => chartOfRange(bookOf(rows).sheet.cells, SHEET, range, kind);
 
 const drawingOf = (chart: SheetChart, row = 6): SheetDrawing => ({
@@ -197,7 +202,7 @@ describe('chart from a range', () => {
 });
 
 describe('writing a new chart', () => {
-  for (const kind of Object.values(SheetChartKind)) {
+  for (const kind of INSERTED_KINDS) {
     it(`reads back a ${kind} chart from a new package`, async () => {
       const { book, sheet } = bookOf(TABLE);
       const chart = chartIn(TABLE, area(0, 0, 3, 2), kind);

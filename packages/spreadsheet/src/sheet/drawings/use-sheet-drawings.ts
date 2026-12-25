@@ -3,7 +3,7 @@ import { computed, onScopeDispose, watch, type ComputedRef } from 'vue';
 import { DrawingKind, type SheetDrawing } from '../../core';
 import { lineSizesOf } from '../sheet-cells';
 import { spanOf } from './drawing-box';
-import { chartSpecOf, isMixedChart } from './drawing-chart';
+import { chartSpecOf, isAdjustable } from './drawing-chart';
 import {
   ShownDrawingKind,
   type ChartSource,
@@ -61,7 +61,7 @@ export const useSheetDrawings = (
           spec: chartSpecOf(content.chart, source),
           title: content.chart.title,
           legend: content.chart.legend,
-          adjustable: !isMixedChart(content.chart),
+          adjustable: isAdjustable(content.chart),
           label: content.chart.title ?? (drawing.name || texts.chart),
         };
       case DrawingKind.Foreign:

@@ -26,10 +26,10 @@ import { computed } from 'vue';
 import { chartTable } from './chart-table';
 import type { NuiChartTableProps } from './chart.types';
 
-const { spec, label, locale, categoryName, categoryTitle, seriesTitle, shown } =
+const { spec, label, locale, categoryName, categoryTitle, seriesTitle, sizeTitle, shown } =
   defineProps<NuiChartTableProps>();
 
 const table = computed(() =>
-  chartTable(spec, { locale, categoryName, categoryTitle, seriesTitle }),
+  chartTable(spec, { locale, categoryName, categoryTitle, seriesTitle, sizeTitle }),
 );
 </script>

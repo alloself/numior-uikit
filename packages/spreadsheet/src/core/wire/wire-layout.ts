@@ -1,7 +1,6 @@
 import {
   anyOf,
   isBoolean,
-  isNumber,
   isString,
   listOf,
   oneOf,
@@ -10,13 +9,17 @@ import {
   type Guard,
 } from '@numior/primitives/guards';
 import { LineAxis } from '../cell.types';
+import { hasPrices } from '../drawings/chart-quotes';
 import {
   DrawingAnchorKind,
+  LARGEST_BUBBLE_SCALE,
   DrawingKind,
   DrawingPlacement,
   SheetChartGaps,
+  SheetChartBubbleMeasure,
   SheetChartKind,
   SheetChartMark,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
   type DrawingAnchor,
@@ -45,13 +48,18 @@ import type {
   WireLines,
 } from './wire.types';
 
+const isAmount: Guard<number> = (value): value is number => Number.isFinite(value);
+
+const isBubbleScale: Guard<number> = (value): value is number =>
+  isAmount(value) && value >= 0 && value <= LARGEST_BUBBLE_SCALE;
+
 const isExtraPair: Guard<readonly [name: string, value: string]> = (
   value,
 ): value is readonly [name: string, value: string] =>
   Array.isArray(value) && value.length === 2 && isString(value[0]) && isString(value[1]);
 
 const isLine: Guard<WireLine> = shapeOf({
-  size: optional(isNumber),
+  size: optional(isAmount),
   custom: isBoolean,
   hidden: isBoolean,
   level: isCount,
@@ -68,13 +76,13 @@ const isView: Guard<SheetView> = shapeOf({
   frozenCols: isCount,
   gridlines: isBoolean,
   rightToLeft: isBoolean,
-  zoom: isNumber,
+  zoom: isAmount,
 });
 
 const isDefaults: Guard<SheetDefaults> = shapeOf({
-  rowHeight: optional(isNumber),
-  colWidth: optional(isNumber),
-  baseColWidth: isNumber,
+  rowHeight: optional(isAmount),
+  colWidth: optional(isAmount),
+  baseColWidth: isAmount,
 });
 
 const isPolicy = oneOf(...Object.values(SlotPolicy));
@@ -104,11 +112,11 @@ const isSlot: Guard<FragmentSlot> = byKind({
     axis: isAxis,
     count: isCount,
   }),
-  [FragmentSlotKind.Offset]: shapeOf({ kind: oneOf(FragmentSlotKind.Offset), offset: isNumber }),
+  [FragmentSlotKind.Offset]: shapeOf({ kind: oneOf(FragmentSlotKind.Offset), offset: isAmount }),
   [FragmentSlotKind.Measure]: shapeOf({
     kind: oneOf(FragmentSlotKind.Measure),
     name: oneOf(...Object.values(MeasureName)),
-    value: isNumber,
+    value: isAmount,
   }),
   [FragmentSlotKind.Formula]: shapeOf({ kind: oneOf(FragmentSlotKind.Formula), ast: isFormula }),
   [FragmentSlotKind.Count]: shapeOf({ kind: oneOf(FragmentSlotKind.Count) }),
@@ -137,8 +145,8 @@ const isPartXml: Guard<PartXml> = shapeOf({
 const isMark: Guard<DrawingMark> = shapeOf({
   row: isCount,
   col: isCount,
-  dx: isNumber,
-  dy: isNumber,
+  dx: isAmount,
+  dy: isAmount,
 });
 
 const isAnchor: Guard<DrawingAnchor> = byKind({
@@ -151,15 +159,15 @@ const isAnchor: Guard<DrawingAnchor> = byKind({
   [DrawingAnchorKind.Cell]: shapeOf({
     kind: oneOf(DrawingAnchorKind.Cell),
     from: isMark,
-    width: isNumber,
-    height: isNumber,
+    width: isAmount,
+    height: isAmount,
   }),
   [DrawingAnchorKind.Point]: shapeOf({
     kind: oneOf(DrawingAnchorKind.Point),
-    x: isNumber,
-    y: isNumber,
-    width: isNumber,
-    height: isNumber,
+    x: isAmount,
+    y: isAmount,
+    width: isAmount,
+    height: isAmount,
   }),
 });
 
@@ -169,17 +177,25 @@ const isSeries: Guard<SheetChartSeries> = shapeOf({
   values: optional(isFormula),
   mark: optional(oneOf(...Object.values(SheetChartMark))),
   axis: optional(oneOf(...Object.values(SheetChartSeriesAxis))),
+  sizes: optional(isFormula),
+  quote: optional(oneOf(...Object.values(SheetChartQuote))),
 });
 
-const isChart: Guard<SheetChart> = shapeOf({
+const isChartShape: Guard<SheetChart> = shapeOf({
   kind: oneOf(...Object.values(SheetChartKind)),
   title: optional(isString),
   legend: isBoolean,
   stacking: oneOf(...Object.values(SheetChartStacking)),
   gaps: oneOf(...Object.values(SheetChartGaps)),
-  hole: optional(isNumber),
+  hole: optional(isAmount),
+  bubbles: optional(
+    shapeOf({ scale: isBubbleScale, by: oneOf(...Object.values(SheetChartBubbleMeasure)) }),
+  ),
   series: listOf(isSeries),
 });
+
+const isChart: Guard<SheetChart> = (value): value is SheetChart =>
+  isChartShape(value) && (value.kind !== SheetChartKind.Stock || hasPrices(value));
 
 const isDrawingContent: Guard<WireDrawingContent> = byKind({
   [DrawingKind.Picture]: shapeOf({

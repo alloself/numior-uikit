@@ -72,9 +72,11 @@ export {
   DrawingAnchorKind,
   DrawingKind,
   DrawingPlacement,
+  SheetChartBubbleMeasure,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
+  SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
 } from './drawings/drawing.types';
@@ -84,7 +86,9 @@ export type {
   DrawingMark,
   DrawingSize,
   DrawingSource,
+  InsertedChartKind,
   SheetChart,
+  SheetChartBubbles,
   SheetChartSeries,
   SheetDrawing,
 } from './drawings/drawing.types';

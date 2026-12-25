@@ -352,6 +352,10 @@ export class ChartDriver {
     return this.wrapper.findAll('.nui-chart__line--grid').map((line) => line.attributes('d') ?? '');
   }
 
+  get webCount(): number {
+    return this.wrapper.findAll('.nui-chart__web').length;
+  }
+
   get sliceSlots(): number[] {
     return this.slotsOf('.nui-chart__slice', SLICE_SLOT);
   }

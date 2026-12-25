@@ -1,12 +1,12 @@
 import { sortBy, uniq, uniqBy } from 'lodash-es';
 import { layoutBars, type BarStack } from './bars';
+import { layoutCandles } from './candles';
 import { layoutLines, type LineMarks } from './lines';
 import { layoutSlices } from './pies';
 import {
   ChartCategoriesKind,
   ChartGaps,
   ChartKind,
-  ChartMark,
   ChartSeriesAxis,
   ChartStacking,
   NumberStyle,
@@ -19,7 +19,9 @@ import {
   type ChartSlot,
   type ChartSpec,
   type LayoutOptions,
+  type SceneCandle,
   type SceneLine,
+  type ScenePoint,
   type SceneText,
 } from './chart.types';
 import { estimateWidth, numberFormatter, numberStyle, timeFormatter, truncated } from './format';
@@ -31,13 +33,19 @@ import {
   type BandScale,
   type NiceDomain,
 } from './scales';
-import { categoryCount, xValuesOf } from './pairs';
+import { bubbleInset, bubbleRadius, withBubbleRoom, withBubbleTime } from './bubbles';
+import { categoryCount, placesPairs, xValuesOf } from './pairs';
+import { radarScene, radarWeb, type RadarWeb } from './radar';
 import {
   EMPTY_EXTENT,
+  LayerMark,
   domainOf,
   finite,
   finiteSpan,
   markOf,
+  positiveOnly,
+  quoted,
+  risesFromZero,
   valueSides,
   type Extent,
   type ValueSide,
@@ -74,21 +82,26 @@ interface FrameBase {
   readonly sides: ValueSides;
   readonly labels: readonly CategoryLabel[];
   readonly span: Extent | undefined;
+  readonly web: RadarWeb | undefined;
 }
 
-interface Frame {
-  readonly spec: ChartSpec;
-  readonly size: ChartSize;
-  readonly rtl: boolean;
+interface Typography {
   readonly fontSize: number;
   readonly line: number;
   readonly measure: (text: string, fontSize: number) => number;
+}
+
+interface Frame extends Typography {
+  readonly spec: ChartSpec;
+  readonly size: ChartSize;
+  readonly rtl: boolean;
   readonly main: AxisSide;
   readonly other: AxisSide | undefined;
   readonly count: number;
   readonly labels: readonly CategoryLabel[];
   readonly across: Across | undefined;
   readonly span: Extent | undefined;
+  readonly web: RadarWeb | undefined;
 }
 
 interface SideScale {
@@ -122,15 +135,22 @@ const MOST_LABELS = 2000;
 
 const NO_MOMENTS: Across = { min: 0, max: 1, ticks: [], texts: [] };
 
+const BANDED_MARKS: ReadonlySet<LayerMark> = new Set([LayerMark.Column, LayerMark.Quote]);
+
 const HALF_DAY = 12 * 60 * 60 * 1000;
 
-const slotsOf = (series: readonly ChartSeries[]): ChartSlot[] =>
-  series.map((item, index) => item.slot ?? SLOTS[index] ?? 0);
+const slotsOf = (spec: ChartSpec): ChartSlot[] => {
+  const lead = spec.series.findIndex((item) => quoted(spec, item));
+
+  return spec.series.map(
+    (item, index) => item.slot ?? SLOTS[quoted(spec, item) ? lead : index] ?? 0,
+  );
+};
 
 const linear = (spec: ChartSpec): boolean =>
   spec.series.length === 0
     ? spec.kind !== ChartKind.Column && spec.kind !== ChartKind.Bar
-    : spec.series.every((item) => markOf(spec, item) !== ChartMark.Column);
+    : spec.series.every((item) => !BANDED_MARKS.has(markOf(spec, item)));
 
 const pointAt = (frame: Frame, band: BandScale): ((index: number) => number) => {
   const { spec, span } = frame;
@@ -205,8 +225,20 @@ const categoryText = (
   return (index) => finiteLabel(values[index], (value) => format(value, unit));
 };
 
+const labelStride = (count: number): number => Math.max(1, Math.ceil(count / MOST_LABELS));
+
+const typographyOf = (options: LayoutOptions): Typography => {
+  const fontSize = options.fontSize ?? CHART_FONT_SIZE;
+
+  return {
+    fontSize,
+    line: Math.ceil(fontSize * 1.25),
+    measure: options.measure ?? estimateWidth,
+  };
+};
+
 const categoryLabels = (count: number, text: (index: number) => string): CategoryLabel[] => {
-  const stride = Math.max(1, Math.ceil(count / MOST_LABELS));
+  const stride = labelStride(count);
 
   return Array.from({ length: Math.ceil(count / stride) }).reduce<CategoryLabel[]>(
     (labels, _unused, place) => {
@@ -237,6 +269,7 @@ const baseOf = (spec: ChartSpec, options: LayoutOptions): FrameBase => {
     sides: valueSides(spec, count),
     labels: categoryLabels(count, categoryText(spec, options, options.locale ?? 'en')),
     span: spanOf(spec),
+    web: undefined,
   };
 };
 
@@ -289,7 +322,7 @@ const timeAcross = (span: Extent | undefined, options: LayoutOptions, ticks: num
 const acrossOf = (base: FrameBase, options: LayoutOptions, ticks: number): Across | undefined => {
   const { spec, span } = base;
 
-  if (spec.kind !== ChartKind.Scatter) {
+  if (!placesPairs(spec)) {
     return undefined;
   }
 
@@ -324,22 +357,20 @@ const frameOf = (
   options: LayoutOptions,
   ticks: number,
 ): Frame => {
-  const { spec, count, sides, labels, span } = base;
-  const fontSize = options.fontSize ?? CHART_FONT_SIZE;
+  const { spec, count, sides, labels, span, web } = base;
 
   return {
+    ...typographyOf(options),
     spec,
     size,
     rtl: options.rtl ?? false,
-    fontSize,
-    line: Math.ceil(fontSize * 1.25),
-    measure: options.measure ?? estimateWidth,
     main: axisSide(sides.main, options, ticks),
     other: sides.other === undefined ? undefined : axisSide(sides.other, options, ticks),
     count,
     labels,
     across: acrossOf(base, options, ticks),
     span,
+    web,
   };
 };
 
@@ -404,7 +435,7 @@ const valueLines = (
   leading = true,
 ): SceneLine[] => {
   const ruled = axis.gridlines ?? leading;
-  const based = ruled || leading || layers.some((layer) => layer.mark !== ChartMark.Line);
+  const based = ruled || leading || layers.some(risesFromZero);
   const zero = log || !based ? undefined : domain.ticks.find((tick) => tick === 0);
 
   return domain.ticks.reduce<SceneLine[]>((lines, tick) => {
@@ -541,16 +572,32 @@ const scaledPlacement = (
 };
 
 const bandPlacement = (frame: Frame, plot: Box, texts: SceneText[]): ScatterPlacement => {
-  const right = plot.x + plot.width;
-  const band = bandScale(frame.count, frame.rtl ? [right, plot.x] : [plot.x, right]);
+  const { spec, count, rtl } = frame;
+  const inset = spec.kind === ChartKind.Bubble ? bubbleInset(spec, plot, count) : 0;
+  const left = plot.x + inset;
+  const right = plot.x + plot.width - inset;
+  const band = bandScale(count, rtl ? [right, left] : [left, right]);
 
   categoryTicks(frame, plot, band.center, texts);
 
   return { at: (_series, index) => band.center(index), lines: [] };
 };
 
+const bubblesOf = (spec: ChartSpec, plot: Box, points: readonly ScenePoint[]): ScenePoint[] => {
+  const radiusOf = bubbleRadius(spec, plot);
+
+  return points.reduce<ScenePoint[]>((bubbles, point) => {
+    const radius = radiusOf(point.series, point.index);
+
+    if (radius !== undefined) {
+      bubbles.push({ ...point, radius });
+    }
+    return bubbles;
+  }, []);
+};
+
 const scatterScene = (frame: Frame): ChartScene => {
-  const { across, main } = frame;
+  const { across, main, spec } = frame;
 
   const overhang =
     across === undefined ? 0 : frame.measure(across.texts.at(-1) ?? '', frame.fontSize) / 2;
@@ -566,7 +613,7 @@ const scatterScene = (frame: Frame): ChartScene => {
 
   titles(frame, plot, texts, false);
 
-  const slots = slotsOf(frame.spec.series);
+  const slots = slotsOf(spec);
 
   const points = main.layers.flatMap((layer) =>
     layer.series.flatMap(
@@ -602,10 +649,12 @@ const scatterScene = (frame: Frame): ChartScene => {
     plot,
     clip: clipOf(frame, plot),
     bars: [],
+    candles: [],
     paths: [],
     slices: [],
     axis: undefined,
-    points,
+    radial: undefined,
+    points: spec.kind === ChartKind.Bubble ? bubblesOf(spec, plot, points) : points,
     lines: [...valueLines(main, plot, value, false), ...placement.lines],
     texts,
     slots,
@@ -727,7 +776,7 @@ const titles = (frame: Frame, plot: Box, texts: SceneText[], horizontal: boolean
 
 const barStacks = ({ side, value }: SideScale): BarStack[] => {
   const baseline = baselineOf(side, value);
-  const columns = side.layers.find((layer) => layer.mark === ChartMark.Column);
+  const columns = side.layers.find((layer) => layer.mark === LayerMark.Column);
 
   if (columns === undefined) {
     return [];
@@ -747,6 +796,20 @@ const barStacks = ({ side, value }: SideScale): BarStack[] => {
     : [{ positions, series, percent, value, baseline }];
 };
 
+const candlesOf = (
+  { count, rtl }: Frame,
+  band: BandScale,
+  slots: readonly ChartSlot[],
+  { side, value }: SideScale,
+): SceneCandle[] => {
+  const quotes = side.layers.find((layer) => layer.mark === LayerMark.Quote);
+  const [lead = 0] = quotes?.positions ?? [];
+
+  return quotes === undefined
+    ? []
+    : layoutCandles({ band, mirrored: rtl, slot: slots[lead] ?? 0, value }, quotes.series, count);
+};
+
 const lineMarks = (
   frame: Frame,
   plot: Box,
@@ -754,19 +817,19 @@ const lineMarks = (
   { side, value }: SideScale,
 ): LineMarks[] =>
   side.layers.reduce<LineMarks[]>((marks, layer) => {
-    if (layer.mark === ChartMark.Column) {
+    if (BANDED_MARKS.has(layer.mark)) {
       return marks;
     }
 
     marks.push(
       layoutLines(
         {
-          area: layer.mark === ChartMark.Area,
+          area: layer.mark === LayerMark.Area,
           at: (index) => positions[index] ?? 0,
           value,
           baseline: baselineOf(side, value),
           positions: layer.positions,
-          slots: slotsOf(frame.spec.series),
+          slots: slotsOf(frame.spec),
           markers: plot.width / Math.max(frame.count, 1) >= MARKER_ROOM,
           gaps: frame.spec.gaps ?? ChartGaps.Break,
         },
@@ -806,7 +869,7 @@ const sceneOf = (
   horizontal: boolean,
 ): ChartScene => {
   const { spec, size, count } = frame;
-  const slots = slotsOf(spec.series);
+  const slots = slotsOf(spec);
   const at = pointAt(frame, band);
   const positions = Array.from({ length: count }, (_unused, index) => at(index));
   const marks = scales.flatMap((scale) => lineMarks(frame, plot, positions, scale));
@@ -821,10 +884,12 @@ const sceneOf = (
       sortBy(scales.flatMap(barStacks), (stack) => stack.positions[0]),
       count,
     ),
+    candles: scales.flatMap((scale) => candlesOf(frame, band, slots, scale)),
     paths: marks.flatMap((mark) => mark.paths),
     points: marks.flatMap((mark) => mark.points),
     slices: [],
     axis: { horizontal, positions },
+    radial: undefined,
     lines: scaleLines(frame, plot, scales, horizontal),
     texts,
     slots,
@@ -850,9 +915,11 @@ const pieScene = (spec: ChartSpec, size: ChartSize): ChartScene => {
     },
     clip: undefined,
     bars: [],
+    candles: [],
     paths: [],
     points: [],
     axis: undefined,
+    radial: undefined,
     slices: layoutSlices(
       { cx: size.width / 2, cy: size.height / 2, radius, hole: radius * hole, slots },
       spec.kind === ChartKind.Pie ? spec.series.slice(0, 1) : spec.series,
@@ -863,12 +930,30 @@ const pieScene = (spec: ChartSpec, size: ChartSize): ChartScene => {
   };
 };
 
+const radarFrameScene = ({ spec, size, main }: Frame, web: RadarWeb): ChartScene =>
+  radarScene({
+    size,
+    web,
+    series: main.log ? spec.series.map(positiveOnly) : spec.series,
+    slots: slotsOf(spec),
+    markOf: (series) => markOf(spec, series),
+    gaps: spec.gaps ?? ChartGaps.Break,
+    ticks: main.domain.ticks,
+    tickTexts: main.texts,
+    ruled: main.axis.gridlines ?? true,
+    scale: (range) => valueMapper(main, range),
+  });
+
 const ticksFit = (frame: Frame): boolean => {
   const { main } = frame;
   const count = Math.max(main.domain.ticks.length, frame.other?.domain.ticks.length ?? 0);
 
   if (frame.spec.kind === ChartKind.Bar) {
     return (widest(frame, main.texts) + TICK_GAP * 2) * count <= barPlot(frame).width;
+  }
+
+  if (frame.web !== undefined) {
+    return (frame.line + TICK_GAP) * (count - 1) <= frame.web.radius;
   }
 
   const across =
@@ -879,8 +964,43 @@ const ticksFit = (frame: Frame): boolean => {
   return across && (frame.line + TICK_GAP) * count <= frame.size.height;
 };
 
+const bubbleSpan = (span: Extent, spec: ChartSpec, size: ChartSize): Extent =>
+  spec.categories.kind === ChartCategoriesKind.Time
+    ? withBubbleTime(span, spec, size)
+    : withBubbleRoom(span, spec, size, size.width);
+
+const withBubbles = (base: FrameBase, size: ChartSize): FrameBase => {
+  const { spec, sides, span } = base;
+  const { main } = sides;
+
+  const [low, high] = main.log
+    ? [main.low, main.high]
+    : withBubbleRoom([main.low, main.high], spec, size, size.height);
+
+  return {
+    ...base,
+    sides: { ...sides, main: { ...main, low, high } },
+    span: span === undefined ? undefined : bubbleSpan(span, spec, size),
+  };
+};
+
+const withRoom = (base: FrameBase, size: ChartSize, options: LayoutOptions): FrameBase => {
+  switch (base.spec.kind) {
+    case ChartKind.Bubble:
+      return withBubbles(base, size);
+    case ChartKind.Radar: {
+      const { count, labels } = base;
+      const stride = labelStride(count);
+
+      return { ...base, web: radarWeb({ ...typographyOf(options), size, count, labels, stride }) };
+    }
+    default:
+      return base;
+  }
+};
+
 const fittedFrame = (spec: ChartSpec, size: ChartSize, options: LayoutOptions): Frame => {
-  const base = baseOf(spec, options);
+  const base = withRoom(baseOf(spec, options), size, options);
   let frame = frameOf(base, size, options, MOST_TICKS);
 
   for (let ticks = MOST_TICKS - 1; ticks >= FEWEST_TICKS && !ticksFit(frame); ticks -= 1) {
@@ -900,10 +1020,15 @@ export const layoutChart = (
 
   const frame = fittedFrame(spec, size, options);
 
+  if (frame.web !== undefined) {
+    return radarFrameScene(frame, frame.web);
+  }
+
   switch (spec.kind) {
     case ChartKind.Bar:
       return barScene(frame);
     case ChartKind.Scatter:
+    case ChartKind.Bubble:
       return scatterScene(frame);
     default:
       return columnScene(frame);
