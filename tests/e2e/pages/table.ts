@@ -26,6 +26,11 @@ export interface TableJump {
   readonly headerGap: number;
 }
 
+export interface SeamLeaks {
+  readonly header: number;
+  readonly footer: number;
+}
+
 export interface TableScroll {
   readonly top?: number;
   readonly left?: number;
@@ -1228,43 +1233,34 @@ export class TableSection extends GridKeys {
     return shot;
   }
 
-  async headerLeak(target: TableScroll): Promise<number> {
+  async seamLeaks(target: TableScroll): Promise<SeamLeaks> {
     await this.scrollTo(target);
 
-    const [frame, last] = await Promise.all([
+    const [frame, last, first] = await Promise.all([
       boxOf(this.root),
       boxOf(this.root.locator('.nui-table__header > tr:last-child > .nui-table__cell').first()),
-    ]);
-
-    return this.bodyLeak({
-      x: frame.x + FRAME_CORNER,
-      y: frame.y + HEADER_TOP,
-      width: frame.width - 2 * FRAME_CORNER,
-      height: last.y + last.height - frame.y - HEADER_TOP - HEADER_EDGE,
-    });
-  }
-
-  async footerLeak(target: TableScroll): Promise<number> {
-    await this.scrollTo(target);
-
-    const [frame, first] = await Promise.all([
-      boxOf(this.root),
       boxOf(this.root.locator('.nui-table__footer .nui-table__cell').first()),
     ]);
 
-    return this.bodyLeak({
-      x: frame.x + FRAME_CORNER,
-      y: first.y + FOOTER_TOP,
-      width: frame.width - 2 * FRAME_CORNER,
-      height: first.height - FOOTER_TOP - FOOTER_EDGE,
-    });
-  }
-
-  private async bodyLeak(area: Box): Promise<number> {
     const hidden = await this.shotWith(BODY_HIDE);
     const painted = await this.shotWith(BODY_PAINT);
 
-    return unlikePixels(this.page, [hidden, painted], { ...area, delta: LEAK });
+    const leakIn = (y: number, height: number): Promise<number> =>
+      unlikePixels(this.page, [hidden, painted], {
+        x: frame.x + FRAME_CORNER,
+        y,
+        width: frame.width - 2 * FRAME_CORNER,
+        height,
+        delta: LEAK,
+      });
+
+    return {
+      header: await leakIn(
+        frame.y + HEADER_TOP,
+        last.y + last.height - frame.y - HEADER_TOP - HEADER_EDGE,
+      ),
+      footer: await leakIn(first.y + FOOTER_TOP, first.height - FOOTER_TOP - FOOTER_EDGE),
+    };
   }
 
   async scrollTo(target: TableScroll): Promise<void> {

@@ -1722,10 +1722,9 @@ for (const ratio of PIXEL_RATIOS) {
       await expect(table.cell(0, 1)).toBeVisible();
 
       for (const scroll of SEAM_SCROLLS) {
-        const at = `at a scroll of ${JSON.stringify(scroll)}`;
+        const leaks = await table.seamLeaks(scroll);
 
-        expect(await table.headerLeak(scroll), `the header ${at}`).toBe(0);
-        expect(await table.footerLeak(scroll), `the footer ${at}`).toBe(0);
+        expect(leaks, `at a scroll of ${JSON.stringify(scroll)}`).toEqual({ header: 0, footer: 0 });
       }
     });
 
@@ -1742,10 +1741,9 @@ for (const ratio of PIXEL_RATIOS) {
       await expect(table.cell(0, 1)).toBeVisible();
 
       for (const scroll of SEAM_SCROLLS_RTL) {
-        const at = `at a scroll of ${JSON.stringify(scroll)}`;
+        const leaks = await table.seamLeaks(scroll);
 
-        expect(await table.headerLeak(scroll), `the header ${at}`).toBe(0);
-        expect(await table.footerLeak(scroll), `the footer ${at}`).toBe(0);
+        expect(leaks, `at a scroll of ${JSON.stringify(scroll)}`).toEqual({ header: 0, footer: 0 });
       }
     });
   });

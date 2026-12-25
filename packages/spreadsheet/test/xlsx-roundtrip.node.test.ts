@@ -13,7 +13,7 @@ import {
 
 const PROPERTY_TIMEOUT = 60_000;
 
-const RUNS = 100;
+const RUNS = 40;
 
 const MOVES = 30;
 

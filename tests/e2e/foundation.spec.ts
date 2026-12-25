@@ -377,17 +377,15 @@ test('the spinner of a button leaves while its text comes back', async ({
   await expect(spinner).toHaveCount(0);
 });
 
-test('light and dark playground have no automatically detectable WCAG AA violations', async ({
-  playground,
-}) => {
-  test.slow();
-  await playground.emulate({ reducedMotion: 'reduce' });
-  await playground.open();
-
-  const themes: Theme[] = ['light', 'dark'];
-
-  for (const theme of themes) {
+for (const theme of STATE_THEMES) {
+  test(`the whole ${theme} playground has no automatically detectable WCAG AA violations`, async ({
+    playground,
+  }) => {
+    test.slow();
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
     await playground.setTheme(theme);
+
     expect(await playground.wcagViolations()).toEqual([]);
-  }
-});
+  });
+}

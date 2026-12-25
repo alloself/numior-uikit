@@ -43,7 +43,11 @@ const fixture = async (t, isPrivate, dependencies) => {
   }
   return {
     cwd,
-    env: { ...process.env, NUMIOR_RELEASE_ENABLED: 'false' },
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      NUMIOR_RELEASE_ENABLED: 'false',
+    },
     logger,
     options: { dryRun: false, repositoryUrl: 'https://github.com/example/numior-ui.git' },
     nextRelease: { version: '1.0.0-alpha.1' },
