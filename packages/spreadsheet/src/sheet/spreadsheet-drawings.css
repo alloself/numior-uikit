@@ -159,7 +159,7 @@
 
   .nui-spreadsheet-chart-settings {
     @apply box-border flex flex-col gap-3 p-3 text-foreground text-(length:--text-sm);
-    @apply inline-[min(18rem,calc(100vw_-_--spacing(6)))];
+    @apply inline-[min(18rem,calc(100vw_-_--spacing(6)))] max-inline-full;
   }
 
   .nui-spreadsheet-chart-settings__header {

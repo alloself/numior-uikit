@@ -1,49 +1,12 @@
 import {
-  FormulaReferenceKind,
-  MAX_COLS,
-  MAX_ROWS,
   parseCell,
   parseRange,
-  rangeOf,
+  placedRange,
   type CellRange,
-  type FormulaNode,
+  type PlacedRange,
   type Sheet,
   type Workbook,
 } from '../core';
-
-export interface PlacedRange {
-  readonly book: number | undefined;
-  readonly sheet: string | undefined;
-  readonly range: CellRange;
-}
-
-export const placedRange = (node: FormulaNode): PlacedRange | undefined => {
-  switch (node.kind) {
-    case FormulaReferenceKind.Cell: {
-      return { book: node.book, sheet: node.sheet, range: rangeOf(node.ref, node.ref) };
-    }
-    case FormulaReferenceKind.Range: {
-      return { book: node.book, sheet: node.sheet, range: rangeOf(node.from, node.to) };
-    }
-    case FormulaReferenceKind.Columns: {
-      return {
-        book: node.book,
-        sheet: node.sheet,
-        range: rangeOf({ row: 0, col: node.from.index }, { row: MAX_ROWS - 1, col: node.to.index }),
-      };
-    }
-    case FormulaReferenceKind.Rows: {
-      return {
-        book: node.book,
-        sheet: node.sheet,
-        range: rangeOf({ row: node.from.index, col: 0 }, { row: node.to.index, col: MAX_COLS - 1 }),
-      };
-    }
-    default: {
-      return undefined;
-    }
-  }
-};
 
 const onSheet = (placed: PlacedRange, sheet: Sheet): boolean =>
   placed.book === undefined &&

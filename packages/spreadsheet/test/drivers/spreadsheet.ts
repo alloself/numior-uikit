@@ -1094,6 +1094,18 @@ export class SpreadsheetDriver {
     ];
   }
 
+  get chartSettingsLabels(): string[] {
+    return this.chartSettings.findAll('[role="combobox"]').map((box) => {
+      const id = box.attributes('aria-labelledby')?.split(' ')[0] ?? '';
+
+      return document.getElementById(id)?.textContent?.trim() ?? '';
+    });
+  }
+
+  get chartSettingsValues(): string[] {
+    return this.chartSettings.findAll('[role="combobox"]').map((box) => box.text());
+  }
+
   async openChartSettings(): Promise<void> {
     await this.wrapper.find('.nui-spreadsheet__drawing-tools button').trigger('click');
   }
@@ -1107,12 +1119,12 @@ export class SpreadsheetDriver {
   }
 
   async chooseChartOption(control: number, label: string): Promise<void> {
-    const boxes = this.chartSettings.findAll('[role="combobox"]');
+    const box = this.chartSettings.findAll('[role="combobox"]')[control];
 
-    await boxes[control]?.trigger('keydown', { key: 'ArrowDown' });
+    await box?.trigger('keydown', { key: 'ArrowDown' });
 
     await this.chartSettings
-      .findAll<HTMLElement>('[role="option"]')
+      .findAll<HTMLElement>(`[id="${box?.attributes('aria-controls') ?? ''}"] [role="option"]`)
       .find((option) => option.text() === label)
       ?.trigger('click');
   }

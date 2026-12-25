@@ -73,10 +73,12 @@ export {
   DrawingKind,
   DrawingPlacement,
   SheetChartBubbleMeasure,
+  SheetChartForm,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
   SheetChartQuote,
+  SheetChartRole,
   SheetChartSeriesAxis,
   SheetChartStacking,
 } from './drawings/drawing.types';
@@ -86,7 +88,6 @@ export type {
   DrawingMark,
   DrawingSize,
   DrawingSource,
-  InsertedChartKind,
   SheetChart,
   SheetChartBubbles,
   SheetChartSeries,
@@ -96,10 +97,13 @@ export { canEditDrawing, changeChart, placeDrawing, removeDrawing } from './draw
 export {
   chartAnchorAt,
   chartDataRange,
-  chartOfRange,
   freshDrawingId,
   insertDrawing,
 } from './drawings/chart-insert';
+export { chartFormOf, chartInForm, chartOfRange } from './drawings/chart-forms';
+export { chartPlace } from './drawings/chart-place';
+export { chartRoles, isFreeRole, withRole, type ChartRoles } from './drawings/chart-roles';
+export type { ChartData, ChartFrame } from './drawings/chart-table';
 export { PICTURE_TYPES, fittedPictureSize, pictureAnchorAt } from './drawings/picture-insert';
 export type {
   AlignmentStyle,
@@ -238,6 +242,8 @@ export {
   formatColor,
   formatValue,
   numberLocaleOf,
+  dateOffset,
+  isCalendarCode,
   parseNumberFormat,
   renderValue,
 } from './format';
@@ -306,6 +312,7 @@ export type {
   WorkbookStep,
 } from './steps/step.types';
 export type { LineChange } from './formula/rewrite';
+export { placedRange, type PlacedRange } from './formula/placed-range';
 export {
   CellError,
   CellInputKind,
@@ -332,6 +339,7 @@ export {
   PivotSourceKind,
 } from './pivot/pivot.types';
 export { StepKind, StepRefusal } from './steps/step.types';
+export { instantOf } from './calc/serials';
 export { EvalValueKind, FormulaState } from './calc/calc.types';
 export {
   BinaryOperator,

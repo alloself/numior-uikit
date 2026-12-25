@@ -8,11 +8,11 @@ import {
   insertDrawing,
   type CellRange,
   type DrawingAnchor,
-  type InsertedChartKind,
+  type SheetChartForm,
 } from '../../core';
 import { applyLayout } from '../sheet-layout-step';
 import { NuiSpreadsheetRefusalReason } from '../sheet.types';
-import { CHART_CHOICES, CHART_INSERT_ICON } from './chart-choices';
+import { CHART_CHOICES, CHART_INSERT_ICON, chartRefusal } from './chart-choices';
 import type { ChartInsertOptions } from './drawings.types';
 import { useSheetInsertSpot } from './use-sheet-insert-spot';
 
@@ -31,7 +31,7 @@ export const useSheetChartInsert = (
       : chartAnchorAt(start.row, start.col, spot.end());
   };
 
-  const insert = (kind: InsertedChartKind): void => {
+  const insert = (form: SheetChartForm): void => {
     const sheet = options.sheet();
     const picked = options.selection.current.value?.ranges[0];
 
@@ -41,10 +41,10 @@ export const useSheetChartInsert = (
     const chart =
       sheet === undefined || range === undefined
         ? undefined
-        : chartOfRange(sheet.cells, sheet.name, range, kind);
+        : chartOfRange({ book: options.book(), sheet, range }, form);
 
     if (sheet === undefined || range === undefined || chart === undefined) {
-      options.refuse(NuiSpreadsheetRefusalReason.ChartData, options.messages().chartNoData);
+      options.refuse(NuiSpreadsheetRefusalReason.ChartData, chartRefusal(options.messages(), form));
       return;
     }
 
@@ -76,11 +76,11 @@ export const useSheetChartInsert = (
             label: options.messages().insertChart,
             icon: CHART_INSERT_ICON,
             items: CHART_CHOICES.map((choice) => ({
-              key: `chart-${choice.kind}`,
+              key: `chart-${choice.form}`,
               label: choice.label(options.messages()),
               icon: choice.icon,
               onSelect: () => {
-                insert(choice.kind);
+                insert(choice.form);
               },
             })),
           },

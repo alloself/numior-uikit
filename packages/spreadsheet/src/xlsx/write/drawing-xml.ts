@@ -259,6 +259,14 @@ const groupsXml = (chart: SheetChart): string => {
     .join('');
 };
 
+const isSecondary = ({ axis }: SheetChartSeries): boolean =>
+  axis === SheetChartSeriesAxis.Secondary;
+
+const grounded = (chart: SheetChart): SheetChart =>
+  chart.series.every(isSecondary)
+    ? { ...chart, series: chart.series.map((series) => ({ ...series, axis: undefined })) }
+    : chart;
+
 const plainPlotXml = (chart: SheetChart): string => {
   const twoScales = chart.series.some(
     (series) => axisOf(chart, series) === SheetChartSeriesAxis.Secondary,
@@ -291,7 +299,7 @@ const plotXml = (chart: SheetChart): string => {
     case SheetChartKind.Line:
     case SheetChartKind.Area:
     case SheetChartKind.Stock:
-      return plainPlotXml(chart);
+      return plainPlotXml(grounded(chart));
     case SheetChartKind.Pie:
       return `<c:pieChart><c:varyColors val="1"/>${chart.series.map(plainSeries).join('')}<c:firstSliceAng val="0"/></c:pieChart>`;
     case SheetChartKind.Doughnut:

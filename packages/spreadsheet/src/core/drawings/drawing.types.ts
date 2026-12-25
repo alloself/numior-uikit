@@ -13,10 +13,9 @@ export type SheetChartKind = (typeof SheetChartKind)[keyof typeof SheetChartKind
 
 export type SheetChartStacking = (typeof SheetChartStacking)[keyof typeof SheetChartStacking];
 
-export type InsertedChartKind = Exclude<
-  SheetChartKind,
-  typeof SheetChartKind.Bubble | typeof SheetChartKind.Stock
->;
+export type SheetChartForm = (typeof SheetChartForm)[keyof typeof SheetChartForm];
+
+export type SheetChartRole = (typeof SheetChartRole)[keyof typeof SheetChartRole];
 
 export type SheetChartQuote = (typeof SheetChartQuote)[keyof typeof SheetChartQuote];
 
@@ -133,6 +132,19 @@ export const SheetChartKind = {
   Radar: 'radar',
   Bubble: 'bubble',
   Stock: 'stock',
+} as const;
+
+export const SheetChartForm = { ...SheetChartKind, Combo: 'combo' } as const;
+
+export const SheetChartRole = {
+  X: 'x',
+  Y: 'y',
+  Size: 'size',
+  Open: 'open',
+  High: 'high',
+  Low: 'low',
+  Close: 'close',
+  Volume: 'volume',
 } as const;
 
 export const SheetChartQuote = {

@@ -61,7 +61,7 @@ export const useSheetDrawings = (
           spec: chartSpecOf(content.chart, source),
           title: content.chart.title,
           legend: content.chart.legend,
-          adjustable: isAdjustable(content.chart),
+          adjustable: isAdjustable(content),
           label: content.chart.title ?? (drawing.name || texts.chart),
         };
       case DrawingKind.Foreign:

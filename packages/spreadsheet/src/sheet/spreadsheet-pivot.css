@@ -1,7 +1,7 @@
 @layer components {
   .nui-spreadsheet-pivot {
     @apply box-border relative flex flex-col gap-3 p-3 text-foreground text-(length:--text-sm);
-    @apply inline-[min(24rem,calc(100vw_-_--spacing(8)))];
+    @apply inline-[min(24rem,calc(100vw_-_--spacing(8)))] max-inline-full;
   }
   .nui-spreadsheet-pivot--dragging {
     @apply cursor-grabbing select-none;

@@ -15,9 +15,14 @@
       v-if="settings.popover.shown.value && settings.chart.value !== undefined"
       ref="panel"
       :chart="settings.chart.value"
+      :names="settings.names.value"
+      :roles="settings.roles.value"
+      :lanes="settings.lanes.value"
       :title-id="settings.popover.titleId"
       :texts="texts"
       @change="settings.change"
+      @reshape="settings.reshape"
+      @assign="settings.assign"
       @close="settings.popover.hide"
     />
   </NuiPopover>

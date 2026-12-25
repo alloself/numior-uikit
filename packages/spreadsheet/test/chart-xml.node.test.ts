@@ -115,6 +115,17 @@ describe('charts in the package', () => {
     }
   });
 
+  it('writes the main scale when every series stands on the second one', () => {
+    const second = seriesOf({ axis: SheetChartSeriesAxis.Secondary });
+    const xml = chartXml(chartOf(SheetChartKind.Line, [second, second]));
+
+    expect(childrenOf(xml, 'plotArea').filter((name) => name !== 'layout')).toEqual([
+      'lineChart',
+      'catAx',
+      'valAx',
+    ]);
+  });
+
   it('forgets the roles of the prices once the chart is of another kind', () => {
     const xml = chartXml(chartOf(SheetChartKind.Column, CANDLES));
 

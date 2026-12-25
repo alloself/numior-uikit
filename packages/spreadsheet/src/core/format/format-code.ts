@@ -3,6 +3,7 @@ import {
   FormatChar,
   FormatTokenKind,
   SectionKind,
+  SectionSystem,
   type FormatCondition,
   type FormatSection,
   type FormatToken,
@@ -44,6 +45,12 @@ const SYSTEM_DATE = 0xf800;
 const SYSTEM_TIME = 0xf400;
 
 const CACHE_LIMIT = 1000;
+
+const CALENDAR_UNITS: ReadonlySet<DateUnit> = new Set([
+  DateUnit.Year,
+  DateUnit.Month,
+  DateUnit.Day,
+]);
 
 const DATE_LETTERS: Readonly<Record<string, DateUnit>> = {
   y: 'year',
@@ -447,4 +454,19 @@ export const parseNumberFormat = (code: string): NumberFormat => {
 
   cache.set(code, parsed);
   return parsed;
+};
+
+export const isDateCode = (code: string): boolean =>
+  parseNumberFormat(code).sections[0]?.kind === SectionKind.Date;
+
+export const isCalendarCode = (code: string): boolean => {
+  const [section] = parseNumberFormat(code).sections;
+
+  return (
+    section?.system === SectionSystem.Date ||
+    (section?.kind === SectionKind.Date &&
+      section.tokens.some(
+        (token) => token.kind === FormatTokenKind.Date && CALENDAR_UNITS.has(token.unit),
+      ))
+  );
 };

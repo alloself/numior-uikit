@@ -15,14 +15,20 @@ import {
 } from '@numior/charts';
 import {
   CellValueKind,
-  FormulaReferenceKind,
   SheetChartBubbleMeasure,
+  SheetChartForm,
   SheetChartGaps,
   SheetChartKind,
   SheetChartMark,
   SheetChartQuote,
   SheetChartSeriesAxis,
   SheetChartStacking,
+  chartFormOf,
+  chartPlace,
+  dateOffset,
+  formatIdAt,
+  instantOf,
+  isCalendarCode,
   type CellRange,
   type FormulaNode,
   type Sheet,
@@ -30,8 +36,7 @@ import {
   type SheetChartSeries,
 } from '../../core';
 import { cellText } from '../sheet-cells';
-import { placedRange } from '../sheet-navigation';
-import type { ChartSource } from './drawings.types';
+import type { ChartContent, ChartSource } from './drawings.types';
 
 interface ChartCell {
   readonly sheet: Sheet;
@@ -59,10 +64,11 @@ const PAIR_KINDS: ReadonlySet<SheetChartKind> = new Set([
   SheetChartKind.Bubble,
 ]);
 
-const FIXED_KINDS: ReadonlySet<SheetChartKind> = new Set([
-  SheetChartKind.Radar,
-  SheetChartKind.Bubble,
-  SheetChartKind.Stock,
+const FIXED_FORMS: ReadonlySet<SheetChartForm> = new Set([
+  SheetChartForm.Combo,
+  SheetChartForm.Radar,
+  SheetChartForm.Bubble,
+  SheetChartForm.Stock,
 ]);
 
 const MEASURES: Readonly<Record<SheetChartBubbleMeasure, ChartBubbleMeasure>> = {
@@ -99,14 +105,6 @@ const GAPS: Readonly<Record<SheetChartGaps, ChartGaps>> = {
   [SheetChartGaps.Connect]: ChartGaps.Connect,
 };
 
-const resolved = (node: FormulaNode, source: ChartSource): FormulaNode | undefined =>
-  node.kind === FormulaReferenceKind.Name
-    ? source.book.names.resolve(node.name, source.sheet)?.ast
-    : node;
-
-const sheetOf = (name: string | undefined, source: ChartSource): Sheet | undefined =>
-  name === undefined ? source.sheet : source.book.sheet(name);
-
 const cellsIn = (sheet: Sheet, range: CellRange): ChartCell[] => {
   const cells: ChartCell[] = [];
 
@@ -119,13 +117,9 @@ const cellsIn = (sheet: Sheet, range: CellRange): ChartCell[] => {
 };
 
 const cellsOf = (node: FormulaNode | undefined, source: ChartSource): ChartCell[] => {
-  const target = node === undefined ? undefined : resolved(node, source);
-  const placed = target === undefined ? undefined : placedRange(target);
-  const sheet = placed === undefined ? undefined : sheetOf(placed.sheet, source);
+  const place = chartPlace(source.book, source.sheet, node);
 
-  return placed === undefined || sheet === undefined || placed.book !== undefined
-    ? []
-    : cellsIn(sheet, placed.range);
+  return place === undefined ? [] : cellsIn(place.sheet, place.range);
 };
 
 const valueOf = (cell: ChartCell): ChartValue => {
@@ -172,6 +166,31 @@ const labelsOf = (chart: SheetChart, source: ChartSource, count: number): ChartC
 const isText = (cell: ChartCell): boolean =>
   cell.sheet.cells.get(cell.row, cell.col).kind === CellValueKind.String;
 
+const isDated = (entry: SheetChartSeries, { book, ...source }: ChartSource): boolean => {
+  const cells = cellsOf(entry.categories, { book, ...source });
+  const numbers = cells.filter((cell) => valueOf(cell) !== null);
+
+  return (
+    numbers.length > 0 &&
+    !cells.some(isText) &&
+    numbers.every(({ sheet, row, col }) =>
+      isCalendarCode(book.formats.code(formatIdAt(sheet, row, col))),
+    )
+  );
+};
+
+const datesOf = (entry: SheetChartSeries, source: ChartSource, count: number): number[] => {
+  const cells = cellsOf(entry.categories, source);
+  const shift = dateOffset(source.book.dates);
+
+  return Array.from({ length: count }, (_, index) => {
+    const cell = cells[index];
+    const serial = cell === undefined ? null : valueOf(cell);
+
+    return serial === null ? Number.NaN : instantOf(serial + shift);
+  });
+};
+
 const xValuesOf = (entry: SheetChartSeries, source: ChartSource, count: number): number[] => {
   const cells = cellsOf(entry.categories, source);
   const numbered = cells.some(isText);
@@ -184,10 +203,11 @@ const xValuesOf = (entry: SheetChartSeries, source: ChartSource, count: number):
   });
 };
 
-const sizesOf = (entry: SheetChartSeries, source: ChartSource): readonly ChartValue[] =>
-  cellsOf(entry.sizes ?? entry.values, source).map((cell) =>
-    entry.sizes === undefined ? 1 : valueOf(cell),
-  );
+const sizesOf = (entry: SheetChartSeries, source: ChartSource): readonly ChartValue[] => {
+  const sizes = cellsOf(entry.sizes, source);
+
+  return sizes.length === 0 ? cellsOf(entry.values, source).map(() => 1) : sizes.map(valueOf);
+};
 
 const pairsOf = (
   chart: SheetChart,
@@ -195,12 +215,20 @@ const pairsOf = (
   series: readonly ChartSeries[],
   count: number,
 ): Pick<ChartSpec, 'categories' | 'series'> => {
-  const own = chart.series.map((entry) => xValuesOf(entry, source, count));
+  const dated = chart.series.length > 0 && chart.series.every((entry) => isDated(entry, source));
+
+  const own = chart.series.map((entry) =>
+    dated ? datesOf(entry, source, count) : xValuesOf(entry, source, count),
+  );
+
   const [first = []] = own;
   const shared = own.every((values) => isEqual(values, first));
 
   return {
-    categories: { kind: ChartCategoriesKind.Number, values: shared ? first : [] },
+    categories: {
+      kind: dated ? ChartCategoriesKind.Time : ChartCategoriesKind.Number,
+      values: shared ? first : [],
+    },
     series: shared
       ? series
       : series.map((entry, index) => ({
@@ -210,9 +238,8 @@ const pairsOf = (
   };
 };
 
-export const isAdjustable = ({ kind, series }: SheetChart): boolean =>
-  !FIXED_KINDS.has(kind) &&
-  series.every((entry) => entry.mark === undefined && entry.axis === undefined);
+export const isAdjustable = ({ chart, part, rewrite }: ChartContent): boolean =>
+  part === undefined || rewrite === true || !FIXED_FORMS.has(chartFormOf(chart));
 
 export const chartSpecOf = (chart: SheetChart, source: ChartSource): ChartSpec => {
   const { bubbles } = chart;

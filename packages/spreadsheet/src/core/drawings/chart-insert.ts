@@ -1,29 +1,15 @@
 import { MAX_COLS, MAX_ROWS } from '../address';
 import { currentRegion } from '../cell-region';
 import type { CellStore } from '../cell-store';
-import { CellValueKind, type CellAddress, type CellRange, type CellRef } from '../cell.types';
-import { FormulaReferenceKind, type FormulaNode } from '../formula/formula.types';
+import { CellValueKind, type CellAddress, type CellRange } from '../cell.types';
 import type { SheetLayout } from '../layout/layout.types';
 import { randomTag } from '../random-tag';
 import {
   DrawingAnchorKind,
   DrawingPlacement,
-  SheetChartGaps,
-  SheetChartKind,
-  SheetChartStacking,
   type DrawingAnchor,
-  type InsertedChartKind,
-  type SheetChart,
-  type SheetChartSeries,
   type SheetDrawing,
 } from './drawing.types';
-
-interface ChartGrid {
-  readonly sheet: string;
-  readonly body: CellRange;
-  readonly labelRow: number | undefined;
-  readonly labelCol: number | undefined;
-}
 
 const CHART_ROWS = 15;
 
@@ -33,31 +19,7 @@ const LEAST_ROWS = 6;
 
 const LEAST_COLS = 3;
 
-const DOUGHNUT_HOLE = 0.5;
-
 const TAG_LENGTH = 8;
-
-const ROUND_KINDS = new Set<SheetChartKind>([SheetChartKind.Pie, SheetChartKind.Doughnut]);
-
-const absolute = (row: number, col: number): CellRef => ({
-  row,
-  col,
-  rowAbsolute: true,
-  colAbsolute: true,
-});
-
-const cellNode = (sheet: string, row: number, col: number): FormulaNode => ({
-  kind: FormulaReferenceKind.Cell,
-  sheet,
-  ref: absolute(row, col),
-});
-
-const rangeNode = (sheet: string, range: CellRange): FormulaNode => ({
-  kind: FormulaReferenceKind.Range,
-  sheet,
-  from: absolute(range.top, range.left),
-  to: absolute(range.bottom, range.right),
-});
 
 const filledPart = (cells: CellStore, range: CellRange): CellRange | undefined => {
   let filled: CellRange | undefined;
@@ -78,78 +40,6 @@ const filledPart = (cells: CellStore, range: CellRange): CellRange | undefined =
   return filled;
 };
 
-const gridOf = (cells: CellStore, sheet: string, range: CellRange): ChartGrid | undefined => {
-  let top = Number.POSITIVE_INFINITY;
-  let left = Number.POSITIVE_INFINITY;
-
-  cells.forEachInRange(range, (row, col, value) => {
-    if (value.kind !== CellValueKind.Number) {
-      return;
-    }
-
-    top = Math.min(top, row);
-    left = Math.min(left, col);
-  });
-
-  return top === Number.POSITIVE_INFINITY
-    ? undefined
-    : {
-        sheet,
-        body: { top, left, bottom: range.bottom, right: range.right },
-        labelRow: top > range.top ? top - 1 : undefined,
-        labelCol: left > range.left ? left - 1 : undefined,
-      };
-};
-
-const columnSeries = (grid: ChartGrid, firstValue: number): SheetChartSeries[] => {
-  const { sheet, body, labelRow, labelCol } = grid;
-  const count = body.right - firstValue + 1;
-  const shared = firstValue === body.left ? labelCol : body.left;
-
-  return Array.from({ length: count }, (_, index) => {
-    const col = firstValue + index;
-
-    return {
-      name: labelRow === undefined ? undefined : cellNode(sheet, labelRow, col),
-      categories:
-        shared === undefined
-          ? undefined
-          : rangeNode(sheet, { ...body, left: shared, right: shared }),
-      values: rangeNode(sheet, { ...body, left: col, right: col }),
-    };
-  });
-};
-
-const rowSeries = (grid: ChartGrid): SheetChartSeries[] => {
-  const { sheet, body, labelRow, labelCol } = grid;
-
-  return Array.from({ length: body.bottom - body.top + 1 }, (_, index) => {
-    const row = body.top + index;
-
-    return {
-      name: labelCol === undefined ? undefined : cellNode(sheet, row, labelCol),
-      categories:
-        labelRow === undefined
-          ? undefined
-          : rangeNode(sheet, { ...body, top: labelRow, bottom: labelRow }),
-      values: rangeNode(sheet, { ...body, top: row, bottom: row }),
-    };
-  });
-};
-
-const seriesOf = (grid: ChartGrid, kind: SheetChartKind): SheetChartSeries[] => {
-  const { body, labelCol } = grid;
-  const rows = body.bottom - body.top + 1;
-  const cols = body.right - body.left + 1;
-
-  if (rows < cols) {
-    return rowSeries(grid);
-  }
-  return kind === SheetChartKind.Scatter && labelCol === undefined && cols > 1
-    ? columnSeries(grid, body.left + 1)
-    : columnSeries(grid, body.left);
-};
-
 export const chartDataRange = (cells: CellStore, selected: CellRange): CellRange | undefined =>
   filledPart(
     cells,
@@ -157,33 +47,6 @@ export const chartDataRange = (cells: CellStore, selected: CellRange): CellRange
       ? currentRegion(cells, selected.top, selected.left)
       : selected,
   );
-
-export const chartOfRange = (
-  cells: CellStore,
-  sheet: string,
-  range: CellRange,
-  kind: InsertedChartKind,
-): SheetChart | undefined => {
-  const grid = gridOf(cells, sheet, range);
-
-  if (grid === undefined) {
-    return undefined;
-  }
-
-  const round = ROUND_KINDS.has(kind);
-  const all = seriesOf(grid, kind);
-  const series = round ? all.slice(0, 1) : all;
-
-  return {
-    kind,
-    title: undefined,
-    legend: round || series.length > 1,
-    stacking: SheetChartStacking.None,
-    gaps: SheetChartGaps.Break,
-    hole: kind === SheetChartKind.Doughnut ? DOUGHNUT_HOLE : undefined,
-    series,
-  };
-};
 
 const spanTo = (end: number | undefined, start: number, least: number, most: number): number =>
   end === undefined ? most : Math.min(Math.max(end - start, least), most);

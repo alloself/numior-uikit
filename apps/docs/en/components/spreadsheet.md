@@ -231,9 +231,20 @@ A picture has its own menu: a right click, a long press on a phone, or `Shift+F1
 picture. The menu offers «Delete», and a chart also offers «Chart settings». A read-only book shows
 no picture menu.
 
+«Insert chart» in the cell menu builds a chart from the selected data. A column of dates becomes the
+labels, and columns without numbers stay out of the chart.
+
+In a chart of columns with a line, the last data column is drawn as the line. If its numbers differ
+from the others ten times or more, the line gets a second scale. The look and the scale of every
+series are changed in the settings.
+
+A stock chart needs the high, the low and the closing price; the opening price and the volume are
+optional. The sheet recognizes these columns by their numbers. In the settings of a stock or bubble
+chart the columns are chosen by hand.
+
 In a chart from a file, columns, lines and areas can stand together on one scale or two. The sheet
-draws, moves and resizes such charts, radar, bubble and stock charts, but offers no settings for them
-yet.
+draws, moves and resizes such charts, radar, bubble and stock charts. They have no settings yet,
+because an edit would lose the formatting from the file.
 
 ### Refused actions
 
