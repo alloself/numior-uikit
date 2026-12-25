@@ -114,6 +114,25 @@ describe('NuiButton', () => {
     expect(ButtonDriver.mount({ content: 'none' }).hasModifier('icon-only')).toBe(false);
   });
 
+  it('brings the leading icon to the arc of a round button with a text', () => {
+    const add = ButtonDriver.mount({ props: { round: true, icon: 'plus' } });
+    const square = ButtonDriver.mount({ content: 'none', props: { round: true, icon: 'plus' } });
+
+    const wide = ButtonDriver.mount({
+      content: 'none',
+      props: { round: true, icon: 'plus', iconOnly: false },
+    });
+
+    const trailing = ButtonDriver.mount({ props: { round: true, iconEnd: 'chevron-down' } });
+    const plain = ButtonDriver.mount({ props: { icon: 'plus' } });
+
+    expect(add.hasModifier('round-icon')).toBe(true);
+    expect(square.hasModifier('round-icon')).toBe(false);
+    expect(wide.hasModifier('round-icon')).toBe(false);
+    expect(trailing.hasModifier('round-icon')).toBe(false);
+    expect(plain.hasModifier('round-icon')).toBe(false);
+  });
+
   it('renders as a link when given a destination and keeps the button contract', () => {
     const link = ButtonDriver.mount({ props: { href: '/docs', variant: 'outline' } });
     expect(link.tag).toBe('a');

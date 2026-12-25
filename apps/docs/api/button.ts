@@ -16,8 +16,8 @@ const docs: DocsMap = {
         en: 'Button size: `xs`, `sm`, `md`, `lg`. `inline` fits the button to the size of the surrounding text.',
       },
       round: {
-        ru: 'Скругляет кнопку полностью: квадратная становится круглой.',
-        en: 'Rounds the button fully, so a square one becomes a circle.',
+        ru: 'Скругляет кнопку полностью: квадратная становится круглой, а иконка перед текстом подходит ближе к краю.',
+        en: 'Rounds the button fully: a square one becomes a circle, and an icon before the text moves closer to the edge.',
       },
       grip: {
         ru: 'Ручка перетаскивания: курсор «рука» и при нажатии «сжатая рука», жесты касания не прокручивают страницу.',

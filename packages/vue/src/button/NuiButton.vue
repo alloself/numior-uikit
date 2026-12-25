@@ -67,6 +67,12 @@ const squared = (): boolean => {
   );
 };
 
+const leadsRound = (): boolean => {
+  const followed = iconEnd !== undefined || slotContent(slots.default) !== SlotContent.Empty;
+
+  return round && icon !== undefined && followed && member === null && !squared();
+};
+
 const ownClasses = computed(() => [
   'nui-button',
   `nui-button--variant-${variant}`,
@@ -77,6 +83,7 @@ const ownClasses = computed(() => [
     'nui-button--disabled': disabled,
     'nui-button--icon-only': squared(),
     'nui-button--round': round,
+    'nui-button--round-icon': leadsRound(),
     'nui-button--grip': grip,
   },
 ]);
