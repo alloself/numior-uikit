@@ -24,12 +24,15 @@ export interface OfflineOutbox {
   readonly steps: readonly WireStep[];
 }
 
-export interface OfflineState {
-  readonly meta: OfflineMeta;
+export interface OfflineContents {
   readonly snapshot: OfflineSnapshot;
   readonly steps: readonly OfflineStep[];
   readonly outbox: OfflineOutbox | undefined;
   readonly alternatives: readonly CollabAlternative[];
+}
+
+export interface OfflineState extends OfflineContents {
+  readonly meta: OfflineMeta;
 }
 
 export interface OfflineStoreOptions {
@@ -42,7 +45,7 @@ export interface OfflineStoreOptions {
 export interface OfflineStore {
   read(): Promise<OfflineState | undefined>;
   writeSnapshot(snapshot: OfflineSnapshot): Promise<void>;
-  replace(state: OfflineState): Promise<void>;
+  replace(contents: OfflineContents): Promise<void>;
   appendSteps(
     steps: readonly OfflineStep[],
     outbox?: OfflineOutbox,

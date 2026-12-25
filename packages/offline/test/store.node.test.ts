@@ -120,6 +120,26 @@ describe('offline store', () => {
     await expect(store.read()).resolves.toMatchObject({ snapshot: snapshotOf('newer', 9) });
   });
 
+  it('replaces a newer copy whole, its log and its queue included', async () => {
+    const { store } = await open();
+
+    await store.writeSnapshot(snapshotOf('newer', 9));
+    await store.appendSteps(logOf(['a'], 9), { clientId: 'me', baseVersion: 10, steps: [] });
+
+    await store.replace({
+      snapshot: snapshotOf('', 3),
+      steps: logOf(['b'], 3),
+      outbox: undefined,
+      alternatives: [],
+    });
+
+    const state = await store.read();
+
+    expect(state?.snapshot).toEqual(snapshotOf('', 3));
+    expect(state?.steps).toEqual(logOf(['b'], 3));
+    expect(state?.outbox).toBeUndefined();
+  });
+
   it('drops steps a new snapshot already covers', async () => {
     const { store } = await open();
 
