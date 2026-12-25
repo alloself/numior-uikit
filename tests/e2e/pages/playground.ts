@@ -408,6 +408,22 @@ export class PlaygroundPage {
     return offGridButtons(toKitButtons(measured.flat()));
   }
 
+  roundIconInsets(): Promise<{ readonly start: number; readonly top: number }[]> {
+    return this.page.getByTestId('round-buttons').evaluate((row) =>
+      [...row.querySelectorAll('.nui-button')].map((button) => {
+        const outer = button.getBoundingClientRect();
+        const icon = button.querySelector('.nui-icon')?.getBoundingClientRect() ?? outer;
+
+        const start =
+          getComputedStyle(button).direction === 'rtl'
+            ? outer.right - icon.right
+            : icon.left - outer.left;
+
+        return { start: Math.round(start), top: Math.round(icon.top - outer.top) };
+      }),
+    );
+  }
+
   async rowInsetFaults(): Promise<string[]> {
     await motionSettled(this.page);
 

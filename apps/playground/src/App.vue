@@ -87,6 +87,11 @@
         <NuiButton tone="info" variant="ghost">Инфо</NuiButton>
         <NuiButton tone="neutral" size="lg" data-testid="large">Нейтральная</NuiButton>
       </div>
+      <div class="flex flex-wrap items-center gap-2" data-testid="round-buttons">
+        <NuiButton v-for="size in roundSizes" :key="size" round icon="plus" :size="size"
+          >Добавить</NuiButton
+        >
+      </div>
       <p role="status">Нажатий: {{ count }}</p>
       <label class="loading-toggle"
         ><input v-model="loading" type="checkbox" data-testid="loading-toggle" /> Состояние
@@ -218,6 +223,7 @@ import { usePausedAway } from './use-paused-away';
 
 const density = ref('comfortable');
 const direction = ref<'ltr' | 'rtl'>('ltr');
+const roundSizes = ['xs', 'sm', 'md', 'lg'] as const;
 const accent = ref('indigo');
 const count = ref(0);
 const loading = ref(false);

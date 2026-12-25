@@ -41,6 +41,12 @@ Name a button that has no text with `aria-label`.
 Inside a field, set `variant="plain"`: the button has no background, and its muted icon takes
 the text color on hover.
 
+### Round ends
+
+Set `round`, and the icon from `icon` sits as far from the edge of the button as from its top.
+
+<Example name="button/Round" />
+
 ### Button in text
 
 Set `size="inline"`, and the button follows the size of the text around it.

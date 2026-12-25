@@ -100,6 +100,9 @@
   .nui-button--round {
     @apply rounded-full;
   }
+  .nui-button--round-icon {
+    @apply ps-[calc((var(--_height)_-_var(--spacing-icon))_/_2_-_1px)];
+  }
   .nui-button--icon-only {
     @apply inline-(--_height) px-0;
   }

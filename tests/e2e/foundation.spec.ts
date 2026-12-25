@@ -259,6 +259,23 @@ test('kit boxes, icons and text lines sit on whole pixels in both densities', as
   expect(compact.filter(sizedByKit)).toEqual([]);
 });
 
+test('the leading icon of a round button is as far from the side as from the top', async ({
+  playground,
+}) => {
+  await playground.open();
+
+  const comfortable = await playground.roundIconInsets();
+
+  await playground.setDensity('compact');
+  await playground.setDirection('rtl');
+
+  const compact = await playground.roundIconInsets();
+
+  expect(comfortable.map(({ start }) => start)).toEqual([7, 8, 12, 15]);
+  expect(comfortable.map(({ top }) => top)).toEqual([7, 8, 12, 15]);
+  expect(compact.map(({ start }) => start)).toEqual(compact.map(({ top }) => top));
+});
+
 test('kit buttons keep a 4 px step and icon buttons stay square in both densities', async ({
   playground,
 }) => {
