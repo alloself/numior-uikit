@@ -106,3 +106,9 @@ export const containsCell = (range: CellRange, row: number, col: number): boolea
 
 export const rangeSize = (range: CellRange): number =>
   (range.bottom - range.top + 1) * (range.right - range.left + 1);
+
+export const rangesMeet = (left: CellRange, right: CellRange): boolean =>
+  left.top <= right.bottom &&
+  right.top <= left.bottom &&
+  left.left <= right.right &&
+  right.left <= left.right;

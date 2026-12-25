@@ -1,5 +1,5 @@
 import { isEqual } from 'lodash-es';
-import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
+import { MAX_COLS, MAX_ROWS, containsCell, rangesMeet } from '../address';
 import type { Calculator, UserRewrite } from '../calc/calculator';
 import type { CellContent, ShiftedName } from '../calc/calc.types';
 import type { FormulaNode } from '../formula/formula.types';
@@ -12,14 +12,7 @@ import {
   type StructuredReference,
 } from '../formula/rewrite';
 import { sameName } from '../formula/sheet-names';
-import {
-  columnNameAt,
-  dataRows,
-  rangesMeet,
-  shiftTable,
-  validColumns,
-  type TableShape,
-} from '../tables';
+import { columnNameAt, dataRows, shiftTable, validColumns, type TableShape } from '../tables';
 import { textValue } from '../values';
 import { validTableName, type Sheet, type SheetTable, type Workbook } from '../workbook';
 import type { Rewrite, Rewriter } from './rewrites';

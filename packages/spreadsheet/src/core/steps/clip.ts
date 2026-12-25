@@ -1,5 +1,5 @@
 import { maxBy } from 'lodash-es';
-import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
+import { MAX_COLS, MAX_ROWS, containsCell, rangesMeet } from '../address';
 import type { Calculator } from '../calc/calculator';
 import type { CellContent } from '../calc/calc.types';
 import { computedContent, formulaContent } from '../calc/cell-content';
@@ -16,7 +16,6 @@ import {
   mergesStep,
   outsideCovered,
   rangeHolds,
-  rangesMeet,
   shiftedRange,
 } from './clip-merges';
 import { cellContentsIn, cellKey } from './contents';

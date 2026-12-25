@@ -17,6 +17,11 @@ export interface CellEdit {
   readonly decoration?: CellDecoration | undefined;
 }
 
+export interface MergedCells {
+  readonly ranges: readonly CellRange[];
+  readonly undone?: boolean | undefined;
+}
+
 export interface TableSpec extends TableShape {
   readonly sheet: string;
 }
@@ -27,6 +32,7 @@ export type WorkbookStep =
       readonly sheet: string;
       readonly cells: readonly CellEdit[];
       readonly moves?: boolean | undefined;
+      readonly merged?: MergedCells | undefined;
     }
   | {
       readonly kind: typeof StepKind.SetFormat;
@@ -94,6 +100,8 @@ export type WorkbookStep =
   | { readonly kind: typeof StepKind.Batch; readonly steps: readonly WorkbookStep[] };
 
 export type CellsStep = Extract<WorkbookStep, { readonly kind: typeof StepKind.SetCells }>;
+
+export type LayoutStep = Extract<WorkbookStep, { readonly kind: typeof StepKind.SetLayout }>;
 
 export type LinesStep = Extract<WorkbookStep, { readonly axis: LineAxis }>;
 

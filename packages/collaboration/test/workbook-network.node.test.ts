@@ -2,10 +2,15 @@ import {
   EN_FORMULAS,
   columnName,
   createCellEditor,
+  formatRange,
+  mergeCells,
   parseRange,
   pivotCaptions,
   parseFormula,
   printFormula,
+  unmergeCells,
+  type CellRange,
+  type Sheet,
   type WorkbookStep,
 } from '@numior/spreadsheet/core';
 import * as fc from 'fast-check';
@@ -147,29 +152,23 @@ const lineText = (client: BookClient, move: NetMove): string =>
 const formulaText = (client: BookClient, move: NetMove): string =>
   move.pick % 3 === 0 ? spanText(client, move) : lineText(client, move);
 
-const mergeStep = (client: BookClient, move: NetMove): WorkbookStep | undefined => {
+const mergeSteps = (client: BookClient, move: NetMove): readonly WorkbookStep[] => {
   const owner = client.book.sheet(sheetNameOf(client, move.sheet));
 
   if (owner === undefined) {
-    return undefined;
+    return [];
   }
 
-  const merge = { top: move.row, left: move.col, bottom: move.row + 1, right: move.col + 1 };
-
-  const apart = owner.layout.merges.filter(
-    (each) =>
-      each.bottom < merge.top ||
-      each.top > merge.bottom ||
-      each.right < merge.left ||
-      each.left > merge.right,
-  );
-
-  return {
-    kind: 'setLayout',
-    sheet: owner.name,
-    layout: { ...owner.layout, merges: [...apart, merge] },
-    base: owner.layout,
+  const merge = {
+    top: move.row,
+    left: move.col,
+    bottom: move.row + 1 + (move.pick % 2),
+    right: move.col + 1,
   };
+
+  return move.other % 3 === 0
+    ? unmergeCells(owner, [merge])
+    : mergeCells(client.book, client.calculator, owner, [merge]).steps;
 };
 
 const addedStep = (desk: Desk, client: BookClient, move: NetMove): WorkbookStep => {
@@ -213,7 +212,7 @@ const sheetStep = (desk: Desk, client: BookClient, move: NetMove): WorkbookStep 
     case NetAction.Name:
       return namedStep(desk, client, move);
     default:
-      return mergeStep(client, move);
+      return undefined;
   }
 };
 
@@ -261,41 +260,42 @@ const editStep = (desk: Desk, client: BookClient, move: NetMove): WorkbookStep |
   }
 };
 
+const NETWORK_MOVES: ReadonlyMap<NetAction, (client: BookClient) => unknown> = new Map([
+  [NetAction.Send, (client: BookClient) => client.toServer()],
+  [NetAction.Receive, (client: BookClient) => client.toClient()],
+  [NetAction.Cut, (client: BookClient) => client.cut()],
+  [NetAction.Relink, (client: BookClient) => client.relink()],
+  [NetAction.Late, (client: BookClient) => client.late()],
+  [NetAction.Undo, (client: BookClient) => client.undo()],
+  [NetAction.Redo, (client: BookClient) => client.redo()],
+]);
+
+const editSteps = (desk: Desk, client: BookClient, move: NetMove): readonly WorkbookStep[] => {
+  if (move.action === NetAction.Merge) {
+    return mergeSteps(client, move);
+  }
+
+  const step = editStep(desk, client, move);
+
+  return step === undefined ? [] : [step];
+};
+
 const played = (desk: Desk, move: NetMove): void => {
   const client = clientOf(desk, move.who);
+  const network = NETWORK_MOVES.get(move.action);
 
-  switch (move.action) {
-    case NetAction.Send:
-      client.toServer();
-      return;
-    case NetAction.Receive:
-      client.toClient();
-      return;
-    case NetAction.Cut:
-      client.cut();
-      return;
-    case NetAction.Relink:
-      client.relink();
-      return;
-    case NetAction.Late:
-      client.late();
-      return;
-    case NetAction.Undo:
-      client.undo();
-      return;
-    case NetAction.Redo:
-      client.redo();
-      return;
-    default: {
-      const step = editStep(desk, client, move);
-
-      if (step === undefined) {
-        return;
-      }
-
-      client.commit([step]);
-    }
+  if (network !== undefined) {
+    network(client);
+    return;
   }
+
+  const steps = editSteps(desk, client, move);
+
+  if (steps.length === 0) {
+    return;
+  }
+
+  client.commit(steps);
 };
 
 const pictureOf = (client: BookClient): string => {
@@ -376,15 +376,38 @@ const cellAt = (sheet: string, row: number, col: number, text: string): Workbook
   cells: [{ row, col, content: { kind: 'value', value: { kind: 'string', value: text } } }],
 });
 
-const tableOf = (client: BookClient, range: string): WorkbookStep => {
-  const sheet = client.book.sheet('Sheet1');
-  const area = parseRange(range);
+const rangeAt = (address: string): CellRange => {
+  const range = parseRange(address);
 
-  if (sheet === undefined || area === undefined) {
-    throw new Error(`no table over ${range}`);
+  if (range === undefined) {
+    throw new Error(`${address} is not a range`);
   }
-  return createCellEditor(client.book, client.calculator).tableStep(sheet, area);
+  return range;
 };
+
+const firstSheet = (client: BookClient): Sheet => {
+  const sheet = client.book.sheet('Sheet1');
+
+  if (sheet === undefined) {
+    throw new Error('Sheet1 is missing');
+  }
+  return sheet;
+};
+
+const tableOf = (client: BookClient, range: string): WorkbookStep =>
+  createCellEditor(client.book, client.calculator).tableStep(firstSheet(client), rangeAt(range));
+
+const mergedCells = (client: BookClient, address: string): readonly WorkbookStep[] =>
+  mergeCells(client.book, client.calculator, firstSheet(client), [rangeAt(address)]).steps;
+
+const textAt = (client: BookClient, address: string): string => {
+  const { top, left } = rangeAt(address);
+
+  return client.text('Sheet1', top, left);
+};
+
+const mergesOf = (client: BookClient): readonly string[] =>
+  firstSheet(client).layout.merges.map(formatRange);
 
 const tableNames = (client: BookClient): readonly string[] => {
   const names: string[] = [];
@@ -476,6 +499,262 @@ describe('sheets three people rename, remove and bring back at once', () => {
 
       expect(pictures).toEqual(pictures.map(() => pictures[0]));
       expect(net.newcomer()).toBe(ann.dump());
+    } finally {
+      net.close();
+    }
+  });
+});
+
+describe('cells two people merge at once', () => {
+  it('keeps both merges that stand apart and undoes each on its own', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A1:B2'));
+      bob.commit(mergedCells(bob, 'D4:E5'));
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual(['A1:B2', 'D4:E5']);
+
+      ann.undo();
+
+      const undone = settledPictures(net);
+
+      expect(undone).toEqual(undone.map(() => undone[0]));
+      expect(mergesOf(bob)).toEqual(['D4:E5']);
+    } finally {
+      net.close();
+    }
+  });
+
+  it('keeps the merge that reached the server first where two of them meet', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A1:B2'));
+      ann.toServer();
+      bob.commit(mergedCells(bob, 'B2:C3'));
+      bob.commit(mergedCells(bob, 'E1:F1'));
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual(['A1:B2', 'E1:F1']);
+      expect(net.newcomer()).toBe(bob.dump());
+    } finally {
+      net.close();
+    }
+  });
+
+  it('takes one merge apart while someone else merges other cells and inserts a row above', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A3:B4'));
+      ann.commit(mergedCells(ann, 'D3:E4'));
+      net.settle();
+      ann.commit(unmergeCells(firstSheet(ann), [rangeAt('A3:B4')]));
+      bob.commit(mergedCells(bob, 'G3:H4'));
+      bob.commit([{ kind: 'insertLines', sheet: 'Sheet1', axis: 'rows', at: 0, count: 1 }]);
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(ann)).toEqual(['D4:E5', 'G4:H5']);
+    } finally {
+      net.close();
+    }
+  });
+});
+
+describe('cells under a merge that did not go through', () => {
+  it('keeps the values of the refused merge and lets the others clear theirs', () => {
+    const [net, ann, bob] = trio();
+    const texts = () => ['B2', 'B3', 'C3', 'E1', 'F1'].map((address) => textAt(ann, address));
+
+    try {
+      ann.commit([
+        cellAt('Sheet1', 2, 1, 'b3'),
+        cellAt('Sheet1', 2, 2, 'c3'),
+        cellAt('Sheet1', 0, 5, 'f1'),
+      ]);
+
+      net.settle();
+      ann.commit(mergedCells(ann, 'A1:B2'));
+      ann.toServer();
+      bob.commit(mergedCells(bob, 'B2:C3'));
+      bob.commit(mergedCells(bob, 'E1:F1'));
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(ann)).toEqual(['A1:B2', 'E1:F1']);
+      expect(texts()).toEqual(['', 'b3', 'c3', 'f1', '']);
+
+      bob.undo();
+      bob.undo();
+
+      const undone = settledPictures(net);
+
+      expect(undone).toEqual(undone.map(() => undone[0]));
+      expect(mergesOf(ann)).toEqual(['A1:B2']);
+      expect(texts()).toEqual(['', 'b3', 'c3', '', 'f1']);
+
+      bob.redo();
+      bob.redo();
+
+      const redone = settledPictures(net);
+
+      expect(redone).toEqual(redone.map(() => redone[0]));
+      expect(mergesOf(ann)).toEqual(['A1:B2', 'E1:F1']);
+      expect(texts()).toEqual(['', 'b3', 'c3', 'f1', '']);
+    } finally {
+      net.close();
+    }
+  });
+
+  it('gives back by undo the value next to a wider merge of someone else that was refused', () => {
+    const [net, ann, bob] = trio();
+    const texts = () => ['B1', 'C1', 'D1'].map((address) => textAt(ann, address));
+
+    try {
+      ann.commit([
+        cellAt('Sheet1', 0, 1, 'b1'),
+        cellAt('Sheet1', 0, 2, 'c1'),
+        cellAt('Sheet1', 0, 3, 'd1'),
+      ]);
+
+      net.settle();
+      ann.commit(mergedCells(ann, 'C1:D1'));
+      ann.toServer();
+      bob.commit(mergedCells(bob, 'B1:D1'));
+      net.settle();
+
+      const merged = [mergesOf(ann), texts()];
+
+      ann.undo();
+
+      const pictures = settledPictures(net);
+
+      expect(merged).toEqual([['C1:D1'], ['b1', 'c1', '']]);
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect([mergesOf(ann), texts()]).toEqual([[], ['b1', 'c1', 'd1']]);
+    } finally {
+      net.close();
+    }
+  });
+
+  it('keeps the value left of a merge whose other column someone else has removed', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit([cellAt('Sheet1', 0, 1, 'one'), cellAt('Sheet1', 0, 2, 'three')]);
+      net.settle();
+      ann.commit([{ kind: 'deleteLines', sheet: 'Sheet1', axis: 'cols', at: 1, count: 1 }]);
+      ann.toServer();
+      bob.commit(mergedCells(bob, 'B1:C1'));
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect([mergesOf(ann), textAt(ann, 'B1')]).toEqual([[], 'three']);
+    } finally {
+      net.close();
+    }
+  });
+
+  it('leaves apart by undo the cells someone else has taken apart since', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A1:B5'));
+      ann.commit([{ kind: 'deleteLines', sheet: 'Sheet1', axis: 'rows', at: 3, count: 2 }]);
+      net.settle();
+      bob.commit(unmergeCells(firstSheet(bob), [rangeAt('A1:B3')]));
+      bob.commit([cellAt('Sheet1', 1, 1, 'bob')]);
+      net.settle();
+      ann.undo();
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual([]);
+      expect(textAt(bob, 'B2')).toBe('bob');
+    } finally {
+      net.close();
+    }
+  });
+
+  it('leaves by undo the same cells someone else has merged or taken apart too', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A1:B2'));
+      net.settle();
+      ann.commit(unmergeCells(firstSheet(ann), [rangeAt('A1:B2')]));
+      bob.commit(unmergeCells(firstSheet(bob), [rangeAt('A1:B2')]));
+      ann.commit(mergedCells(ann, 'D1:E2'));
+      bob.commit(mergedCells(bob, 'D1:E2'));
+      net.settle();
+      ann.undo();
+      ann.undo();
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual(['D1:E2']);
+    } finally {
+      net.close();
+    }
+  });
+});
+
+describe('rows an undo brings back among the edits of someone else', () => {
+  it('returns the deleted value above the one written into its place since', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit([
+        cellAt('Sheet1', 0, 1, 'r1'),
+        cellAt('Sheet1', 1, 1, 'r2'),
+        cellAt('Sheet1', 2, 1, 'r3'),
+        cellAt('Sheet1', 3, 1, 'r4'),
+      ]);
+
+      ann.commit([{ kind: 'deleteLines', sheet: 'Sheet1', axis: 'rows', at: 1, count: 1 }]);
+      net.settle();
+      bob.commit([cellAt('Sheet1', 1, 1, 'bob')]);
+      net.settle();
+      ann.undo();
+
+      const pictures = settledPictures(net);
+      const texts = ['B1', 'B2', 'B3', 'B4'].map((address) => textAt(bob, address));
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(texts).toEqual(['r1', 'r2', 'bob', 'r4']);
+    } finally {
+      net.close();
+    }
+  });
+
+  it('returns the merged cells of the deleted rows when others in their place were taken apart', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit(mergedCells(ann, 'A1:B2'));
+      ann.commit(mergedCells(ann, 'A3:B4'));
+      ann.commit([{ kind: 'deleteLines', sheet: 'Sheet1', axis: 'rows', at: 0, count: 2 }]);
+      net.settle();
+      bob.commit(unmergeCells(firstSheet(bob), [rangeAt('A1:B2')]));
+      net.settle();
+      ann.undo();
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual(['A1:B2']);
     } finally {
       net.close();
     }

@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
+import { MAX_COLS, MAX_ROWS, containsCell, rangesMeet } from '../address';
 import { CellInputKind, LineAxis, type CellRange } from '../cell.types';
 import type { LineChange } from '../formula/rewrite';
 import { sameName } from '../formula/sheet-names';
@@ -14,7 +14,6 @@ import {
   type PivotSpec,
   type PivotState,
 } from '../pivot/pivot.types';
-import { rangesMeet } from '../tables';
 import type { SheetLayout } from '../layout/layout.types';
 import { layoutBack, patchLayout } from '../layout/merge-layout';
 import { fittedLayout } from './pivot-widths';

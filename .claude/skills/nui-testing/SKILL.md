@@ -91,6 +91,8 @@ it('waits for a commit with the lazy modifier', async () => {
   default, so existing assertions keep English texts. Components with a `locale` prop also
   check that the prop, not the config, picks the language.
 
+- The clock of a test never goes back (`tests/setup/steady-clock.ts`). Vue ignores an event older
+  than its listener, so a system clock stepped back (WSL time sync does it) lost clicks.
 - A Vue warning fails the test that caused it (`tests/setup/vue-warnings.ts`, Vitest
   `setupFiles`). A composable runs inside `effectScope()`, a fixture unwraps a component it takes
   from a prop with `toRaw`, and a warning the scenario expects is caught by a spy on
