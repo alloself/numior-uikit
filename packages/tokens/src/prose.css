@@ -87,7 +87,7 @@
 }
 .nui-prose :where(a):not(:where([class], .nui-not-prose *)):focus-visible,
 .nui-not-prose .nui-prose :where(a):not(:where([class])):focus-visible {
-  outline: var(--focus-ring-width) solid --theme(--color-ring inline);
+  outline: var(--focus-ring-width) solid --theme(--color-ring);
   outline-offset: var(--focus-ring-offset);
 }
 .nui-prose .nui-prose__anchor {
@@ -128,7 +128,7 @@
 }
 .nui-prose :where(li):not(:where([class], .nui-not-prose *))::marker,
 .nui-not-prose .nui-prose :where(li):not(:where([class]))::marker {
-  color: --theme(--color-prose-marker inline);
+  color: --theme(--color-prose-marker);
 }
 .nui-prose :where(li > ul, li > ol):not(:where([class], .nui-not-prose *)),
 .nui-not-prose .nui-prose :where(li > ul, li > ol):not(:where([class])) {
@@ -243,8 +243,8 @@
 .nui-not-prose .nui-prose :where(mark):not(:where([class])) {
   padding-inline: 0.15em;
   border-radius: --theme(--radius-sm inline);
-  background: --theme(--color-warning-soft inline);
-  color: --theme(--color-warning-soft-foreground inline);
+  background: --theme(--color-warning-soft);
+  color: --theme(--color-warning-soft-foreground);
 }
 .nui-prose > :where(:first-child):not(:where(.nui-not-prose *)),
 .nui-not-prose .nui-prose > :where(:first-child) {

@@ -6,6 +6,7 @@ import { ROUNDED_MIX_DIGITS } from './support/css-colour.ts';
 const SAME_COLOUR = 0.00002;
 const STEP_PROPERTIES = 66;
 const TEXT_STAGES = 10;
+const LABELS = 5;
 const INSIDE_SRGB = 0.005;
 const OWN_ACCENT = '.nui-theme--accent';
 
@@ -24,7 +25,7 @@ describe('colour scale CSS', () => {
     expect(styles.gapToModel('dark', ROUNDED_MIX_DIGITS)).toBeLessThan(SAME_COLOUR);
   });
 
-  it('computes the same colours on an accent class in either scheme', () => {
+  it('computes the same colours of every tone and of grey on the class of an own accent in either scheme', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
     expect(styles.accentGapToModel('light')).toBeLessThan(SAME_COLOUR);
@@ -41,7 +42,7 @@ describe('colour scale CSS', () => {
   it('registers every step as a colour property and leaves the colours that carry a number plain variables', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
-    expect(styles.registered).toHaveLength(STEP_PROPERTIES + TEXT_STAGES);
+    expect(styles.registered).toHaveLength(STEP_PROPERTIES + TEXT_STAGES + LABELS);
     expect(styles.registered).not.toContain('--nui-primary-data');
     expect(styles.registered).not.toContain('--nui-primary-11-goal');
     expect(styles.registered).toContain('--nui-primary-11-near');

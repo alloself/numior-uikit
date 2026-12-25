@@ -20,6 +20,7 @@ const ThemeGuard = Object.freeze({
   SelfDeclaration: 'self-declaration',
   RootScopeList: 'root-scope-list',
   DerivedRead: 'derived-read',
+  FixedRead: 'fixed-read',
 });
 
 const MESSAGES = {
@@ -30,7 +31,9 @@ const MESSAGES = {
     'a theme key that redeclares itself is a cycle; set base keys on the scope',
   [ThemeGuard.RootScopeList]: 'theme keys live in @theme; a scope sets base keys on its own class',
   [ThemeGuard.DerivedRead]:
-    'a derived key has no runtime variable; read it through --theme(--key inline) or a utility',
+    'a derived key has no runtime variable; read it through --theme(--key) or a utility',
+  [ThemeGuard.FixedRead]:
+    'inline drops the value a theme or a class sets by hand; read a computed colour through --theme(--key)',
 };
 
 const blank = (text) => text.replace(/[^\n]/gu, ' ');
@@ -67,7 +70,9 @@ const matchesIn = (file, pattern, guard) =>
 export const themeKeysOf = (themeCss) =>
   [...withoutComments(themeCss).matchAll(THEME_BLOCK)].reduce(
     (keys, [, modifiers = '', body = '']) => {
-      const derived = modifiers.split(/\s+/u).includes('inline');
+      const kinds = modifiers.split(/\s+/u);
+      const overridable = kinds.includes('reference');
+      const derived = overridable || kinds.includes('inline');
 
       for (const [, name] of body.matchAll(DECLARED)) {
         keys.all.add(name);
@@ -76,11 +81,16 @@ export const themeKeysOf = (themeCss) =>
           continue;
         }
         keys.derived.add(name);
+
+        if (!overridable) {
+          continue;
+        }
+        keys.overridable.add(name);
       }
 
       return keys;
     },
-    { all: new Set(), derived: new Set() },
+    { all: new Set(), derived: new Set(), overridable: new Set() },
   );
 
 export const attributeSelectors = (file) =>
@@ -127,25 +137,23 @@ export const rootScopeLists = (file, keys) =>
     }, []),
   );
 
-const derivedPattern = (keys) => {
-  const names = [...keys.derived];
+const readsOf = (file, names, patternOf, guard) =>
+  names.size === 0
+    ? []
+    : [...file.source.matchAll(patternOf([...names].join('|')))].map((match) =>
+        finding(file, match.index ?? 0, guard, match[0]),
+      );
 
-  return names.length === 0
-    ? undefined
-    : new RegExp(`(?:var\\(\\s*|-\\()(?:${names.join('|')})(?![a-z0-9-])`, 'gu');
-};
+const derivedPattern = (names) =>
+  new RegExp(`(?:var\\(\\s*|-\\()(?:${names})(?![a-z0-9-]|\\s*,\\s*var\\(--(?:nui|color)-)`, 'gu');
 
-export const derivedReads = (file, keys) => {
-  const pattern = derivedPattern(keys);
+const fixedPattern = (names) => new RegExp(`--theme\\(\\s*(?:${names})[\\s_]+inline\\b`, 'gu');
 
-  if (pattern === undefined) {
-    return [];
-  }
+export const derivedReads = (file, keys) =>
+  readsOf(file, keys.derived, derivedPattern, ThemeGuard.DerivedRead);
 
-  return [...file.source.matchAll(pattern)].map((match) =>
-    finding(file, match.index ?? 0, ThemeGuard.DerivedRead, match[0]),
-  );
-};
+export const fixedReads = (file, keys) =>
+  readsOf(file, keys.overridable, fixedPattern, ThemeGuard.FixedRead);
 
 export const themeFindings = (files, themeCss) => {
   const keys = themeKeysOf(themeCss);
@@ -156,5 +164,6 @@ export const themeFindings = (files, themeCss) => {
     ...selfDeclarations(file),
     ...rootScopeLists(file, keys),
     ...derivedReads(file, keys),
+    ...fixedReads(file, keys),
   ]);
 };

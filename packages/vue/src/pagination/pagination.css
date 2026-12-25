@@ -32,7 +32,7 @@
   }
   .nui-pagination__control {
     --_tone: var(--color-foreground);
-    --_hover: --theme(--color-hover inline);
+    --_hover: --theme(--color-hover);
 
     @apply box-border inline-flex items-center justify-center min-inline-(--_height);
     @apply min-block-(--_height) p-0 border border-transparent rounded bg-transparent;
@@ -48,11 +48,11 @@
     @apply bg-(--_hover) text-(--_tone);
   }
   .nui-pagination__control--current {
-    --_tone: --theme(--color-primary-soft-foreground inline);
+    --_tone: --theme(--color-primary-soft-foreground);
     --_hover: color-mix(
       in oklab,
-      --theme(--color-primary-soft inline),
-      --theme(--color-primary-soft-foreground inline) var(--state-hover)
+      --theme(--color-primary-soft),
+      --theme(--color-primary-soft-foreground) var(--state-hover)
     );
 
     @apply bg-primary-soft;

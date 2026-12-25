@@ -6,14 +6,20 @@ const THEME_FILE = fileURLToPath(
   new URL('../../../packages/tokens/src/theme.css', import.meta.url),
 );
 
-const INLINE_RE = /@theme inline\s*\{([^}]*)\}/u;
+const DERIVED_RE = /@theme (inline|reference)\s*\{([^}]*)\}/gu;
 const DECLARATION_RE = /(--[a-z0-9-]+):\s*([^;]+);/gu;
 const SCHEME_RE = /(?:^|\s)nui-theme--(light|dark|system)(?=\s|$)/u;
 const ACCENT_RE = /(?:^|\s)nui-theme--accent-([a-z]+)(?=\s|$)/u;
 
+const readAs = (kind: string, name: string, value: string): string =>
+  kind === 'reference' ? `var(${name}, ${value})` : value;
+
 const derived: ReadonlyMap<string, string> = new Map(
-  [...(INLINE_RE.exec(readFileSync(THEME_FILE, 'utf8'))?.[1] ?? '').matchAll(DECLARATION_RE)].map(
-    ([, name = '', value = '']) => [name, value.replaceAll(/\s+/gu, ' ').trim()],
+  [...readFileSync(THEME_FILE, 'utf8').matchAll(DERIVED_RE)].flatMap(([, kind = '', body = '']) =>
+    [...body.matchAll(DECLARATION_RE)].map(([, name = '', value = '']): [string, string] => [
+      name,
+      readAs(kind, name, value.replaceAll(/\s+/gu, ' ').trim()),
+    ]),
   ),
 );
 

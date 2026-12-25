@@ -325,14 +325,14 @@
     --_cut-l: var(--_range-s);
     --_cut-r: var(--_range-e);
 
-    @apply shadow-[inset_0_var(--_range-t)_0_--theme(--color-ring_inline),inset_0_calc(-1_*_var(--_range-b))_0_--theme(--color-ring_inline),inset_var(--_range-s)_0_0_--theme(--color-ring_inline),inset_calc(-1_*_var(--_range-e))_0_0_--theme(--color-ring_inline)];
+    @apply shadow-[inset_0_var(--_range-t)_0_--theme(--color-ring),inset_0_calc(-1_*_var(--_range-b))_0_--theme(--color-ring),inset_var(--_range-s)_0_0_--theme(--color-ring),inset_calc(-1_*_var(--_range-e))_0_0_--theme(--color-ring)];
     background-color: color-mix(in oklab, var(--_row-bg), var(--color-primary) 12%);
   }
   .nui-table__cell--ranged:dir(rtl) {
     --_cut-l: var(--_range-e);
     --_cut-r: var(--_range-s);
 
-    @apply shadow-[inset_0_var(--_range-t)_0_--theme(--color-ring_inline),inset_0_calc(-1_*_var(--_range-b))_0_--theme(--color-ring_inline),inset_calc(-1_*_var(--_range-s))_0_0_--theme(--color-ring_inline),inset_var(--_range-e)_0_0_--theme(--color-ring_inline)];
+    @apply shadow-[inset_0_var(--_range-t)_0_--theme(--color-ring),inset_0_calc(-1_*_var(--_range-b))_0_--theme(--color-ring),inset_calc(-1_*_var(--_range-s))_0_0_--theme(--color-ring),inset_var(--_range-e)_0_0_--theme(--color-ring)];
   }
   .nui-table--cell-selection:not(.nui-table--ranged, .nui-table--deselected)
     > .nui-table__frame
@@ -357,7 +357,7 @@
     --_cut-l: var(--_ring-l);
     --_cut-r: var(--_ring-r);
 
-    @apply shadow-[inset_0_var(--_ring-t)_0_--theme(--color-ring_inline),inset_0_calc(-1_*_var(--_ring-b))_0_--theme(--color-ring_inline),inset_var(--_ring-l)_0_0_--theme(--color-ring_inline),inset_calc(-1_*_var(--_ring-r))_0_0_--theme(--color-ring_inline)];
+    @apply shadow-[inset_0_var(--_ring-t)_0_--theme(--color-ring),inset_0_calc(-1_*_var(--_ring-b))_0_--theme(--color-ring),inset_var(--_ring-l)_0_0_--theme(--color-ring),inset_calc(-1_*_var(--_ring-r))_0_0_--theme(--color-ring)];
     background-color: color-mix(in oklab, var(--_row-bg), var(--color-primary) 12%);
   }
   .nui-table__cell--filled.nui-table__cell--ranged,
@@ -693,14 +693,14 @@
     --_row-bg: var(--_hover);
   }
   .nui-table .nui-table__body > .nui-table__row--selected {
-    --_row-bg: --theme(--color-primary-soft inline);
+    --_row-bg: --theme(--color-primary-soft);
   }
   .nui-table
     .nui-table__body
     > .nui-table__row--selected:where(:not(:has(> .nui-table__cell--tall:hover))):hover {
     --_row-bg: color-mix(
       in oklab,
-      --theme(--color-primary-soft inline),
+      --theme(--color-primary-soft),
       var(--color-foreground) var(--state-hover)
     );
   }

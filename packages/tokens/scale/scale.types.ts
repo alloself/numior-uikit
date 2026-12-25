@@ -129,11 +129,17 @@ export interface Declaration {
   readonly value: string;
 }
 
+export interface AccentRules {
+  readonly primary: readonly Declaration[];
+  readonly otherScales: readonly Declaration[];
+  readonly primaryLabel: readonly Declaration[];
+}
+
 export interface ScaleSheet {
   readonly registered: readonly string[];
   readonly shared: readonly Declaration[];
   readonly schemes: Readonly<Record<Scheme, readonly Declaration[]>>;
-  readonly accent: readonly Declaration[];
+  readonly accent: AccentRules;
   readonly states: readonly Declaration[];
   readonly alphas: readonly Declaration[];
 }
@@ -172,6 +178,8 @@ export const Axis = { L: 'l', A: 'a', B: 'b' } as const;
 
 export const GREY = 'gray';
 
+export const SRGB_CHANNELS = ['r', 'g', 'b'] as const;
+
 export const TEXT_STEPS: readonly FormulaStep[] = [11, 12];
 
 export const FORMULA_STEPS = [5, 8, 11, 12] as const;
@@ -198,7 +206,7 @@ export const MIDDLE_LIGHTNESS = 0.5;
 
 export const STATE_ROOM = { min: 0.2, max: 0.96 } as const;
 
-export const LABEL_STEP = { rise: 0.03, offset: 0.1 } as const;
+export const TURNED_STEP = { rise: 0.03, offset: 0.1 } as const;
 
 export const PRESSED_STEP = 0.06;
 

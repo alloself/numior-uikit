@@ -80,7 +80,7 @@
   .nui-chart__point--slot-0,
   .nui-chart__slice--slot-0,
   .nui-chart__swatch--slot-0 {
-    --_fill: --theme(--color-chart-other inline);
+    --_fill: --theme(--color-chart-other);
   }
 
   .nui-chart__bar--slot-1,

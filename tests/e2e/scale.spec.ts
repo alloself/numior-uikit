@@ -9,7 +9,9 @@ import {
   alphaOfScale,
   baseOfScale,
   gapToModel,
+  labelGap,
   nearerTo,
+  parseColour,
   stateGap,
   stepOfScale,
   textContrast,
@@ -37,7 +39,18 @@ const FILLED_VARIANTS: readonly NuiButtonVariant[] = difference(Object.values(Nu
 
 const OWN_SCOPES: readonly StateScope[] = ['light', 'dark', 'accent'];
 const EDGE_SCOPES: readonly StateScope[] = ['edge', 'reverse'];
+const LABEL_SCOPES: readonly StateScope[] = ['page', 'light', 'dark', 'accent', 'own'];
 const IDLE_BUTTONS: readonly IdleButton[] = ['disabled', 'link', 'loading'];
+
+const HAND = {
+  label: parseColour('oklch(0.9 0.1 100)'),
+  step: parseColour('oklch(0.8 0.1 20)'),
+  hover: parseColour('oklch(0.4 0.1 300)'),
+  successLabel: {
+    light: parseColour('oklch(0.9 0.05 200)'),
+    dark: parseColour('oklch(0.35 0.1 300)'),
+  },
+};
 
 const SCOPE_SCHEMES: Readonly<Partial<Record<StateScope, Scheme>>> = {
   light: Scheme.Light,
@@ -105,7 +118,7 @@ test('an accent recomputes the primary scale from its own colour', async ({
   expect(gapToModel(await scale.read('page'), 'dark')).toBeLessThan(SAME_COLOUR);
 });
 
-test('a class with its own primary colour computes the primary scale from that colour once it carries the accent class', async ({
+test('a class with its own colours computes the scales of all its tones and of grey from them once it carries the accent class', async ({
   playground,
   scale,
 }) => {
@@ -115,9 +128,9 @@ test('a class with its own primary colour computes the primary scale from that c
   const page = await scale.read('page');
   const own = await scale.read('own');
 
-  expect(distance(baseOfScale(page, 'primary'), baseOfScale(own, 'primary'))).toBeGreaterThan(
-    OTHER_COLOUR,
-  );
+  for (const name of [NuiTone.Primary, NuiTone.Success, GREY]) {
+    expect(distance(baseOfScale(page, name), baseOfScale(own, name))).toBeGreaterThan(OTHER_COLOUR);
+  }
 
   expect(gapToModel(own, 'light')).toBeLessThan(SAME_COLOUR);
 
@@ -135,12 +148,59 @@ for (const scheme of SCHEMES) {
 
     const page = textContrast(await scale.read('page'), [...SCALE_TONES, GREY]);
     const accent = textContrast(await scale.read('accent'), [NuiTone.Primary]);
-    const own = textContrast(await scale.read('own'), [NuiTone.Primary]);
+    const own = textContrast(await scale.read('own'), [...SCALE_TONES, GREY]);
 
     for (const { ratio, contrast } of [page, accent, own]) {
       expect(ratio).toBeGreaterThanOrEqual(TEXT_RATIO);
       expect(contrast).toBeGreaterThanOrEqual(TEXT_CONTRAST);
     }
+  });
+}
+
+for (const scheme of SCHEMES) {
+  test(`every scope computes the label of its own fills in the ${scheme} theme`, async ({
+    playground,
+    scale,
+  }) => {
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    for (const scope of LABEL_SCOPES) {
+      const shown = SCOPE_SCHEMES[scope] ?? scheme;
+
+      for (const tone of SCALE_TONES) {
+        const { fill, label } = await scale.labelOf(scope, tone);
+
+        expect(labelGap(label, fill, shown)).toBeLessThan(SAME_COLOUR);
+      }
+    }
+  });
+
+  test(`a label, a step and a hover colour set by hand on a class win over the computed ones in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const steps = await scale.read('hand');
+    const alphas = await scale.readAlphas('hand');
+    const primary = await scale.statesOf('hand', NuiTone.Primary);
+    const success = await scale.labelOf('hand', NuiTone.Success);
+
+    expect(distance(primary.label, HAND.label)).toBeLessThan(SAME_COLOUR);
+    expect(distance(primary.hovered, HAND.hover)).toBeLessThan(SAME_COLOUR);
+
+    expect(stateGap(primary.pressed, primary.rest, scheme, FillState.Pressed)).toBeLessThan(
+      SAME_COLOUR,
+    );
+
+    expect(distance(success.label, HAND.successLabel[scheme])).toBeLessThan(SAME_COLOUR);
+    expect(distance(stepOfScale(steps, NuiTone.Primary, 3), HAND.step)).toBeLessThan(SAME_COLOUR);
+    expect(alphaGapToModel(steps, alphas, scheme)).toBeLessThan(SAME_ALPHA_LEVELS);
   });
 }
 

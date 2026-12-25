@@ -56,6 +56,35 @@ describe('@numior/tailwind', () => {
     expect(kit.layersOf(ROOT)).toEqual(['theme']);
   });
 
+  it('puts a computed colour that the consumer sets by hand on the root, where every read prefers it', async () => {
+    const kit = new KitBuild(
+      await kitCss({
+        classes: ['bg-primary-3'],
+        theme: `@theme { --color-primary-foreground: ${VIOLET}; --color-primary-3: ${VIOLET}; }`,
+      }),
+    );
+
+    expect(kit.valueOf(ROOT, '--color-primary-foreground')).toBe(VIOLET);
+    expect(kit.valueOf(ROOT, '--color-primary-3')).toBe(VIOLET);
+    expect(kit.valueOf('.bg-primary-3', 'background-color')).toBe('var(--color-primary-3)');
+
+    expect(kit.valueOf('.nui-button', '--_tone-foreground')).toBe(
+      'var(--color-primary-foreground)',
+    );
+  });
+
+  it('computes the label of a tone on the theme scopes and lets a class set its own', async () => {
+    const kit = new KitBuild(await kitCss());
+
+    expect(kit.valueOf(LIGHT_SCOPES, '--nui-primary-label')).toMatch(/^color\(\s*from color\(from/);
+    expect(kit.valueOf(DARK_SCOPE, '--nui-primary-label')).toMatch(/^color\(\s*from color\(from/);
+    expect(kit.selectorsDeclaring('--color-primary-foreground')).toEqual([]);
+
+    expect(kit.valueOf('.nui-button', '--_tone-foreground')).toBe(
+      'var(--color-primary-foreground, var(--nui-primary-label))',
+    );
+  });
+
   it('declares scopes with base keys only and never through attributes', async () => {
     const css = await kitCss({ classes: ['dark:bg-surface'] });
     const kit = new KitBuild(css);
@@ -72,9 +101,15 @@ describe('@numior/tailwind', () => {
     const css = await kitCss({ classes: ['bg-primary-3', 'text-gray-11', 'border-success-9'] });
     const kit = new KitBuild(css);
 
-    expect(kit.valueOf('.bg-primary-3', 'background-color')).toBe('var(--nui-primary-3)');
-    expect(kit.valueOf('.text-gray-11', 'color')).toBe('var(--nui-gray-11)');
-    expect(kit.valueOf('.border-success-9', 'border-color')).toBe('var(--color-success)');
+    expect(kit.valueOf('.bg-primary-3', 'background-color')).toBe(
+      'var(--color-primary-3, var(--nui-primary-3))',
+    );
+
+    expect(kit.valueOf('.text-gray-11', 'color')).toBe('var(--color-gray-11, var(--nui-gray-11))');
+
+    expect(kit.valueOf('.border-success-9', 'border-color')).toBe(
+      'var(--color-success-9, var(--color-success))',
+    );
 
     expect(kit.layersOf(LIGHT_SCOPES)).toEqual(['theme']);
     expect(kit.valueOf(LIGHT_SCOPES, '--nui-primary-3')).toMatch(/^color-mix\(in oklab, white/);

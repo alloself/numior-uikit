@@ -3,6 +3,7 @@ import {
   attributeSelectors,
   attributeWrites,
   derivedReads,
+  fixedReads,
   rootScopeLists,
   selfDeclarations,
   themeFindings,
@@ -15,8 +16,11 @@ const THEME = `
   --radius-base: 0.5rem;
 }
 
-@theme inline {
+@theme reference {
   --color-ring: var(--color-primary);
+}
+
+@theme inline {
   --radius-md: var(--radius-base);
 }
 `;
@@ -35,6 +39,7 @@ describe('theme guards of check:styles', () => {
     ]);
 
     expect([...KEYS.derived]).toEqual(['--color-ring', '--radius-md']);
+    expect([...KEYS.overridable]).toEqual(['--color-ring']);
   });
 
   it('rejects a data attribute in a selector of a stylesheet or a style block', () => {
@@ -120,6 +125,31 @@ describe('theme guards of check:styles', () => {
 
     expect(derivedReads(template, KEYS)).toEqual([
       expect.stringMatching(/^Card\.vue:2: derived-read: -\(--radius-md/u),
+    ]);
+  });
+
+  it('accepts a read of a derived key that brings its own computed value along', () => {
+    const sheet = css('theme.css', '.a { color: var(--color-ring, var(--color-primary)); }');
+
+    expect(derivedReads(sheet, KEYS)).toEqual([]);
+  });
+
+  it('rejects a derived key whose fallback is a colour of its own', () => {
+    const sheet = css('list.css', '.a { color: var(--color-ring, transparent); }');
+
+    expect(derivedReads(sheet, KEYS)).toHaveLength(1);
+  });
+
+  it('rejects a computed colour read in the form that a theme or a class cannot override', () => {
+    const sheet = css(
+      'list.css',
+      '.nui-list {\n  --_a: --theme(--color-ring inline);\n  @apply outline-[--theme(--color-ring_inline)];\n  --_b: --theme(--color-ring);\n  --_d: --theme(--color-ring inline, red);\n  --_c: --theme(--radius-md inline);\n}',
+    );
+
+    expect(fixedReads(sheet, KEYS)).toEqual([
+      expect.stringMatching(/^list\.css:2: fixed-read: --theme\(--color-ring inline/u),
+      expect.stringMatching(/^list\.css:3: fixed-read: --theme\(--color-ring_inline/u),
+      expect.stringMatching(/^list\.css:5: fixed-read: --theme\(--color-ring inline/u),
     ]);
   });
 

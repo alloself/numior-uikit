@@ -21,7 +21,7 @@ interface MixReading {
 const weighed = (weights: LinearWeights, channels: readonly number[]): number =>
   sum(weights.map((weight, at) => weight * (channels[at] ?? 0)));
 
-const shownLinear = (colour: Oklab): number[] =>
+export const shownLinear = (colour: Oklab): number[] =>
   oklabToLinear(colour).map((channel) => clamp(channel, 0, 1));
 
 const encoded = (linear: number): number =>
@@ -30,7 +30,7 @@ const encoded = (linear: number): number =>
 const greyLightness = (channel: number): number =>
   ((channel + SRGB_CURVE.offset) / SRGB_CURVE.slope) ** (SRGB_CURVE.gamma / LIGHTNESS_ROOT);
 
-const wcagLuminance = (colour: Oklab): number => weighed(WCAG.weights, shownLinear(colour));
+export const wcagLuminance = (colour: Oklab): number => weighed(WCAG.weights, shownLinear(colour));
 
 const apcaLuminance = (colour: Oklab): number =>
   weighed(

@@ -23,7 +23,7 @@ const VUE_INDEX = `${ROOT}packages/vue/src/index.ts`;
 
 const BUTTON_CSS = `
 .nui-button { --_tone: var(--color-primary); color: var(--color-foreground); gap: --spacing(2); }
-.nui-button--tone-secondary { --_tone: var(--color-secondary); outline-color: --theme(--color-ring inline); }
+.nui-button--tone-secondary { --_tone: var(--color-secondary); outline-color: --theme(--color-ring); }
 .nui-button__content { display: inline-flex; }
 .nui-button__loader--visible { opacity: 1; --_own: var(--_tone); }
 .nui-toggle-group__item--selected { color: var(--color-primary); }

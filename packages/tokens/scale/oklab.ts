@@ -1,5 +1,9 @@
 import type { Oklab, Srgb } from './scale.types.ts';
 
+export const WHITE: Oklab = { l: 1, a: 0, b: 0 };
+
+export const BLACK: Oklab = { l: 0, a: 0, b: 0 };
+
 const ENCODED_KNEE = 0.04045;
 const LINEAR_KNEE = 0.0031308;
 

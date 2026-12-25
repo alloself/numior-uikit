@@ -20,6 +20,7 @@ export interface ThemeLabOptions {
   readonly root?: SchemeScope | null;
   readonly device?: Scheme;
   readonly css?: string;
+  readonly theme?: string;
 }
 
 const PROBE = 'scheme-probe';
@@ -55,9 +56,9 @@ export class ThemeLab {
 
   async open(
     markup: string,
-    { root = null, device = 'light', css = '' }: ThemeLabOptions = {},
+    { root = null, device = 'light', css = '', theme = '' }: ThemeLabOptions = {},
   ): Promise<void> {
-    const kit = await kitCss({ theme: ACCENTS, classes: classesIn(markup) });
+    const kit = await kitCss({ theme: `${ACCENTS}\n${theme}`, classes: classesIn(markup) });
 
     await this.page.emulateMedia({ colorScheme: device });
 

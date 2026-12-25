@@ -111,7 +111,8 @@ export const createThemeModel = (sources: ThemeSources): ThemeModel => {
   const kitOrder = [...kit.keys()];
 
   const orderOf = (key: string): number => {
-    const index = kitOrder.indexOf(key);
+    const own = kitOrder.indexOf(key);
+    const index = own === -1 ? kitOrder.findLastIndex((base) => key.startsWith(`${base}-`)) : own;
 
     return index === -1 ? kitOrder.length : index;
   };

@@ -141,17 +141,23 @@ const tokenCells = (token: TokenReference, value = code(token.light)): string[] 
   code(token.dark),
 ];
 
-const alphaWords = (row: TokenRow, texts: DocsTexts): string | undefined =>
-  row.derivation?.kind === TokenDerivationKind.Alpha
-    ? `${texts.tokenAlphaOf} ${code(row.derivation.source)}`
-    : undefined;
+const wordsOf = ({ derivation }: TokenRow, texts: DocsTexts): string | undefined => {
+  switch (derivation?.kind) {
+    case TokenDerivationKind.Alpha:
+      return `${texts.tokenAlphaOf} ${code(derivation.source)}`;
+    case TokenDerivationKind.Label:
+      return `${texts.tokenLabelOf} ${code(derivation.source)}`;
+    default:
+      return undefined;
+  }
+};
 
 export const tokenTable = (rows: readonly TokenRow[], texts: DocsTexts): string[] =>
   tableOf(
     [texts.tokenName, texts.tokenValue, texts.tokenDark],
     rows.flatMap((row) =>
       row.lineHeight === undefined
-        ? [tokenCells(row, alphaWords(row, texts))]
+        ? [tokenCells(row, wordsOf(row, texts))]
         : [tokenCells(row), tokenCells(row.lineHeight)],
     ),
   );

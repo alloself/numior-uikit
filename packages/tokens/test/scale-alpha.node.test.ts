@@ -111,10 +111,12 @@ describe('alpha steps of the colour scale', () => {
     expect(alphas.keysOffTheirStep).toEqual([]);
 
     expect(alphas.valueOf('--color-gray-a6')).toBe(
-      'color(from color(from var(--nui-gray-6) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb var(--nui-scale-alpha-channels))',
+      'color(from color(from var(--color-gray-6, var(--nui-gray-6)) srgb r g b / calc(var(--nui-scale-alpha-cover))) srgb var(--nui-scale-alpha-channels))',
     );
 
-    expect(alphas.valueOf('--color-info-a9')).toContain('from var(--color-info) srgb');
+    expect(alphas.valueOf('--color-info-a9')).toContain(
+      'from var(--color-info-9, var(--color-info)) srgb',
+    );
   });
 
   it('names every alpha step in the theme and nothing else of that shape', () => {

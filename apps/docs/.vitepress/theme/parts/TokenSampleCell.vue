@@ -47,6 +47,7 @@ const scaleBase = computed(() => {
 
   switch (derivation?.kind) {
     case TokenDerivationKind.Step:
+    case TokenDerivationKind.Label:
       return `${derivation.source}: ${derivation.base}`;
     case TokenDerivationKind.Alpha:
       return `${derivation.scale}: ${derivation.base}`;

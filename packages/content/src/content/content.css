@@ -188,8 +188,8 @@
   }
   .nui-content__callout {
     --_tone: var(--color-info);
-    --_soft: --theme(--color-info-soft inline);
-    --_mark: --theme(--color-info-soft-foreground inline);
+    --_soft: --theme(--color-info-soft);
+    --_mark: --theme(--color-info-soft-foreground);
 
     @apply box-border grid items-start rounded-lg;
     @apply grid-cols-[var(--spacing-control-sm)_minmax(0,1fr)] gap-x-[0.5em] py-[0.75em] px-[1em];
@@ -208,18 +208,18 @@
   }
   .nui-content__callout--tone-success {
     --_tone: var(--color-success);
-    --_soft: --theme(--color-success-soft inline);
-    --_mark: --theme(--color-success-soft-foreground inline);
+    --_soft: --theme(--color-success-soft);
+    --_mark: --theme(--color-success-soft-foreground);
   }
   .nui-content__callout--tone-warning {
     --_tone: var(--color-warning);
-    --_soft: --theme(--color-warning-soft inline);
-    --_mark: --theme(--color-warning-soft-foreground inline);
+    --_soft: --theme(--color-warning-soft);
+    --_mark: --theme(--color-warning-soft-foreground);
   }
   .nui-content__callout--tone-error {
     --_tone: var(--color-error);
-    --_soft: --theme(--color-error-soft inline);
-    --_mark: --theme(--color-error-soft-foreground inline);
+    --_soft: --theme(--color-error-soft);
+    --_mark: --theme(--color-error-soft-foreground);
   }
   .nui-content__toggle {
     --_turn: 0deg;

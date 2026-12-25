@@ -33,18 +33,20 @@ describe('theme builder', () => {
     expect(declared(css)).toEqual(site.filter((line) => !kitDefaults.has(line)));
   });
 
+  it('writes a label set by hand right after the colour of its fill', () => {
+    const keys = [...model.overrides(model.presets.numior).keys()];
+
+    expect(keys[keys.indexOf('--color-primary') + 1]).toBe('--color-primary-foreground');
+  });
+
   it('exports only the font family for the base preset, the rest is the kit default', () => {
     expect([...model.overrides(model.presets.base).keys()]).toEqual(['--font-sans']);
   });
 
-  it('keeps the kit surfaces and takes the accent pair for a built-in accent', () => {
+  it('keeps the kit surfaces and takes only the colour of a built-in accent, its label is computed', () => {
     const rose = { ...model.presets.base, palette: DocsAccent.Rose, font: ThemeFont.System };
 
-    expect([...model.overrides(rose).keys()]).toEqual([
-      '--color-primary',
-      '--color-primary-foreground',
-      '--font-sans',
-    ]);
+    expect([...model.overrides(rose).keys()]).toEqual(['--color-primary', '--font-sans']);
 
     expect(model.css(rose)).not.toContain('initial');
   });
@@ -55,6 +57,7 @@ describe('theme builder', () => {
 
     expect(Object.keys(base).toSorted()).toEqual(Object.keys(numior).toSorted());
     expect(base['--color-theme-soft-foreground']).toBe('initial');
+    expect(base['--color-primary-foreground']).toBe('initial');
     expect(base['--radius-base']).toBe('0.5rem');
     expect(numior['--color-primary']).toBe('light-dark(#ae3f10, #e0561a)');
   });
