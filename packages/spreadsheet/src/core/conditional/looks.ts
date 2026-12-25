@@ -1,9 +1,11 @@
 import { MAX_COLS } from '../address';
 import type { Calculator } from '../calc/calculator';
 import { compareValues } from '../calc/coerce';
-import { civilOf, mondayIndex } from '../calc/serials';
+import { LAST_SERIAL, civilOf, mondayIndex } from '../calc/serials';
 import { CellValueKind, type CellAddress, type CellRange, type CellValue } from '../cell.types';
 import { lookupKey } from '../calc/coerce';
+import type { DateSystem } from '../format/format.types';
+import { dateOffset } from '../format/number-locale';
 import type { FormulaNode } from '../formula/formula.types';
 import type { Sheet } from '../workbook';
 import {
@@ -33,6 +35,7 @@ interface Probe {
   readonly threshold: (threshold: Threshold) => number | undefined;
   readonly stats: () => RangeStats;
   readonly today: () => number;
+  readonly dates: DateSystem | undefined;
 }
 
 interface Placed {
@@ -219,7 +222,15 @@ const dated = (
 ) => {
   const number = numberOf(probe.value);
 
-  return number !== undefined && PERIODS[rule.period](Math.floor(number), probe.today());
+  const offset = dateOffset(probe.dates);
+  const day = number === undefined ? undefined : Math.floor(number) + offset;
+
+  return (
+    day !== undefined &&
+    day >= 0 &&
+    day <= LAST_SERIAL &&
+    PERIODS[rule.period](day, probe.today() + offset)
+  );
 };
 
 const blank = (value: CellValue): boolean =>
@@ -461,6 +472,7 @@ export const createConditionalPainter = (calculator: Calculator): ConditionalPai
         threshold: (threshold) => thresholdOf(threshold, stats, atAnchor),
         stats,
         today: () => todayAt(anchor),
+        dates: calculator.locale.numbers.dates,
       });
 
       const visit = (row: number, col: number): void => {

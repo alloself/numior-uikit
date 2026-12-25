@@ -2,6 +2,7 @@ import type { CellContent } from '../calc/calc.types';
 import type { CellRange, LineAxis } from '../cell.types';
 import type { ConditionalFormat } from '../conditional/conditional.types';
 import type { CellDecoration } from '../decorations';
+import type { DateSystem } from '../format/format.types';
 import type { FormulaNode } from '../formula/formula.types';
 import type { SheetLayout } from '../layout/layout.types';
 import type { PivotSpec, PivotState } from '../pivot/pivot.types';
@@ -60,6 +61,7 @@ export type WorkbookStep =
       readonly name: string;
       readonly table: TableSpec | undefined;
     }
+  | { readonly kind: typeof StepKind.SetDates; readonly dates: DateSystem }
   | { readonly kind: typeof StepKind.RenameTable; readonly from: string; readonly to: string }
   | {
       readonly kind: typeof StepKind.SetConditional;
@@ -136,6 +138,7 @@ export const StepKind = {
   RemoveSheet: 'removeSheet',
   RenameSheet: 'renameSheet',
   SetName: 'setName',
+  SetDates: 'setDates',
   AddTable: 'addTable',
   SetTable: 'setTable',
   RenameTable: 'renameTable',

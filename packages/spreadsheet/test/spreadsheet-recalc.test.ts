@@ -295,7 +295,7 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
       report: report({
         readOnly: true,
         items: [
-          { code: 'date-1904', severity: 'read-only', count: 1, sheets: [], names: [] },
+          { code: 'strict-format', severity: 'read-only', count: 1, sheets: [], names: [] },
           {
             code: 'unsupported-functions',
             severity: 'info',
@@ -314,7 +314,7 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
     ]);
 
     expect(sheet.reportLines).toEqual([
-      'Dates in the 1904 date system',
+      'Strict Open XML',
       'Unsupported functions keep the values saved by Excel: 3 WEBSERVICE (sheet Sales)',
     ]);
 

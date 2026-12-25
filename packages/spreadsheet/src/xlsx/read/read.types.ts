@@ -106,7 +106,6 @@ export interface ReadOptions {
 export const ExternalPartKind = { Book: 'book', Linked: 'linked' } as const;
 
 export const XlsxLimitationCode = {
-  Date1904: 'date-1904',
   ExternalLinks: 'external-links',
   ExternalTables: 'external-tables',
   LinkedObjects: 'linked-objects',

@@ -16,7 +16,7 @@ import {
   type FormatToken,
   type NumberLocale,
 } from './format/format.types';
-import { currencyFormat, withYear } from './format/number-locale';
+import { currencyFormat, withDates, withYear } from './format/number-locale';
 import { readValueText } from './format/read-value';
 import {
   FormulaNodeKind,
@@ -356,7 +356,7 @@ export const createCellEditor = (book: Workbook, calculator: Calculator): CellEd
     book.formats.code(sheet.formats.get(row, col));
 
   const typedIn = (locale: BookLocale): NumberLocale =>
-    withYear(locale.numbers, calculator.clock().getFullYear());
+    withYear(withDates(locale.numbers, book.dates), calculator.clock().getFullYear());
 
   const formulaEdit = (
     sheet: Sheet,

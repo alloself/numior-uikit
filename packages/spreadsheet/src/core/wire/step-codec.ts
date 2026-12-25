@@ -1,3 +1,4 @@
+import { DateSystem } from '../format/format.types';
 import {
   isBoolean,
   isString,
@@ -105,6 +106,10 @@ const isWireStep: Guard<WireWorkbookStep> = byKind({
     name: isString,
     scope: optional(isString),
     ast: optional(isFormula),
+  }),
+  [StepKind.SetDates]: shapeOf({
+    kind: oneOf(StepKind.SetDates),
+    dates: oneOf(...Object.values(DateSystem)),
   }),
   [StepKind.AddTable]: shapeOf({
     kind: oneOf(StepKind.AddTable),

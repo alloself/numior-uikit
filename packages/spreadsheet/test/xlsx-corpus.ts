@@ -166,6 +166,7 @@ export const modelOf = (
   });
 
   return {
+    dates: read.book.dates === '1904' ? read.book.dates : undefined,
     defaultFont: read.book.decorations.defaultFont,
     sheets: read.book.sheets.map((sheet) => ({
       name: sheet.name,

@@ -26,7 +26,7 @@ import {
 import { openBook } from './book-harness';
 import { corpusSource } from './corpus-files';
 import { corpusPackage, layoutOf } from './xlsx-corpus';
-import { SALES_SHEET, workbookWith, xlsxPackage } from './xlsx-package';
+import { SALES_SHEET, xlsxPackage } from './xlsx-package';
 
 type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
 
@@ -1344,7 +1344,7 @@ describe('writing xlsx', () => {
   });
 
   it('gives back the original bytes of a read-only book', async () => {
-    const source = await xlsxPackage({ 'xl/workbook.xml': workbookWith(' date1904="1"') });
+    const source = await corpusPackage('strict');
     const read = await opened(source);
     const result = await writeWorkbook(read.book, read.calculator, { source: read.source });
 

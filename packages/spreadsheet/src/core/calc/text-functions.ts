@@ -1,4 +1,5 @@
-import { EN_NUMBERS } from '../format/number-locale';
+import { DateSystem } from '../format/format.types';
+import { EN_NUMBERS, withDates } from '../format/number-locale';
 import { MAX_CELL_TEXT, numberValue, textValue } from '../values';
 import { MANY } from './aggregate';
 import { matrixOf } from './array';
@@ -121,7 +122,8 @@ const numberValueOf = (args: FunctionArgs): number => {
   if (body === '') {
     return 0;
   }
-  const parsed = numberFromText(body, EN_NUMBERS);
+  const { dates = DateSystem.From1900 } = args.locale;
+  const parsed = numberFromText(body, withDates(EN_NUMBERS, dates));
 
   return parsed === undefined ? raise('#VALUE!') : parsed / 100 ** percents;
 };

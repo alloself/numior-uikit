@@ -1,3 +1,4 @@
+import { DateSystem } from '../../core/format/format.types';
 import type { CellError } from '../../core/cell.types';
 import { createCalculator, type Calculator } from '../../core/calc/calculator';
 import type { FunctionRegistry } from '../../core/calc/calc.types';
@@ -121,7 +122,7 @@ interface RefusedPivot {
 
 const COMPOUND_FILE = [0xd0, 0xcf, 0x11, 0xe0];
 
-const READ_ONLY = new Set<XlsxLimitationCode>(['date-1904', 'strict-format']);
+const READ_ONLY = new Set<XlsxLimitationCode>(['strict-format']);
 
 const SHEET_COUNTS: readonly (readonly [SheetCountKey, XlsxLimitationCode])[] = [
   ['unparsed', 'formula-syntax'],
@@ -269,7 +270,7 @@ const loadExternals = async (
 
     const read =
       part !== undefined && load.archive.has(part)
-        ? await readExternalPart(load.archive, part, strings, load.parts)
+        ? await readExternalPart(load.archive, part, strings, load.book.dates, load.parts)
         : { kind: 'linked' as const };
 
     if (part !== undefined) {
@@ -386,7 +387,6 @@ const loadSheet = async (
 const addBookLimits = (load: Load, workbook: WorkbookPart, context: BookContext): void => {
   const { report } = load;
 
-  report.add('date-1904', workbook.date1904 ? 1 : 0);
   report.add('recalc-on-load', workbook.recalcOnLoad ? 1 : 0);
   report.add('strict-format', workbook.strict ? 1 : 0);
   report.add('external-links', load.book.externals.length - load.totals.linked);
@@ -416,7 +416,13 @@ const cachedEntry = async (
     return undefined;
   }
   if (!caches.has(part)) {
-    caches.set(part, await readPivotCache(load.archive, part, load.options).catch(() => undefined));
+    caches.set(
+      part,
+      await readPivotCache(load.archive, part, load.book.dates, load.options).catch(
+        () => undefined,
+      ),
+    );
+
     load.parsed.add(part);
   }
   return caches.get(part);
@@ -578,6 +584,8 @@ const readBook = async (
     unread: new Map(),
     totals: { formulas: 0, kept: 0, external: 0, linked: 0, unknown: new Set() },
   };
+
+  load.calculator.setDates(workbook.date1904 ? DateSystem.From1904 : DateSystem.From1900);
 
   const sheets = sheetParts.map(({ entry }) => book.addSheet(entry.name));
 

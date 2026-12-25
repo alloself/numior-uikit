@@ -1,3 +1,4 @@
+import { DateSystem } from '../format/format.types';
 import { MAX_COLS, MAX_ROWS } from '../address';
 import type { Calculator } from '../calc/calculator';
 import type { CellContent, ShiftedFormulaCell, ShiftedName } from '../calc/calc.types';
@@ -484,6 +485,13 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
   const removeSheet = (sheet: Sheet): StepResult =>
     book.sheets.length === 1 ? refused(StepRefusal.LastSheet) : done(dropSheet(sheet));
 
+  const setDates = (dates: DateSystem): WorkbookStep => {
+    const previous = book.dates;
+
+    calculator.setDates(dates);
+    return { kind: 'setDates', dates: previous };
+  };
+
   const clearBook = (): WorkbookStep => {
     const shared: DefinedName[] = [];
 
@@ -504,7 +512,10 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
 
     book.addresses.note({ whole: true });
 
-    return { kind: 'batch', steps: [...dropped.toReversed(), ...named] };
+    return {
+      kind: 'batch',
+      steps: [setDates(DateSystem.From1900), ...dropped.toReversed(), ...named],
+    };
   };
 
   const renameTable = (from: string, to: string): StepResult => {
@@ -600,6 +611,8 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
         return step.scope === undefined
           ? setName(step.name, undefined, step.ast)
           : onSheet(step.scope, (sheet) => setName(step.name, sheet, step.ast));
+      case StepKind.SetDates:
+        return done(setDates(step.dates));
       case StepKind.AddTable:
         return tables.add(step.name, step.table);
       case StepKind.SetTable:

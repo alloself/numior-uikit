@@ -1,3 +1,4 @@
+import { dateOffset } from '../../core/format/number-locale';
 import { MAX_COLS, MAX_ROWS, containsCell, parseRange } from '../../core/address';
 import { bookArrays, withImplicitIntersections } from '../../core/calc/array-formula';
 import type { Calculator } from '../../core/calc/calculator';
@@ -40,7 +41,7 @@ import type { ZipArchive } from '../zip/zip.types';
 import { MAIN, attributeOf, numberOf, readPart, type PartOptions } from './ooxml';
 import { CellCapture, FormulaKind, type UnreadFormula, type WhatIfTable } from './read.types';
 import { CellTypeCode, OoxmlElement } from '../ooxml.types';
-import { FormatCode } from '../../core/format/format.types';
+import { FormatCode, type DateSystem } from '../../core/format/format.types';
 import { parseFileFormula } from './file-formula';
 import { offsetText } from '../../core/formula/spans';
 
@@ -185,6 +186,7 @@ const richError = (
 export const valueOf = (
   cell: Pick<Cell, 'type' | 'value' | 'inline'>,
   strings: readonly string[],
+  dates: DateSystem,
 ): CellValue => {
   switch (cell.type) {
     case CellTypeCode.SharedString:
@@ -200,7 +202,9 @@ export const valueOf = (
     case CellTypeCode.Date: {
       const time = Date.parse(cell.value.endsWith('Z') ? cell.value : `${cell.value}Z`);
 
-      return Number.isFinite(time) ? numberValue(time / DAY_MS + EPOCH_SERIAL) : EMPTY;
+      return Number.isFinite(time)
+        ? numberValue(time / DAY_MS + EPOCH_SERIAL - dateOffset(dates))
+        : EMPTY;
     }
     default:
       return cell.value === '' ? EMPTY : numberValue(numberOf(cell.value, 0));
@@ -412,7 +416,9 @@ export const readSheetPart = async (
   };
 
   const commit = (current: Cell): void => {
-    const value = richError(current, context.errors) ?? valueOf(current, context.strings);
+    const value =
+      richError(current, context.errors) ?? valueOf(current, context.strings, context.book.dates);
+
     const format = context.formats[current.style];
 
     if (awaitsMaster(current)) {

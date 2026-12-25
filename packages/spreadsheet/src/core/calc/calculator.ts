@@ -18,7 +18,8 @@ import {
   type SignatureOf,
 } from '../formula/formula.types';
 import { EN_LOCALE, type BookLocale } from '../locale';
-import { withYear } from '../format/number-locale';
+import { DateSystem } from '../format/format.types';
+import { dateOffset, withDates, withYear } from '../format/number-locale';
 import { coversAxis, shiftIndex } from '../lines';
 import { ORIGIN, referenceRange, type LocatedReference } from '../formula/origin';
 import { parseFormula } from '../formula/parser';
@@ -119,6 +120,7 @@ export interface Calculator {
   recalculate(options?: RecalcOptions): Recalculation;
   evaluateAt(sheet: Sheet, row: number, col: number, ast: FormulaNode): CellValue;
   setLocale(locale: BookLocale): void;
+  setDates(dates: DateSystem): void;
   readonly locale: BookLocale;
   readonly clock: () => Date;
   readonly functions: FunctionRegistry;
@@ -570,6 +572,12 @@ const readsItself = (record: FormulaRecord, found: readonly Precedent[]): boolea
 const plannedRun = (run: Run): boolean =>
   run.planner === undefined && run.marked >= run.queue.length;
 
+const inBook = (workbook: Workbook, locale: BookLocale): BookLocale => {
+  const numbers = withDates(locale.numbers, workbook.dates);
+
+  return numbers === locale.numbers ? locale : { ...locale, numbers };
+};
+
 export const createCalculator = (
   workbook: Workbook,
   {
@@ -616,7 +624,7 @@ export const createCalculator = (
   };
 
   let current: Run | undefined;
-  let locale = initialLocale;
+  let locale = inBook(workbook, initialLocale);
   let moment = clock();
   let now = serialOf(moment);
   let numbers = withYear(locale.numbers, moment.getFullYear());
@@ -703,7 +711,7 @@ export const createCalculator = (
 
         return id === undefined ? undefined : spills.areaOf(id)?.range;
       },
-      now: () => now,
+      now: () => now - dateOffset(numbers.dates),
       random,
       here: () => evaluating ?? home,
       track: (target, range) => {
@@ -1503,6 +1511,21 @@ export const createCalculator = (
     touch({ sheet, row, col });
   };
 
+  const adoptLocale = (next: BookLocale): void => {
+    interrupt();
+    locale = inBook(workbook, next);
+    numbers = withYear(locale.numbers, moment.getFullYear());
+    contexts.clear();
+
+    formulas.forEach((record, key) => {
+      if (showsKept(record.cell)) {
+        return;
+      }
+
+      pending.add(key);
+    });
+  };
+
   return {
     setFormula: (sheet, row, col, text, syntax = locale.formulas) => {
       const parsed = parseFormula(
@@ -1645,19 +1668,16 @@ export const createCalculator = (
       dynamic.length = tracked;
       return result.kind === EvalValueKind.Array ? (result.rows[0]?.[0] ?? EMPTY) : result;
     },
-    setLocale: (next) => {
-      interrupt();
-      locale = next;
-      numbers = withYear(next.numbers, moment.getFullYear());
-      contexts.clear();
+    setLocale: adoptLocale,
+    setDates: (dates) => {
+      if (dates !== workbook.dates) {
+        workbook.setDates(dates);
+      }
+      if (dates === (numbers.dates ?? DateSystem.From1900)) {
+        return;
+      }
 
-      formulas.forEach((record, key) => {
-        if (showsKept(record.cell)) {
-          return;
-        }
-
-        pending.add(key);
-      });
+      adoptLocale(locale);
     },
     functions,
     signatures,

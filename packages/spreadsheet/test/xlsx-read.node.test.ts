@@ -328,12 +328,6 @@ describe('reading xlsx', () => {
     ]);
   });
 
-  it('opens a book with the 1904 date system as read-only', async () => {
-    expect((await opened({ 'xl/workbook.xml': workbookWith(' date1904="1"') })).kind).toBe(
-      'read-only',
-    );
-  });
-
   it('keeps a formula it cannot read with the value saved in the file', async () => {
     const read = await opened({ 'xl/worksheets/sheet1.xml': UNREAD_FORMULAS });
     const sales = viewOf(read);

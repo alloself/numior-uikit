@@ -51,11 +51,11 @@ const lines = (
     ? { kind, sheet, axis: 'rows', at: Number(line) - 1, count }
     : { kind, sheet, axis: 'cols', at: columnAt(line), count };
 
-export const openBook = (locale = EN_LOCALE) => {
+export const openBook = (locale = EN_LOCALE, clock?: () => Date) => {
   const book = createWorkbook();
   const first = book.addSheet('Sheet1');
   const rates = book.addSheet('Rates');
-  const calculator = createCalculator(book, { locale });
+  const calculator = createCalculator(book, { locale, clock });
   const editor = createCellEditor(book, calculator);
   const history = createWorkbookHistory(createStepper(book, calculator), { limit: 10 });
 

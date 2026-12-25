@@ -1,3 +1,4 @@
+import { DateSystem } from './format/format.types';
 import { createAddressJournal, type AddressJournal } from './addresses';
 import { parseCell } from './address';
 import { createCellFormats, type CellFormats } from './cell-formats';
@@ -102,6 +103,8 @@ export interface Workbook {
   readonly sheets: readonly Sheet[];
   readonly externals: readonly ExternalBook[];
   readonly revision: number;
+  readonly dates: DateSystem;
+  setDates(dates: DateSystem): void;
   readonly addresses: AddressJournal;
   addSheet(name?: string, index?: number, key?: string): Sheet;
   addExternal(init: ExternalBookInit): ExternalBook;
@@ -354,6 +357,7 @@ export const createWorkbook = (): Workbook => {
   const externals: ExternalBook[] = [];
   const count: WriteCount = { writes: 0 };
   let next = 1;
+  let dates: DateSystem = DateSystem.From1900;
 
   const sheet = (name: string): Sheet | undefined => named(sheets, name);
 
@@ -392,6 +396,13 @@ export const createWorkbook = (): Workbook => {
     freshKey,
     get revision() {
       return count.writes;
+    },
+    get dates() {
+      return dates;
+    },
+    setDates: (system) => {
+      dates = system;
+      count.writes += 1;
     },
     addresses: createAddressJournal(),
     addSheet: (name, index = sheets.length, key = freshKey()) => {

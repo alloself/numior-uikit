@@ -1,8 +1,20 @@
 import { civilOf, mondayIndex, type CivilDate } from '../calc/serials';
-import { DateUnit, FormatTokenKind, type FormatToken, type NumberLocale } from './format.types';
+import {
+  DateSystem,
+  DateUnit,
+  FormatTokenKind,
+  type FormatToken,
+  type NumberLocale,
+} from './format.types';
+import { dateOffset } from './number-locale';
 import { createOutput, pushFill, pushText, type Output } from './output';
 
 type DateToken = Extract<FormatToken, { kind: typeof FormatTokenKind.Date }>;
+
+export interface DateReading {
+  readonly dates: DateSystem | undefined;
+  readonly negative: boolean;
+}
 
 interface Moment {
   readonly date: CivilDate;
@@ -28,26 +40,29 @@ const precisionOf = (tokens: readonly FormatToken[]): number =>
     0,
   );
 
-const momentOf = (serial: number, precision: number): Moment | undefined => {
+const momentOf = (serial: number, precision: number, offset: number): Moment | undefined => {
   const scale = 10 ** precision;
   const total = Math.round(serial * DAY_SECONDS * scale);
   const days = Math.floor(total / (DAY_SECONDS * scale));
 
-  if (serial < 0 || days >= LAST_SERIAL) {
+  if (serial < 0 || days + offset >= LAST_SERIAL) {
     return undefined;
   }
 
   const within = total - days * DAY_SECONDS * scale;
 
   return {
-    date: civilOf(days),
-    weekday: (mondayIndex(days) + 1) % 7,
+    date: civilOf(days + offset),
+    weekday: (mondayIndex(days + offset) + 1) % 7,
     days,
     seconds: Math.floor(within / scale),
     ticks: within % scale,
     precision,
   };
 };
+
+const isStart = ({ days, seconds, ticks }: Moment): boolean =>
+  days === 0 && seconds === 0 && ticks === 0;
 
 const monthText = (width: number, month: number, locale: NumberLocale): string => {
   const index = month - 1;
@@ -154,14 +169,25 @@ export const formatDateSection = (
   tokens: readonly FormatToken[],
   serial: number,
   locale: NumberLocale,
+  { dates, negative }: DateReading,
 ): Output | undefined => {
-  const moment = momentOf(serial, precisionOf(tokens));
+  const signed = dates === DateSystem.From1904;
+
+  const moment = momentOf(
+    signed ? Math.abs(serial) : serial,
+    precisionOf(tokens),
+    dateOffset(dates),
+  );
 
   if (moment === undefined) {
     return undefined;
   }
 
   const output = createOutput();
+
+  if (signed && negative && !isStart(moment)) {
+    pushText(output, '-');
+  }
 
   const twelve = tokens.some(
     (token) => token.kind === FormatTokenKind.Date && token.unit === DateUnit.Ampm,

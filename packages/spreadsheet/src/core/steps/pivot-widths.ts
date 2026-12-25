@@ -1,5 +1,5 @@
 import { formatValue } from '../format/format-value';
-import { EN_NUMBERS } from '../format/number-locale';
+import { EN_NUMBERS, withDates } from '../format/number-locale';
 import type { SheetLayout } from '../layout/layout.types';
 import { withLineSizes } from '../layout/line-layouts';
 import type { Sheet, Workbook } from '../workbook';
@@ -16,15 +16,18 @@ const widthsOf = (
   sheet: Sheet,
   cells: readonly CellEdit[],
   minimum: number,
-): Map<number, number> =>
-  cells.reduce((widths, cell) => {
+): Map<number, number> => {
+  const locale = withDates(EN_NUMBERS, book.dates);
+
+  return cells.reduce((widths, cell) => {
     const code = book.formats.code(sheet.formats.get(cell.row, cell.col));
-    const { text } = formatValue(sheet.cells.get(cell.row, cell.col), code, EN_NUMBERS);
+    const { text } = formatValue(sheet.cells.get(cell.row, cell.col), code, locale);
     const width = Math.min(MAX_WIDTH, Math.max(minimum, text.length + PADDING));
 
     widths.set(cell.col, Math.max(widths.get(cell.col) ?? minimum, width));
     return widths;
   }, new Map<number, number>());
+};
 
 export const fittedLayout = (
   book: Workbook,

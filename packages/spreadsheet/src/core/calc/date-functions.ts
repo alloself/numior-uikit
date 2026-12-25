@@ -1,7 +1,8 @@
 import { numberValue } from '../values';
 import { DatedifUnit, type FunctionArgs, type FunctionSpec } from './calc.types';
 import { raise } from './coerce';
-import { readDateText } from '../format/read-date';
+import { dateOffset } from '../format/number-locale';
+import { readDateText, type DateText } from '../format/read-date';
 import { days360, yearFraction } from './day-counts';
 import { defineFunction } from './registry';
 import {
@@ -16,16 +17,31 @@ import {
 import { networkDays, weekendMask, workday } from './workdays';
 import { CellValueKind } from '../cell.types';
 
+const fromBook = (args: FunctionArgs, serial: number): number => {
+  const offset = dateOffset(args.locale.dates);
+
+  return offset > 0 && serial < 0 ? raise('#NUM!') : serial + offset;
+};
+
+const toBook = (args: FunctionArgs, serial: number): number => {
+  const own = serial - dateOffset(args.locale.dates);
+
+  return own < 0 ? raise('#NUM!') : own;
+};
+
+const dateText = (args: FunctionArgs, text: string): DateText =>
+  readDateText(text, args.locale) ?? raise('#VALUE!');
+
 const serialArg = (args: FunctionArgs, index: number): number => {
   const value = args.scalar(index);
 
   if (value.kind !== CellValueKind.String) {
-    return args.number(index);
+    return fromBook(args, args.number(index));
   }
 
-  const read = readDateText(value.value, args.locale);
+  const { date = 0, time = 0 } = dateText(args, value.value);
 
-  return read === undefined ? raise('#VALUE!') : (read.date ?? 0) + (read.time ?? 0);
+  return fromBook(args, date + time);
 };
 
 const holidaysOf = (args: FunctionArgs, index: number): Set<number> => {
@@ -40,11 +56,11 @@ const holidaysOf = (args: FunctionArgs, index: number): Set<number> => {
     (value) => {
       switch (value.kind) {
         case CellValueKind.Number:
-          holidays.add(Math.floor(value.value));
+          holidays.add(Math.floor(fromBook(args, value.value)));
           break;
         case CellValueKind.String:
           holidays.add(
-            Math.floor(readDateText(value.value, args.locale)?.date ?? raise('#VALUE!')),
+            Math.floor(fromBook(args, dateText(args, value.value).date ?? raise('#VALUE!'))),
           );
 
           break;
@@ -220,10 +236,13 @@ const textTime = (args: FunctionArgs): number => {
 
 export const DATE_FUNCTIONS: readonly FunctionSpec[] = [
   dated('DATE', 3, (args) =>
-    serialOfDate(
-      dateArgument(args.number(0)),
-      Math.trunc(args.number(1)),
-      Math.trunc(args.number(2)),
+    toBook(
+      args,
+      serialOfDate(
+        dateArgument(args.number(0)),
+        Math.trunc(args.number(1)),
+        Math.trunc(args.number(2)),
+      ),
     ),
   ),
   dated('TIME', 3, (args) => timeOfParts(args.number(0), args.number(1), args.number(2))),
@@ -238,8 +257,12 @@ export const DATE_FUNCTIONS: readonly FunctionSpec[] = [
   dated('WEEKDAY', 2, (args) => weekday(serialArg(args, 0), Math.trunc(args.number(1, 1))), 1),
   dated('WEEKNUM', 2, (args) => weekNumber(serialArg(args, 0), Math.trunc(args.number(1, 1))), 1),
   dated('ISOWEEKNUM', 1, (args) => isoWeek(serialArg(args, 0))),
-  dated('EDATE', 2, (args) => shiftedMonth(serialArg(args, 0), args.number(1), false)),
-  dated('EOMONTH', 2, (args) => shiftedMonth(serialArg(args, 0), args.number(1), true)),
+  dated('EDATE', 2, (args) =>
+    toBook(args, shiftedMonth(serialArg(args, 0), args.number(1), false)),
+  ),
+  dated('EOMONTH', 2, (args) =>
+    toBook(args, shiftedMonth(serialArg(args, 0), args.number(1), true)),
+  ),
   dated('DAYS', 2, (args) => Math.floor(serialArg(args, 0)) - Math.floor(serialArg(args, 1))),
   dated(
     'DAYS360',
@@ -298,7 +321,10 @@ export const DATE_FUNCTIONS: readonly FunctionSpec[] = [
     lift: [0, 1],
     evaluate: (args) =>
       numberValue(
-        workday(serialArg(args, 0), args.number(1), weekendMask(undefined), holidaysOf(args, 2)),
+        toBook(
+          args,
+          workday(serialArg(args, 0), args.number(1), weekendMask(undefined), holidaysOf(args, 2)),
+        ),
       ),
   }),
   defineFunction({
@@ -308,11 +334,14 @@ export const DATE_FUNCTIONS: readonly FunctionSpec[] = [
     lift: [0, 1],
     evaluate: (args) =>
       numberValue(
-        workday(
-          serialArg(args, 0),
-          args.number(1),
-          weekendMask(args.missing(2) ? undefined : args.scalar(2)),
-          holidaysOf(args, 3),
+        toBook(
+          args,
+          workday(
+            serialArg(args, 0),
+            args.number(1),
+            weekendMask(args.missing(2) ? undefined : args.scalar(2)),
+            holidaysOf(args, 3),
+          ),
         ),
       ),
   }),
