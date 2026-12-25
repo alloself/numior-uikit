@@ -1,5 +1,6 @@
 import type { Calculator } from '../calc/calculator';
 import { CellInputKind } from '../cell.types';
+import { DateSystem } from '../format/format.types';
 import { EMPTY_LAYOUT } from '../layout/line-layouts';
 import type { Sheet, Workbook } from '../workbook';
 import { WHOLE_SHEET, cellContentsIn } from './contents';
@@ -66,7 +67,11 @@ const pivotSteps = (book: Workbook): WorkbookStep[] => {
   return steps;
 };
 
+const dateSteps = (book: Workbook): WorkbookStep[] =>
+  book.dates === DateSystem.From1900 ? [] : [{ kind: 'setDates', dates: book.dates }];
+
 export const bookSteps = (book: Workbook, calculator: Calculator): WorkbookStep[] => [
+  ...dateSteps(book),
   ...book.sheets.map((sheet, index): WorkbookStep => ({
     kind: 'addSheet',
     name: sheet.name,

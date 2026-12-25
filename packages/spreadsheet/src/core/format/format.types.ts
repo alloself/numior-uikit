@@ -2,6 +2,8 @@ import type { ErrorTexts } from '../error-texts';
 
 export type CommaRole = (typeof CommaRole)[keyof typeof CommaRole];
 
+export type DateSystem = (typeof DateSystem)[keyof typeof DateSystem];
+
 export interface NumberLocale {
   readonly name: string;
   readonly decimal: string;
@@ -28,6 +30,7 @@ export interface NumberLocale {
   readonly currencySymbols: readonly string[];
   readonly generalName: string;
   readonly year?: number | undefined;
+  readonly dates?: DateSystem | undefined;
 }
 
 export type FormatCondition = {
@@ -117,6 +120,8 @@ export const SectionKind = {
   Literal: 'literal',
   Invalid: 'invalid',
 } as const;
+
+export const DateSystem = { From1900: '1900', From1904: '1904' } as const;
 
 export const DateOrder = { Mdy: 'mdy', Dmy: 'dmy' } as const;
 

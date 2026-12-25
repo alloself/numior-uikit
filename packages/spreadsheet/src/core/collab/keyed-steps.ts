@@ -392,6 +392,7 @@ const partOf = (step: WorkbookStep, pass: Pass): WorkbookStep | undefined => {
       return tableAdded(step, pass);
     case StepKind.SetTable:
       return tableSet(step, pass);
+    case StepKind.SetDates:
     case StepKind.RenameTable:
       return step;
     case StepKind.Batch:

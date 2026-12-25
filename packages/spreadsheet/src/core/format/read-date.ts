@@ -1,5 +1,6 @@
 import { daysInMonth, serialOfDate, timeSerial } from '../calc/serials';
 import { DateOrder, type NumberLocale } from './format.types';
+import { dateOffset } from './number-locale';
 
 export interface DateText {
   readonly date: number | undefined;
@@ -230,8 +231,15 @@ export const readDateText = (raw: string, locale: NumberLocale): DateText | unde
   if (date === undefined || (tail !== null && tailClock === undefined)) {
     return undefined;
   }
+
+  const serial = date.serial - dateOffset(locale.dates);
+
+  if (serial < 0) {
+    return undefined;
+  }
+
   return {
-    date: date.serial,
+    date: serial,
     time: tailClock?.time,
     format: tailClock === undefined ? date.format : `${date.timed} ${tailClock.format}`,
   };

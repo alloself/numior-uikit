@@ -1,3 +1,4 @@
+import { withDates } from '../core/format/number-locale';
 import type {
   NuiTableCellStyle,
   NuiTableEdgeDirection,
@@ -185,7 +186,7 @@ export const cellText = (
   formatValue(
     sheet.cells.get(row, col),
     book.formats.code(formatIdAt(sheet, row, col)),
-    locale.numbers,
+    withDates(locale.numbers, book.dates),
   ).text;
 
 const createStyles = (book: Workbook): StyleCache => {
@@ -313,7 +314,7 @@ export const sheetCells = ({
     }
 
     const code = look?.style?.format ?? book.formats.code(formatIdAt(sheet, row, col));
-    const shown = formatValue(value, code, locale.numbers);
+    const shown = formatValue(value, code, withDates(locale.numbers, book.dates));
 
     const style = styles(decoration, SHAPES[value.kind], shown.color, look);
 
@@ -340,7 +341,7 @@ export const sheetCells = ({
 
     const code = look?.style?.format ?? book.formats.code(formatIdAt(sheet, row, col));
 
-    return formatValue(value, code, locale.numbers).text;
+    return formatValue(value, code, withDates(locale.numbers, book.dates)).text;
   };
 
   const nextEdge = (

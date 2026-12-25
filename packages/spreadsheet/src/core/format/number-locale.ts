@@ -1,5 +1,5 @@
 import { EN_ERRORS, RU_ERRORS } from '../error-texts';
-import type { NumberLocale } from './format.types';
+import { DateSystem, type NumberLocale } from './format.types';
 
 export const EN_NUMBERS: NumberLocale = {
   name: 'en',
@@ -81,7 +81,31 @@ export const RU_NUMBERS: NumberLocale = {
   generalName: 'Основной',
 };
 
+const BETWEEN_SYSTEMS = 1462;
+
+const IN_SYSTEM = new WeakMap<NumberLocale, NumberLocale>();
+
 const DATED = new WeakMap<NumberLocale, NumberLocale>();
+
+export const dateOffset = (dates: DateSystem | undefined): number =>
+  dates === DateSystem.From1904 ? BETWEEN_SYSTEMS : 0;
+
+export const withDates = (locale: NumberLocale, dates: DateSystem): NumberLocale => {
+  if ((locale.dates ?? DateSystem.From1900) === dates) {
+    return locale;
+  }
+
+  const known = IN_SYSTEM.get(locale);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const placed = { ...locale, dates };
+
+  IN_SYSTEM.set(locale, placed);
+  return placed;
+};
 
 export const withYear = (locale: NumberLocale, year: number): NumberLocale => {
   const known = locale.year === year ? locale : DATED.get(locale);

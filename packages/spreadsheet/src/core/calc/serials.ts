@@ -12,7 +12,7 @@ const EPOCH = Date.UTC(1899, 11, 30);
 
 const PHANTOM_LEAP_DAY = 60;
 
-const LAST_SERIAL = 2_958_465;
+export const LAST_SERIAL = 2_958_465;
 
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 

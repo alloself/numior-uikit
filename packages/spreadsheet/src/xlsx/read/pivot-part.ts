@@ -1,3 +1,4 @@
+import type { DateSystem } from '../../core/format/format.types';
 import { parseRange } from '../../core/address';
 import type { CellRange, CellValue } from '../../core/cell.types';
 import type { PivotAggregate } from '../../core/pivot/pivot.types';
@@ -103,12 +104,16 @@ const UNSUPPORTED_CACHE = new Set(['fieldGroup', 'calculatedItems', 'cacheHierar
 const aggregateOf = (text: string | undefined): PivotAggregate =>
   AGGREGATES.find((aggregate) => aggregate === text) ?? 'sum';
 
-const itemValue = (local: string, attributes: Parameters<typeof attributeOf>[0]): CellValue => {
+const itemValue = (
+  local: string,
+  attributes: Parameters<typeof attributeOf>[0],
+  dates: DateSystem,
+): CellValue => {
   const type = ITEM_TYPES[local];
 
   return type === undefined
     ? EMPTY
-    : valueOf({ type, value: attributeOf(attributes, 'v') ?? '', inline: '' }, []);
+    : valueOf({ type, value: attributeOf(attributes, 'v') ?? '', inline: '' }, [], dates);
 };
 
 const cacheSourceOf = (attributes: readonly XmlAttribute[]): CacheEntry['source'] => {
@@ -150,6 +155,7 @@ const cacheProblems = (local: string, attributes: readonly XmlAttribute[]): stri
 export const readPivotCache = async (
   archive: ZipArchive,
   part: string,
+  dates: DateSystem,
   options: PartOptions,
 ): Promise<CacheEntry> => {
   const items: CellValue[][] = [];
@@ -176,7 +182,7 @@ export const readPivotCache = async (
           shared = [];
           items.push(shared);
         } else if (element.local === OoxmlElement.M || ITEM_TYPES[element.local] !== undefined) {
-          shared?.push(itemValue(element.local, attributes));
+          shared?.push(itemValue(element.local, attributes, dates));
         }
       },
       close: (element) => {

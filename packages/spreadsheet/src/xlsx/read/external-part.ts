@@ -1,3 +1,4 @@
+import type { DateSystem } from '../../core/format/format.types';
 import type { CellValue } from '../../core/cell.types';
 import type { XmlAttribute } from '../xml/xml.types';
 import { decodeXstring } from '../xml/xstring';
@@ -122,7 +123,12 @@ const OPENERS = new Map<string, Opener>([
   ],
 ]);
 
-const closed = (found: Collected, local: string, strings: readonly string[]): void => {
+const closed = (
+  found: Collected,
+  local: string,
+  strings: readonly string[],
+  dates: DateSystem,
+): void => {
   const { cell } = found;
 
   if (cell === undefined) {
@@ -135,7 +141,7 @@ const closed = (found: Collected, local: string, strings: readonly string[]): vo
       found.cells.push({
         sheet: cell.sheet,
         ...cell.at,
-        value: valueOf({ type: cell.type, value: cell.value, inline: '' }, strings),
+        value: valueOf({ type: cell.type, value: cell.value, inline: '' }, strings, dates),
       });
     }
     found.cell = undefined;
@@ -146,6 +152,7 @@ export const readExternalPart = async (
   archive: ZipArchive,
   part: string,
   strings: readonly string[],
+  dates: DateSystem,
   options: PartOptions,
 ): Promise<ExternalPart> => {
   const found: Collected = {
@@ -181,7 +188,7 @@ export const readExternalPart = async (
           return;
         }
 
-        closed(found, element.local, strings);
+        closed(found, element.local, strings, dates);
       },
     },
     options,

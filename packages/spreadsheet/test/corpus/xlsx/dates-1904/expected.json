@@ -1,16 +1,10 @@
 {
-  "kind": "read-only",
+  "kind": "editable",
   "report": {
     "staleFormulas": 0,
-    "items": [
-      {
-        "code": "date-1904",
-        "severity": "read-only",
-        "count": 1,
-        "names": []
-      }
-    ]
+    "items": []
   },
+  "dates": "1904",
   "defaultFont": {
     "size": 11,
     "color": {

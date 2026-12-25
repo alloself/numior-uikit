@@ -190,7 +190,6 @@ const EN_COUNT = new Intl.NumberFormat('en');
 const RU_COUNT = new Intl.NumberFormat('ru');
 
 const EN_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
-  'date-1904': 'Dates in the 1904 date system',
   'external-links': 'Links to other books show the values saved in the file',
   'external-tables': 'Tables of other books show the values saved in the file',
   'linked-objects': 'DDE and OLE links show the values saved in the file',
@@ -217,7 +216,6 @@ const EN_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
 };
 
 const RU_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
-  'date-1904': 'Даты в системе 1904 года',
   'external-links': 'Ссылки на другие книги показывают значения, сохранённые в файле',
   'external-tables': 'Таблицы других книг показывают значения, сохранённые в файле',
   'linked-objects': 'Связи DDE и OLE показывают значения, сохранённые в файле',

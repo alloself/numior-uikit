@@ -300,6 +300,7 @@ export const rebaseStep = (step: WorkbookStep, change: RemoteChange): WorkbookSt
     case StepKind.AddSheet:
     case StepKind.RemoveSheet:
     case StepKind.RenameSheet:
+    case StepKind.SetDates:
       return step;
     case StepKind.SetName:
       return setNameOver(step, change);

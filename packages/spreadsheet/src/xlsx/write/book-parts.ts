@@ -1,3 +1,4 @@
+import { DateSystem } from '../../core/format/format.types';
 import { MAX_COLS, MAX_ROWS, formatCell, formatRange } from '../../core/address';
 import { CellValueKind, type CellValue } from '../../core/cell.types';
 import { FormulaReferenceKind, type FormulaNode } from '../../core/formula/formula.types';
@@ -81,6 +82,18 @@ const externalReferencesXml = (ids: readonly string[]): string =>
         .map((id) => `<externalReference r:id="${escapeAttribute(id)}"/>`)
         .join('')}</externalReferences>`;
 
+const WRITTEN_DATES = /\sdate1904\s*=\s*(?:"[^"]*"|'[^']*')/u;
+
+const PROPERTIES_NAME = /^<(?:\w+:)?workbookPr/u;
+
+const propertiesXml = (written: string | undefined, dates: DateSystem): string => {
+  const kept = (written ?? '<workbookPr/>').replace(WRITTEN_DATES, '');
+
+  return dates === DateSystem.From1904
+    ? kept.replace(PROPERTIES_NAME, (name) => `${name} date1904="1"`)
+    : kept;
+};
+
 export const workbookXml = (
   book: Workbook,
   sheets: readonly PlannedSheet[],
@@ -96,7 +109,7 @@ export const workbookXml = (
   [
     HEADER,
     `<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}">`,
-    options.properties ?? '<workbookPr/>',
+    propertiesXml(options.properties, book.dates),
     '<bookViews><workbookView/></bookViews><sheets>',
     ...sheets.map(
       (sheet) =>

@@ -1,3 +1,4 @@
+import { withDates } from '../../core/format/number-locale';
 import { RefreshCw, Sheet as SheetIcon, TableProperties, Trash2 } from '@lucide/vue';
 import { FloatingPlacement, useLocale, useMediaQuery, useMessages } from '@numior/primitives';
 import type { NuiTableOverlaySlot, NuiTableRect } from '@numior/table';
@@ -322,7 +323,7 @@ export const useSheetPivots = (options: SheetPivotsOptions): SheetPivots => {
   );
 
   const format = (value: CellValue, code: string): string =>
-    renderValue(value, code, options.locale().numbers)?.text ?? '';
+    renderValue(value, code, withDates(options.locale().numbers, options.book().dates))?.text ?? '';
 
   const items = (field: number): readonly PivotItemView[] | undefined => {
     const current = definition.value;

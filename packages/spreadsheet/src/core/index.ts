@@ -222,6 +222,7 @@ export type {
   ValueRows,
 } from './calc';
 export {
+  DateSystem,
   EN_NUMBERS,
   FORMAT_PALETTE,
   FormatCode,

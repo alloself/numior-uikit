@@ -107,14 +107,14 @@ const systemSection = (section: FormatSection, locale: NumberLocale): FormatSect
   return parseNumberFormat(code).sections[0] ?? section;
 };
 
-const dateOutput = (
-  section: FormatSection,
-  value: number,
-  locale: NumberLocale,
-): Output | undefined => {
+const dateOutput = (choice: Choice, value: number, locale: NumberLocale): Output | undefined => {
+  const { section } = choice;
   const shown = section.system === undefined ? section : systemSection(section, locale);
 
-  return formatDateSection(shown.tokens, value, shown.locale ?? section.locale ?? locale);
+  return formatDateSection(shown.tokens, value, shown.locale ?? section.locale ?? locale, {
+    dates: locale.dates,
+    negative: choice.negative,
+  });
 };
 
 const sectionOutput = (choice: Choice, value: number, locale: NumberLocale): Output | undefined => {
@@ -125,7 +125,7 @@ const sectionOutput = (choice: Choice, value: number, locale: NumberLocale): Out
     case SectionKind.Number:
       return formatNumberSection(section.tokens, magnitude, locale, choice.negative);
     case SectionKind.Date:
-      return dateOutput(section, value, locale);
+      return dateOutput(choice, value, locale);
     case SectionKind.Text:
       return textOutput(section, generalNumber(value, locale.decimal));
     case SectionKind.Literal:
