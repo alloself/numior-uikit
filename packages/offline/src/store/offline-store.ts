@@ -10,6 +10,7 @@ import type { CollabAlternative } from '@numior/collaboration';
 import { finished, openDatabase, requested } from './idb';
 import { contiguousSteps, isMeta, isOutbox, isSnapshot, knownAlternatives } from './records';
 import type {
+  OfflineContents,
   OfflineMeta,
   OfflineOutbox,
   OfflinePlugins,
@@ -139,24 +140,35 @@ export const openOfflineStore = async (
     logged = remaining;
   };
 
-  const replace = async (state: OfflineState): Promise<void> => {
-    const transaction = database.transaction([META, SNAPSHOT, STEPS, OUTBOX], 'readwrite');
+  const replace = async (contents: OfflineContents): Promise<void> => {
+    const transaction = database.transaction(
+      [META, SNAPSHOT, STEPS, OUTBOX, ALTERNATIVES],
+      'readwrite',
+    );
+
     const steps = transaction.objectStore(STEPS);
+    const outbox = transaction.objectStore(OUTBOX);
+    const overwritten = transaction.objectStore(ALTERNATIVES);
 
     transaction.objectStore(META).put(meta, SINGLE_KEY);
-    transaction.objectStore(SNAPSHOT).put(state.snapshot, SINGLE_KEY);
+    transaction.objectStore(SNAPSHOT).put(contents.snapshot, SINGLE_KEY);
     steps.clear();
+    outbox.clear();
 
-    state.steps.forEach((record) => {
+    contents.steps.forEach((record) => {
       steps.put(record);
     });
 
-    if (state.outbox !== undefined) {
-      transaction.objectStore(OUTBOX).put(state.outbox, SINGLE_KEY);
+    contents.alternatives.forEach((alternative) => {
+      overwritten.put(alternative);
+    });
+
+    if (contents.outbox !== undefined) {
+      outbox.put(contents.outbox, SINGLE_KEY);
     }
 
     await finished(transaction);
-    logged = state.steps.length;
+    logged = contents.steps.length;
   };
 
   const compact = async (): Promise<boolean> => {

@@ -1,6 +1,8 @@
 import type { CollabAlternative } from '@numior/collaboration';
+import { toJSON } from '@numior/editor-core';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createPersistenceDriver, insertedText, restoreBrowser } from './persistence-driver';
+import { textDoc } from './support';
 
 const LOST: CollabAlternative = {
   version: 3,
@@ -35,6 +37,77 @@ describe('offlinePersistence', () => {
     expect(second.restored?.version).toBe(7);
     expect(second.restored?.clientId).toBe('me');
     expect(second.restored?.pending).toEqual([]);
+  });
+
+  it('takes the older document of a server that lost its latest steps', async () => {
+    const driver = createPersistenceDriver();
+    const first = await driver.session('anna');
+
+    first.loadFromServer('Текст', 9);
+    await first.saved(9);
+    first.reopen();
+    first.loadFromServer('', 3);
+    await first.restart();
+
+    const second = await driver.session();
+
+    expect(second.blocked).toBeUndefined();
+    expect(second.restored?.version).toBe(3);
+  });
+
+  it('keeps what is typed over the older document and drops the queue of the lost one', async () => {
+    const driver = createPersistenceDriver();
+    const first = await driver.session('anna');
+
+    first.loadFromServer('', 5);
+    first.receive(insertedText('x', 1));
+    first.type('old', 1);
+    await first.saved(6);
+    first.reopen();
+    first.loadFromServer('', 3);
+    first.receive(insertedText('y', 1));
+    first.type('new', 1);
+    await first.restart();
+
+    const second = await driver.session();
+
+    expect(second.blocked).toBeUndefined();
+    expect(second.restored?.version).toBe(4);
+    expect(second.restored?.pending).toEqual([insertedText('new', 1)]);
+  });
+
+  it('keeps a document that was loaded before its editor appeared', async () => {
+    const driver = createPersistenceDriver();
+    const first = await driver.session('anna');
+
+    first.loadFromServer('', 5);
+    first.type('old', 1);
+    await first.saved(5);
+    first.reopen('loading');
+    first.loadFromServer('Текст', 7);
+    await first.saved(7);
+    await first.restart();
+
+    const second = await driver.session();
+
+    expect(second.restored?.version).toBe(7);
+    expect(second.restored?.pending).toEqual([]);
+  });
+
+  it('forgets the log of a load that the next load replaced', async () => {
+    const driver = createPersistenceDriver();
+    const first = await driver.session('anna');
+
+    first.loadFromServer('', 4);
+    first.receive(insertedText('x', 1));
+    first.loadFromServer('', 3);
+    first.receive(insertedText('y', 1));
+    await first.restart();
+
+    const second = await driver.session();
+
+    expect(second.restored?.version).toBe(4);
+    expect(second.restored?.snapshot).toEqual(toJSON(textDoc('y')));
   });
 
   it('restores steps nobody confirmed, under the same client id', async () => {
@@ -186,6 +259,56 @@ describe('offlinePersistence', () => {
 
     expect(second.states).toEqual(['kept', 'failing', 'kept']);
     expect(third.restored?.version).toBe(1);
+  });
+
+  it('keeps the earlier copy when the browser refuses the document of the server, then stores it with what was typed since', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const driver = createPersistenceDriver();
+    const first = await driver.session();
+
+    first.loadFromServer('Текст', 9);
+    await first.restart();
+
+    const second = await driver.session();
+
+    driver.refuseWrites(1);
+    second.loadFromServer('', 3);
+    await second.refused();
+    second.receive(insertedText('x', 1));
+    second.type('a', 1);
+
+    await second.keptAgain();
+    await second.restart();
+
+    const third = await driver.session();
+
+    expect(third.blocked).toBeUndefined();
+    expect(third.restored?.version).toBe(4);
+    expect(third.restored?.pending).toEqual([insertedText('a', 1)]);
+  });
+
+  it('writes nothing more of a document that was opened again', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const driver = createPersistenceDriver();
+    const first = await driver.session();
+
+    first.loadFromServer('', 5);
+    await first.restart();
+
+    const second = await driver.session();
+
+    driver.refuseWrites(1);
+    second.receive(insertedText('x', 1));
+    await second.refused();
+    second.reopen('loading');
+    await second.keptAgain();
+    await second.restart();
+
+    const third = await driver.session();
+
+    expect(third.restored?.version).toBe(5);
   });
 
   it('closes while the browser keeps refusing and leaves the earlier copy readable', async () => {

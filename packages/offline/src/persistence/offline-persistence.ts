@@ -7,6 +7,7 @@ import {
   type CollabPersistence,
   type CollabRestoration,
   type CollabTracking,
+  type WireStep,
 } from '@numior/collaboration';
 import { toJSON } from '@numior/editor-core';
 import { openOfflineStore, replayedDoc } from '../store/offline-store';
@@ -20,14 +21,31 @@ import {
   type OfflineMigration,
   type OfflinePersistenceOptions,
   type OfflinePlugins,
+  type OfflineSnapshot,
   type OfflineState,
   type OfflineStep,
   type OfflineStore,
 } from '../store/store.types';
 
+interface Unwritten {
+  readonly loaded: OfflineSnapshot | undefined;
+  readonly steps: OfflineStep[];
+  readonly alternatives: CollabAlternative[];
+}
+
 const NO_MIGRATIONS: readonly OfflineMigration[] = [];
 
 const NO_PLUGINS: OfflinePlugins = {};
+
+const nothing = (): Unwritten => ({ loaded: undefined, steps: [], alternatives: [] });
+
+const refusedBefore = (refused: Unwritten, later: Unwritten): Unwritten => {
+  const alternatives = [...refused.alternatives, ...later.alternatives];
+
+  return later.loaded === undefined
+    ? { loaded: refused.loaded, steps: [...refused.steps, ...later.steps], alternatives }
+    : { ...later, alternatives };
+};
 
 export const offlinePersistence = (
   doc: string,
@@ -50,6 +68,7 @@ export const offlinePersistence = (
   let store: OfflineStore | undefined;
   let release: (() => void) | undefined;
   let opening: Promise<unknown> = Promise.resolve();
+  let latest = 0;
 
   const told = (state: OfflineCopy): void => {
     onState?.(state);
@@ -137,30 +156,33 @@ export const offlinePersistence = (
     document: CollabDocument,
     clientId: string,
   ): CollabTracking => {
-    let log: OfflineStep[] = [];
-    let found: CollabAlternative[] = [];
+    latest += 1;
+
+    const own = latest;
+    let unwritten = nothing();
     let scheduled = false;
 
     const write = async (): Promise<void> => {
-      const version = document.version();
-      const steps = log;
-      const alternatives = found;
+      const taken = unwritten;
+      const { loaded, steps, alternatives } = taken;
+      const version = document.version() ?? loaded?.version;
 
       scheduled = false;
-      log = [];
-      found = [];
+
+      if (own !== latest || version === undefined) {
+        return;
+      }
+
+      const outbox = { clientId, baseVersion: version, steps: document.pending() };
+
+      unwritten = nothing();
 
       try {
-        await opened.appendSteps(
-          steps,
-          version === null
-            ? undefined
-            : { clientId, baseVersion: version, steps: document.pending() },
-          alternatives,
-        );
+        await (loaded === undefined
+          ? opened.appendSteps(steps, outbox, alternatives)
+          : opened.replace({ snapshot: loaded, steps, outbox, alternatives }));
       } catch (error) {
-        log = [...steps, ...log];
-        found = [...alternatives, ...found];
+        unwritten = refusedBefore(taken, unwritten);
         throw error;
       }
     };
@@ -174,16 +196,28 @@ export const offlinePersistence = (
       queue.add(write);
     };
 
+    const logged = (steps: readonly WireStep[], from: number): void => {
+      steps.forEach((step, index) => {
+        unwritten.steps.push({ version: from + index, step });
+      });
+
+      schedule();
+    };
+
     return {
       changed: schedule,
       record: (alternatives) => {
         for (const entry of alternatives) {
-          found.push(entry);
+          unwritten.alternatives.push(entry);
         }
         schedule();
       },
       forget: (alternative) => {
-        found = found.filter((item) => item !== alternative);
+        unwritten = {
+          ...unwritten,
+          alternatives: unwritten.alternatives.filter((item) => item !== alternative),
+        };
+
         queue.add(() => opened.removeAlternative(alternative));
       },
       document: {
@@ -192,10 +226,8 @@ export const offlinePersistence = (
           const loaded = document.load(snapshot, version);
 
           if (loaded && isDocument(snapshot)) {
-            queue.add(async () => {
-              await opened.writeSnapshot({ version, document: snapshot });
-              await opened.appendSteps([], { clientId, baseVersion: version, steps: [] });
-            });
+            unwritten = { ...unwritten, loaded: { version, document: snapshot }, steps: [] };
+            schedule();
           }
           return loaded;
         },
@@ -203,34 +235,21 @@ export const offlinePersistence = (
           const received = document.receive(batch);
 
           if (received) {
-            batch.steps.forEach((step, index) => {
-              log.push({ version: batch.version + index, step });
-            });
-
-            schedule();
+            logged(batch.steps, batch.version);
           }
           return received;
         },
         confirm: (count, version) => {
-          document
-            .pending()
-            .slice(0, count)
-            .forEach((step, index) => {
-              log.push({ version: version - count + index, step });
-            });
+          const confirmed = document.pending().slice(0, count);
 
           document.confirm(count, version);
-          schedule();
+          logged(confirmed, version - count);
         },
         settle: (count, steps, version) => {
           const settled = document.settle(count, steps, version);
 
           if (settled) {
-            steps.forEach((step, index) => {
-              log.push({ version: version - steps.length + index, step });
-            });
-
-            schedule();
+            logged(steps, version - steps.length);
           }
           return settled;
         },

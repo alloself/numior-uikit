@@ -77,7 +77,8 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
       'This page runs an older version of the application than the document needs. Reload the page.',
     failureInvalid: 'The server did not accept one of your changes.',
     failureProtocol: 'The server sent a reply this page could not read.',
-    failureDiverged: 'Your copy is ahead of the document kept on the server.',
+    failureDiverged:
+      'Your copy is ahead of the document kept on the server. Changes the server does not have are lost when you open it again.',
     failureDocument: 'A change made by someone else did not fit your copy.',
     failureUnsent: ({ count }) =>
       `${count} ${plural('en', count, { one: 'change of yours was', other: 'changes of yours were' })} not sent. Copy what you need before you open the document again.`,
@@ -128,7 +129,8 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
       'Страница работает на версии приложения старее той, что нужна документу. Обновите страницу.',
     failureInvalid: 'Сервер не принял одну из ваших правок.',
     failureProtocol: 'Сервер прислал ответ, который страница не смогла прочитать.',
-    failureDiverged: 'Ваша копия новее документа на сервере.',
+    failureDiverged:
+      'Ваша копия новее документа на сервере. Если открыть его заново, правки, которых нет на сервере, пропадут.',
     failureDocument: 'Правка другого участника не подошла к вашей копии.',
     failureUnsent: ({ count }) =>
       `Не отправлено правок: ${count}. Скопируйте нужное, прежде чем открыть документ заново.`,

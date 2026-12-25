@@ -12,9 +12,10 @@ import { CollabRestoreKind } from '@numior/collaboration';
 import { toJSON } from '@numior/editor-core';
 import { fixtureSchema } from '@numior/editor-core/fixtures';
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
-import { vi } from 'vite-plus/test';
+import { expect, vi } from 'vite-plus/test';
 import {
   offlinePersistence,
+  openOfflineStore,
   type OfflineCopy,
   type OfflineLocks,
   type OfflinePersistenceOptions,
@@ -43,6 +44,8 @@ interface PersistenceSession {
   readonly type: (text: string, at: number) => void;
   readonly receive: (step: WireStep) => void;
   readonly confirm: (count: number) => void;
+  readonly saved: (version: number) => Promise<void>;
+  readonly reopen: (editor?: 'mounted' | 'loading') => void;
   readonly restart: () => Promise<void>;
 }
 
@@ -65,13 +68,13 @@ const fakeLocks = (): OfflineLocks => {
   };
 };
 
-const fakeDocument = (restored: CollabRestored | undefined): FakeDocument => {
+const fakeDocument = (restored: CollabRestored | undefined, mounted = true): FakeDocument => {
   let version: number | null = restored?.version ?? null;
   let pending = restored?.pending ?? [];
 
   return {
-    version: () => version,
-    pending: () => pending,
+    version: () => (mounted ? version : null),
+    pending: () => (mounted ? pending : []),
     load: (_snapshot, loaded) => {
       version = loaded;
       return true;
@@ -144,6 +147,15 @@ export const createPersistenceDriver = (guard: 'locks' | 'channel' | 'none' = 'l
     vi.stubGlobal('BroadcastChannel', undefined);
   }
 
+  const savedVersion = async (): Promise<number | undefined> => {
+    const store = await openOfflineStore('doc', { schema: fixtureSchema, factory });
+    const state = await store.read();
+
+    store.close();
+
+    return state === undefined ? undefined : state.snapshot.version + state.steps.length;
+  };
+
   const session = async (
     clientId = 'me',
     versions: SessionVersions = {},
@@ -166,14 +178,19 @@ export const createPersistenceDriver = (guard: 'locks' | 'channel' | 'none' = 'l
 
     const outcome = await persistence.restore();
     const restored = readyOf(outcome);
-    const fake = fakeDocument(restored);
-    const tracking = persistence.track(fake, clientId);
-    const document = tracking?.document ?? fake;
+
+    const opened = (fake: FakeDocument) => {
+      const tracking = persistence.track(fake, clientId);
+
+      return { fake, tracking, document: tracking?.document ?? fake };
+    };
+
+    let open = opened(fakeDocument(restored));
 
     return {
       restored,
       blocked: outcome?.kind === CollabRestoreKind.Blocked ? outcome : undefined,
-      tracking,
+      tracking: open.tracking,
       states,
       errors,
       refused: () => until(() => errors.length > 0),
@@ -181,23 +198,31 @@ export const createPersistenceDriver = (guard: 'locks' | 'channel' | 'none' = 'l
         await vi.advanceTimersByTimeAsync(RETRY);
         await until(() => states.at(-1) === 'kept');
       },
-      pending: fake.pending,
-      version: fake.version,
+      pending: () => open.fake.pending(),
+      version: () => open.fake.version(),
       loadFromServer: (text, version) => {
-        document.load(toJSON(textDoc(text)), version);
+        open.document.load(toJSON(textDoc(text)), version);
       },
       type: (text, at) => {
-        fake.add(inserting(textDoc(''), text, at));
-        tracking?.changed();
+        open.fake.add(inserting(textDoc(''), text, at));
+        open.tracking?.changed();
       },
       receive: (step) => {
-        const version = document.version() ?? 0;
+        const version = open.document.version() ?? 0;
 
-        document.receive({ version, clientId: 'other', steps: [step] });
+        open.document.receive({ version, clientId: 'other', steps: [step] });
       },
       confirm: (count) => {
-        document.confirm(count, (document.version() ?? 0) + count);
+        open.document.confirm(count, (open.document.version() ?? 0) + count);
       },
+      saved: (version) =>
+        vi.waitFor(async () => {
+          expect(await savedVersion()).toBe(version);
+        }),
+      reopen: (editor = 'mounted') => {
+        open = opened(fakeDocument(undefined, editor === 'mounted'));
+      },
+
       restart: () => persistence.close(),
     };
   };

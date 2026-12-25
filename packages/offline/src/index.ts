@@ -4,6 +4,7 @@ export { OfflineCopy } from './store/store.types';
 export type {
   OfflineChannel,
   OfflineChannelFactory,
+  OfflineContents,
   OfflineLocks,
   OfflineMeta,
   OfflineMigration,
