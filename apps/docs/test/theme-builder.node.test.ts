@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
-import { THEME_IMPORTS, createThemeModel } from '../.vitepress/theme/theme-builder';
+import { OWN_PALETTE, THEME_IMPORTS, createThemeModel } from '../.vitepress/theme/theme-builder';
 import { DocsAccent, ThemeFont, ThemePreset } from '../.vitepress/theme/theme.types';
 
 const read = (path: string): string =>
@@ -49,6 +49,19 @@ describe('theme builder', () => {
     expect([...model.overrides(rose).keys()]).toEqual(['--color-primary', '--font-sans']);
 
     expect(model.css(rose)).not.toContain('initial');
+  });
+
+  it('takes one own colour for both schemes and leaves its label and steps to the browser', () => {
+    const own = {
+      ...model.presets.base,
+      palette: OWN_PALETTE,
+      color: '#0ea5e9',
+      font: ThemeFont.System,
+    };
+
+    expect(model.overrides(own).get('--color-primary')).toBe('#0ea5e9');
+    expect([...model.overrides(own).keys()]).toEqual(['--color-primary', '--font-sans']);
+    expect(model.preview(own)['--color-primary-foreground']).toBe('initial');
   });
 
   it('sets every key a preset touches on the preview, so the page theme does not leak in', () => {

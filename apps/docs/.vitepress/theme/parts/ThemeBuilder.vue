@@ -19,26 +19,52 @@
           required
         />
       </div>
-      <NuiSelect v-model="palette" :options="palettes" :label="texts.themeColor" size="sm">
-        <template #option="{ option }">
-          <span class="flex items-center gap-2">
-            <span
-              class="size-3 shrink-0 rounded-full bg-primary"
-              :class="paletteClassOf(option.value)"
+      <div class="flex flex-col gap-3">
+        <NuiSelect v-model="palette" :options="palettes" :label="texts.themeColor" size="sm">
+          <template #option="{ option }">
+            <span class="flex items-center gap-2">
+              <span
+                class="size-3 shrink-0 rounded-full bg-primary"
+                :class="paletteClassOf(option.value)"
+                :style="swatchStyleOf(option.value)"
+              />
+              {{ option.label }}
+            </span>
+          </template>
+          <template #value>
+            <span class="flex items-center gap-2">
+              <span
+                class="size-3 shrink-0 rounded-full bg-primary"
+                :class="paletteClassOf(choice.palette)"
+                :style="swatchStyleOf(choice.palette)"
+              />
+              {{ paletteLabel }}
+            </span>
+          </template>
+        </NuiSelect>
+        <NuiInput
+          v-if="isOwnColor"
+          v-model="colorCode"
+          :label="texts.ownColorCode"
+          :description="contrastText"
+          :error="codeError"
+          autocomplete="off"
+          spellcheck="false"
+          size="sm"
+          @keydown.enter="applyCode"
+          @blur="applyCode"
+        >
+          <template #prefix>
+            <input
+              v-model="pickedColor"
+              type="color"
+              :aria-label="texts.ownColorPick"
+              :aria-description="contrastText"
+              class="block size-5 cursor-pointer appearance-none rounded-sm border bg-transparent p-0 [&::-moz-color-swatch]:rounded-sm [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-sm [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
             />
-            {{ option.label }}
-          </span>
-        </template>
-        <template #value>
-          <span class="flex items-center gap-2">
-            <span
-              class="size-3 shrink-0 rounded-full bg-primary"
-              :class="paletteClassOf(choice.palette)"
-            />
-            {{ paletteLabel }}
-          </span>
-        </template>
-      </NuiSelect>
+          </template>
+        </NuiInput>
+      </div>
       <div class="flex flex-col gap-1.5">
         <span class="text-sm font-medium">{{ texts.themeRadius }}</span>
         <NuiToggleGroup
@@ -85,6 +111,22 @@
           :style="previewStyle"
         >
           <component :is="preview" />
+          <template v-if="isOwnColor">
+            <span
+              v-for="{ value } in schemes"
+              ref="probes"
+              :key="value"
+              hidden
+              :class="`nui-theme--${value}`"
+            >
+              <span
+                v-for="fill in LABELLED_FILLS"
+                :key="fill"
+                class="text-primary-foreground"
+                :class="fill"
+              />
+            </span>
+          </template>
         </div>
       </div>
     </div>
@@ -108,11 +150,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import {
   NuiButton,
   NuiCode,
   NuiDialog,
+  NuiInput,
   NuiSelect,
   NuiToggleGroup,
   useColorScheme,
@@ -121,8 +164,10 @@ import {
   type ResolvedColorScheme,
 } from '@numior/vue';
 import { NUMIOR_PALETTE } from '../composables/use-accent';
+import { useLabelContrast } from '../composables/use-label-contrast';
 import { paletteClassOf } from '../frame-theme';
-import { FONT_PACKAGES } from '../theme-builder';
+import { DEFAULT_OWN_COLOR, ENOUGH_WCAG, hexColorOf } from '../own-color';
+import { FONT_PACKAGES, OWN_PALETTE } from '../theme-builder';
 import { themeModel } from '../theme-sources';
 import {
   DocsAccent,
@@ -135,14 +180,25 @@ import FrameCorners from './FrameCorners.vue';
 import InlineText from './InlineText.vue';
 
 const REM_PX = 16;
+const LABELLED_FILLS = ['bg-primary', 'bg-primary-hover', 'bg-primary-pressed'];
 
-const { preview, texts } = defineProps<ThemeBuilderProps>();
+const CONTRAST_FORMAT = {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  roundingMode: 'floor',
+} as const;
+
+const { preview, texts, locale } = defineProps<ThemeBuilderProps>();
 
 const site = useColorScheme();
 
 const choice = ref<ThemeChoice>(themeModel.presets.numior);
 const pickedScheme = ref<ResolvedColorScheme>();
 const exporting = ref(false);
+const ownColor = ref(DEFAULT_OWN_COLOR);
+const colorCode = ref(DEFAULT_OWN_COLOR);
+const isCodeWrong = ref(false);
+const probes = useTemplateRef<HTMLElement[]>('probes');
 
 const preset = computed<ThemePreset | null>({
   get: () => choice.value.preset,
@@ -155,12 +211,39 @@ const preset = computed<ThemePreset | null>({
   },
 });
 
+const takeColor = (color: string): void => {
+  ownColor.value = color;
+  colorCode.value = color;
+  isCodeWrong.value = false;
+};
+
+const applyCode = (): void => {
+  const color = hexColorOf(colorCode.value);
+
+  if (color === undefined) {
+    isCodeWrong.value = true;
+
+    return;
+  }
+
+  takeColor(color);
+};
+
 const palette = computed<string | null>({
   get: () => choice.value.palette,
   set: (value) => {
     choice.value = { ...choice.value, palette: value ?? NUMIOR_PALETTE };
+    takeColor(ownColor.value);
   },
 });
+
+const isOwnColor = computed(() => choice.value.palette === OWN_PALETTE);
+
+const pickedColor = computed<string>({ get: () => ownColor.value, set: takeColor });
+const codeError = computed(() => (isCodeWrong.value ? texts.ownColorError : undefined));
+
+const swatchStyleOf = (value: string): Readonly<Record<string, string>> | undefined =>
+  value === OWN_PALETTE ? { backgroundColor: ownColor.value } : undefined;
 
 const radius = computed<string | null>({
   get: () => choice.value.radius,
@@ -202,6 +285,7 @@ const presets = computed<readonly NuiToggleItem<ThemePreset>[]>(() =>
 const palettes = computed<readonly NuiOption<string>[]>(() => [
   { value: NUMIOR_PALETTE, label: 'Numior' },
   ...Object.values(DocsAccent).map((value) => ({ value, label: texts.accents[value] })),
+  { value: OWN_PALETTE, label: texts.ownColor },
 ]);
 
 const paletteLabel = computed(
@@ -224,7 +308,36 @@ const schemes = computed<readonly NuiToggleItem<ResolvedColorScheme>[]>(() => [
   { value: 'dark', label: texts.dark },
 ]);
 
-const previewStyle = computed(() => themeModel.preview(choice.value));
-const css = computed(() => themeModel.css(choice.value));
+const theme = computed<ThemeChoice>(() => ({ ...choice.value, color: ownColor.value }));
+const previewStyle = computed(() => themeModel.preview(theme.value));
+const css = computed(() => themeModel.css(theme.value));
 const fontPackage = computed(() => FONT_PACKAGES[choice.value.font]);
+
+const contrasts = useLabelContrast(probes, previewStyle);
+
+const contrastText = computed(() => {
+  if (isCodeWrong.value) {
+    return undefined;
+  }
+
+  const format = new Intl.NumberFormat(locale, CONTRAST_FORMAT);
+
+  const numbers = schemes.value.flatMap(({ label }, at) => {
+    const contrast = contrasts.value[at];
+
+    return contrast === undefined
+      ? []
+      : [`${label}: WCAG ${format.format(contrast.wcag)}, APCA ${format.format(contrast.apca)}.`];
+  });
+
+  if (numbers.length === 0) {
+    return undefined;
+  }
+
+  const isLow = contrasts.value.some(
+    (contrast) => contrast !== undefined && contrast.wcag < ENOUGH_WCAG,
+  );
+
+  return [texts.labelContrast, ...numbers, ...(isLow ? [texts.labelContrastLow] : [])].join(' ');
+});
 </script>

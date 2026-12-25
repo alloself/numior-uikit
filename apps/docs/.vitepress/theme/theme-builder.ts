@@ -16,10 +16,13 @@ const STATIC_THEME_RE = /@theme static\s*\{([^}]*)\}/u;
 const HOOK_RE = /(--[a-z0-9-]+):\s*var\(\s*(--color-theme-[a-z0-9-]+)\s*,/gu;
 const UNSET = 'initial';
 const COLOR_PREFIX = '--color-';
+const PRIMARY = '--color-primary';
 const RADIUS = '--radius-base';
 const FONT = '--font-sans';
 const SYSTEM_STACK = 'ui-sans-serif, system-ui, sans-serif';
 const INTER_STACK = `'Inter Variable', Inter, ${SYSTEM_STACK}`;
+
+export const OWN_PALETTE = 'own';
 
 export const RADII = ['0rem', '0.25rem', '0.375rem', '0.5rem', '0.75rem', '1rem'] as const;
 
@@ -93,12 +96,19 @@ export const createThemeModel = (sources: ThemeSources): ThemeModel => {
     },
   };
 
-  const paletteOf = (palette: string): Declarations =>
-    palette === NUMIOR_PALETTE ? siteColors : (accents.get(palette) ?? new Map());
+  const paletteOf = ({ palette, color }: ThemeChoice): Declarations => {
+    if (palette === NUMIOR_PALETTE) {
+      return siteColors;
+    }
+
+    return palette === OWN_PALETTE && color !== undefined
+      ? new Map([[PRIMARY, color]])
+      : (accents.get(palette) ?? new Map());
+  };
 
   const chosen = (choice: ThemeChoice): Declarations =>
     new Map([
-      ...paletteOf(choice.palette),
+      ...paletteOf(choice),
       ...(choice.preset === ThemePreset.Numior ? siteDetails : []),
       [RADIUS, choice.radius],
       [FONT, fonts[choice.font]],

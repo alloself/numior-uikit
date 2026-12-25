@@ -1,5 +1,5 @@
 <template>
-  <ThemeBuilder :preview="example.component" :texts="texts" />
+  <ThemeBuilder :preview="example.component" :locale="locale" :texts="texts" />
 </template>
 
 <script setup lang="ts">
