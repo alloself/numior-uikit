@@ -16,6 +16,7 @@ import {
   SWITCH_GAIN,
   Scheme,
   TEXT_STEPS,
+  TEXT_STEP_GAP,
   Term,
 } from './scale.types.ts';
 import type {
@@ -33,6 +34,7 @@ import type {
   StepFormula,
   TermValues,
   TermWeights,
+  TextStep,
 } from './scale.types.ts';
 
 export const TERMS: readonly Term[] = Object.values(Term);
@@ -151,15 +153,22 @@ export const sourcesOf = (formulas: SchemeFormulas, features: BaseFeatures): Mix
   black: BLACK,
 });
 
-const underBase = (sources: MixSources, scheme: Scheme, features: BaseFeatures): MixSources => {
+export const textCeilings = (hover: number): Readonly<Record<TextStep, number>> => ({
+  11: Math.max(hover - TEXT_STEP_GAP, 0),
+  12: Math.max(hover - 2 * TEXT_STEP_GAP, 0),
+});
+
+const inOrder = (sources: MixSources, scheme: Scheme, hover: Oklab): MixSources => {
   if (scheme === Scheme.Dark) {
     return sources;
   }
 
+  const ceilings = textCeilings(hover.l);
+
   return TEXT_STEPS.reduce<MixSources>(
-    (capped, step) => ({
-      ...capped,
-      [step]: { ...capped[step], l: Math.min(capped[step].l, features.lightness) },
+    (kept, step) => ({
+      ...kept,
+      [step]: { ...kept[step], l: Math.min(kept[step].l, ceilings[step]) },
     }),
     sources,
   );
@@ -194,8 +203,10 @@ export const scaleOf = (
   const { formulas, shift, mixes } = model.schemes[scheme];
   const features = featuresOf(base, model.base);
 
+  const hover = shiftedColour(shift, features);
+
   const sources = readable(
-    underBase(sourcesOf(formulas, features), scheme, features),
+    inOrder(sourcesOf(formulas, features), scheme, hover),
     scheme,
     mixDigits,
   );
@@ -209,7 +220,7 @@ export const scaleOf = (
     6: mixColour(mixes[6], sources),
     7: mixColour(mixes[7], sources),
     8: sources[8],
-    10: shiftedColour(shift, features),
+    10: hover,
     11: sources[11],
     12: sources[12],
   };
