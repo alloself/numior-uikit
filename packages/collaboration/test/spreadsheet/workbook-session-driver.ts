@@ -1,7 +1,13 @@
 import { NuiSpreadsheet } from '@numior/spreadsheet';
 import { promiseTimeout } from '@vueuse/core';
 import { flushPromises, mount, renderToString, type VueWrapper } from '@vue/test-utils';
-import { ClientMessageKind, RejectReason, ServerMessageKind, type ServerMessage } from '../../src';
+import {
+  ClientMessageKind,
+  RejectReason,
+  ServerErrorCode,
+  ServerMessageKind,
+  type ServerMessage,
+} from '../../src';
 import { SpreadsheetDriver } from '../../../spreadsheet/test/drivers/spreadsheet';
 import { FakeWire } from '../vue/fake-wire';
 import WorkbookHost from './WorkbookHost.vue';
@@ -107,6 +113,14 @@ export class WorkbookSessionDriver {
     await flushPromises();
   }
 
+  async startTyping(row: number, col: number, text: string): Promise<void> {
+    const sheet = this.sheet;
+
+    await sheet.focus(row, col);
+    await sheet.press('F2');
+    await sheet.type(text);
+  }
+
   async stepOn(row: number, col: number): Promise<void> {
     await this.sheet.focus(row, col);
     await promiseTimeout(PRESENCE_PAUSE);
@@ -141,6 +155,12 @@ export class WorkbookSessionDriver {
     });
   }
 
+  async outlive(): Promise<void> {
+    await this.wire.breakOff();
+    this.wire.open();
+    await this.hear({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
+  }
+
   async openAgain(): Promise<void> {
     await this.wrapper.find('.nui-collab-failure__rejoin').trigger('click');
     await flushPromises();
@@ -150,6 +170,10 @@ export class WorkbookSessionDriver {
     const alert = this.wrapper.find('[role="alert"]');
 
     return alert.exists() ? alert.text() : undefined;
+  }
+
+  get offersToOpenAgain(): boolean {
+    return this.wrapper.find('.nui-collab-failure__rejoin').exists();
   }
 
   get shown(): boolean {

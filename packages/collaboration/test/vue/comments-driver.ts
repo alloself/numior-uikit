@@ -292,6 +292,16 @@ export class CommentsDriver {
     await this.wrapper.find('.nui-collab-comments__form textarea').setValue(text);
   }
 
+  async openEditorAgain(): Promise<void> {
+    await this.wrapper.setProps({ closed: true });
+    await this.wrapper.setProps({ closed: false });
+    await flushPromises();
+  }
+
+  get writing(): boolean {
+    return this.wrapper.find('.nui-collab-comments__form').exists();
+  }
+
   async submit(): Promise<void> {
     await this.wrapper.find('.nui-collab-comments__form').trigger('submit');
     await flushPromises();

@@ -12,7 +12,7 @@ import type {
   HistoryAdapter,
   TransportListener,
 } from '../../src';
-import { ServerMessageKind } from '../../src';
+import { ServerErrorCode, ServerMessageKind } from '../../src';
 import type { CollabEditor } from '../../src/vue/collab.types';
 import PersistenceHost from './PersistenceHost.vue';
 
@@ -24,6 +24,7 @@ interface PersistenceDriver {
   readonly mountEditor: (isEditable?: boolean) => Promise<void>;
   readonly loaded: () => Promise<void>;
   readonly welcome: () => Promise<void>;
+  readonly outlive: () => Promise<void>;
   readonly unmount: () => void;
   readonly putBack: (alternative: CollabAlternative) => void;
   readonly headingLevel: () => unknown;
@@ -158,6 +159,10 @@ export const createPersistenceDriver = (
         presence: [],
       });
 
+      await flushPromises();
+    },
+    outlive: async () => {
+      server?.message({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
       await flushPromises();
     },
     mountEditor: async (isEditable = true) => {

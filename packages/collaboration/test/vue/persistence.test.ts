@@ -1,7 +1,9 @@
+import { StepKind } from '@numior/editor-core';
 import { describe, expect, it } from 'vite-plus/test';
 import {
   ClientMessageKind,
   CollabBlockKind,
+  CollabFailure,
   CollabRestoreKind,
   type CollabBlocked,
 } from '../../src';
@@ -60,6 +62,38 @@ describe('useCollabEditor with persistence', () => {
       clientId: 'saved',
       version: 5,
     });
+  });
+
+  it('reads the document from the server when the copy is older than what the server keeps', async () => {
+    const driver = createPersistenceDriver(RESTORED);
+
+    await driver.loaded();
+    await driver.mountEditor();
+    await driver.outlive();
+
+    expect(driver.collab().failure.value).toBeUndefined();
+    expect(driver.collab().ready.value).toBe(true);
+
+    expect(driver.sent().filter(({ kind }) => kind === ClientMessageKind.Hello)).toMatchObject([
+      { version: 5 },
+      { version: null },
+    ]);
+  });
+
+  it('keeps such a copy on the screen while it holds unsent edits', async () => {
+    const driver = createPersistenceDriver({
+      ...RESTORED,
+      snapshot: headingSnapshot(),
+      pending: [{ kind: StepKind.Attrs, pos: 0, attrs: { level: 2 } }],
+    });
+
+    await driver.loaded();
+    await driver.mountEditor();
+    await driver.outlive();
+
+    expect(driver.collab().failure.value).toEqual({ reason: CollabFailure.Outdated, unsent: 1 });
+    expect(driver.collab().readOnly.value).toBe(true);
+    expect(driver.opened()).toBe(1);
   });
 
   it('turns read-only and reports when the saved document cannot be read', async () => {

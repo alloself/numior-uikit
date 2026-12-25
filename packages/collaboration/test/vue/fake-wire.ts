@@ -1,3 +1,4 @@
+import { vi } from 'vite-plus/test';
 import type { ClientMessage, CollabTransport, ServerMessage, TransportListener } from '../../src';
 
 export class FakeWire {
@@ -33,5 +34,12 @@ export class FakeWire {
 
   hear(message: ServerMessage): void {
     this.listener?.message(message);
+  }
+
+  async breakOff(): Promise<void> {
+    const before = this.connections;
+
+    this.listener?.closed();
+    await vi.waitUntil(() => this.connections > before);
   }
 }

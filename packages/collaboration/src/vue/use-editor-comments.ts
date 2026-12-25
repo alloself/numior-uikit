@@ -504,6 +504,10 @@ export const useEditorComments = (options: UseEditorCommentsOptions): CollabComm
       return;
     }
 
+    if (!anchorsOf(state).has(DRAFT)) {
+      drafting.value = false;
+    }
+
     read(state);
     placeAll();
   });

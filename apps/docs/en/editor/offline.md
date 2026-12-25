@@ -34,6 +34,9 @@ The copy lives in IndexedDB: the document, the log of steps, the queue of unsent
 overwritten values. After a reload, the editor opens the saved document at once, with the same
 client id, and sends the queue when the connection is back.
 
+The server does not keep its log forever: the ready room keeps it for 30 days. After a longer
+absence the document opens read-only with the unsent edits in it, so they can be copied.
+
 The log is compacted into the document after 500 steps. A write the browser refuses is tried again
 after 1, 2 and 4 seconds and so on, up to 30. Meanwhile the edits stay in the memory of the tab.
 

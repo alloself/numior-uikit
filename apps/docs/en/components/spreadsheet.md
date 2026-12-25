@@ -132,6 +132,8 @@ page is not reloaded.
 The server then sends the whole book. It replaces the local one together with the unsent edits, and
 the sheet stays on the same tab. Until the book arrives, the sheet stays read-only.
 
+After a long absence with nothing unsent, the book opens again by itself.
+
 Do not show `fileBar` in a shared book: opening a file replaces the book, and the others stop seeing
 it. The `readonly` prop turns editing off.
 

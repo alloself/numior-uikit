@@ -9,8 +9,18 @@ export interface LoggedBatch {
 
 export interface StepLog {
   readonly version: () => number;
+  readonly reaches: (from: number) => boolean;
   readonly append: (steps: readonly WireStep[], clientId: string, sent: number) => void;
-  readonly batchesSince: (from: number) => readonly LoggedBatch[];
+  readonly batchesSince: (from: number) => readonly LoggedBatch[] | undefined;
+}
+
+interface TimedBatch extends LoggedBatch {
+  readonly at: number;
+}
+
+interface Group extends LoggedBatch {
+  readonly steps: WireStep[];
+  sent: number | undefined;
 }
 
 const firstAfter = (batches: readonly LoggedBatch[], from: number): number => {
@@ -39,38 +49,56 @@ const cutAt = (batch: LoggedBatch, from: number): LoggedBatch =>
         steps: batch.steps.slice(from - batch.version),
       };
 
-const joined = (last: LoggedBatch, next: LoggedBatch): LoggedBatch => ({
-  version: last.version,
-  clientId: last.clientId,
-  steps: [...last.steps, ...next.steps],
-  sent: last.sent === undefined || next.sent === undefined ? undefined : last.sent + next.sent,
-});
+const grouped = (batches: readonly LoggedBatch[], from: number): readonly LoggedBatch[] => {
+  const groups: Group[] = [];
 
-export const createStepLog = (): StepLog => {
-  const batches: LoggedBatch[] = [];
+  for (const batch of batches) {
+    const { version, clientId, steps, sent } = cutAt(batch, from);
+    const last = groups.at(-1);
+
+    if (last?.clientId !== clientId) {
+      groups.push({ version, clientId, steps: [...steps], sent });
+      continue;
+    }
+    for (const step of steps) {
+      last.steps.push(step);
+    }
+
+    last.sent = last.sent === undefined || sent === undefined ? undefined : last.sent + sent;
+  }
+  return groups;
+};
+
+export const createStepLog = (keep: number): StepLog => {
+  const batches: TimedBatch[] = [];
   let version = 0;
+
+  const forget = (): void => {
+    const until = performance.now() - keep;
+
+    const kept = batches.findIndex(({ at }) => !(at <= until));
+
+    batches.splice(0, kept === -1 ? batches.length : kept);
+  };
+
+  const reaches = (from: number): boolean => {
+    forget();
+    return from >= (batches[0]?.version ?? version);
+  };
 
   return {
     version: () => version,
+    reaches,
     append: (steps, clientId, sent) => {
       if (steps.length === 0) {
         return;
       }
 
-      batches.push({ version, clientId, steps, sent });
+      forget();
+      batches.push({ version, clientId, steps, sent, at: performance.now() });
       version += steps.length;
     },
     batchesSince: (from) =>
-      batches.slice(firstAfter(batches, from)).reduce<LoggedBatch[]>((merged, batch) => {
-        const last = merged.at(-1);
-        const next = cutAt(batch, from);
-
-        if (last?.clientId === next.clientId) {
-          merged[merged.length - 1] = joined(last, next);
-        } else {
-          merged.push(next);
-        }
-        return merged;
-      }, []),
+      reaches(from) ? grouped(batches.slice(firstAfter(batches, from)), from) : undefined,
   };
 };

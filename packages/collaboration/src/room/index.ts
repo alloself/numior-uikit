@@ -6,4 +6,10 @@ export {
   type LoopbackLink,
   type LoopbackOptions,
 } from './loopback.ts';
-export { createRoom, type Room, type RoomAuthority, type RoomPeer } from './room.ts';
+export {
+  createRoom,
+  type Room,
+  type RoomAuthority,
+  type RoomOptions,
+  type RoomPeer,
+} from './room.ts';

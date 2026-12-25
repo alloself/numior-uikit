@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 import { boxOf } from './helpers/geometry';
 import { wcagViolationsOf } from './helpers/axe';
+import { RECONNECT_TIMEOUT } from './pages/collab';
 
 const ANNA = 'Анна';
 
@@ -240,6 +241,61 @@ test.describe('collaboration', () => {
 
     await anna.appendTo(0, '!');
     await expect(boris.editor).toContainText('Общая строка и ещё!');
+  });
+
+  test('shows the unsent text to someone the server can no longer catch up', async ({ collab }) => {
+    collab.useServerWithoutLog();
+
+    const anna = await collab.joinOffline(ANNA);
+    const boris = await collab.join(BORIS);
+    const vera = await collab.join(VERA);
+
+    await anna.write('Общая строка');
+    await expect(vera.editor).toContainText('Общая строка');
+
+    await anna.disconnect();
+    await anna.appendTo(0, ' от Анны');
+    await boris.prependTo(0, 'Борис: ');
+    await expect(vera.editor).toContainText('Борис: Общая строка');
+
+    anna.allowConnection();
+
+    await expect(anna.failure).toContainText('Вас долго не было', { timeout: RECONNECT_TIMEOUT });
+    await expect(anna.failure).toContainText('Не отправлено правок');
+    await expect(anna.readOnlyDocument).toContainText('Общая строка от Анны');
+    expect(await wcagViolationsOf(anna.page)).toEqual([]);
+
+    await anna.openAgain();
+
+    await expect(anna.editor).toContainText('Борис: Общая строка');
+    await expect(anna.editor).not.toContainText('от Анны');
+    await expect.poll(() => anna.unsentSteps(collab.name)).toBe(0);
+
+    await anna.appendTo(0, '!');
+    await expect(vera.editor).toContainText('Борис: Общая строка!');
+  });
+
+  test('opens the document again by itself for someone who left nothing unsent', async ({
+    collab,
+  }) => {
+    collab.useServerWithoutLog();
+
+    const anna = await collab.joinOffline(ANNA);
+    const boris = await collab.join(BORIS);
+    const vera = await collab.join(VERA);
+
+    await anna.write('Общая строка');
+    await expect(vera.editor).toContainText('Общая строка');
+    await expect.poll(() => anna.unsentSteps(collab.name)).toBe(0);
+
+    await anna.disconnect();
+    await boris.appendTo(0, ' и ещё');
+    await expect(vera.editor).toContainText('Общая строка и ещё');
+
+    await anna.reconnect();
+
+    await expect(anna.editor).toContainText('Общая строка и ещё');
+    await expect(anna.failure).toHaveCount(0);
   });
 
   test('shows what each person types to the other', async ({ collab }) => {

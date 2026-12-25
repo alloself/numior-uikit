@@ -28,6 +28,12 @@ interface InFlight {
   readonly count: number;
 }
 
+const FAILURES: Readonly<Record<ServerErrorCode, CollabFailure>> = {
+  [ServerErrorCode.Schema]: CollabFailure.Schema,
+  [ServerErrorCode.Outdated]: CollabFailure.Outdated,
+  [ServerErrorCode.Protocol]: CollabFailure.Protocol,
+};
+
 export const createCollabClient = (options: CollabClientOptions): CollabClient => {
   const { doc, clientId, schema, document, onStatus, onPresence } = options;
 
@@ -35,6 +41,7 @@ export const createCollabClient = (options: CollabClientOptions): CollabClient =
   let inFlight: InFlight | undefined;
   let seq = 0;
   let target = 0;
+  let loaded = false;
 
   const setStatus = (next: CollabStatus): void => {
     status = next;
@@ -66,6 +73,11 @@ export const createCollabClient = (options: CollabClientOptions): CollabClient =
       document.pending().length === (inFlight?.count ?? 0),
     onPeers: onPresence,
   });
+
+  const failureOf = (code: ServerErrorCode): CollabFailure =>
+    code === ServerErrorCode.Outdated && (loaded || document.version() === null)
+      ? CollabFailure.Protocol
+      : FAILURES[code];
 
   const flush = (): void => {
     const version = document.version();
@@ -122,6 +134,8 @@ export const createCollabClient = (options: CollabClientOptions): CollabClient =
         fail(CollabFailure.Document);
         return;
       }
+
+      loaded = true;
     } else if (local > message.version) {
       fail(CollabFailure.Diverged);
       return;
@@ -242,10 +256,7 @@ export const createCollabClient = (options: CollabClientOptions): CollabClient =
       case ServerMessageKind.Pong:
         break;
       case ServerMessageKind.Error:
-        fail(
-          message.code === ServerErrorCode.Schema ? CollabFailure.Schema : CollabFailure.Protocol,
-        );
-
+        fail(failureOf(message.code));
         break;
     }
   };
@@ -274,6 +285,7 @@ export const createCollabClient = (options: CollabClientOptions): CollabClient =
     },
     closed: () => {
       inFlight = undefined;
+      loaded = false;
       liveness.stop();
       presence.offline();
 

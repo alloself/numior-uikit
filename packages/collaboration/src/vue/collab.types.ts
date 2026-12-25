@@ -44,7 +44,7 @@ export interface CollabEditor {
   readonly readOnly: Readonly<Ref<boolean>>;
   readonly report: Readonly<ShallowRef<CollabReport | undefined>>;
   readonly failure: Readonly<ShallowRef<CollabFailureView | undefined>>;
-  readonly rejoin: () => Promise<void>;
+  readonly rejoin: () => void;
 }
 
 export interface NuiCollabCaretsProps {

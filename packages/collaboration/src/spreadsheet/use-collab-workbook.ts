@@ -5,14 +5,16 @@ import {
   type WorkbookPeer,
   type WorkbookPlace,
 } from '@numior/spreadsheet/core';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { createCollabClient } from '../client/client';
 import {
+  CollabFailure,
   CollabStatusKind,
   type CollabClient,
   type CollabFailureView,
   type CollabStatus,
 } from '../client/client.types';
+import { isFieldFilled } from '../filled-field';
 import type { CollabWorkbook, UseCollabWorkbookOptions } from './workbook.types';
 
 const NO_PEERS: readonly WorkbookPeer[] = [];
@@ -47,13 +49,20 @@ export const useCollabWorkbook = (options: UseCollabWorkbookOptions): CollabWork
       transport,
       document: shared,
       onStatus: (next) => {
-        status.value = next;
-
         if (next.kind !== CollabStatusKind.Failed) {
+          status.value = next;
           return;
         }
 
-        failure.value = { reason: next.reason, unsent: shared.pending().length };
+        const unsent = shared.pending().length;
+
+        if (next.reason === CollabFailure.Outdated && unsent === 0 && !isFieldFilled()) {
+          void reopen();
+          return;
+        }
+
+        status.value = next;
+        failure.value = { reason: next.reason, unsent };
       },
       onPresence: (states) => {
         peers.value = workbookPeers(states);
@@ -72,18 +81,29 @@ export const useCollabWorkbook = (options: UseCollabWorkbookOptions): CollabWork
     client?.setPresence({ user, place });
   };
 
-  const rejoin = (): void => {
-    if (failure.value === undefined || stopped) {
+  const reopen = async (): Promise<void> => {
+    joining.value = true;
+    failure.value = undefined;
+    peers.value = NO_PEERS;
+    status.value = { kind: CollabStatusKind.Connecting };
+
+    await nextTick();
+
+    if (stopped) {
       return;
     }
 
     client?.stop();
     shared.reset();
-    failure.value = undefined;
-    joining.value = true;
-    peers.value = NO_PEERS;
-    status.value = { kind: CollabStatusKind.Connecting };
     join();
+  };
+
+  const rejoin = (): void => {
+    if (failure.value === undefined || stopped) {
+      return;
+    }
+
+    void reopen();
   };
 
   onMounted(join);

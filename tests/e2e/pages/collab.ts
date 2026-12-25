@@ -19,7 +19,7 @@ export interface TextEdges {
 
 const COLLAB_PORT = process.env.COLLAB_PORT ?? '4175';
 
-const RECONNECT_TIMEOUT = 20_000;
+export const RECONNECT_TIMEOUT = 20_000;
 
 const TYPING_PAUSE = 8;
 
@@ -536,8 +536,12 @@ export class CollabClient {
     await expect(this.status).toHaveText('offline');
   }
 
-  async reconnect(): Promise<void> {
+  allowConnection(): void {
     this.reachable = true;
+  }
+
+  async reconnect(): Promise<void> {
+    this.allowConnection();
     await expect(this.status).toHaveText('online', { timeout: RECONNECT_TIMEOUT });
   }
 
@@ -663,11 +667,15 @@ export class CollabRoom {
 
   constructor(
     private readonly browser: Browser,
-    private readonly doc: string,
+    private doc: string,
   ) {}
 
   get name(): string {
     return this.doc;
+  }
+
+  useServerWithoutLog(): void {
+    this.doc = `forgetful-${this.doc}`;
   }
 
   async joinOffline(user: string): Promise<CollabClient> {

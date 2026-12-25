@@ -121,4 +121,8 @@ export const ServerMessageKind = {
 
 export const RejectReason = { Stale: 'stale', Invalid: 'invalid' } as const;
 
-export const ServerErrorCode = { Schema: 'schema', Protocol: 'protocol' } as const;
+export const ServerErrorCode = {
+  Schema: 'schema',
+  Outdated: 'outdated',
+  Protocol: 'protocol',
+} as const;

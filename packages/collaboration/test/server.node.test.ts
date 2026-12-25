@@ -7,9 +7,9 @@ import {
   type Transaction,
 } from '@numior/editor-core';
 import { fixtureSchema } from '@numior/editor-core/fixtures';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { WebSocket as NodeSocket } from 'ws';
-import { createRoom, editorAuthority, type RoomPeer } from '../src/room';
+import { createRoom, editorAuthority, type Room, type RoomPeer } from '../src/room';
 import { startCollabServer, type CollabServer } from '../server/server';
 import {
   ClientMessageKind,
@@ -91,7 +91,7 @@ const removalOf = (from: number, to: number): WireStep[] => {
   return state.tr.delete(from, to).steps.map(stepToJSON);
 };
 
-const joined = (...peers: readonly Peer[]): ReturnType<typeof createRoom> => {
+const joined = (...peers: readonly Peer[]): Room => {
   const room = createRoom(editorAuthority(paragraphs('one'), { window: 2 }));
 
   for (const peer of peers) {
@@ -514,11 +514,174 @@ describe('reference room', () => {
   });
 });
 
+const HOUR = 3_600_000;
+
+const MONTH = 30 * 24 * HOUR;
+
+const typed = (room: Room, peer: Peer, version: number, count = 1): void => {
+  room.receive(peer, {
+    kind: ClientMessageKind.Steps,
+    seq: version + 1,
+    version,
+    steps: Array.from({ length: count }, () => insertionAt('x', 1)).flat(),
+  });
+};
+
+const back = (room: Room, version: number | null): Peer => {
+  const peer = peerOf('back');
+
+  room.join(peer, {
+    kind: ClientMessageKind.Hello,
+    doc: 'doc',
+    clientId: 'back',
+    version,
+    schema: SCHEMA,
+  });
+
+  return peer;
+};
+
+const OUTDATED = { kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated };
+
+describe('a room that keeps its log for a while', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('answers from any version while the edits after it are kept', () => {
+    const ann = peerOf('ann');
+    const room = joined(ann);
+
+    typed(room, ann, 0);
+    vi.advanceTimersByTime(MONTH - 1);
+
+    const peer = back(room, 0);
+
+    room.receive(peer, { kind: ClientMessageKind.Pull, from: 0 });
+
+    expect(peer.inbox.map(({ kind }) => kind)).toEqual([
+      ServerMessageKind.Welcome,
+      ServerMessageKind.Steps,
+    ]);
+  });
+
+  it('tells a client that comes back later than that', () => {
+    const ann = peerOf('ann');
+    const room = joined(ann);
+
+    typed(room, ann, 0);
+    vi.advanceTimersByTime(HOUR);
+    typed(room, ann, 1);
+    vi.advanceTimersByTime(MONTH - HOUR);
+
+    expect(back(room, 0).inbox).toEqual([OUTDATED]);
+    expect(back(room, 1).inbox).toMatchObject([{ kind: ServerMessageKind.Welcome, version: 2 }]);
+  });
+
+  it('welcomes a client that missed nothing however long it was away', () => {
+    const ann = peerOf('ann');
+    const room = joined(ann);
+
+    typed(room, ann, 0);
+    vi.advanceTimersByTime(2 * MONTH);
+
+    expect(back(room, 1).inbox).toMatchObject([{ kind: ServerMessageKind.Welcome, version: 1 }]);
+    expect(back(room, null).inbox[0]).toHaveProperty('snapshot');
+  });
+
+  it('refuses a pull from the forgotten part', () => {
+    const ann = peerOf('ann');
+    const bob = peerOf('bob');
+    const room = joined(ann, bob);
+
+    typed(room, ann, 0);
+    vi.advanceTimersByTime(MONTH);
+    bob.inbox.length = 0;
+    room.receive(bob, { kind: ClientMessageKind.Pull, from: 0 });
+
+    expect(bob.inbox).toEqual([OUTDATED]);
+  });
+
+  it.each([
+    [3, 5],
+    [4, 4],
+    [6, 2],
+  ])('sends the rest of the log to a client on version %i', (from, count) => {
+    const ann = peerOf('ann');
+    const bob = peerOf('bob');
+    const room = joined(ann, bob);
+
+    typed(room, ann, 0, 3);
+    vi.advanceTimersByTime(HOUR);
+    typed(room, ann, 3, 2);
+    typed(room, bob, 5, 3);
+    vi.advanceTimersByTime(MONTH - HOUR);
+
+    const peer = back(room, from);
+
+    peer.inbox.length = 0;
+    room.receive(peer, { kind: ClientMessageKind.Pull, from });
+
+    const batches = peer.inbox.flatMap((message) =>
+      message.kind === ServerMessageKind.Steps ? [message] : [],
+    );
+
+    expect(batches[0]?.version).toBe(from);
+    expect(batches.at(-1)?.clientId).toBe('bob');
+    expect(batches.flatMap(({ steps }) => steps)).toHaveLength(count);
+  });
+
+  it('keeps every edit when the application gives no number', () => {
+    const ann = peerOf('ann');
+    const room = createRoom(editorAuthority(paragraphs('one')), { keepLog: Number.NaN });
+
+    room.join(ann, {
+      kind: ClientMessageKind.Hello,
+      doc: 'doc',
+      clientId: 'ann',
+      version: 0,
+      schema: SCHEMA,
+    });
+
+    typed(room, ann, 0);
+    vi.advanceTimersByTime(MONTH);
+
+    expect(back(room, 0).inbox).toMatchObject([{ kind: ServerMessageKind.Welcome }]);
+  });
+
+  it('keeps the log as long as the application says', () => {
+    const ann = peerOf('ann');
+    const brief = createRoom(editorAuthority(paragraphs('one')), { keepLog: HOUR });
+    const endless = createRoom(editorAuthority(paragraphs('one')), { keepLog: Infinity });
+
+    for (const room of [brief, endless]) {
+      room.join(ann, {
+        kind: ClientMessageKind.Hello,
+        doc: 'doc',
+        clientId: 'ann',
+        version: 0,
+        schema: SCHEMA,
+      });
+
+      typed(room, ann, 0);
+    }
+
+    vi.advanceTimersByTime(12 * MONTH);
+
+    expect(back(brief, 0).inbox).toEqual([OUTDATED]);
+    expect(back(endless, 0).inbox).toMatchObject([{ kind: ServerMessageKind.Welcome }]);
+  });
+});
+
 describe('reference server over WebSocket', () => {
   it('brings two editors to one document', async () => {
     running = await startCollabServer({
       port: 0,
-      authorityFor: () => editorAuthority(paragraphs('one')),
+      roomFor: () => createRoom(editorAuthority(paragraphs('one'))),
     });
 
     const first = liveEditor(running, 'first');
@@ -546,11 +709,11 @@ describe('reference server over WebSocket', () => {
 
     running = await startCollabServer({
       port: 0,
-      authorityFor: (doc) => {
+      roomFor: (doc) => {
         if (doc === 'broken') {
           throw new TypeError('no authority');
         }
-        return editorAuthority(paragraphs('one'));
+        return createRoom(editorAuthority(paragraphs('one')));
       },
       onError: (error) => {
         failures.push(error);
@@ -598,7 +761,7 @@ describe('reference server over WebSocket', () => {
     running = await startCollabServer({
       port: 0,
       heartbeat: HEARTBEAT,
-      authorityFor: () => editorAuthority(paragraphs('one')),
+      roomFor: () => createRoom(editorAuthority(paragraphs('one'))),
     });
 
     const address = `ws://localhost:${running.port().toString()}`;
@@ -637,7 +800,7 @@ describe('reference server over WebSocket', () => {
   it('closes the old socket of a client that came back over a new one', async () => {
     running = await startCollabServer({
       port: 0,
-      authorityFor: () => editorAuthority(paragraphs('one')),
+      roomFor: () => createRoom(editorAuthority(paragraphs('one'))),
     });
 
     const address = `ws://localhost:${running.port().toString()}`;
@@ -668,7 +831,7 @@ describe('reference server over WebSocket', () => {
   it('answers garbage with a protocol error', async () => {
     running = await startCollabServer({
       port: 0,
-      authorityFor: () => editorAuthority(paragraphs('one')),
+      roomFor: () => createRoom(editorAuthority(paragraphs('one'))),
     });
 
     const socket = new WebSocket(`ws://localhost:${running.port().toString()}`);

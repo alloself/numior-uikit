@@ -89,10 +89,20 @@ export class SessionDriver {
     await this.hear({ kind: ServerMessageKind.Welcome, version, snapshot, presence: [] });
   }
 
-  async refuseAsOutdated(): Promise<void> {
+  async refusePage(): Promise<void> {
     this.wire.open();
 
     await this.hear({ kind: ServerMessageKind.Error, code: ServerErrorCode.Schema });
+  }
+
+  async outlive(): Promise<void> {
+    await this.wire.breakOff();
+    this.wire.open();
+    await this.hear({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
+  }
+
+  async forgetAtOnce(): Promise<void> {
+    await this.hear({ kind: ServerMessageKind.Error, code: ServerErrorCode.Outdated });
   }
 
   async insert(text: string, at: number): Promise<void> {
@@ -162,10 +172,6 @@ export class SessionDriver {
     return alert.exists() ? alert.text() : undefined;
   }
 
-  get shown(): boolean {
-    return this.wrapper.find('[contenteditable]').exists();
-  }
-
   get writable(): boolean {
     return this.wrapper.find('[contenteditable]').attributes('contenteditable') === 'true';
   }
@@ -178,6 +184,14 @@ export class SessionDriver {
     return this.wire.sent.flatMap((message) =>
       message.kind === ClientMessageKind.Hello ? [message.version] : [],
     );
+  }
+
+  fillField(text: string): void {
+    const field = document.createElement('textarea');
+
+    this.wrapper.element.parentElement?.append(field);
+    field.value = text;
+    field.focus();
   }
 
   unmount(): void {
