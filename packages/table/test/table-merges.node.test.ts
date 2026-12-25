@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
   anchorOf,
+  cellInColumn,
+  cellInRow,
   consecutiveRuns,
   createMergeIndex,
   expandToMerges,
@@ -35,6 +37,8 @@ const SLOTS: readonly TableMergeSlot[] = [
 const geometry = {
   rowOffset: (position: number): number => position * 40,
   colOffset: (col: number): number => col * 100,
+  lastRow: BOUNDS.rows - 1,
+  room: { width: 700, height: 600 },
 };
 
 describe('table merges', () => {
@@ -48,6 +52,26 @@ describe('table merges', () => {
     expect(index.within(4, 39).map((merge) => merge.top)).toEqual([5]);
     expect(index.within(60, 70).map((merge) => merge.top)).toEqual([40]);
     expect(index.within(130, 199)).toEqual([]);
+  });
+
+  it('finds a merge over a million rows, one beside it and one in the last row', () => {
+    const bounds = { rows: 1_048_576, cols: 8 };
+
+    const index = createMergeIndex(
+      [range(0, 2, 1_048_575, 3), range(4, 0, 5, 1), range(1_048_575, 0, 1_048_575, 1)],
+      bounds,
+    );
+
+    const crossing = createMergeIndex(
+      [range(0, 2, 1_048_575, 3), range(700_000, 0, 700_000, 7)],
+      bounds,
+    );
+
+    expect(index.at(900_000, 3)).toEqual({ top: 0, bottom: 1_048_575, start: 2, end: 3 });
+    expect(index.at(900_000, 4)).toBeUndefined();
+    expect(index.within(0, 1_048_575).map((merge) => merge.start)).toEqual([2, 0, 0]);
+    expect(index.within(500, 540).map((merge) => merge.start)).toEqual([2]);
+    expect([index.size, crossing.size]).toEqual([3, 1]);
   });
 
   it('drops single cells, clips merges to the table and keeps the first of two that overlap', () => {
@@ -220,6 +244,50 @@ describe('table merges', () => {
 
     expect(spans.get(61)?.get('d')).toEqual({ kind: 'covered' });
     expect(spans.get(63)).toBeUndefined();
+  });
+
+  it('gives the text of a merge over every row the place of the first screen', () => {
+    const index = createMergeIndex([range(0, 0, 199, 0), range(0, 1, 198, 1)], BOUNDS);
+    const { spans } = mergeSpans(index.within(0, 9), [[0, 1, 2]], SLOTS, geometry);
+
+    expect(spans.get(0)?.get('a')).toMatchObject({ kind: 'lead', rows: 200, height: 600 });
+    expect(spans.get(0)?.get('b')).toMatchObject({ kind: 'lead', rows: 199, height: 7960 });
+  });
+
+  it('gives the text of a merge over every row its full height until the window is measured', () => {
+    const index = createMergeIndex([range(0, 0, 199, 0)], BOUNDS);
+
+    const { spans } = mergeSpans(index.within(0, 9), [[0, 1, 2]], SLOTS, {
+      ...geometry,
+      room: { width: 0, height: 0 },
+    });
+
+    expect(spans.get(0)?.get('a')).toMatchObject({ kind: 'lead', height: 8000 });
+  });
+
+  it('gives the text of an endless merge the place of the first screen', () => {
+    const bounds = { rows: 1_048_576, cols: 16_384 };
+    const down = createMergeIndex([range(2, 0, 1_048_575, 1)], bounds);
+    const across = createMergeIndex([range(3, 0, 3, 16_383)], bounds);
+    const sheet = { ...geometry, lastRow: bounds.rows - 1 };
+    const column = mergeSpans(down.within(0, 9), [[2, 3]], SLOTS, sheet).spans;
+    const row = mergeSpans(across.within(0, 9), [[2, 3]], SLOTS, sheet).spans;
+
+    expect(column.get(2)?.get('a')).toMatchObject({ kind: 'lead', height: 600, width: 200 });
+    expect(row.get(3)?.get('a')).toMatchObject({ kind: 'lead', height: 40, width: 700 });
+  });
+
+  it('finds the cell of a line that no merge from another line covers', () => {
+    const index = createMergeIndex([range(0, 1, 199, 2), range(3, 0, 5, 0)], BOUNDS);
+    const banded = createMergeIndex([range(0, 0, 1, 7), range(8, 0, 9, 7)], BOUNDS);
+
+    expect(cellInRow(index, { row: 2, col: 1 }, BOUNDS)).toEqual({ row: 2, col: 0 });
+    expect(cellInRow(index, { row: 4, col: 1 }, BOUNDS)).toEqual({ row: 4, col: 3 });
+    expect(cellInRow(index, { row: 4, col: 5 }, BOUNDS)).toEqual({ row: 4, col: 5 });
+    expect(cellInRow(index, { row: 3, col: 0 }, BOUNDS)).toEqual({ row: 3, col: 0 });
+    expect(cellInRow(banded, { row: 9, col: 4 }, BOUNDS)).toEqual({ row: 9, col: 4 });
+    expect(cellInColumn(banded, { row: 8, col: 5 }, BOUNDS)).toEqual({ row: 2, col: 5 });
+    expect(cellInColumn(banded, { row: 8, col: 0 }, BOUNDS)).toEqual({ row: 8, col: 0 });
   });
 
   it('keeps the spans of a row by identity while the window moves past it unchanged', () => {

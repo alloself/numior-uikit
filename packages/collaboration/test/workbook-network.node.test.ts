@@ -1,5 +1,7 @@
 import {
   EN_FORMULAS,
+  MAX_COLS,
+  MAX_ROWS,
   columnName,
   createCellEditor,
   formatRange,
@@ -68,6 +70,8 @@ const RUNS = 150;
 const MOVES = 70;
 
 const FEWEST_MOVES = 40;
+
+const WHOLE_LINE_MERGES = 7;
 
 const COLUMNS = 'ABCDE';
 
@@ -152,6 +156,19 @@ const lineText = (client: BookClient, move: NetMove): string =>
 const formulaText = (client: BookClient, move: NetMove): string =>
   move.pick % 3 === 0 ? spanText(client, move) : lineText(client, move);
 
+const mergedArea = ({ row, col, pick }: NetMove): CellRange => {
+  const block = { top: row, left: col, bottom: row + 1 + (pick % 2), right: col + 1 };
+
+  switch (pick % WHOLE_LINE_MERGES) {
+    case 0:
+      return { ...block, top: 0, bottom: MAX_ROWS - 1 };
+    case 1:
+      return { ...block, left: 0, right: MAX_COLS - 1 };
+    default:
+      return block;
+  }
+};
+
 const mergeSteps = (client: BookClient, move: NetMove): readonly WorkbookStep[] => {
   const owner = client.book.sheet(sheetNameOf(client, move.sheet));
 
@@ -159,12 +176,7 @@ const mergeSteps = (client: BookClient, move: NetMove): readonly WorkbookStep[] 
     return [];
   }
 
-  const merge = {
-    top: move.row,
-    left: move.col,
-    bottom: move.row + 1 + (move.pick % 2),
-    right: move.col + 1,
-  };
+  const merge = mergedArea(move);
 
   return move.other % 3 === 0
     ? unmergeCells(owner, [merge])
@@ -705,6 +717,57 @@ describe('cells under a merge that did not go through', () => {
 
       expect(pictures).toEqual(pictures.map(() => pictures[0]));
       expect(mergesOf(bob)).toEqual(['D1:E2']);
+    } finally {
+      net.close();
+    }
+  });
+});
+
+describe('whole columns merged among the edits of someone else', () => {
+  it('carries the value down with the merge when a row appears above it meanwhile', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit([cellAt('Sheet1', 2, 1, 'first'), cellAt('Sheet1', 9, 2, 'gone')]);
+      net.settle();
+      bob.commit([{ kind: 'insertLines', sheet: 'Sheet1', axis: 'rows', at: 0, count: 2 }]);
+      bob.toServer();
+      ann.commit(mergedCells(ann, 'B1:C1048576'));
+
+      const pictures = settledPictures(net);
+
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual(['B3:C1048576']);
+      expect([textAt(bob, 'B3'), textAt(bob, 'B5'), textAt(bob, 'C12')]).toEqual(['first', '', '']);
+      expect(net.newcomer()).toBe(bob.dump());
+    } finally {
+      net.close();
+    }
+  });
+
+  it('takes the merge apart by undo after someone else inserted a row', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      ann.commit([cellAt('Sheet1', 2, 1, 'first'), cellAt('Sheet1', 9, 2, 'gone')]);
+      ann.commit(mergedCells(ann, 'B1:C1048576'));
+      ann.commit([{ kind: 'insertLines', sheet: 'Sheet1', axis: 'rows', at: 0, count: 2 }]);
+      net.settle();
+      bob.commit([{ kind: 'insertLines', sheet: 'Sheet1', axis: 'rows', at: 9, count: 1 }]);
+      net.settle();
+      ann.undo();
+      net.settle();
+
+      const merged = mergesOf(bob);
+
+      ann.undo();
+
+      const pictures = settledPictures(net);
+
+      expect(merged).toEqual(['B1:C1048576']);
+      expect(pictures).toEqual(pictures.map(() => pictures[0]));
+      expect(mergesOf(bob)).toEqual([]);
+      expect([textAt(bob, 'B3'), textAt(bob, 'C11')]).toEqual(['first', 'gone']);
     } finally {
       net.close();
     }

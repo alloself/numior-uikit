@@ -11,7 +11,7 @@ import { sameName } from '../formula/sheet-names';
 import { shiftIndex } from '../lines';
 import { mapLayoutFormulas, shiftLayout } from '../layout/line-layouts';
 import type { SheetLayout } from '../layout/layout.types';
-import { shiftRanges } from '../layout/shift-ranges';
+import { shiftMergeRanges, shiftRanges } from '../layout/shift-ranges';
 import { PivotSourceKind, type PivotSource, type PivotSpec } from '../pivot/pivot.types';
 import {
   StepKind,
@@ -255,7 +255,7 @@ const mergedOver = (
   change.kind !== RemoteChangeKind.Lines ||
   !sameName(home, change.change.sheet)
     ? {}
-    : { merged: { ...merged, ranges: shiftRanges(merged.ranges, change.change) } };
+    : { merged: { ...merged, ranges: shiftMergeRanges(merged.ranges, change.change) } };
 
 const sheetStepOver = (step: SheetStep, change: RemoteChange): WorkbookStep | undefined => {
   switch (step.kind) {

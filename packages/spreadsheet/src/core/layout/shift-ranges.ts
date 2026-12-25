@@ -1,5 +1,6 @@
 import { LineAxis, type CellAddress, type CellRange } from '../cell.types';
 import { shiftSpan, type LineChange } from '../formula/rewrite';
+import { limitOf } from '../lines';
 
 export const shiftRange = (range: CellRange, change: LineChange): CellRange | undefined => {
   const rows = change.axis === LineAxis.Rows;
@@ -26,15 +27,30 @@ export const shiftRanges = (ranges: readonly CellRange[], change: LineChange): C
 const single = (range: CellRange): boolean =>
   range.top === range.bottom && range.left === range.right;
 
-export const shiftMerges = (merges: readonly CellRange[], change: LineChange): CellRange[] =>
-  merges.reduce<CellRange[]>((kept, merge) => {
-    const moved = shiftRange(merge, change);
+const shiftMerge = (merge: CellRange, change: LineChange): CellRange | undefined => {
+  const moved = shiftRange(merge, change);
+  const edge = limitOf(change.axis) - 1;
 
-    if (moved !== undefined && !single(moved)) {
+  if (moved === undefined) {
+    return undefined;
+  }
+  return change.axis === LineAxis.Rows
+    ? { ...moved, bottom: merge.bottom === edge ? edge : moved.bottom }
+    : { ...moved, right: merge.right === edge ? edge : moved.right };
+};
+
+export const shiftMergeRanges = (merges: readonly CellRange[], change: LineChange): CellRange[] =>
+  merges.reduce<CellRange[]>((kept, merge) => {
+    const moved = shiftMerge(merge, change);
+
+    if (moved !== undefined) {
       kept.push(moved);
     }
     return kept;
   }, []);
+
+export const shiftMerges = (merges: readonly CellRange[], change: LineChange): CellRange[] =>
+  shiftMergeRanges(merges, change).filter((merge) => !single(merge));
 
 const previousLine = (line: number, change: LineChange): number => {
   if (change.count > 0) {

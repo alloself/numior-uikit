@@ -34,7 +34,14 @@ import {
 } from './table-ranges';
 import { controlled, OWN_DATA_ROWS, OWN_SPANNING_CELLS, rowPositionOf } from './table-dom';
 import type { TableEdgeOf, TableLastOf } from './table-keys';
-import { expandToMerges, leaveMerge, spansLines, type TableMergeIndex } from './table-merges';
+import {
+  cellInColumn,
+  cellInRow,
+  expandToMerges,
+  leaveMerge,
+  spansLines,
+  type TableMergeIndex,
+} from './table-merges';
 import type { NuiTableMessages } from './table.messages';
 import {
   KeyCode,
@@ -362,14 +369,16 @@ export const useTableRanges = (options: TableRangesOptions): TableRanges => {
 
   const cursorFor = (start: NuiTableCellPosition, lines: TableRangeLines): NuiTableCellPosition => {
     const cursor = options.cursor();
+    const merges = options.merges();
+    const bounds = options.bounds();
 
     switch (lines) {
       case TableRangeLines.Cells:
         return start;
       case TableRangeLines.Rows:
-        return { row: start.row, col: cursor?.col ?? 0 };
+        return cellInRow(merges, { row: start.row, col: cursor?.col ?? 0 }, bounds);
       case TableRangeLines.Cols:
-        return { row: cursor?.row ?? 0, col: start.col };
+        return cellInColumn(merges, { row: cursor?.row ?? 0, col: start.col }, bounds);
     }
   };
 
@@ -598,7 +607,8 @@ export const useTableRanges = (options: TableRangesOptions): TableRanges => {
     if (readsAt(origin.position, event)) {
       return;
     }
-    const begun = sessionFor(modeOf(event), origin.position, options.anchor(), origin.lines);
+    const { position, lines } = origin;
+    const begun = sessionFor(modeOf(event), position, options.anchor(), lines);
 
     if (begun.lines !== TableRangeLines.Cells && begun.action.kind === SessionActionKind.Shape) {
       announceSize(latest());

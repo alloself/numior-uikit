@@ -134,8 +134,70 @@ describe('merging cells of a sheet', () => {
     expect(sheet.offered('C3')).toEqual([]);
     expect(sheet.offered('A1:C2', 'E1:E2', 'G1')).toEqual(['A1:C2', 'E1:E2']);
     expect(sheet.offered('A1:C2', 'C2:D3')).toEqual([]);
-    expect(sheet.offered('A:A')).toEqual([]);
-    expect(sheet.offered('3:4')).toEqual([]);
+  });
+
+  it('merges whole columns and rows, keeps their first value and returns the rest on undo', () => {
+    const sheet = openMerges();
+
+    sheet.type('B3', 'first');
+    sheet.type('C900', 'gone');
+    sheet.type('XFD7', 'last');
+
+    const offered = [sheet.offered('B:C'), sheet.offered('6:7'), sheet.offered('B:C', '6:7')];
+    const dropped = sheet.merge('B:C');
+
+    sheet.merge('9:10');
+
+    const merged = shownIn(sheet, 'B1', 'B3', 'C900');
+
+    sheet.history.undo();
+    sheet.history.undo();
+
+    expect(offered).toEqual([['B1:C1048576'], ['A6:XFD7'], []]);
+    expect([dropped, merged]).toEqual([1, ['first', '', '']]);
+
+    expect([mergesOf(sheet), shownIn(sheet, 'B1', 'B3', 'C900')]).toEqual([
+      [],
+      ['', 'first', 'gone'],
+    ]);
+  });
+
+  it('keeps a merged column whole when rows are inserted and deleted', () => {
+    const sheet = openMerges();
+
+    sheet.merge('B:C');
+    sheet.insert('2', 2);
+    sheet.remove('1', 3);
+    sheet.insert('C');
+
+    expect(mergesOf(sheet)).toEqual(['B1:D1048576']);
+
+    sheet.history.undo();
+    sheet.history.undo();
+    sheet.history.undo();
+
+    expect(mergesOf(sheet)).toEqual(['B1:C1048576']);
+  });
+
+  it('moves a merged column down with its value when rows appear above it', () => {
+    const sheet = openMerges();
+
+    sheet.type('B1', 'Total');
+    sheet.merge('B:C');
+    sheet.insert('1', 2);
+
+    const moved = [mergesOf(sheet), shownIn(sheet, 'B1', 'B3')];
+
+    sheet.remove('1', 2);
+
+    const returned = [mergesOf(sheet), shownIn(sheet, 'B1')];
+
+    sheet.history.undo();
+    sheet.history.undo();
+
+    expect(moved).toEqual([['B3:C1048576'], ['', 'Total']]);
+    expect(returned).toEqual([['B1:C1048576'], ['Total']]);
+    expect([mergesOf(sheet), shownIn(sheet, 'B1')]).toEqual([['B1:C1048576'], ['Total']]);
   });
 
   it('finds a table or a pivot table under a range', () => {
