@@ -241,6 +241,31 @@ test.describe('dates', () => {
     await expect(end).toHaveValue('20.09.2026');
   });
 
+  test('range picker swaps the ends of a reversed range on Enter and keeps the focus', async ({
+    playground,
+    dates,
+  }) => {
+    await playground.open();
+
+    const start = dates.input(dates.rangePicker, 0);
+    const end = dates.input(dates.rangePicker, 1);
+
+    await start.scrollIntoViewIfNeeded();
+    await start.fill('05.09.2026');
+    await end.fill('10.09.2026');
+    await start.focus();
+    await dates.selectFieldText();
+    await dates.typeDate('20.09.2026');
+
+    await expect(start).toHaveValue('20.09.2026');
+
+    await dates.finishFieldWithEnter();
+
+    await expect(start).toHaveValue('10.09.2026');
+    await expect(end).toHaveValue('20.09.2026');
+    await expect(start).toBeFocused();
+  });
+
   test('a range calendar shows every preset inside its frame on any screen', async ({
     playground,
     dates,

@@ -14,6 +14,7 @@
     @beforeinput="onBeforeinput"
     @input="onInput"
     @compositionend="onCompositionend"
+    @keydown.enter="onEnter"
     @change="settle"
     @blur="settle"
   />
@@ -141,6 +142,14 @@ const onInput = (event: Event): void => {
 const settle = (): void => {
   text.settle();
   emit('settle');
+};
+
+const onEnter = (event: KeyboardEvent): void => {
+  if (event.isComposing) {
+    return;
+  }
+
+  settle();
 };
 
 const onCompositionend = (): void => {
