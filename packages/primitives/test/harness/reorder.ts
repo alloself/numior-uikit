@@ -137,9 +137,12 @@ export class ReorderHarness {
       event.preventDefault();
     };
 
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
     window.addEventListener('error', note);
     window.dispatchEvent(pointer('pointerup', client, this.axis));
     window.removeEventListener('error', note);
+    warned.mockRestore();
     await nextTick();
     return failures;
   }

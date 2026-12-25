@@ -1,4 +1,11 @@
-import { defineAsyncComponent, inject, provide, type Component, type InjectionKey } from 'vue';
+import {
+  defineAsyncComponent,
+  inject,
+  markRaw,
+  provide,
+  type Component,
+  type InjectionKey,
+} from 'vue';
 import type { iconAliases } from './icon-aliases';
 
 export type IconAlias = keyof typeof iconAliases;
@@ -57,10 +64,12 @@ const lazyGlyphs = new WeakMap<Component, LazyGlyph>();
 export const lazyIcon = (loader: IconLoader): Component => {
   const lazy: LazyGlyph = { loader, glyph: undefined, loading: undefined };
 
-  const icon = defineAsyncComponent<Component>({
-    loader: () => loadGlyph(lazy),
-    suspensible: false,
-  });
+  const icon = markRaw(
+    defineAsyncComponent<Component>({
+      loader: () => loadGlyph(lazy),
+      suspensible: false,
+    }),
+  );
 
   lazyGlyphs.set(icon, lazy);
 

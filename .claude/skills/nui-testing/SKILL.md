@@ -91,9 +91,10 @@ it('waits for a commit with the lazy modifier', async () => {
   default, so existing assertions keep English texts. Components with a `locale` prop also
   check that the prop, not the config, picks the language.
 
-- Default icons are preloaded by `test/support/preload-icons.ts` (Vitest `setupFiles`) so
-  lazy icon imports resolve from cache; a new default alias goes there too, otherwise a
-  test file can tear down while lucide is still loading.
+- A Vue warning fails the test that caused it (`tests/setup/vue-warnings.ts`, Vitest
+  `setupFiles`). A composable runs inside `effectScope()`, a fixture unwraps a component it takes
+  from a prop with `toRaw`, and a warning the scenario expects is caught by a spy on
+  `console.warn`.
 
 - Playwright's `keyboard.type` inserts non-Latin characters as text without `keydown`, so
   typeahead with Cyrillic labels is driven by `locator.dispatchEvent('keydown', { key })`

@@ -11,7 +11,7 @@
     @compositionend="onCompositionend"
   >
     <component
-      :is="spec.component"
+      :is="toRaw(spec.component)"
       ref="control"
       v-bind="bound"
       size="sm"
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { AriaValue, Direction, Key, PopoverState, provideDraftCommits } from '@numior/primitives';
 import { NuiTooltip } from '@numior/vue';
 import { grownSize, growthEdges } from './table-editor-growth';

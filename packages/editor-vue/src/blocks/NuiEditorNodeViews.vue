@@ -1,7 +1,7 @@
 <template>
   <Teleport v-for="entry in entries.values()" :key="entry.key" :to="entry.widget">
     <component
-      :is="entry.block.view"
+      :is="toRaw(entry.block.view)"
       :node="entry.node.value"
       :element="entry.dom"
       :selected="selected === entry.node.value.id"
@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import { toRaw } from 'vue';
 import { blockContext } from './block-context';
 import type { NuiEditorBlockContext } from './block.types';
 import type { NodeViewEntry } from './node-views';

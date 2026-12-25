@@ -4,7 +4,6 @@ import { createSSRApp, nextTick, type Component } from 'vue';
 export interface HydratedPage {
   readonly html: string;
   readonly root: HTMLElement;
-  readonly warnings: readonly string[];
   readonly unmount: () => void;
 }
 
@@ -29,12 +28,7 @@ export const hydrated = async (
 ): Promise<HydratedPage> => {
   const html = await renderToString(component, { props: server });
   const root = document.body.appendChild(document.createElement('div'));
-  const warnings: string[] = [];
   const app = createSSRApp(component, client);
-
-  app.config.warnHandler = (message) => {
-    warnings.push(message);
-  };
 
   root.innerHTML = html;
   app.mount(root);
@@ -43,7 +37,6 @@ export const hydrated = async (
   return {
     html,
     root,
-    warnings,
     unmount: () => {
       app.unmount();
       root.remove();

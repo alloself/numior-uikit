@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { computed, ref } from 'vue';
+import { computed, effectScope, ref } from 'vue';
 import { describe, expect, it } from 'vite-plus/test';
 import { headFrameOf, headToolsOf, leastWidthOf } from '../src/table/table-head-tools';
 import { tableLayout } from '../src/table/table-layout';
@@ -52,21 +52,27 @@ const harness = (room: number, rtl = false): Harness => {
     }),
   );
 
-  const resize = useTableResize<Person>({
-    widths,
-    layout: () => layout.value,
-    room: () => room,
-    columnAt,
-    leastOf: (key) => least[key] ?? 0,
-    isRtl: () => rtl,
-    messages: computed(() => tableMessages.ru),
-    announce: (text) => {
-      announced.push(text);
-    },
-    resized: (changes) => {
-      resized.push(changes);
-    },
-  });
+  const resize = effectScope().run(() =>
+    useTableResize<Person>({
+      widths,
+      layout: () => layout.value,
+      room: () => room,
+      columnAt,
+      leastOf: (key) => least[key] ?? 0,
+      isRtl: () => rtl,
+      messages: computed(() => tableMessages.ru),
+      announce: (text) => {
+        announced.push(text);
+      },
+      resized: (changes) => {
+        resized.push(changes);
+      },
+    }),
+  );
+
+  if (resize === undefined) {
+    throw new Error('The resize did not start');
+  }
 
   return {
     widths: () => widths.value,

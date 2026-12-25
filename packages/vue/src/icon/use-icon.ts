@@ -1,4 +1,11 @@
-import { computed, toValue, type Component, type ComputedRef, type MaybeRefOrGetter } from 'vue';
+import {
+  computed,
+  toRaw,
+  toValue,
+  type Component,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+} from 'vue';
 import { useIcons, type IconSource } from '@numior/primitives';
 import { kitIcon } from './kit-icons';
 
@@ -10,6 +17,6 @@ export const useIcon = (
   return computed(() => {
     const source = toValue(icon);
 
-    return typeof source === 'string' ? (icons[source] ?? kitIcon(source)) : source;
+    return toRaw(typeof source === 'string' ? (icons[source] ?? kitIcon(source)) : source);
   });
 };

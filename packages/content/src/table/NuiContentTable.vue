@@ -23,7 +23,7 @@
       #[`cell-${drawn.column.id}`]="{ row }"
     >
       <component
-        :is="drawn.view"
+        :is="toRaw(drawn.view)"
         :value="row.cells[drawn.index] ?? null"
         :row="row"
         :column="drawn.column"
@@ -45,7 +45,7 @@ import {
   type NuiTablePeer,
   type NuiTableSort,
 } from '@numior/table';
-import { computed, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, shallowRef, toRaw, useTemplateRef, watch } from 'vue';
 import { contentTableData } from '../content/content-table';
 import type {
   NuiContentCellValue,
