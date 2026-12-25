@@ -33,6 +33,11 @@ export interface AlphaReading {
   readonly colours: readonly AlphaColour[];
 }
 
+interface Notation {
+  readonly pattern: RegExp;
+  readonly read: (first: number, second: number, third: number) => Oklab;
+}
+
 const SRGB = /^color\(srgb (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)(?: \/ (-?[\d.e-]+))?\)$/;
 const LINEAR = /^color\(srgb-linear (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/;
 const LEVELS = 255;
@@ -44,30 +49,29 @@ const TEXT_FILLS: readonly FittedStep[] = [1, 2, 3, 4, 5];
 const BASE_AT = 8;
 const HALF_TURN = 180;
 
+const NOTATIONS: readonly Notation[] = [
+  { pattern: OKLAB, read: (l, a, b) => ({ l, a, b }) },
+  { pattern: LINEAR, read: linearToOklab },
+  {
+    pattern: OKLCH,
+    read: (l, chroma, hue) => ({
+      l,
+      a: chroma * Math.cos((hue * Math.PI) / HALF_TURN),
+      b: chroma * Math.sin((hue * Math.PI) / HALF_TURN),
+    }),
+  },
+];
+
 export const parseColour = (text: string): Oklab => {
-  const [, l, a, b] = OKLAB.exec(text) ?? [];
+  const notation = NOTATIONS.find(({ pattern }) => pattern.test(text));
 
-  if (l !== undefined && a !== undefined && b !== undefined) {
-    return { l: Number(l), a: Number(a), b: Number(b) };
-  }
-
-  const [, red, green, blue] = LINEAR.exec(text) ?? [];
-
-  if (red !== undefined && green !== undefined && blue !== undefined) {
-    return linearToOklab(Number(red), Number(green), Number(blue));
-  }
-
-  const [, lightness, chroma, hue] = OKLCH.exec(text) ?? [];
-
-  if (lightness === undefined || chroma === undefined || hue === undefined) {
+  if (notation === undefined) {
     throw new Error(`The colour is none of oklab(), oklch() and color(srgb-linear …): ${text}`);
   }
 
-  return {
-    l: Number(lightness),
-    a: Number(chroma) * Math.cos((Number(hue) * Math.PI) / HALF_TURN),
-    b: Number(chroma) * Math.sin((Number(hue) * Math.PI) / HALF_TURN),
-  };
+  const [, first, second, third] = notation.pattern.exec(text) ?? [];
+
+  return notation.read(Number(first), Number(second), Number(third));
 };
 
 export const parseAlpha = (text: string): AlphaColour => {
