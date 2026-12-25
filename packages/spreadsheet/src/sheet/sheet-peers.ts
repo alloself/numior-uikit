@@ -1,7 +1,7 @@
 import type { NuiTablePeer, NuiTableRange } from '@numior/table';
 import type { CellAddress, CellRange, WorkbookPeer, WorkbookPlace } from '../core';
 import type { SheetCells } from './sheet.types';
-import { selectionKey, tableRangeOf } from './use-sheet-selection';
+import { selectionKey } from './use-sheet-selection';
 
 const singleCell = (range: CellRange): boolean =>
   range.top === range.bottom && range.left === range.right;
@@ -13,7 +13,7 @@ const covers = (range: NuiTableRange, row: number, col: number): boolean =>
   col <= Math.max(range.from.col, range.to.col);
 
 const activeFrame = (cells: SheetCells, active: CellAddress): NuiTableRange => {
-  const range = tableRangeOf(cells, {
+  const range = cells.tableRangeOf({
     top: active.row,
     left: active.col,
     bottom: active.row,
@@ -44,7 +44,7 @@ export const peerFramesOf = (
           cell,
           areas: peer.place.selection.ranges.reduce<NuiTableRange[]>((areas, range) => {
             if (!singleCell(range)) {
-              areas.push(tableRangeOf(cells, range));
+              areas.push(cells.tableRangeOf(range));
             }
 
             return areas;

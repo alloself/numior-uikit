@@ -103,7 +103,7 @@ const stop = (event: PointerEvent): void => {
 const {
   drawings,
   rectOf,
-  near,
+  tableRangeOf,
   frozenRows,
   frozenCols,
   selected,
@@ -125,7 +125,7 @@ const press = useSheetPress();
 const placedDrawings = computed(() =>
   drawings.reduce<PlacedDrawing[]>((placed, shown) => {
     const span = moving?.id === shown.drawing.id ? moving.span : shown.span;
-    const place = boxOf(span, near, rectOf, { rows: frozenRows, cols: frozenCols });
+    const place = boxOf(span, tableRangeOf, rectOf, { rows: frozenRows, cols: frozenCols });
 
     if (place !== undefined && place.rect.width > 0 && place.rect.height > 0) {
       placed.push({ shown, ...place });

@@ -41,6 +41,20 @@ describe('line index of a sheet', () => {
     expect(index.positionNear(9)).toBe(6);
   });
 
+  it.each([
+    ['a span with nothing hidden', 0, 2, { first: 0, last: 2 }],
+    ['a span that ends in hidden lines', 1, 4, { first: 1, last: 2 }],
+    ['a span that starts in hidden lines', 3, 6, { first: 3, last: 4 }],
+    ['a span around hidden lines', 2, 5, { first: 2, last: 3 }],
+    ['the end of the sheet', 7, 9, { first: 5, last: 6 }],
+    ['hidden lines only', 3, 4, undefined],
+    ['no lines', 0, -1, undefined],
+  ])('finds the shown lines of %s', (_, from, to, shown) => {
+    const index = createLineIndex(10, [3, 4, 9]);
+
+    expect(index.shownIn(from, to)).toEqual(shown);
+  });
+
   it(
     'finds the lines of a screen below half a million hidden rows within the budget',
     { tags: ['budget'] },

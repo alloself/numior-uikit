@@ -201,6 +201,7 @@ export interface SheetCells {
   readonly lookAt: (row: number, col: number) => NuiTableSourceCell | undefined;
   readonly cellOf: (position: number, column: number) => CellAddress;
   readonly rangeOf: (range: NuiTableRange) => CellRange;
+  readonly tableRangeOf: (range: CellRange) => NuiTableRange;
   readonly rowAt: (position: number) => number;
   readonly colAt: (position: number) => number;
   readonly rowNear: (line: number) => number;

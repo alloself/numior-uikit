@@ -1,9 +1,35 @@
 import type { NuiTableCellStyle } from '@numior/table';
 import { describe, expect, it } from 'vite-plus/test';
-import { parseCell, textValue, type CellDecoration } from '../src/core';
+import {
+  createWorkbook,
+  lineLayoutsOf,
+  parseCell,
+  textValue,
+  type CellDecoration,
+  type LineLayout,
+} from '../src/core';
 import { sheetCells, type SheetCells } from '../src';
 import { readWorkbook } from '../src/xlsx';
 import { SALES_SHEET, xlsxPackage } from './xlsx-package';
+
+const HIDDEN: LineLayout = {
+  size: undefined,
+  custom: false,
+  hidden: true,
+  level: 0,
+  collapsed: false,
+  style: undefined,
+  extra: [],
+};
+
+const withHiddenRows = (...rows: readonly number[]): SheetCells => {
+  const book = createWorkbook();
+  const sheet = book.addSheet('Plan');
+
+  sheet.layout = { ...sheet.layout, rows: lineLayoutsOf(rows.map((row) => [row, HIDDEN])) };
+
+  return sheetCells({ book, sheet });
+};
 
 const cellsOf = async (sheetXml = SALES_SHEET): Promise<SheetCells> => {
   const read = await readWorkbook(await xlsxPackage({ 'xl/worksheets/sheet1.xml': sheetXml }));
@@ -206,6 +232,29 @@ describe('sheet cells', () => {
       bottom: 4,
       right: 7,
     });
+  });
+
+  it.each([
+    ['ends in a hidden row', { top: 0, bottom: 2 }, { from: 0, to: 1 }],
+    ['starts in a hidden row', { top: 2, bottom: 6 }, { from: 2, to: 4 }],
+    ['goes around a hidden row', { top: 1, bottom: 3 }, { from: 1, to: 2 }],
+    ['is hidden whole', { top: 5, bottom: 5 }, { from: 4, to: 4 }],
+  ])('takes no row from outside for a range of the sheet that %s', (_, rows, shown) => {
+    const cells = withHiddenRows(2, 5);
+
+    expect(cells.tableRangeOf({ ...rows, left: 1, right: 3 })).toEqual({
+      from: { row: shown.from, col: 1 },
+      to: { row: shown.to, col: 3 },
+    });
+  });
+
+  it('comes back from a range of the sheet to the dragged cells, first cell first', () => {
+    const cells = withHiddenRows(2, 5);
+    const dragged = { from: { row: 4, col: 3 }, to: { row: 1, col: 1 } };
+    const range = cells.rangeOf(dragged);
+
+    expect(range).toEqual({ top: 1, left: 1, bottom: 6, right: 3 });
+    expect(cells.tableRangeOf(range)).toEqual({ from: dragged.to, to: dragged.from });
   });
 
   it('leaves hidden rows and columns out and labels the rest with their sheet names', async () => {

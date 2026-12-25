@@ -15,7 +15,6 @@ import type {
   SheetClipFrame,
   SheetClipMark,
 } from './sheet.types';
-import { lineRange, tableRangeOf } from './use-sheet-selection';
 
 const LINE_BREAKS = /\r\n?/g;
 
@@ -85,7 +84,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
       return undefined;
     }
 
-    const range = lineRange(cells, first);
+    const range = cells.rangeOf(first);
     const clip = clips.value.copy(sheet.name, range);
 
     return clip === undefined
@@ -153,7 +152,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
     }
 
     const result = sameText(data.text, current.text)
-      ? placed(current, lineRange(cells, last))
+      ? placed(current, cells.rangeOf(last))
       : undefined;
 
     if (result === undefined || options.editing.attempt([result.step]) !== undefined) {
@@ -161,7 +160,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
     }
 
     mark.value = current.cut ? undefined : { ...current, revision: options.editing.revision.stamp };
-    return [tableRangeOf(cells, result.area)];
+    return [cells.tableRangeOf(result.area)];
   };
 
   const clear = (ranges: NuiTableRanges): number => {
@@ -173,7 +172,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
         ? undefined
         : clips.value.clear(
             sheet.name,
-            ranges.map((range) => lineRange(cells, range)),
+            ranges.map((range) => cells.rangeOf(range)),
           );
 
     return step !== undefined && options.editing.apply([step]) ? areaOf(ranges) : 0;
@@ -187,7 +186,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
       return [];
     }
 
-    const range = tableRangeOf(cells, current.range);
+    const range = cells.tableRangeOf(current.range);
 
     return [{ key: `${String(current.revision)}:${String(current.text.length)}`, range }];
   });

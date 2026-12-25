@@ -32,11 +32,6 @@ export interface LineSizes {
   readonly height: (row: number) => number;
 }
 
-export interface LineNear {
-  readonly row: (line: number) => number;
-  readonly col: (line: number) => number;
-}
-
 export interface DrawingSpan {
   readonly from: DrawingMark;
   readonly last: CellAddress;
@@ -134,7 +129,7 @@ export interface DrawingMoving {
 export interface SheetDrawingsProps {
   readonly drawings: readonly ShownDrawing[];
   readonly rectOf: NuiTableOverlaySlot['rectOf'];
-  readonly near: LineNear;
+  readonly tableRangeOf: SheetCells['tableRangeOf'];
   readonly frozenRows: number;
   readonly frozenCols: number;
   readonly selected: string | undefined;

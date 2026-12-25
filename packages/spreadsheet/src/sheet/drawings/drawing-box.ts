@@ -1,4 +1,4 @@
-import type { NuiTableOverlaySlot, NuiTableRange, NuiTableRect } from '@numior/table';
+import type { NuiTableOverlaySlot, NuiTableRect } from '@numior/table';
 import {
   DrawingAnchorKind,
   MAX_COLS,
@@ -6,7 +6,7 @@ import {
   type DrawingAnchor,
   type DrawingMark,
 } from '../../core';
-import { FrameGrip } from '../sheet.types';
+import { FrameGrip, type SheetCells } from '../sheet.types';
 import type {
   DrawingBox,
   DrawingEdgeLimits,
@@ -14,7 +14,6 @@ import type {
   DrawingFrozen,
   DrawingPlace,
   DrawingSpan,
-  LineNear,
   LineSizes,
 } from './drawings.types';
 
@@ -256,11 +255,6 @@ export const edgesOf = (
   return keepRatio && CORNER_GRIPS.has(grip) ? withRatio(edges, grip, box) : edges;
 };
 
-const rangeOf = (span: DrawingSpan, near: LineNear): NuiTableRange => ({
-  from: { row: near.row(span.from.row), col: near.col(span.from.col) },
-  to: { row: near.row(span.last.row), col: near.col(span.last.col) },
-});
-
 const fitted = (own: number, shown: number, modelled: number | undefined): number =>
   modelled === undefined ? own : own + shown - modelled;
 
@@ -279,11 +273,17 @@ const closesPane = (line: number, frozen: number): boolean => line === frozen - 
 
 export const boxOf = (
   span: DrawingSpan,
-  near: LineNear,
+  tableRangeOf: SheetCells['tableRangeOf'],
   rectOf: NuiTableOverlaySlot['rectOf'],
   frozen: DrawingFrozen,
 ): DrawingPlace | undefined => {
-  const range = rangeOf(span, near);
+  const { from, last, cells } = span;
+
+  if (cells !== undefined && (cells.width === 0 || cells.height === 0)) {
+    return undefined;
+  }
+
+  const range = tableRangeOf({ top: from.row, left: from.col, bottom: last.row, right: last.col });
   const covered = rectOf(range);
 
   if (covered === undefined) {
@@ -296,8 +296,8 @@ export const boxOf = (
   const rect = {
     top: covered.top + span.from.dy,
     start: covered.start + span.from.dx,
-    width: fitted(span.width, covered.width, span.cells?.width),
-    height: fitted(span.height, covered.height, span.cells?.height),
+    width: fitted(span.width, covered.width, cells?.width),
+    height: fitted(span.height, covered.height, cells?.height),
   };
 
   const atStart = opensPane(range.from.col, frozen.cols);

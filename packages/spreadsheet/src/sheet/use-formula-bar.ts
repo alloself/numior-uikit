@@ -6,8 +6,8 @@ import {
   type NuiTableCellPosition,
 } from '@numior/table';
 import { computed, ref, shallowRef } from 'vue';
-import { formatCell, type CellRange } from '../core';
-import type { FormulaBar, FormulaBarOptions, SheetCells } from './sheet.types';
+import { formatCell } from '../core';
+import type { FormulaBar, FormulaBarOptions } from './sheet.types';
 import { targetOf } from './sheet-navigation';
 
 const LINE_BREAK = '\n';
@@ -33,14 +33,6 @@ const commitMoveOf = (event: KeyboardEvent): NuiTableEditMove | undefined => {
 
 const inside = (target: EventTarget | null, element: HTMLElement | null): boolean =>
   target instanceof Node && element?.contains(target) === true;
-
-const positionsOf = (
-  cells: SheetCells,
-  range: CellRange,
-): readonly [NuiTableCellPosition, NuiTableCellPosition] => [
-  { row: cells.rowNear(range.top), col: cells.colNear(range.left) },
-  { row: cells.rowNear(range.bottom), col: cells.colNear(range.right) },
-];
 
 export const useFormulaBar = (options: FormulaBarOptions): FormulaBar => {
   const { editing } = options;
@@ -96,10 +88,11 @@ export const useFormulaBar = (options: FormulaBarOptions): FormulaBar => {
       return false;
     }
 
-    const [from, to] = positionsOf(cells, range);
+    const shown = cells.tableRangeOf(range);
+    const { from, to } = shown;
 
     options.table.value?.focusCell(from);
-    ranges.value = from.row === to.row && from.col === to.col ? [] : [{ from, to }];
+    ranges.value = from.row === to.row && from.col === to.col ? [] : [shown];
     return true;
   };
 
