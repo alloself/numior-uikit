@@ -6,8 +6,8 @@ import { BASE_FUNCTIONS } from '../../core/calc/functions';
 import { uncomputableIn } from '../../core/calc/node-search';
 import { createFunctionRegistry } from '../../core/calc/registry';
 import { nextTask } from '../../core/calc/tasks';
-import { mapReferences } from '../../core/formula/references';
-import { FormulaReferenceKind, type FormulaNode } from '../../core/formula/formula.types';
+import { acrossSheets, isSymbolic, mapReferences } from '../../core/formula/references';
+import type { FormulaNode, SheetIndexOf } from '../../core/formula/formula.types';
 import { EN_LOCALE } from '../../core/locale';
 import { validColumns } from '../../core/tables';
 import {
@@ -59,6 +59,7 @@ import { readTablePart } from './table-part';
 import { readWorkbookPart, type SheetEntry, type WorkbookPart } from './workbook-part';
 import { RelationshipKind } from '../ooxml.types';
 import { parseFileFormula } from './file-formula';
+import { sameName } from '../../core/formula/sheet-names';
 
 interface Found {
   count: number;
@@ -189,9 +190,19 @@ const targetOf = (relationships: readonly Relationship[], kind: string): string 
   relationships.find((relationship) => relationship.kind === kind && !relationship.external)
     ?.target;
 
+const placeIn =
+  (sheets: readonly string[]): SheetIndexOf =>
+  (name) => {
+    const at = sheets.findIndex((sheet) => sameName(sheet, name));
+
+    return at < 0 ? undefined : at;
+  };
+
 const setNames = (calculator: Calculator, part: WorkbookPart, sheets: readonly Sheet[]): void => {
+  const placeOf = placeIn(sheets.map(({ name }) => name));
+
   part.names.forEach((entry) => {
-    const parsed = parseFileFormula(entry.text);
+    const parsed = parseFileFormula(entry.text, undefined, placeOf);
 
     const scope = entry.sheet === undefined ? undefined : sheets[entry.sheet];
 
@@ -237,10 +248,7 @@ const BROKEN: FormulaNode = { kind: 'error', code: '#REF!' };
 
 const inBook = (ast: FormulaNode, book: number): FormulaNode =>
   mapReferences(ast, (reference) =>
-    reference.kind === FormulaReferenceKind.Name ||
-    reference.kind === FormulaReferenceKind.Structured
-      ? BROKEN
-      : { ...reference, book },
+    isSymbolic(reference) || acrossSheets(reference) ? BROKEN : { ...reference, book },
   );
 
 const externalNames = (
@@ -249,7 +257,7 @@ const externalNames = (
   book: number,
 ): ExternalName[] =>
   entries.map((entry) => {
-    const parsed = parseFileFormula(entry.text);
+    const parsed = parseFileFormula(entry.text, undefined, placeIn(sheets));
 
     return {
       name: entry.name,

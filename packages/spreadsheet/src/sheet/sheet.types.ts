@@ -153,6 +153,7 @@ export interface SheetReferenceProps {
 
 export interface SheetReferencesOptions {
   readonly text: () => string;
+  readonly book: () => Workbook;
   readonly cells: () => SheetCells | undefined;
   readonly sheet: () => Sheet | undefined;
   readonly locale: () => BookLocale;

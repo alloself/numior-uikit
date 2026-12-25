@@ -1,5 +1,6 @@
 import { errorSpellings } from '../error-texts';
-import { FormulaChar, type FormulaLocale, type TokenKind } from './formula.types';
+import { FormulaChar, TokenKind, type FormulaLocale } from './formula.types';
+import { plainSheet } from './sheet-names';
 
 export interface Token {
   readonly kind: TokenKind;
@@ -8,6 +9,7 @@ export interface Token {
   readonly value: number;
   readonly book?: string | undefined;
   readonly spaced?: boolean | undefined;
+  readonly joined?: boolean | undefined;
 }
 
 export interface LexFailure {
@@ -234,6 +236,32 @@ const scanAt = (source: string, at: number, locale: FormulaLocale): Scan => {
   return WORD_START.test(char) ? scanWord(source, at) : scanSymbol(source, at, locale);
 };
 
+const spannedSheet = (tokens: readonly Token[], last: Token): Token | undefined => {
+  const colon = tokens.at(-1);
+  const first = tokens.at(-2);
+
+  const joins =
+    last.kind === TokenKind.Sheet &&
+    last.book === undefined &&
+    last.value === 0 &&
+    last.spaced !== true &&
+    colon?.kind === TokenKind.Op &&
+    colon.text === FormulaChar.Colon &&
+    colon.spaced !== true;
+
+  return joins &&
+    first?.kind === TokenKind.Word &&
+    tokens.at(-3)?.kind !== TokenKind.Sheet &&
+    plainSheet(first.text)
+    ? {
+        ...first,
+        kind: TokenKind.Sheet,
+        text: `${first.text}${colon.text}${last.text}`,
+        joined: true,
+      }
+    : undefined;
+};
+
 export const tokenize = (source: string, locale: FormulaLocale): Token[] | LexFailure => {
   const tokens: Token[] = [];
   let at = 0;
@@ -254,7 +282,13 @@ export const tokenize = (source: string, locale: FormulaLocale): Token[] | LexFa
       return scanned;
     }
 
-    tokens.push(spaced ? { ...scanned.token, spaced } : scanned.token);
+    const found = spaced ? { ...scanned.token, spaced } : scanned.token;
+    const across = spannedSheet(tokens, found);
+
+    if (across !== undefined) {
+      tokens.splice(-2);
+    }
+    tokens.push(across ?? found);
     spaced = false;
     at = scanned.next;
   }

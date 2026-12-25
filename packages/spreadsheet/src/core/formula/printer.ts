@@ -9,10 +9,12 @@ import {
   type FormulaNode,
   type LineRef,
   type SheetPlace,
+  type SpanPlace,
 } from './formula.types';
 import { EN_FORMULAS } from './locale';
 import { ORIGIN, absoluteFormula } from './origin';
 import { localFunction } from './localization';
+import { plainSheets, plainWord, sheetsText } from './sheet-names';
 import { printStructured } from './structured';
 import { foldFormula } from './walk';
 
@@ -54,10 +56,6 @@ const RANGE = 9;
 
 const ATOM = 10;
 
-const PLAIN_SHEET = /^[\p{L}_][\p{L}\p{N}_.]*$/u;
-
-const LOOKS_LIKE_REFERENCE = /^(?:[A-Za-z]{1,3}\d+|R\d*C\d*|TRUE|FALSE)$/iu;
-
 const precedenceOf = (node: FormulaNode): number => {
   switch (node.kind) {
     case FormulaNodeKind.Binary:
@@ -77,9 +75,6 @@ const precedenceOf = (node: FormulaNode): number => {
   }
 };
 
-const plainSheet = (sheet: string): boolean =>
-  PLAIN_SHEET.test(sheet) && !LOOKS_LIKE_REFERENCE.test(sheet);
-
 const bookPrefix = (book: number | undefined, printing: Printing): string => {
   if (book === undefined) {
     return '';
@@ -87,17 +82,18 @@ const bookPrefix = (book: number | undefined, printing: Printing): string => {
   return `[${printing.books?.(book) ?? String(book)}]`;
 };
 
-const sheetPrefix = ({ book, sheet }: SheetPlace, printing: Printing): string => {
+const sheetPrefix = ({ book, sheet }: SheetPlace | SpanPlace, printing: Printing): string => {
   const prefix = bookPrefix(book, printing);
   const name = book === undefined ? undefined : printing.books?.(book);
-  const plainBook = name === undefined || PLAIN_SHEET.test(name);
+  const plainBook = name === undefined || plainWord(name);
 
   if (sheet === undefined) {
     return prefix === '' ? '' : `${prefix}!`;
   }
-  return plainSheet(sheet) && plainBook
-    ? `${prefix}${sheet}!`
-    : `'${(prefix + sheet).replaceAll("'", "''")}'!`;
+
+  const text = `${prefix}${sheetsText(sheet)}`;
+
+  return plainSheets(sheet) && plainBook ? `${text}!` : `'${text.replaceAll("'", "''")}'!`;
 };
 
 const numberText = (value: number, locale: FormulaLocale): string =>

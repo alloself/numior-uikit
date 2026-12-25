@@ -10,7 +10,14 @@ import type { SheetLayout } from './layout/layout.types';
 import { EMPTY_LAYOUT } from './layout/line-layouts';
 import { createDecorations, type CellDecorations } from './decorations';
 import { createNumberFormats, type NumberFormats } from './number-formats';
-import type { BookIndexOf, BookLabelOf, FormulaNode, SheetPlace } from './formula/formula.types';
+import type {
+  BookIndexOf,
+  BookLabelOf,
+  FormulaNode,
+  SheetIndexOf,
+  SheetPlace,
+  SheetSpan,
+} from './formula/formula.types';
 import { randomTag } from './random-tag';
 import { createSharedStrings, type SharedStrings } from './strings';
 import type { TableShape } from './tables';
@@ -117,6 +124,7 @@ export interface Workbook {
 
 export interface BookNames {
   readonly books: BookIndexOf;
+  readonly sheets: SheetIndexOf;
 }
 
 export interface BookLabels {
@@ -272,7 +280,14 @@ const externalFiles = (book: Workbook): string[] =>
 const onlyOne = (files: readonly string[], name: string): boolean =>
   name !== '' && files.includes(name) && files.indexOf(name) === files.lastIndexOf(name);
 
+const sheetIndex = (book: Workbook, name: string): number | undefined => {
+  const sheet = book.sheet(name);
+
+  return sheet === undefined ? undefined : book.sheets.indexOf(sheet);
+};
+
 export const bookNames = (book: Workbook): BookNames => ({
+  sheets: (name) => sheetIndex(book, name),
   books: (name) => {
     const files = externalFiles(book);
     const wanted = name.toLowerCase();
@@ -299,6 +314,15 @@ export const localSheet = (
     return undefined;
   }
   return place.sheet === undefined ? current : book.sheet(place.sheet);
+};
+
+export const spannedSheets = (book: Workbook, { first, last }: SheetSpan): readonly Sheet[] => {
+  const from = sheetIndex(book, first);
+  const to = sheetIndex(book, last);
+
+  return from === undefined || to === undefined
+    ? []
+    : book.sheets.slice(Math.min(from, to), Math.max(from, to) + 1);
 };
 
 export const tableFor = (

@@ -1,5 +1,5 @@
 import { FormulaNodeKind, type FormulaNode } from '../formula/formula.types';
-import { formulaReferences } from '../formula/references';
+import { acrossSheets, formulaReferences } from '../formula/references';
 import { findNode } from '../formula/walk';
 import { ConditionalRuleKind, type ConditionalRule, type Threshold } from './conditional.types';
 
@@ -41,7 +41,10 @@ const damagesFile = (ast: FormulaNode): boolean =>
   findNode(ast, (node) => DAMAGING.has(node.kind)) !== undefined;
 
 export const takenInRule = (ast: FormulaNode): boolean =>
-  !damagesFile(ast) && !formulaReferences(ast).some((reference) => reference.book !== undefined);
+  !damagesFile(ast) &&
+  !formulaReferences(ast).some(
+    (reference) => acrossSheets(reference) || reference.book !== undefined,
+  );
 
 export const ruleDamagesFile = (rule: ConditionalRule): boolean =>
   ruleFormulas(rule).some(damagesFile);

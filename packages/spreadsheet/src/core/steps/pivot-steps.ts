@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS, containsCell } from '../address';
 import { CellInputKind, LineAxis, type CellRange } from '../cell.types';
-import { sameName, type LineChange } from '../formula/rewrite';
+import type { LineChange } from '../formula/rewrite';
+import { sameName } from '../formula/sheet-names';
 import { shiftIndex } from '../lines';
 import { shiftRanges } from '../layout/shift-ranges';
 import { pivotCacheOf, pivotSourceArea } from '../pivot/pivot-cache';

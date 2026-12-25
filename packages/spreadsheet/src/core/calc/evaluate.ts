@@ -7,14 +7,23 @@ import {
   UnaryOperator,
   type FormulaNode,
   type SheetPlace,
+  type SpanNode,
 } from '../formula/formula.types';
-import { colOf, referenceRange, rowOf } from '../formula/origin';
+import { colOf, referenceRange, rowOf, type LocatedReference } from '../formula/origin';
 import { EN_FORMULAS } from '../formula/locale';
 import { parseFormula } from '../formula/parser';
+import { acrossSheets } from '../formula/references';
 import { a1FromR1c1 } from '../formula/r1c1';
 import { structuredRange, tableData } from '../tables';
 import { EMPTY, errorValue, numberValue, textValue } from '../values';
-import { bookNames, tableFor, type DefinedName, type Sheet, type Workbook } from '../workbook';
+import {
+  bookNames,
+  spannedSheets,
+  tableFor,
+  type DefinedName,
+  type Sheet,
+  type Workbook,
+} from '../workbook';
 import {
   blankAsZero,
   broadcastShape,
@@ -26,6 +35,7 @@ import {
 } from './array';
 import {
   EvalValueKind,
+  type AreasValue,
   type ArrayValue,
   type EvalValue,
   type FormulaPlace,
@@ -33,9 +43,18 @@ import {
   type FunctionArgs,
   type FunctionRegistry,
   type FunctionSpec,
+  type SheetsValue,
 } from './calc.types';
 import type { NumberLocale } from '../format/format.types';
-import { AREA_ERRORS, AREA_READERS, intersectionOf, spanOf, unionOf } from './areas';
+import {
+  AREA_ERRORS,
+  AREA_READERS,
+  SHEETS_READERS,
+  SHEETS_REFUSED,
+  intersectionOf,
+  spanOf,
+  unionOf,
+} from './areas';
 import { CellErrorSignal, compareValues, raise, toLogical, toNumber, toText } from './coerce';
 import { readsArgument } from './signatures';
 
@@ -118,6 +137,8 @@ const named = (node: NameNode, context: EvalContext): EvalValue => {
 
 const VALUE_ERROR = errorValue('#VALUE!');
 
+const REFERENCE_ERROR = errorValue('#REF!');
+
 const sheetOf = ({ book, sheet }: SheetPlace, context: EvalContext): Sheet => {
   if (book !== undefined) {
     return context.workbook.externals[book - 1]?.sheet(sheet ?? '') ?? raise('#REF!');
@@ -137,6 +158,7 @@ export const scalarOf = (value: EvalValue): CellValue => {
     case EvalValueKind.Array:
       return value.rows[0]?.[0] ?? VALUE_ERROR;
     case EvalValueKind.Areas:
+    case EvalValueKind.Sheets:
       return VALUE_ERROR;
     default:
       return value;
@@ -233,6 +255,9 @@ const safely = (node: FormulaNode, context: EvalContext): EvalValue =>
   attempt(() => evaluate(node, context));
 
 const operandOf = (node: FormulaNode, context: EvalContext): Operand => {
+  if (acrossSheets(node)) {
+    return REFERENCE_ERROR;
+  }
   if (node.kind === FormulaNodeKind.Cell) {
     const here = context.here();
     const row = rowOf(node.ref, here);
@@ -280,6 +305,14 @@ const visitValues = (
       }
 
       return;
+    case EvalValueKind.Sheets:
+      for (const sheet of value.sheets) {
+        sheet.cells.forEachInRange(value.range, (_row, _col, cell) => {
+          visit(cell, false);
+        });
+      }
+
+      return;
     case EvalValueKind.Array:
       value.rows.forEach((row) => {
         row.forEach((item) => {
@@ -293,6 +326,11 @@ const visitValues = (
   }
 };
 
+const singleOf = (value: EvalValue, node: FormulaNode | undefined): CellValue =>
+  value.kind === EvalValueKind.Sheets && node !== undefined && acrossSheets(node)
+    ? REFERENCE_ERROR
+    : scalarOf(value);
+
 const argumentsFrom = (
   nodes: readonly FormulaNode[],
   value: (index: number) => EvalValue,
@@ -301,21 +339,21 @@ const argumentsFrom = (
   const missing = (index: number): boolean =>
     (nodes[index]?.kind ?? 'missing') === FormulaNodeKind.Missing;
 
+  const scalar = (index: number): CellValue => singleOf(value(index), nodes[index]);
+
   return {
     count: nodes.length,
     missing,
     value,
-    scalar: (index) => scalarOf(value(index)),
+    scalar,
     locale: context.locale,
     number: (index, fallback) =>
-      missing(index) && fallback !== undefined
-        ? fallback
-        : toNumber(scalarOf(value(index)), context.locale),
-    text: (index) => toText(scalarOf(value(index)), context.locale),
+      missing(index) && fallback !== undefined ? fallback : toNumber(scalar(index), context.locale),
+    text: (index) => toText(scalar(index), context.locale),
     logical: (index, fallback) =>
       missing(index) && fallback !== undefined
         ? fallback
-        : toLogical(scalarOf(value(index)), context.locale),
+        : toLogical(scalar(index), context.locale),
     forEachValue: (from, visit, to = nodes.length) => {
       for (let index = from; index < Math.min(to, nodes.length); index += 1) {
         visitValues(value(index), visit);
@@ -361,14 +399,32 @@ const indirect = (text: string, a1: boolean, context: EvalContext): EvalValue =>
   return value;
 };
 
-const areaArgument = (value: EvalValue, name: string): EvalValue => {
-  if (value.kind !== EvalValueKind.Areas || AREA_READERS.has(name)) {
+const areaArgument = (value: AreasValue, name: string): EvalValue => {
+  if (AREA_READERS.has(name)) {
     return value;
   }
 
   const error = AREA_ERRORS.get(name);
 
   return error === undefined ? VALUE_ERROR : raise(error);
+};
+
+const sheetsArgument = (value: SheetsValue, node: FormulaNode, name: string): EvalValue => {
+  if (SHEETS_READERS.has(name)) {
+    return value;
+  }
+  return SHEETS_REFUSED.has(name) ? raise('#VALUE!') : singleOf(value, node);
+};
+
+const takenArgument = (value: EvalValue, node: FormulaNode, name: string): EvalValue => {
+  switch (value.kind) {
+    case EvalValueKind.Areas:
+      return areaArgument(value, name);
+    case EvalValueKind.Sheets:
+      return sheetsArgument(value, node, name);
+    default:
+      return value;
+  }
 };
 
 const untracked: EvalContext['track'] = () => undefined;
@@ -414,7 +470,7 @@ const lazyValues = (
       ? loud(context)
       : quiet(context);
 
-    const computed = areaArgument(safely(node, reading), spec.name);
+    const computed = takenArgument(safely(node, reading), node, spec.name);
 
     cache.set(index, computed);
     return computed;
@@ -494,6 +550,20 @@ const reference = (place: SheetPlace, range: CellRange, context: EvalContext): E
   range,
 });
 
+const sheetsReference = (node: SpanNode, range: CellRange, context: EvalContext): EvalValue => {
+  const sheets = spannedSheets(context.workbook, node.sheet);
+
+  return sheets.length === 0 ? raise('#REF!') : { kind: 'sheets', sheets, range };
+};
+
+const located = (node: LocatedReference, context: EvalContext): EvalValue => {
+  const range = referenceRange(node, context.here()) ?? raise('#REF!');
+
+  return acrossSheets(node)
+    ? sheetsReference(node, range, context)
+    : reference(node, range, context);
+};
+
 const structured = (
   node: Extract<FormulaNode, { readonly kind: typeof FormulaNodeKind.Structured }>,
   context: EvalContext,
@@ -547,6 +617,7 @@ const intersected = (value: EvalValue, context: EvalContext): EvalValue => {
     case EvalValueKind.Array:
       return value.rows[0]?.[0] ?? VALUE_ERROR;
     case EvalValueKind.Areas:
+    case EvalValueKind.Sheets:
       return VALUE_ERROR;
     default:
       return value;
@@ -584,19 +655,24 @@ const intersects = (node: Operator): boolean =>
   node.kind === FormulaNodeKind.Union;
 
 const leafValue = (parent: Operator, node: FormulaNode, context: EvalContext): EvalValue =>
-  intersects(parent) ? safely(node, quiet(context)) : operandOf(node, loud(context));
+  intersects(parent) && !(parent.kind === FormulaNodeKind.Unary && acrossSheets(node))
+    ? safely(node, quiet(context))
+    : operandOf(node, loud(context));
 
 const tracked = (value: EvalValue, context: EvalContext): EvalValue => {
   if (value.kind === EvalValueKind.Reference) {
     context.track(value.sheet, value.range);
     return value;
   }
-  if (value.kind !== EvalValueKind.Areas) {
-    return value;
+  if (value.kind === EvalValueKind.Areas) {
+    value.ranges.forEach((range) => {
+      context.track(value.sheet, range);
+    });
   }
-
-  for (const range of value.ranges) {
-    context.track(value.sheet, range);
+  if (value.kind === EvalValueKind.Sheets) {
+    value.sheets.forEach((sheet) => {
+      context.track(sheet, value.range);
+    });
   }
   return value;
 };
@@ -691,7 +767,7 @@ const evaluate = (node: FormulaNode, context: EvalContext): EvalValue => {
     case FormulaNodeKind.Range:
     case FormulaNodeKind.Columns:
     case FormulaNodeKind.Rows:
-      return reference(node, referenceRange(node, context.here()) ?? raise('#REF!'), context);
+      return located(node, context);
     case FormulaNodeKind.Spill:
       return spilled(node, context);
     case FormulaNodeKind.Name:
@@ -704,7 +780,7 @@ const evaluate = (node: FormulaNode, context: EvalContext): EvalValue => {
 };
 
 export const evaluateFormula = (node: FormulaNode, context: EvalContext): FormulaResult => {
-  const value = safely(node, context);
+  const value = acrossSheets(node) ? REFERENCE_ERROR : safely(node, context);
 
   return isMultiCell(value)
     ? { kind: 'array', rows: matrixOf(value).map((row) => row.map(blankAsZero)) }

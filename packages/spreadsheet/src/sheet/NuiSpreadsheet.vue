@@ -792,6 +792,7 @@ const lines = useSheetLines({
 
 const references = useSheetReferences({
   text: () => formula.formulaText.value,
+  book: () => book,
   cells: () => cells.value,
   sheet: () => shownSheet.value,
   locale: () => bookLocale.value,

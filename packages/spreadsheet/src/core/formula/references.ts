@@ -3,7 +3,9 @@ import {
   FormulaReferenceKind,
   UnaryOperator,
   type FormulaNode,
+  type SpanNode,
 } from './formula.types';
+import { mapSpan, sameName } from './sheet-names';
 import { childrenOf, eachNode, foldFormula, withChildren } from './walk';
 
 export type FormulaReference = Extract<
@@ -27,7 +29,7 @@ export type SymbolicReference = Extract<
 
 export type SheetReference = Exclude<
   FormulaReference,
-  { readonly kind: typeof FormulaReferenceKind.Structured }
+  { readonly kind: typeof FormulaReferenceKind.Structured } | SpanNode
 >;
 
 type Visitor = (reference: FormulaReference) => FormulaNode;
@@ -44,14 +46,47 @@ interface Placed {
   readonly read: boolean;
 }
 
+export const acrossSheets = (node: FormulaNode): node is SpanNode =>
+  'sheet' in node && typeof node.sheet === 'object';
+
 export const onSheetNamed = (
   reference: FormulaReference,
   name: string,
 ): reference is SheetReference =>
   reference.kind !== FormulaReferenceKind.Structured &&
+  !acrossSheets(reference) &&
   reference.book === undefined &&
   reference.sheet !== undefined &&
-  reference.sheet.toLowerCase() === name.toLowerCase();
+  sameName(reference.sheet, name);
+
+export const sheetsMapped = (
+  reference: FormulaReference,
+  map: (sheet: string) => string | undefined,
+  order?: readonly string[],
+): FormulaReference | undefined => {
+  if (acrossSheets(reference)) {
+    const place = mapSpan(reference.sheet, map, order);
+
+    if (place === undefined) {
+      return undefined;
+    }
+    return place.sheet === reference.sheet ? reference : { ...reference, ...place };
+  }
+  if (
+    reference.kind === FormulaReferenceKind.Structured ||
+    reference.book !== undefined ||
+    reference.sheet === undefined
+  ) {
+    return reference;
+  }
+
+  const sheet = map(reference.sheet);
+
+  if (sheet === undefined) {
+    return undefined;
+  }
+  return sheet === reference.sheet ? reference : { ...reference, sheet };
+};
 
 export const isSymbolic = (reference: FormulaReference): reference is SymbolicReference =>
   reference.kind === FormulaReferenceKind.Name ||

@@ -14,6 +14,12 @@ export interface AreasValue {
   readonly ranges: readonly CellRange[];
 }
 
+export interface SheetsValue {
+  readonly kind: typeof EvalValueKind.Sheets;
+  readonly sheets: readonly Sheet[];
+  readonly range: CellRange;
+}
+
 export type EvalValue =
   | CellValue
   | {
@@ -22,6 +28,7 @@ export type EvalValue =
       readonly range: CellRange;
     }
   | AreasValue
+  | SheetsValue
   | ArrayValue;
 
 export type FormulaResult = CellValue | ArrayValue;
@@ -132,6 +139,7 @@ export const EvalValueKind = {
   ...CellValueKind,
   Reference: 'reference',
   Areas: 'areas',
+  Sheets: 'sheets',
   Array: 'array',
 } as const;
 

@@ -1,5 +1,6 @@
 import { LineAxis, type CellAddress, type CellRange } from '../cell.types';
-import { sameName, type LineChange } from '../formula/rewrite';
+import type { LineChange } from '../formula/rewrite';
+import { sameName } from '../formula/sheet-names';
 import { shiftRange } from '../layout/shift-ranges';
 import { shiftIndex } from '../lines';
 

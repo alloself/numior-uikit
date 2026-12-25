@@ -10,9 +10,16 @@ import {
 import { CellError, LineAxis, type CellRange, type CellRef } from '../cell.types';
 import { shiftRange } from '../layout/shift-ranges';
 import { EN_FORMULAS } from './locale';
-import { EndpointKind, FormulaChar, TokenKind, type FormulaLocale } from './formula.types';
+import {
+  EndpointKind,
+  FormulaChar,
+  TokenKind,
+  type FormulaLocale,
+  type SheetSpan,
+} from './formula.types';
 import { tokenize, type Token } from './lexer';
-import { sameName, type LineChange } from './rewrite';
+import type { LineChange } from './rewrite';
+import { sameName, sheetsNamed } from './sheet-names';
 
 export interface TextEdit {
   readonly from: number;
@@ -29,7 +36,7 @@ export interface ReferenceSpan {
   readonly start: number;
   readonly address: number;
   readonly end: number;
-  readonly sheet: string | undefined;
+  readonly sheet: string | SheetSpan | undefined;
   readonly external: boolean;
   readonly range: CellRange;
 }
@@ -142,15 +149,17 @@ const spanAt = (tokens: readonly Token[], index: number): Found | undefined => {
   }
 
   const extent = extentOf(tokens, at, start);
+  const named = sheet === undefined ? undefined : sheetsNamed(sheet.text);
+  const unreadable = sheet !== undefined && named === undefined;
 
-  return extent === undefined
+  return extent === undefined || unreadable
     ? undefined
     : {
         span: {
           start: head.start,
           address: first.start,
           end: extent.end,
-          sheet: sheet?.text,
+          sheet: named,
           external: sheet !== undefined && (sheet.book !== undefined || sheet.value !== 0),
           range: extent.range,
         },
@@ -332,7 +341,9 @@ const editOf = (
   const [first] = ends;
   const last = ends.at(-1);
 
-  if (span.external || first === undefined || last === undefined || ends.includes(undefined)) {
+  const stays = span.external || typeof span.sheet === 'object';
+
+  if (stays || first === undefined || last === undefined || ends.includes(undefined)) {
     return undefined;
   }
 

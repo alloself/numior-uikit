@@ -132,10 +132,20 @@ const tokenOf = (desk: Desk, who: number): string => {
   return `${PEOPLE[who] ?? 'who'}${String(desk.made)}`;
 };
 
-const formulaText = (client: BookClient, move: NetMove): string =>
+const spanText = (client: BookClient, move: NetMove): string => {
+  const first = sheetNameOf(client, move.other);
+  const last = sheetNameOf(client, move.sheet);
+
+  return `=TEXTJOIN(",",FALSE,'${first}:${last}'!B${String(1 + (move.pick % 4))}:B5)`;
+};
+
+const lineText = (client: BookClient, move: NetMove): string =>
   move.pick % 2 === 0
     ? `=${quoted(sheetNameOf(client, move.other))}${COLUMNS[move.pick % COLUMNS.length] ?? 'A'}${String(1 + (move.pick % 8))}&"!"`
     : `=COUNTA(A${String(1 + (move.pick % 4))}:${COLUMNS[move.other % COLUMNS.length] ?? 'A'}${String(5 + (move.pick % 4))})`;
+
+const formulaText = (client: BookClient, move: NetMove): string =>
+  move.pick % 3 === 0 ? spanText(client, move) : lineText(client, move);
 
 const mergeStep = (client: BookClient, move: NetMove): WorkbookStep | undefined => {
   const owner = client.book.sheet(sheetNameOf(client, move.sheet));
@@ -344,6 +354,20 @@ const settledPictures = (net: BookNetwork): readonly string[] => {
   net.settle();
 
   return net.clients.map(pictureOf);
+};
+
+const formulaIn = (sheet: string, text: string): WorkbookStep => ({
+  kind: 'setCells',
+  sheet,
+  cells: [formulaCell(0, 0, text)],
+});
+
+const formulaOf = (client: BookClient, name: string): string | undefined => {
+  const sheet = client.book.sheet(name);
+
+  return sheet === undefined
+    ? undefined
+    : createCellEditor(client.book, client.calculator).inputText(sheet, 0, 0);
 };
 
 const cellAt = (sheet: string, row: number, col: number, text: string): WorkbookStep => ({
@@ -572,6 +596,57 @@ describe('names two people give at once', () => {
 
       expect(undone).toEqual(undone.map(() => undone[0]));
       expect(tableNames(ann)).toEqual(['Table1@0']);
+    } finally {
+      net.close();
+    }
+  });
+});
+
+describe('a reference across sheets two people change at once', () => {
+  it('comes back by undo over the sheets that are still there', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      for (const name of ['Sheet2', 'Sheet3', 'Sheet4']) {
+        ann.commit([{ kind: 'addSheet', name, index: ann.book.sheets.length }]);
+      }
+
+      ann.commit([formulaIn('Sheet4', '=SUM(Sheet1:Sheet3!B2)')]);
+      net.settle();
+      bob.commit([cellAt('Sheet4', 0, 0, 'typed over')]);
+      ann.commit([{ kind: 'removeSheet', name: 'Sheet3' }]);
+      net.settle();
+      bob.undo();
+      net.settle();
+
+      expect(net.clients.map((client) => formulaOf(client, 'Sheet4'))).toEqual(
+        net.clients.map(() => '=SUM(Sheet1:Sheet2!B2)'),
+      );
+    } finally {
+      net.close();
+    }
+  });
+
+  it('keeps a formula someone else narrowed when a removed end comes back', () => {
+    const [net, ann, bob] = trio();
+
+    try {
+      for (const name of ['Sheet2', 'Sheet3', 'Sheet4']) {
+        ann.commit([{ kind: 'addSheet', name, index: ann.book.sheets.length }]);
+      }
+
+      ann.commit([formulaIn('Sheet4', '=SUM(Sheet1:Sheet3!B2)')]);
+      net.settle();
+      bob.commit([{ kind: 'removeSheet', name: 'Sheet1' }]);
+      net.settle();
+      ann.commit([{ kind: 'removeSheet', name: 'Sheet3' }]);
+      net.settle();
+      bob.undo();
+      net.settle();
+
+      expect(net.clients.map((client) => formulaOf(client, 'Sheet4'))).toEqual(
+        net.clients.map(() => '=SUM(Sheet1:Sheet2!B2)'),
+      );
     } finally {
       net.close();
     }

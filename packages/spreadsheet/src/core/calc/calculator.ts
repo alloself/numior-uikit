@@ -24,7 +24,7 @@ import { coversAxis, shiftIndex } from '../lines';
 import { ORIGIN, referenceRange, type LocatedReference } from '../formula/origin';
 import { parseFormula } from '../formula/parser';
 import { changesMeaning, shiftFormula, shiftSpan, type LineChange } from '../formula/rewrite';
-import { readReferences, type ReadsArgument } from '../formula/references';
+import { acrossSheets, readReferences, type ReadsArgument } from '../formula/references';
 import { readsArgument } from './signatures';
 import { findNode } from '../formula/walk';
 import { EMPTY, errorValue, numberValue } from '../values';
@@ -32,6 +32,7 @@ import { structuredRange, tableData } from '../tables';
 import {
   bookNames,
   localSheet,
+  spannedSheets,
   tableFor,
   type DefinedName,
   type Sheet,
@@ -147,6 +148,7 @@ interface FormulaRecord {
   dynamic: boolean;
   placed: boolean;
   anchored: boolean;
+  across: boolean;
 }
 
 interface ShiftPlan {
@@ -195,6 +197,7 @@ interface Links {
   readonly placeOf: (ast: FormulaNode) => boolean;
   placed: boolean;
   anchored: boolean;
+  across: boolean;
 }
 
 interface FoundLinks {
@@ -202,6 +205,7 @@ interface FoundLinks {
   readonly names: ReadonlySet<string>;
   readonly placed: boolean;
   readonly anchored: boolean;
+  readonly across: boolean;
 }
 
 interface TreeTraits {
@@ -236,6 +240,8 @@ const BASE_REGISTRY = createFunctionRegistry(BASE_FUNCTIONS);
 const SPILL_ERROR = errorValue('#SPILL!');
 
 const NO_NAMES: ReadonlySet<string> = new Set();
+
+const NO_PRECEDENTS: readonly Precedent[] = [];
 
 const serialOf = (date: Date): number =>
   (Date.UTC(
@@ -296,6 +302,14 @@ const relativeReference = (found: LocatedReference): boolean => {
   }
 };
 
+const spanLinks = (sheets: readonly Sheet[], range: CellRange, links: Links): void => {
+  links.across = true;
+
+  for (const sheet of sheets) {
+    links.precedents.push({ sheet: sheet.id, range: { ...range } });
+  }
+};
+
 const collectLinks = (
   ast: FormulaNode,
   record: Placed,
@@ -315,14 +329,23 @@ const collectLinks = (
       return;
     }
 
-    const target = localSheet(workbook, found, record.sheet);
     const range = referenceRange(found, record);
 
     if (named && relativeReference(found)) {
       links.placed = true;
       links.anchored = true;
     }
-    if (target === undefined || range === undefined) {
+    if (range === undefined) {
+      return;
+    }
+    if (acrossSheets(found)) {
+      spanLinks(spannedSheets(workbook, found.sheet), range, links);
+      return;
+    }
+
+    const target = localSheet(workbook, found, record.sheet);
+
+    if (target === undefined) {
       return;
     }
 
@@ -403,6 +426,7 @@ const linksOf = (
     placeOf,
     placed: false,
     anchored: false,
+    across: false,
   };
 
   collectLinks(ast, record, workbook, links, new Map(), true, false);
@@ -412,6 +436,7 @@ const linksOf = (
         names: NO_NAMES,
         placed: links.placed,
         anchored: links.anchored,
+        across: links.across,
       }
     : links;
 };
@@ -1246,6 +1271,7 @@ export const createCalculator = (
       dynamic: false,
       placed: traits.placed || links.placed,
       anchored: links.anchored,
+      across: links.across,
     };
 
     interrupt();
@@ -1287,6 +1313,7 @@ export const createCalculator = (
 
     record.placed = traitsOf(ast, functions).placed || links.placed;
     record.anchored = links.anchored;
+    record.across = links.across;
     if (!sameNames(links.names, record.names)) {
       unregister(key, record.names);
       register(key, links.names);
@@ -1443,6 +1470,13 @@ export const createCalculator = (
     return { ...draft, relink };
   };
 
+  const unlink = (record: FormulaRecord): void => {
+    graph.remove(record.id);
+    record.precedents = NO_PRECEDENTS;
+    relocated.add(record.id);
+    markStale(record.id);
+  };
+
   const shiftLines = (sheet: Sheet, change: LineChange): ShiftedFormulaCell[] => {
     interrupt();
     releaseCrossing(sheet, change);
@@ -1470,6 +1504,9 @@ export const createCalculator = (
 
       if (record.anchored && moved) {
         relocated.add(record.id);
+      }
+      if (record.across && readsFrom(record.precedents, sheet.id, change)) {
+        unlink(record);
       }
       if (rewrote) {
         rewritten.push(rewriteOf({ record, line, ast, relink: false }, change, onSheet, shifted));

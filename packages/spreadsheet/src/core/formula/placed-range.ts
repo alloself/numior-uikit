@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS, rangeOf } from '../address';
 import type { CellRange } from '../cell.types';
 import { FormulaReferenceKind, type FormulaNode } from './formula.types';
+import { acrossSheets } from './references';
 
 export interface PlacedRange {
   readonly book: number | undefined;
@@ -9,6 +10,9 @@ export interface PlacedRange {
 }
 
 export const placedRange = (node: FormulaNode): PlacedRange | undefined => {
+  if (acrossSheets(node)) {
+    return undefined;
+  }
   switch (node.kind) {
     case FormulaReferenceKind.Cell: {
       return { book: node.book, sheet: node.sheet, range: rangeOf(node.ref, node.ref) };

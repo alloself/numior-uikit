@@ -152,9 +152,9 @@ describe('reference rewriting', () => {
       '=Prices!A1*2',
     );
 
-    expect(rewritten('=Rates!A1*A1', (ast) => dropSheetFromFormula(ast, 'Rates'))).toBe(
-      '=#REF!*A1',
-    );
+    expect(
+      rewritten('=Rates!A1*A1', (ast) => dropSheetFromFormula(ast, 'Rates', ['Sheet1', 'Rates'])),
+    ).toBe('=#REF!*A1');
   });
 
   it('maps positions through the changes of a step', () => {

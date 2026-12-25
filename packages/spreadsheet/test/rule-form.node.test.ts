@@ -199,6 +199,7 @@ describe('conditional rule form', () => {
     ['an intersection', '=SUM($A$1:$B$2 $B$1:$B$5)>3'],
     ['a range up to a function', '=SUM($A$1:INDEX($B:$B,2))>3'],
     ['a table', '=SUM(Deals[Sum])>3'],
+    ['several sheets', '=SUM(Jan:Mar!$B$2)>3'],
   ])('refuses %s in a rule the way Excel 16 does', (_name, text) => {
     const form = formOf(undefined, [area(0, 0)], EN_LOCALE);
 

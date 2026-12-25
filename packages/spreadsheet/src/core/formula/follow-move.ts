@@ -1,8 +1,9 @@
 import type { CellAddress, CellRange } from '../cell.types';
-import { FormulaReferenceKind, type FormulaNode } from './formula.types';
+import { FormulaReferenceKind, type FormulaNode, type SpanNode } from './formula.types';
 import { referenceRange, storedReference, type LocatedReference } from './origin';
-import { isSymbolic, mapReferences } from './references';
-import { BROKEN, sameName } from './rewrite';
+import { acrossSheets, isSymbolic, mapReferences } from './references';
+import { BROKEN } from './rewrite';
+import { sameName } from './sheet-names';
 
 export interface BlockMove {
   readonly from: string;
@@ -17,6 +18,8 @@ export interface FormulaSite {
   readonly origin: CellAddress;
 }
 
+type PlainReference = Exclude<LocatedReference, SpanNode>;
+
 const within = (range: CellRange, area: CellRange): boolean =>
   range.top >= area.top &&
   range.bottom <= area.bottom &&
@@ -24,7 +27,7 @@ const within = (range: CellRange, area: CellRange): boolean =>
   range.right <= area.right;
 
 const carried = (
-  reference: LocatedReference,
+  reference: PlainReference,
   range: CellRange,
   move: BlockMove,
   home: string,
@@ -35,7 +38,7 @@ const carried = (
   sameName(reference.sheet ?? home, move.from) &&
   within(range, move.area);
 
-const named = (reference: LocatedReference, target: string, home: string): LocatedReference => {
+const named = (reference: PlainReference, target: string, home: string): LocatedReference => {
   if (reference.book !== undefined) {
     return reference;
   }
@@ -60,6 +63,9 @@ export const followMove = (
 
     if (range === undefined) {
       return stays ? reference : BROKEN;
+    }
+    if (acrossSheets(reference)) {
+      return stays ? reference : storedReference(reference, range, before.origin, after.origin);
     }
     if (carried(reference, range, move, before.sheet)) {
       return storedReference(

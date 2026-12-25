@@ -4,9 +4,8 @@ import type { Reference } from './aggregate';
 import { EvalValueKind, type AreasValue, type EvalValue } from './calc.types';
 import { raise } from './coerce';
 
-export const AREA_READERS: ReadonlySet<string> = new Set([
+const SPREAD_READERS: readonly string[] = [
   'AND',
-  'AREAS',
   'AVEDEV',
   'AVERAGE',
   'AVERAGEA',
@@ -17,9 +16,6 @@ export const AREA_READERS: ReadonlySet<string> = new Set([
   'GEOMEAN',
   'HARMEAN',
   'IF',
-  'INDEX',
-  'IRR',
-  'ISREF',
   'LARGE',
   'MAX',
   'MAXA',
@@ -43,7 +39,6 @@ export const AREA_READERS: ReadonlySet<string> = new Set([
   'STDEV.P',
   'STDEV.S',
   'STDEVP',
-  'SUBTOTAL',
   'SUM',
   'SUMSQ',
   'VAR',
@@ -51,6 +46,61 @@ export const AREA_READERS: ReadonlySet<string> = new Set([
   'VAR.S',
   'VARP',
   'XOR',
+];
+
+export const AREA_READERS: ReadonlySet<string> = new Set([
+  ...SPREAD_READERS,
+  'AREAS',
+  'INDEX',
+  'IRR',
+  'ISREF',
+  'SUBTOTAL',
+]);
+
+export const SHEETS_READERS: ReadonlySet<string> = new Set([
+  ...SPREAD_READERS,
+  'CONCAT',
+  'TEXTJOIN',
+]);
+
+export const SHEETS_REFUSED: ReadonlySet<string> = new Set([
+  'AREAS',
+  'AVERAGEIF',
+  'AVERAGEIFS',
+  'COLUMN',
+  'COLUMNS',
+  'COUNTBLANK',
+  'COUNTIF',
+  'COUNTIFS',
+  'FILTER',
+  'GCD',
+  'HLOOKUP',
+  'IFS',
+  'INDEX',
+  'IRR',
+  'LCM',
+  'LOOKUP',
+  'MATCH',
+  'MAXIFS',
+  'MINIFS',
+  'N',
+  'NETWORKDAYS',
+  'NETWORKDAYS.INTL',
+  'OFFSET',
+  'ROW',
+  'ROWS',
+  'SUBTOTAL',
+  'SUMIF',
+  'SUMIFS',
+  'SWITCH',
+  'T',
+  'VLOOKUP',
+  'WORKDAY',
+  'WORKDAY.INTL',
+  'XIRR',
+  'XLOOKUP',
+  'XMATCH',
+  'XNPV',
 ]);
 
 export const AREA_ERRORS: ReadonlyMap<string, CellError> = new Map([
@@ -156,6 +206,10 @@ export const intersectionOf = (left: EvalValue, right: EvalValue): EvalValue => 
 };
 
 export const unionOf = (values: readonly EvalValue[]): EvalValue => {
+  if (values.some((value) => value.kind === EvalValueKind.Sheets)) {
+    return raise(CellError.Name);
+  }
+
   const parts = values.map(areasOf);
 
   return areasValue(

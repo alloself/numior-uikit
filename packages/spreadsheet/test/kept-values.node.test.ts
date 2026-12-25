@@ -241,7 +241,7 @@ describe('values of formulas the kit cannot compute', () => {
 
   it('are written with the same request once a name changes and no cell does', async () => {
     const sales = await openSales(
-      (sheet) => sheet.replace('B2*Rate', 'SUM(Sales:Rates!B1)*Fee'),
+      (sheet) => sheet.replace('B2*Rate', "SUM('[1]Sales:Rates'!B1)*Fee"),
       workbookWith('').replace(
         '</definedNames>',
         '<definedName name="Fee">Rates!$B$1</definedName></definedNames>',
@@ -255,7 +255,7 @@ describe('values of formulas the kit cannot compute', () => {
     });
 
     expect(await sales.saved('C2')).toMatchObject({
-      cell: '<c r="C2" s="1"><f>SUM(Sales:Rates!B1)*Fee</f><v>0.75</v></c>',
+      cell: '<c r="C2" s="1"><f>SUM(\'[1]Sales:Rates\'!B1)*Fee</f><v>0.75</v></c>',
       recalculates: true,
     });
   });
@@ -344,7 +344,7 @@ describe('values of formulas the kit cannot compute', () => {
       (sheet) => sheet.replace('B2*Rate', 'Span+1'),
       workbookWith('').replace(
         '</definedNames>',
-        '<definedName name="Span">SUM(Sales:Rates!B1)</definedName></definedNames>',
+        '<definedName name="Span">SUM(\'[1]Sales:Rates\'!B1)</definedName></definedNames>',
       ),
     );
 
@@ -394,7 +394,7 @@ describe('values of formulas the kit cannot compute', () => {
       (sheet) => sheet.replace('B2*Rate', 'Span+1').replace('B3*Rate', 'Later+1'),
       workbookWith('').replace(
         '</definedNames>',
-        '<definedName name="Later">Span*2</definedName><definedName name="Span">SUM(Sales:Rates!B1)</definedName></definedNames>',
+        '<definedName name="Later">Span*2</definedName><definedName name="Span">SUM(\'[1]Sales:Rates\'!B1)</definedName></definedNames>',
       ),
     );
 
@@ -403,7 +403,7 @@ describe('values of formulas the kit cannot compute', () => {
     expect([sales.shown('C2'), sales.shown('C3')]).toEqual(['75.0%', '25.0%']);
 
     expect((await sales.saved('C2')).names).toContain(
-      '<definedName name="Span">SUM(Sales:Rates!B1)</definedName>',
+      '<definedName name="Span">SUM(\'[1]Sales:Rates\'!B1)</definedName>',
     );
   });
 
@@ -412,7 +412,7 @@ describe('values of formulas the kit cannot compute', () => {
       (sheet) => sheet.replace('B2*Rate', 'Later+1').replace('B3*Rate', 'Near+1'),
       workbookWith('').replace(
         '</definedNames>',
-        '<definedName name="Later">Sales!Local*2</definedName><definedName name="Local" localSheetId="0">SUM(Sales:Rates!B1)</definedName><definedName name="Near">Local*2</definedName></definedNames>',
+        '<definedName name="Later">Sales!Local*2</definedName><definedName name="Local" localSheetId="0">SUM(\'[1]Sales:Rates\'!B1)</definedName><definedName name="Near">Local*2</definedName></definedNames>',
       ),
     );
 
@@ -426,7 +426,7 @@ describe('values of formulas the kit cannot compute', () => {
       (sheet) => sheet.replace('B2*Rate', 'Span/2&amp;&quot;&quot;'),
       workbookWith('').replace(
         '</definedNames>',
-        '<definedName name="Span">SUM(Sales:Rates!B1)</definedName></definedNames>',
+        '<definedName name="Span">SUM(\'[1]Sales:Rates\'!B1)</definedName></definedNames>',
       ),
     );
 

@@ -961,7 +961,7 @@ describe('writing xlsx', () => {
   });
 
   it('writes back as they were the formulas it could not read', async () => {
-    const sheet = SALES_SHEET.replace('B2*Rate', 'SUM(Sales:Rates!B1)')
+    const sheet = SALES_SHEET.replace('B2*Rate', "SUM('[1]Sales:Rates'!B1)")
       .replace('B3*Rate', '_xlfn.XLOOKUP(1,B2:B4 B3:C3,1)')
       .replace('B4*Rate', 'Rates!#REF!+1');
 
@@ -969,7 +969,7 @@ describe('writing xlsx', () => {
     const text = await partOf(await written(read, read.source), 'xl/worksheets/sheet1.xml');
 
     [
-      '<f>SUM(Sales:Rates!B1)</f><v>0.75</v>',
+      "<f>SUM('[1]Sales:Rates'!B1)</f><v>0.75</v>",
       '<f>_xlfn.XLOOKUP(1,B2:B4 B3:C3,1)</f><v>0.25</v>',
       '<f>Rates!#REF!+1</f>',
     ].forEach((piece) => {
@@ -978,12 +978,12 @@ describe('writing xlsx', () => {
   });
 
   it('writes every cell of a shared formula it could not read with its own text', async () => {
-    const sheet = SALES_SHEET.replace('>B2*2<', ">SUM('Sales:Rates'!B2,$B$2)+B$3<");
+    const sheet = SALES_SHEET.replace('>B2*2<', ">SUM('[1]Sales:Rates'!B2,$B$2)+B$3<");
     const read = await opened(await xlsxPackage({ 'xl/worksheets/sheet1.xml': sheet }));
     const text = await partOf(await written(read, read.source), 'xl/worksheets/sheet1.xml');
 
     [2, 3, 4].forEach((row) => {
-      expect(text).toContain(`<f>SUM('Sales:Rates'!B${String(row)},$B$2)+B$3</f>`);
+      expect(text).toContain(`<f>SUM('[1]Sales:Rates'!B${String(row)},$B$2)+B$3</f>`);
     });
   });
 

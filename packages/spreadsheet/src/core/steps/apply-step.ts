@@ -2,17 +2,18 @@ import { DateSystem } from '../format/format.types';
 import { MAX_COLS, MAX_ROWS } from '../address';
 import type { Calculator } from '../calc/calculator';
 import type { CellContent, ShiftedFormulaCell, ShiftedName } from '../calc/calc.types';
-import { formulaContent } from '../calc/cell-content';
 import { LineAxis, type CellRange } from '../cell.types';
 import type { ConditionalFormat } from '../conditional/conditional.types';
 import type { FormulaNode } from '../formula/formula.types';
-import { formulaReferences, onSheetNamed } from '../formula/references';
+import { acrossSheets, formulaReferences, onSheetNamed } from '../formula/references';
+import { sameName } from '../formula/sheet-names';
 import type { SheetLayout } from '../layout/layout.types';
 import { mapLayoutFormulas, shiftLayout } from '../layout/line-layouts';
 import { layoutBack, layoutDelta, patchLayout } from '../layout/merge-layout';
 import { dropSheetFromFormula, renameInFormula, type LineChange } from '../formula/rewrite';
 import {
   SHEET_KEY,
+  spannedSheets,
   validDefinedName,
   validSheetName,
   type DefinedName,
@@ -32,6 +33,7 @@ import {
   type WorkbookStep,
 } from './step.types';
 import { createPivotSteps } from './pivot-steps';
+import { createReaderBook, NO_READERS } from './sheet-readers';
 import { createTableSteps, specOf, type TableDrops } from './table-steps';
 import {
   mapConditionalFormulas,
@@ -75,8 +77,19 @@ const done = (inverse: WorkbookStep, changes: readonly LineChange[] = NO_CHANGES
   changes,
 });
 
-const mentions = (ast: FormulaNode, name: string): boolean =>
-  formulaReferences(ast).some((reference) => onSheetNamed(reference, name));
+const reaches = (book: Workbook, ast: FormulaNode, sheet: Sheet): boolean =>
+  formulaReferences(ast).some((reference) =>
+    acrossSheets(reference)
+      ? spannedSheets(book, reference.sheet).includes(sheet)
+      : onSheetNamed(reference, sheet.name),
+  );
+
+const namesSheet = (ast: FormulaNode, name: string): boolean =>
+  formulaReferences(ast).some((reference) =>
+    acrossSheets(reference)
+      ? sameName(reference.sheet.first, name) || sameName(reference.sheet.last, name)
+      : onSheetNamed(reference, name),
+  );
 
 const setConditional = (
   sheet: Sheet,
@@ -149,6 +162,7 @@ const looksAfterLines = (
 
 export const createStepper = (book: Workbook, calculator: Calculator): BookStepper => {
   const rewriter = createRewriter(book, calculator);
+  const readers = createReaderBook(book, calculator);
   const tables = createTableSteps(book, calculator, rewriter);
 
   const formatCode = (sheet: Sheet, row: number, col: number): string =>
@@ -393,29 +407,10 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     if (key !== undefined && (!SHEET_KEY.test(key) || book.keyed(key) !== undefined)) {
       return refused(StepRefusal.KeyTaken);
     }
-    book.addSheet(name, index, key);
 
-    calculator.forEachFormula((sheet, row, col, ast) => {
-      if (!mentions(ast, name)) {
-        return;
-      }
+    const added = book.addSheet(name, index, key);
 
-      calculator.setContent(
-        sheet,
-        row,
-        col,
-        formulaContent(ast, calculator.keptAt(sheet, row, col)),
-      );
-    });
-
-    book.names.forEach((defined) => {
-      if (!mentions(defined.ast, name)) {
-        return;
-      }
-
-      calculator.setName(defined.name, defined.scope, defined.ast);
-    });
-
+    readers.refresh(readers.find((ast) => reaches(book, ast, added)));
     return done({ kind: 'removeSheet', name });
   };
 
@@ -425,31 +420,32 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     const looks = looksOf(book);
     const kept = pivots.kept(sheet);
     const removed = book.tables.on(sheet);
+    const order = book.sheets.map(({ name }) => name);
+
+    const dropped = (ast: FormulaNode): FormulaNode => dropSheetFromFormula(ast, sheet.name, order);
 
     removed.forEach((table) => {
       calculator.setTable(table.name, undefined);
     });
 
     const rewrites = rewriter.formulas((owner, ast) =>
-      owner === sheet ? ast : tables.strip(removed, dropSheetFromFormula(ast, sheet.name)),
+      owner === sheet ? ast : tables.strip(removed, dropped(ast)),
     );
 
     const names = rewriter.names((defined) =>
-      defined.scope === sheet
-        ? undefined
-        : tables.strip(removed, dropSheetFromFormula(defined.ast, sheet.name)),
+      defined.scope === sheet ? undefined : tables.strip(removed, dropped(defined.ast)),
     );
+
+    const across = readers.find((ast) => reaches(book, ast, sheet));
 
     clear(sheet, contents);
     pivots.dropSheet(sheet);
     book.removeSheet(sheet);
+    readers.refresh(across);
 
     book.sheets.forEach((each) => {
-      each.conditional = mapConditionalFormulas(each.conditional, (ast) =>
-        dropSheetFromFormula(ast, sheet.name),
-      );
-
-      each.layout = mapLayoutFormulas(each.layout, (ast) => dropSheetFromFormula(ast, sheet.name));
+      each.conditional = mapConditionalFormulas(each.conditional, dropped);
+      each.layout = mapLayoutFormulas(each.layout, dropped);
     });
 
     return {
@@ -530,6 +526,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
 
   const renameSheet = (sheet: Sheet, to: string): StepResult => {
     const from = sheet.name;
+    const waiting = sameName(from, to) ? NO_READERS : readers.find((ast) => namesSheet(ast, to));
 
     if (!book.renameSheet(sheet, to)) {
       return refused(StepRefusal.NameTaken);
@@ -546,6 +543,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
       each.layout = mapLayoutFormulas(each.layout, (ast) => renameInFormula(ast, from, to));
     });
 
+    readers.refresh(waiting);
     return done({ kind: 'renameSheet', from: to, to: from });
   };
 
