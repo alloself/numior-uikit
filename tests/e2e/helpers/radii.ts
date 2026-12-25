@@ -9,19 +9,21 @@ export const rowRadiusProbe = (page: Page, bases: readonly string[]): Promise<Pr
   page.evaluateHandle(
     ({ rows, key, values }) =>
       (root: Element): string[][] => {
-        const theme = document.documentElement.style;
+        if (!(root instanceof HTMLElement)) {
+          return [];
+        }
 
         const shown = [...root.querySelectorAll<HTMLElement>(rows)].filter(
           (row) => row.checkVisibility() && row.closest('[popover], dialog') === root,
         );
 
         const found = values.map((value) => {
-          theme.setProperty(key, value);
+          root.style.setProperty(key, value);
 
           return shown.map((row) => getComputedStyle(row).borderStartStartRadius);
         });
 
-        theme.removeProperty(key);
+        root.style.removeProperty(key);
 
         return found;
       },
