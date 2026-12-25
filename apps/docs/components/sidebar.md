@@ -44,6 +44,7 @@ import { NuiSidebar, NuiSidebarContent, NuiSidebarGroup, NuiSidebarItem } from '
 ## Поведение
 
 - В свёрнутой полосе подпись пункта видна в подсказке.
+- Знак из `NuiSidebarBrand` стоит на месте, когда панель сворачивается, а название плавно исчезает.
 - Вложенный список в полосе открывается панелью рядом при наведении. Клик закрепляет панель, а
   Escape, клик вне её или второй клик по кнопке закрывают.
 - `NuiSidebarSub` с `active` раскрыт с первого кадра, в том числе на сервере.
@@ -66,6 +67,7 @@ import { NuiSidebar, NuiSidebarContent, NuiSidebarGroup, NuiSidebarItem } from '
   :names="[
     'NuiSidebar',
     'NuiSidebarHeader',
+    'NuiSidebarBrand',
     'NuiSidebarContent',
     'NuiSidebarFooter',
     'NuiSidebarGroup',

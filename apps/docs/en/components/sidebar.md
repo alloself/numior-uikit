@@ -44,6 +44,7 @@ Set `variant="floating"`.
 ## Behavior
 
 - In the icon rail, an item label shows in a tooltip.
+- The mark of `NuiSidebarBrand` stays in place while the sidebar collapses, and the name fades out.
 - A nested list opens next to the rail on hover. A click pins it. Escape, a click outside it or a
   second click on the button closes it.
 - `NuiSidebarSub` with `active` is expanded from the first frame, on the server too.
@@ -66,6 +67,7 @@ labels are hidden from view, but a screen reader still reads them.
   :names="[
     'NuiSidebar',
     'NuiSidebarHeader',
+    'NuiSidebarBrand',
     'NuiSidebarContent',
     'NuiSidebarFooter',
     'NuiSidebarGroup',

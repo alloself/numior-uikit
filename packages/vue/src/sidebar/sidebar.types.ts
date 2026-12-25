@@ -19,6 +19,13 @@ export interface NuiSidebarProps {
   closeLabel?: string | undefined;
 }
 
+export interface NuiSidebarBrandProps {
+  label: string;
+  href?: string | undefined;
+  to?: NuiRouteLocation | undefined;
+  as?: string | Component | undefined;
+}
+
 export interface NuiSidebarContentProps {
   label?: string | undefined;
 }

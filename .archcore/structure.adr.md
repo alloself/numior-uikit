@@ -27,7 +27,10 @@ date: 2026-09-25
   экране та же панель рендерится внутри `NuiDrawer` (`title ?? label`), и выбор пункта
   закрывает ящик. Панель отдаёт своим частям контекст `rail/mobile`, сторону для тултипов,
   `expand()` и `closeMobile()`.
-- Части: `NuiSidebarHeader`/`NuiSidebarFooter` (блоки), `NuiSidebarContent` (`nav`),
+- Части: `NuiSidebarHeader`/`NuiSidebarFooter` (блоки), `NuiSidebarBrand` (знак стоит на месте при
+  сворачивании: при `collapsible="icon"` его колонка равна полосе иконок без отступов, в остальных
+  режимах — иконке пункта с его полем; название гаснет через `opacity` и остаётся для экранного
+  диктора; ссылка закрывает мобильный ящик, как пункт), `NuiSidebarContent` (`nav`),
   `NuiSidebarGroup` (подпись + `NuiList variant="nav"` с `aria-labelledby`, слот или `items`),
   `NuiSidebarItem` (`NuiListItem`: ссылка через `NuiLink` при `href`/`to`, иначе кнопка;
   `current` → `aria-current="page"`; `badge` → `NuiBadge`; в слоте `nested` — визуальный

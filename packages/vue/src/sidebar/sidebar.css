@@ -17,6 +17,7 @@
     --_rail-border: 1px;
     --_padding: var(--spacing-layout-panel-inset);
     --_sidebar-icon-inset: calc(var(--_rail) / 2 - var(--_padding) - var(--spacing-icon) / 2);
+    --_sidebar-mark: calc(--spacing(4) + var(--spacing-icon));
     --_row-icon: var(--color-muted-foreground);
 
     @apply box-border flex flex-none flex-col inline-(--_size) min-block-full border-e;
@@ -25,6 +26,9 @@
     @apply transition-[inline-size,border-inline-width,padding-inline,visibility];
     @apply duration-[var(--transition-duration-normal),var(--transition-duration-normal),var(--transition-duration-normal),0s];
     @apply ease-nui;
+  }
+  .nui-sidebar--collapsible-icon:not(.nui-sidebar--mobile) {
+    --_sidebar-mark: calc(var(--_rail) - 2 * var(--_padding));
   }
   .nui-sidebar--side-end {
     @apply order-1 border-s border-s-border;
@@ -107,6 +111,27 @@
   .nui-sidebar__header,
   .nui-sidebar__footer {
     @apply box-border flex flex-none flex-col gap-2 p-(--_padding);
+  }
+  .nui-sidebar-brand {
+    @apply box-border flex flex-none items-center gap-1 min-block-9 rounded-sm text-foreground;
+    @apply font-semibold whitespace-nowrap no-underline;
+  }
+  .nui-sidebar-brand--link {
+    @apply cursor-pointer;
+  }
+  .nui-sidebar-brand--link:focus-visible {
+    @apply outline-(length:--focus-ring-width) outline-solid outline-ring;
+    @apply outline-offset-(--focus-ring-offset);
+  }
+  .nui-sidebar-brand__mark {
+    @apply grid flex-none place-content-center inline-(--_sidebar-mark);
+  }
+  .nui-sidebar-brand__label {
+    @apply flex-auto min-inline-0 overflow-hidden text-ellipsis transition-opacity;
+    @apply duration-normal ease-nui;
+  }
+  .nui-sidebar--rail .nui-sidebar-brand__label {
+    @apply opacity-0;
   }
   .nui-sidebar__footer {
     @apply border-bs border-bs-border;

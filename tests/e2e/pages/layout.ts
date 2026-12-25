@@ -31,7 +31,7 @@ export type LayoutOutput = Guarded<typeof isLayoutOutput>;
 const DRIFT_FRAMES = 30;
 
 const RAIL_PARTS = {
-  icons: '.nui-list-item .nui-row__leading',
+  icons: '.nui-list-item .nui-row__leading, .nui-sidebar-brand__mark > *',
   rows: '.nui-list-item .nui-list-item__inner',
 } as const;
 

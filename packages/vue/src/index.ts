@@ -83,6 +83,7 @@ export { default as NuiAppBar } from './layout/NuiAppBar.vue';
 export { default as NuiSidebar } from './sidebar/NuiSidebar.vue';
 export { default as NuiSidebarHeader } from './sidebar/NuiSidebarHeader.vue';
 export { default as NuiSidebarContent } from './sidebar/NuiSidebarContent.vue';
+export { default as NuiSidebarBrand } from './sidebar/NuiSidebarBrand.vue';
 export { default as NuiSidebarFooter } from './sidebar/NuiSidebarFooter.vue';
 export { default as NuiSidebarGroup } from './sidebar/NuiSidebarGroup.vue';
 export { default as NuiSidebarItem } from './sidebar/NuiSidebarItem.vue';
@@ -134,6 +135,7 @@ export type { LayoutContext } from './layout/layout-context';
 export {
   NuiSidebarCollapsible,
   NuiSidebarMarker,
+  type NuiSidebarBrandProps,
   type NuiSidebarContentProps,
   type NuiSidebarGroupProps,
   type NuiSidebarItemProps,

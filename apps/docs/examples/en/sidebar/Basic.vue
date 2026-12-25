@@ -1,8 +1,13 @@
 <template>
-  <div class="w-full h-96 overflow-hidden rounded-lg border">
+  <div class="w-full h-104 overflow-hidden rounded-lg border">
     <NuiLayout v-model:open="open" content-as="div" :shortcut="false" class="h-full">
       <template #sidebar>
         <NuiSidebar collapsible="icon" label="Store sections">
+          <NuiSidebarHeader>
+            <NuiSidebarBrand label="Furniture">
+              <template #mark><NuiIcon :icon="Armchair" /></template>
+            </NuiSidebarBrand>
+          </NuiSidebarHeader>
           <NuiSidebarContent>
             <NuiSidebarGroup label="Sales">
               <NuiSidebarSub
@@ -63,14 +68,17 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Package, ShoppingCart, Users, Warehouse } from '@lucide/vue';
+import { Armchair, Package, ShoppingCart, Users, Warehouse } from '@lucide/vue';
 import {
   NuiAppBar,
+  NuiIcon,
   NuiLayout,
   NuiSidebar,
+  NuiSidebarBrand,
   NuiSidebarContent,
   NuiSidebarFooter,
   NuiSidebarGroup,
+  NuiSidebarHeader,
   NuiSidebarItem,
   NuiSidebarSub,
   NuiSidebarTrigger,

@@ -242,6 +242,50 @@ describe('NuiLayout with NuiSidebar', () => {
     layout.unmount();
   });
 
+  it('shows the brand as plain text without an address and as a named link with one', () => {
+    const plain = LayoutDriver.mount();
+
+    expect(plain.brand.element.tagName).toBe('DIV');
+    expect(plain.brand.text()).toContain('Brand');
+    expect(plain.brand.find('.nui-sidebar-brand__mark').attributes('aria-hidden')).toBe('true');
+
+    plain.unmount();
+
+    const link = LayoutDriver.mount({ brandHref: '#home' });
+
+    expect(link.brand.element.tagName).toBe('A');
+    expect(link.brand.attributes('href')).toBe('#home');
+    expect(link.brand.attributes('aria-label')).toBeUndefined();
+
+    link.unmount();
+
+    const drawn = LayoutDriver.mount({ brandHref: '#home', brandName: 'B r a n d' });
+
+    expect(drawn.brand.attributes('aria-label')).toBe('Brand');
+
+    drawn.unmount();
+  });
+
+  it('closes the drawer when its brand link is followed and leaves it open under plain text', async () => {
+    const plain = LayoutDriver.mount({ mobile: true });
+
+    await plain.clickTrigger();
+    await plain.brand.trigger('click');
+
+    expect(plain.mobileOpen).toBe(true);
+
+    plain.unmount();
+
+    const link = LayoutDriver.mount({ mobile: true, brandHref: '#home' });
+
+    await link.clickTrigger();
+    await link.brand.trigger('click');
+
+    expect(link.mobileOpen).toBe(false);
+
+    link.unmount();
+  });
+
   it('takes the rail width from the theme unless railWidth sets it and keeps the collapse mode in the drawer', async () => {
     const themed = LayoutDriver.mount();
     expect(themed.railSize).toBe('');

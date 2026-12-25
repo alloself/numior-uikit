@@ -45,6 +45,36 @@ const docs: DocsMap = {
       'Logo or workspace switcher.',
     ),
   },
+  NuiSidebarBrand: {
+    props: {
+      label: {
+        ru: 'Название рядом со знаком. В полосе иконок его по-прежнему читают экранные дикторы.',
+        en: 'Name beside the mark. In the icon rail, screen readers still announce it.',
+      },
+      href: {
+        ru: 'Адрес, по которому ведёт логотип. Без `href` и `to` это не ссылка.',
+        en: 'Address the logo points to. Without `href` and `to` it is not a link.',
+      },
+      to: {
+        ru: 'Маршрут для `RouterLink`, `NuxtLink` или ссылки из конфигурации. Без роутера строка становится `href`.',
+        en: 'Route for `RouterLink`, `NuxtLink` or the configured link. Without a router, a string becomes `href`.',
+      },
+      as: {
+        ru: 'Компонент ссылки для `to` вместо роутера приложения.',
+        en: 'Link component for `to` in place of the app router.',
+      },
+    },
+    slots: {
+      mark: {
+        ru: 'Знак: картинка или иконка не шире полосы иконок без её отступов, по умолчанию это 36 px. Экранный диктор его пропускает.',
+        en: 'Mark: an image or an icon no wider than the icon rail without its padding, 36 px by default. Screen readers skip it.',
+      },
+      default: {
+        ru: 'Разметка названия вместо текста `label`. У ссылки `label` остаётся именем для экранного диктора.',
+        en: 'Name markup in place of the `label` text. On a link, `label` stays the accessible name.',
+      },
+    },
+  },
   NuiSidebarContent: {
     props: {
       label: {
