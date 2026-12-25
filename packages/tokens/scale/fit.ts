@@ -34,6 +34,7 @@ const SMALL_SHARE = 0.002;
 const DIGITS = 4;
 const GREY_TINT = 0.05;
 const GREY_HUES = 24;
+const GENERATED_WEIGHT = 0.6;
 
 const rangeOf = (values: readonly number[]): Range => ({
   min: round(min(values) ?? 0, DIGITS),
@@ -71,10 +72,10 @@ const solveTerms = (
   observations: readonly Observation[],
 ): TermWeights => {
   const solution = leastSquares(
-    observations.map(({ scale, features }) => ({
+    observations.map(({ scale, features, weight }) => ({
       row: terms.map((term) => features.terms[term]),
       target: targetOf(channel, scale, features, step),
-      weight: channel === Channel.Lightness ? 1 : features.reach / 2,
+      weight: weight * (channel === Channel.Lightness ? 1 : features.reach / 2),
     })),
     terms.length,
     RIDGE,
@@ -193,29 +194,37 @@ const fitMix = (step: MixedStep, observations: readonly MixObservation[]): MixSh
   }, {});
 };
 
-const fitScheme = (scales: readonly ReferenceScale[], bounds: BaseBounds): SchemeModel => {
-  const observations = scales.map((scale) => ({
-    scale,
-    features: featuresOf(scale.base, bounds),
-  }));
+const observationsOf = (
+  scales: readonly ReferenceScale[],
+  bounds: BaseBounds,
+  weight: number,
+): Observation[] =>
+  scales.map((scale) => ({ scale, weight, features: featuresOf(scale.base, bounds) }));
 
-  const widest = max(observations.map(({ features }) => features.reach)) ?? 0;
+const fitScheme = (
+  published: readonly ReferenceScale[],
+  generated: readonly ReferenceScale[],
+  bounds: BaseBounds,
+): SchemeModel => {
+  const own = observationsOf(published, bounds, 1);
+  const all = [...own, ...observationsOf(generated, bounds, GENERATED_WEIGHT)];
+  const widest = max(own.map(({ features }) => features.reach)) ?? 0;
 
   const formulas = {
-    5: fitFormula(5, observations, widest),
-    8: fitFormula(8, observations, widest),
-    11: fitFormula(11, observations, widest),
-    12: fitFormula(12, observations, widest),
+    5: fitFormula(5, all, widest),
+    8: fitFormula(8, all, widest),
+    11: fitFormula(11, all, widest),
+    12: fitFormula(12, all, widest),
   };
 
-  const mixed = observations.map(({ scale, features }) => ({
+  const mixed = own.map(({ scale, features }) => ({
     scale,
     sources: sourcesOf(formulas, features),
   }));
 
   return {
     formulas,
-    shift: fitFormula(SHIFTED_STEP, observations, widest),
+    shift: fitFormula(SHIFTED_STEP, own, widest),
     mixes: {
       1: fitMix(1, mixed),
       2: fitMix(2, mixed),
@@ -289,14 +298,18 @@ const readableLadder = (scheme: Scheme, ladder: GreyLadder): GreyLadder => {
   return { ...ladder, [INK_STEP]: { ...rung, lightness } };
 };
 
-export const fitModel = (reference: Reference, greys: Reference): ScaleModel => {
+export const fitModel = (
+  reference: Reference,
+  generated: Reference,
+  greys: Reference,
+): ScaleModel => {
   const base = boundsOf([...reference.light, ...reference.dark]);
 
   return {
     base,
     schemes: {
-      light: fitScheme(reference.light, base),
-      dark: fitScheme(reference.dark, base),
+      light: fitScheme(reference.light, generated.light, base),
+      dark: fitScheme(reference.dark, generated.dark, base),
     },
     grey: {
       light: readableLadder(Scheme.Light, fitLadder(greys.light)),

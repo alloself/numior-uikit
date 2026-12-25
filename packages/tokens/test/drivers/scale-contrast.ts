@@ -1,11 +1,11 @@
 import { max, sumBy } from 'lodash-es';
 import { inkOf } from '../../scale/contrast.ts';
-import { distance } from '../../scale/oklab.ts';
-import { featuresOf, greyScaleOf, scaleOf, sourcesOf } from '../../scale/predict.ts';
+import { distance, fromOklch } from '../../scale/oklab.ts';
+import { featuresOf, greyScaleOf, scaleOf, sourcesOf, textCeilings } from '../../scale/predict.ts';
 import { radixGreyReference } from '../../scale/reference.ts';
-import { INK_FILL_STEP, INK_STEP, Scheme } from '../../scale/scale.types.ts';
+import { INK_FILL_STEP, INK_STEP, SHIFTED_STEP, Scheme } from '../../scale/scale.types.ts';
 import type { FittedStep, Oklab, ScaleModel, ScaleSteps } from '../../scale/scale.types.ts';
-import { fromOklch, gamutBases, tintedGreys } from '../support/gamut.ts';
+import { gamutBases, tintedGreys } from '../support/gamut.ts';
 import { contrastOn, lowestContrast } from '../support/text-contrast.ts';
 import type { TextContrast } from '../support/text-contrast.ts';
 import { kitColours, kitGrey } from '../support/theme-source.ts';
@@ -118,7 +118,9 @@ export class ScaleContrast {
     const { formulas } = this.model.schemes[scheme];
     const { l } = sourcesOf(formulas, featuresOf(base, this.model.base))[INK_STEP];
 
-    return scheme === Scheme.Light ? Math.min(l, base.l) : l;
+    const hover = this.steps(scheme, base)[SHIFTED_STEP];
+
+    return scheme === Scheme.Light ? Math.min(l, textCeilings(hover.l)[INK_STEP]) : l;
   }
 
   private lowestOn(scheme: Scheme, text: FittedStep): TextContrast {

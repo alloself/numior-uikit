@@ -28,6 +28,18 @@ To use another one, set `--color-primary-foreground` in `@theme` or on your own 
 
 Each tone and gray has a scale modeled on Radix: the steps run from the background to the text. The browser computes steps 1–8 and 10–12 from the base color, and step 9 is the base color itself.
 
+Pick a step by its purpose:
+
+| Steps | Purpose                              | Example            |
+| ----- | ------------------------------------ | ------------------ |
+| 1–2   | background of a page and a block     | `bg-primary-2`     |
+| 3–5   | soft fill: at rest, hovered, pressed | `bg-primary-3`     |
+| 6–8   | borders: from subtle to strong       | `border-primary-6` |
+| 9–10  | solid fill: at rest, hovered         | `bg-primary-9`     |
+| 11–12 | text: regular and higher contrast    | `text-primary-11`  |
+
+In the light scheme colored text is darker than the fill. In the dark one, step 11 of a pale fill is darker than step 10. Otherwise the text would be almost white.
+
 Set your own `--color-primary` in `@theme` and its scale follows. The other tones and `--color-gray` work the same way. A step set by hand wins over the computed one.
 
 A block with its own colors on a class needs the `nui-theme--accent` class for that. The [Custom theme](/en/guide/custom-theme#theme-one-part-of-a-page) guide has an example.

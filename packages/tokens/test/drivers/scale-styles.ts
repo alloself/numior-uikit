@@ -6,7 +6,7 @@ import {
   scaleSheet,
   stepProperty,
 } from '../../scale/css.ts';
-import { distance } from '../../scale/oklab.ts';
+import { distance, fromOklch } from '../../scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../scale/predict.ts';
 import { radixReference } from '../../scale/reference.ts';
 import {
@@ -28,7 +28,7 @@ import type {
 } from '../../scale/scale.types.ts';
 import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
-import { fromOklch, sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
+import { sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
 import { sharedTextReader } from '../support/shared-text.ts';
 import { computedThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
 

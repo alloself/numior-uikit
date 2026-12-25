@@ -125,15 +125,21 @@ describe('colour scale CSS', () => {
     );
 
     expect(styles.valueOf('dark', '--nui-warning-4')).toMatch(
-      /^color-mix\(in oklab, var\(--nui-warning-5\) [\d.]+%, black\)$/,
+      /^color-mix\(in oklab, color-mix\(in oklab, var\(--nui-warning-5\) [\d.]+%, black\) [\d.]+%, white\)$/,
     );
   });
 
-  it('caps the lightness of the text steps by the base colour only in the light scheme', () => {
+  it('keeps the text steps darker than step ten only in the light scheme', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
-    expect(styles.sharedValueOf('--nui-scale-light-11-l')).toMatch(/^min\(.+, alpha\)$/);
-    expect(styles.sharedValueOf('--nui-scale-light-12-l')).toMatch(/^min\(.+, alpha\)$/);
+    expect(styles.sharedValueOf('--nui-scale-light-11-l')).toMatch(
+      /^min\(.+, max\(\(var\(--nui-scale-light-10-l\)\) - 0\.03, 0\)\)$/,
+    );
+
+    expect(styles.sharedValueOf('--nui-scale-light-12-l')).toMatch(
+      /^min\(.+, max\(\(var\(--nui-scale-light-10-l\)\) - 0\.06, 0\)\)$/,
+    );
+
     expect(styles.sharedValueOf('--nui-scale-light-8-l')).not.toMatch(/^min\(/);
     expect(styles.sharedValueOf('--nui-scale-dark-11-l')).not.toMatch(/^min\(/);
   });

@@ -24,6 +24,7 @@ import {
   SWITCH_GAIN,
   Scheme,
   TEXT_STEPS,
+  TEXT_STEP_GAP,
   Tone,
 } from './scale.types.ts';
 import type {
@@ -151,14 +152,23 @@ const dataValue = (tone: Tone): string => `oklab(from var(--color-${tone}) ${rea
 const formulaOf = (model: ScaleModel, scheme: Scheme, step: PolynomialStep): StepFormula =>
   step === SHIFTED_STEP ? model.schemes[scheme].shift : model.schemes[scheme].formulas[step];
 
+const textOrder = (step: PolynomialStep): number =>
+  TEXT_STEPS.findIndex((textStep) => textStep === step) + 1;
+
 const lightnessOf = (scheme: Scheme, step: PolynomialStep, lightness: string): string => {
   if (step === SHIFTED_STEP) {
     return `clamp(0, alpha + ${lightness}, 1)`;
   }
 
-  return scheme === Scheme.Light && TEXT_STEPS.includes(step)
-    ? `min(${lightness}, alpha)`
-    : lightness;
+  const order = textOrder(step);
+
+  if (scheme === Scheme.Dark || order === 0) {
+    return lightness;
+  }
+
+  const hover = grouped(channelProperty(scheme, SHIFTED_STEP, Axis.L));
+
+  return `min(${lightness}, max(${hover} - ${numeral(order * TEXT_STEP_GAP)}, 0))`;
 };
 
 const channelsOf = (

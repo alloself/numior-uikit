@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { SCALE_MODEL } from '../scale/model.ts';
-import { hexToOklab } from '../scale/oklab.ts';
+import { fromOklch, hexToOklab } from '../scale/oklab.ts';
 import { ScaleContrast } from './drivers/scale-contrast.ts';
 import { ROUNDED_MIX_DIGITS } from './support/css-colour.ts';
-import { fromOklch } from './support/gamut.ts';
 import { apcaContrast, wcagRatio } from './support/text-contrast.ts';
 import type { TextContrast } from './support/text-contrast.ts';
 

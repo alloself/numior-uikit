@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { accentSelectors, renderAccentScale, renderScale, scaleSheet } from '../scale/css.ts';
 import { fitModel } from '../scale/fit.ts';
+import { generatedReference } from '../scale/generator.ts';
 import { radixGreyReference, radixReference } from '../scale/reference.ts';
 
-const model = fitModel(radixReference(), radixGreyReference());
+const model = fitModel(radixReference(), generatedReference(), radixGreyReference());
 const sheet = scaleSheet(model);
 
 const accents = accentSelectors(

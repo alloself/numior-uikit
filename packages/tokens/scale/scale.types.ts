@@ -14,6 +14,8 @@ export type FillState = (typeof FillState)[keyof typeof FillState];
 
 export type FormulaStep = (typeof FORMULA_STEPS)[number];
 
+export type TextStep = (typeof TEXT_STEPS)[number];
+
 export type MixedStep = (typeof MIXED_STEPS)[number];
 
 export type ShiftedStep = typeof SHIFTED_STEP;
@@ -103,8 +105,25 @@ export interface ReferenceScale {
 
 export type Reference = Readonly<Record<Scheme, readonly ReferenceScale[]>>;
 
+export type WholeSteps = Readonly<Record<ScaleStep, Oklab>>;
+
+export interface Neighbour {
+  readonly grey: boolean;
+  readonly steps: WholeSteps;
+  readonly closest: Oklab;
+  readonly gap: number;
+}
+
+export interface BaseGrid {
+  readonly lightness: readonly number[];
+  readonly chroma: readonly number[];
+  readonly hues: number;
+  readonly offset: number;
+}
+
 export interface Observation {
   readonly scale: ReferenceScale;
+  readonly weight: number;
   readonly features: BaseFeatures;
 }
 
@@ -180,7 +199,7 @@ export const GREY = 'gray';
 
 export const SRGB_CHANNELS = ['r', 'g', 'b'] as const;
 
-export const TEXT_STEPS: readonly FormulaStep[] = [11, 12];
+export const TEXT_STEPS = [11, 12] as const;
 
 export const FORMULA_STEPS = [5, 8, 11, 12] as const;
 
@@ -189,6 +208,8 @@ export const MIXED_STEPS = [1, 2, 3, 4, 6, 7] as const;
 export const SHIFTED_STEP = 10;
 
 export const BASE_STEP = 9;
+
+export const TEXT_STEP_GAP = 0.03;
 
 export const INK_STEP = 11;
 

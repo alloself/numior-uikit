@@ -5,6 +5,12 @@ export interface ScaleRow {
   readonly fills: readonly string[];
 }
 
+export interface StepGroup {
+  readonly label: string;
+  readonly width: string;
+  readonly steps: readonly number[];
+}
+
 export interface ScaleRowsProps {
   rows: readonly ScaleRow[];
   prefix: string;
@@ -17,7 +23,13 @@ export interface ScaleScope {
   readonly theme: string;
 }
 
-export const SCALE_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const STEP_GROUPS: readonly StepGroup[] = [
+  { label: 'фон', width: 'flex-2', steps: [1, 2] },
+  { label: 'мягкая заливка', width: 'flex-3', steps: [3, 4, 5] },
+  { label: 'границы', width: 'flex-3', steps: [6, 7, 8] },
+  { label: 'заливка', width: 'flex-2', steps: [9, 10] },
+  { label: 'текст', width: 'flex-2', steps: [11, 12] },
+];
 
 export const STATE_TONES: readonly NuiTone[] = Object.values(NuiTone);
 

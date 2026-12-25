@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { accentSelectors } from '../../scale/css.ts';
 import { Scheme, Tone } from '../../scale/scale.types.ts';
 import type { Oklab } from '../../scale/scale.types.ts';
-import { fromOklch } from './gamut.ts';
+import { fromOklch } from '../../scale/oklab.ts';
 
 const SOURCE = new URL('../../src/', import.meta.url);
 const TONES: readonly Tone[] = Object.values(Tone);

@@ -1,5 +1,6 @@
 import { isNumber, isObject, max, mean, min, sumBy, without } from 'lodash-es';
 import { fitModel } from '../../scale/fit.ts';
+import { generatedReference } from '../../scale/generator.ts';
 import { chromaOf, distance } from '../../scale/oklab.ts';
 import { featuresOf, greyScaleOf, scaleOf, sourcesOf } from '../../scale/predict.ts';
 import { radixGreyReference, radixReference } from '../../scale/reference.ts';
@@ -137,7 +138,10 @@ export class ScaleProbe {
   }
 
   driftFromFit(): number {
-    const fitted = new Map(numbersOf(fitModel(this.reference, this.greys), ''));
+    const fitted = new Map(
+      numbersOf(fitModel(this.reference, generatedReference(), this.greys), ''),
+    );
+
     const held = numbersOf(this.model, '');
 
     if (fitted.size !== held.length) {

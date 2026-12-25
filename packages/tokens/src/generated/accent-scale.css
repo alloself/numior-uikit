@@ -14,26 +14,26 @@
   --nui-primary-1: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 98.146%, var(--nui-primary-5)) 98.18%,
-      var(--nui-primary-8)
+      color-mix(in oklab, white 98.069%, var(--nui-primary-8)) 98.38%,
+      var(--nui-primary-5)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-primary-5)) 87.83%, white)
+    color-mix(in oklab, color-mix(in oklab, black 79.524%, var(--nui-primary-5)) 87.47%, white)
   );
   --nui-primary-2: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 84.738%, var(--nui-primary-5)) 98.94%,
+      color-mix(in oklab, white 85.836%, var(--nui-primary-5)) 98.49%,
       var(--nui-primary-8)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-primary-5)) 87.95%, white)
+    color-mix(in oklab, color-mix(in oklab, black 72.334%, var(--nui-primary-5)) 87.4%, white)
   );
   --nui-primary-3: light-dark(
-    color-mix(in oklab, white 56.85%, var(--nui-primary-5)),
-    color-mix(in oklab, color-mix(in oklab, var(--nui-primary-5) 64.633%, black) 94.929%, white)
+    color-mix(in oklab, white 56.92%, var(--nui-primary-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-primary-5) 61.433%, black) 93.63%, white)
   );
   --nui-primary-4: light-dark(
-    color-mix(in oklab, var(--nui-primary-5) 70.75%, white),
-    color-mix(in oklab, var(--nui-primary-5) 87.93%, black)
+    color-mix(in oklab, var(--nui-primary-5) 70.61%, white),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-primary-5) 84.848%, black) 98.6%, white)
   );
   --nui-primary-5: light-dark(
     oklab(
@@ -48,24 +48,24 @@
   --nui-primary-6: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-primary-5) 73.849%, var(--nui-primary-8)) 98.17%,
+      color-mix(in oklab, var(--nui-primary-5) 67.809%, var(--nui-primary-8)) 91.941%,
       white
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-primary-5) 88.764%, var(--nui-primary-8)) 93.63%,
+      color-mix(in oklab, var(--nui-primary-5) 92.889%, var(--nui-primary-12)) 98.16%,
       var(--nui-primary-11)
     )
   );
   --nui-primary-7: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-primary-8) 65.747%, var(--nui-primary-5)) 92.75%,
-      white
+      color-mix(in oklab, var(--nui-primary-8) 79.031%, white) 85.419%,
+      var(--nui-primary-5)
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-primary-5) 52.573%, var(--nui-primary-8)) 95.6%,
+      color-mix(in oklab, var(--nui-primary-5) 66.575%, var(--nui-primary-8)) 90.8%,
       var(--nui-primary-12)
     )
   );
@@ -182,26 +182,26 @@
   --nui-success-1: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 98.146%, var(--nui-success-5)) 98.18%,
-      var(--nui-success-8)
+      color-mix(in oklab, white 98.069%, var(--nui-success-8)) 98.38%,
+      var(--nui-success-5)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-success-5)) 87.83%, white)
+    color-mix(in oklab, color-mix(in oklab, black 79.524%, var(--nui-success-5)) 87.47%, white)
   );
   --nui-success-2: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 84.738%, var(--nui-success-5)) 98.94%,
+      color-mix(in oklab, white 85.836%, var(--nui-success-5)) 98.49%,
       var(--nui-success-8)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-success-5)) 87.95%, white)
+    color-mix(in oklab, color-mix(in oklab, black 72.334%, var(--nui-success-5)) 87.4%, white)
   );
   --nui-success-3: light-dark(
-    color-mix(in oklab, white 56.85%, var(--nui-success-5)),
-    color-mix(in oklab, color-mix(in oklab, var(--nui-success-5) 64.633%, black) 94.929%, white)
+    color-mix(in oklab, white 56.92%, var(--nui-success-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-success-5) 61.433%, black) 93.63%, white)
   );
   --nui-success-4: light-dark(
-    color-mix(in oklab, var(--nui-success-5) 70.75%, white),
-    color-mix(in oklab, var(--nui-success-5) 87.93%, black)
+    color-mix(in oklab, var(--nui-success-5) 70.61%, white),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-success-5) 84.848%, black) 98.6%, white)
   );
   --nui-success-5: light-dark(
     oklab(
@@ -216,24 +216,24 @@
   --nui-success-6: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-success-5) 73.849%, var(--nui-success-8)) 98.17%,
+      color-mix(in oklab, var(--nui-success-5) 67.809%, var(--nui-success-8)) 91.941%,
       white
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-success-5) 88.764%, var(--nui-success-8)) 93.63%,
+      color-mix(in oklab, var(--nui-success-5) 92.889%, var(--nui-success-12)) 98.16%,
       var(--nui-success-11)
     )
   );
   --nui-success-7: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-success-8) 65.747%, var(--nui-success-5)) 92.75%,
-      white
+      color-mix(in oklab, var(--nui-success-8) 79.031%, white) 85.419%,
+      var(--nui-success-5)
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-success-5) 52.573%, var(--nui-success-8)) 95.6%,
+      color-mix(in oklab, var(--nui-success-5) 66.575%, var(--nui-success-8)) 90.8%,
       var(--nui-success-12)
     )
   );
@@ -347,26 +347,26 @@
   --nui-warning-1: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 98.146%, var(--nui-warning-5)) 98.18%,
-      var(--nui-warning-8)
+      color-mix(in oklab, white 98.069%, var(--nui-warning-8)) 98.38%,
+      var(--nui-warning-5)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-warning-5)) 87.83%, white)
+    color-mix(in oklab, color-mix(in oklab, black 79.524%, var(--nui-warning-5)) 87.47%, white)
   );
   --nui-warning-2: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 84.738%, var(--nui-warning-5)) 98.94%,
+      color-mix(in oklab, white 85.836%, var(--nui-warning-5)) 98.49%,
       var(--nui-warning-8)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-warning-5)) 87.95%, white)
+    color-mix(in oklab, color-mix(in oklab, black 72.334%, var(--nui-warning-5)) 87.4%, white)
   );
   --nui-warning-3: light-dark(
-    color-mix(in oklab, white 56.85%, var(--nui-warning-5)),
-    color-mix(in oklab, color-mix(in oklab, var(--nui-warning-5) 64.633%, black) 94.929%, white)
+    color-mix(in oklab, white 56.92%, var(--nui-warning-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-warning-5) 61.433%, black) 93.63%, white)
   );
   --nui-warning-4: light-dark(
-    color-mix(in oklab, var(--nui-warning-5) 70.75%, white),
-    color-mix(in oklab, var(--nui-warning-5) 87.93%, black)
+    color-mix(in oklab, var(--nui-warning-5) 70.61%, white),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-warning-5) 84.848%, black) 98.6%, white)
   );
   --nui-warning-5: light-dark(
     oklab(
@@ -381,24 +381,24 @@
   --nui-warning-6: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-warning-5) 73.849%, var(--nui-warning-8)) 98.17%,
+      color-mix(in oklab, var(--nui-warning-5) 67.809%, var(--nui-warning-8)) 91.941%,
       white
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-warning-5) 88.764%, var(--nui-warning-8)) 93.63%,
+      color-mix(in oklab, var(--nui-warning-5) 92.889%, var(--nui-warning-12)) 98.16%,
       var(--nui-warning-11)
     )
   );
   --nui-warning-7: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-warning-8) 65.747%, var(--nui-warning-5)) 92.75%,
-      white
+      color-mix(in oklab, var(--nui-warning-8) 79.031%, white) 85.419%,
+      var(--nui-warning-5)
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-warning-5) 52.573%, var(--nui-warning-8)) 95.6%,
+      color-mix(in oklab, var(--nui-warning-5) 66.575%, var(--nui-warning-8)) 90.8%,
       var(--nui-warning-12)
     )
   );
@@ -512,26 +512,26 @@
   --nui-error-1: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 98.146%, var(--nui-error-5)) 98.18%,
-      var(--nui-error-8)
+      color-mix(in oklab, white 98.069%, var(--nui-error-8)) 98.38%,
+      var(--nui-error-5)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-error-5)) 87.83%, white)
+    color-mix(in oklab, color-mix(in oklab, black 79.524%, var(--nui-error-5)) 87.47%, white)
   );
   --nui-error-2: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 84.738%, var(--nui-error-5)) 98.94%,
+      color-mix(in oklab, white 85.836%, var(--nui-error-5)) 98.49%,
       var(--nui-error-8)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-error-5)) 87.95%, white)
+    color-mix(in oklab, color-mix(in oklab, black 72.334%, var(--nui-error-5)) 87.4%, white)
   );
   --nui-error-3: light-dark(
-    color-mix(in oklab, white 56.85%, var(--nui-error-5)),
-    color-mix(in oklab, color-mix(in oklab, var(--nui-error-5) 64.633%, black) 94.929%, white)
+    color-mix(in oklab, white 56.92%, var(--nui-error-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-error-5) 61.433%, black) 93.63%, white)
   );
   --nui-error-4: light-dark(
-    color-mix(in oklab, var(--nui-error-5) 70.75%, white),
-    color-mix(in oklab, var(--nui-error-5) 87.93%, black)
+    color-mix(in oklab, var(--nui-error-5) 70.61%, white),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-error-5) 84.848%, black) 98.6%, white)
   );
   --nui-error-5: light-dark(
     oklab(
@@ -546,24 +546,24 @@
   --nui-error-6: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-error-5) 73.849%, var(--nui-error-8)) 98.17%,
+      color-mix(in oklab, var(--nui-error-5) 67.809%, var(--nui-error-8)) 91.941%,
       white
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-error-5) 88.764%, var(--nui-error-8)) 93.63%,
+      color-mix(in oklab, var(--nui-error-5) 92.889%, var(--nui-error-12)) 98.16%,
       var(--nui-error-11)
     )
   );
   --nui-error-7: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-error-8) 65.747%, var(--nui-error-5)) 92.75%,
-      white
+      color-mix(in oklab, var(--nui-error-8) 79.031%, white) 85.419%,
+      var(--nui-error-5)
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-error-5) 52.573%, var(--nui-error-8)) 95.6%,
+      color-mix(in oklab, var(--nui-error-5) 66.575%, var(--nui-error-8)) 90.8%,
       var(--nui-error-12)
     )
   );
@@ -677,26 +677,26 @@
   --nui-info-1: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 98.146%, var(--nui-info-5)) 98.18%,
-      var(--nui-info-8)
+      color-mix(in oklab, white 98.069%, var(--nui-info-8)) 98.38%,
+      var(--nui-info-5)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 78.379%, var(--nui-info-5)) 87.83%, white)
+    color-mix(in oklab, color-mix(in oklab, black 79.524%, var(--nui-info-5)) 87.47%, white)
   );
   --nui-info-2: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, white 84.738%, var(--nui-info-5)) 98.94%,
+      color-mix(in oklab, white 85.836%, var(--nui-info-5)) 98.49%,
       var(--nui-info-8)
     ),
-    color-mix(in oklab, color-mix(in oklab, black 70.665%, var(--nui-info-5)) 87.95%, white)
+    color-mix(in oklab, color-mix(in oklab, black 72.334%, var(--nui-info-5)) 87.4%, white)
   );
   --nui-info-3: light-dark(
-    color-mix(in oklab, white 56.85%, var(--nui-info-5)),
-    color-mix(in oklab, color-mix(in oklab, var(--nui-info-5) 64.633%, black) 94.929%, white)
+    color-mix(in oklab, white 56.92%, var(--nui-info-5)),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-info-5) 61.433%, black) 93.63%, white)
   );
   --nui-info-4: light-dark(
-    color-mix(in oklab, var(--nui-info-5) 70.75%, white),
-    color-mix(in oklab, var(--nui-info-5) 87.93%, black)
+    color-mix(in oklab, var(--nui-info-5) 70.61%, white),
+    color-mix(in oklab, color-mix(in oklab, var(--nui-info-5) 84.848%, black) 98.6%, white)
   );
   --nui-info-5: light-dark(
     oklab(
@@ -711,24 +711,24 @@
   --nui-info-6: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-info-5) 73.849%, var(--nui-info-8)) 98.17%,
+      color-mix(in oklab, var(--nui-info-5) 67.809%, var(--nui-info-8)) 91.941%,
       white
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-info-5) 88.764%, var(--nui-info-8)) 93.63%,
+      color-mix(in oklab, var(--nui-info-5) 92.889%, var(--nui-info-12)) 98.16%,
       var(--nui-info-11)
     )
   );
   --nui-info-7: light-dark(
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-info-8) 65.747%, var(--nui-info-5)) 92.75%,
-      white
+      color-mix(in oklab, var(--nui-info-8) 79.031%, white) 85.419%,
+      var(--nui-info-5)
     ),
     color-mix(
       in oklab,
-      color-mix(in oklab, var(--nui-info-5) 52.573%, var(--nui-info-8)) 95.6%,
+      color-mix(in oklab, var(--nui-info-5) 66.575%, var(--nui-info-8)) 90.8%,
       var(--nui-info-12)
     )
   );

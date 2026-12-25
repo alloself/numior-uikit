@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vite-plus/test';
 import { SCALE_MODEL } from '../scale/model.ts';
 import { ScaleProbe } from './drivers/scale-probe.ts';
 
-const MEAN_GAP = 0.9;
-const WORST_GAP = 3;
-const TEXT_MEAN_GAP = 1.4;
+const MEAN_GAP = 1.2;
+const WORST_GAP = 5;
+const TEXT_MEAN_GAP = 2;
 const GREY_MEAN_GAP = 0.25;
 const GREY_WORST_GAP = 0.6;
 const GREY_TEXT_GAPS = { light: 1, dark: 3.2 };
 const STEP_TEN_MEAN_GAP = 0.9;
 const STEP_TEN_WORST_GAP = 2.4;
 const ROUNDING = 0.00015;
-const HUE_TURN = 45;
+const HUE_TURNS = { light: 8.5, dark: 10.5 };
 const GREY = 1e-9;
 
 describe('colour scale model', () => {
@@ -105,11 +105,11 @@ describe('colour scale model', () => {
     expect(darkCeiling).toBeLessThanOrEqual(1);
   });
 
-  it('turns the hue of a tinted step by less than an eighth of the circle', () => {
+  it('barely turns the hue of a tinted step for any base colour of the gamut', () => {
     const probe = new ScaleProbe(SCALE_MODEL);
 
-    expect(probe.largestHueTurn('light')).toBeLessThan(HUE_TURN);
-    expect(probe.largestHueTurn('dark')).toBeLessThan(HUE_TURN);
+    expect(probe.largestHueTurn('light')).toBeLessThan(HUE_TURNS.light);
+    expect(probe.largestHueTurn('dark')).toBeLessThan(HUE_TURNS.dark);
   });
 
   it('gives a neutral scale for white, black and grey', () => {

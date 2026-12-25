@@ -6,6 +6,7 @@ export const BLACK: Oklab = { l: 0, a: 0, b: 0 };
 
 const ENCODED_KNEE = 0.04045;
 const LINEAR_KNEE = 0.0031308;
+const GAMUT_SLACK = 0.0005;
 
 const decoded = (channel: number): number => {
   const size = Math.abs(channel);
@@ -65,6 +66,15 @@ export const hexToOklab = (hex: string): Oklab => {
     blue: (packed % 256) / 255,
   });
 };
+
+export const inSrgb = (colour: Oklab): boolean =>
+  oklabToLinear(colour).every((channel) => channel >= -GAMUT_SLACK && channel <= 1 + GAMUT_SLACK);
+
+export const fromOklch = (lightness: number, chroma: number, hue: number): Oklab => ({
+  l: lightness,
+  a: chroma * Math.cos((hue * Math.PI) / 180),
+  b: chroma * Math.sin((hue * Math.PI) / 180),
+});
 
 export const chromaOf = (colour: Oklab): number => Math.hypot(colour.a, colour.b);
 

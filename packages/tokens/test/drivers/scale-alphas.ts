@@ -1,12 +1,12 @@
 import { clamp, max, min } from 'lodash-es';
 import { alphaOf, overPaper } from '../../scale/alpha.ts';
 import { renderScale, scaleSheet } from '../../scale/css.ts';
-import { hexToOklab, oklabToSrgb } from '../../scale/oklab.ts';
+import { fromOklch, hexToOklab, oklabToSrgb } from '../../scale/oklab.ts';
 import { greyScaleOf, scaleOf } from '../../scale/predict.ts';
 import { ALPHA_PAPER, BASE_STEP, Scheme, Tone } from '../../scale/scale.types.ts';
 import type { AlphaColour, Oklab, ScaleModel, ScaleSheet, Srgb } from '../../scale/scale.types.ts';
 import { readColour } from '../support/css-colour.ts';
-import { fromOklch, sampleBases } from '../support/gamut.ts';
+import { sampleBases } from '../support/gamut.ts';
 import { publishedAlphas } from '../support/radix-alpha.ts';
 import { computedThemeKeys, kitColours, kitGrey, spaced } from '../support/theme-source.ts';
 
