@@ -27,6 +27,24 @@ describe('NuiDateRangePicker', () => {
     picker.unmount();
   });
 
+  it('swaps the ends of a reversed range on Enter without leaving the field', async () => {
+    const picker = DateRangePickerDriver.mount({
+      modelValue: { start: '2026-09-10', end: '2026-09-20' },
+    });
+
+    await picker.type(0, '25.09.2026');
+    await picker.pressEnter(0, true);
+
+    expect(picker.value).toEqual({ start: '2026-09-10', end: '2026-09-20' });
+
+    await picker.pressEnter(0);
+
+    expect(picker.value).toEqual({ start: '2026-09-20', end: '2026-09-25' });
+    expect(picker.texts).toEqual(['20.09.2026', '25.09.2026']);
+
+    picker.unmount();
+  });
+
   it('shows both ends, labels the end input and swaps reversed typed dates', async () => {
     const picker = DateRangePickerDriver.mount({
       modelValue: { start: '2026-09-10', end: '2026-09-20' },

@@ -102,6 +102,10 @@ export class DateRangePickerDriver extends ComponentDriver {
     await nextTick();
   }
 
+  async pressEnter(index: number, isComposing = false): Promise<void> {
+    await this.inputs[index]?.trigger('keydown', { key: 'Enter', isComposing });
+  }
+
   async leave(index: number): Promise<void> {
     await this.inputs[index]?.trigger('blur');
     await nextTick();

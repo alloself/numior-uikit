@@ -181,6 +181,10 @@ export class DatesSection {
     await this.page.keyboard.press('ControlOrMeta+a');
   }
 
+  async finishFieldWithEnter(): Promise<void> {
+    await this.page.keyboard.press('Enter');
+  }
+
   async leaveFieldWithTab(): Promise<void> {
     await this.page.keyboard.press('Tab');
   }
