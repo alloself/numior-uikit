@@ -327,6 +327,9 @@
   .nui-sidebar-sub__flyout-list .nui-list-item {
     --_min-size: 2rem;
   }
+  .nui-sidebar-sub__flyout .nui-sidebar-sub__flyout-list .nui-list-item {
+    @apply rounded-layer-row;
+  }
   .nui-sidebar-sub__chevron {
     @apply text-muted-foreground transition-[rotate] duration-fast ease-nui delay-0;
     @apply transition-normal;

@@ -155,7 +155,7 @@
     --_row-description-size: var(--text-xs);
     --_divider-size: 0px;
 
-    @apply rounded-sm;
+    @apply rounded-layer-row;
   }
   .nui-list-item__inner {
     @apply box-border flex items-center gap-(--_gap) min-inline-0 min-block-(--_min-size);

@@ -3,6 +3,7 @@ import { sectionScope, wcagViolationsOf, type AxeViolations } from '../helpers/a
 import { kitButtonsProbe, offGridButtons, toKitButtons } from '../helpers/buttons';
 import { LAYER_INSET, PANEL_INSET, rowInsetFaultsOf, rowInsetProbe } from '../helpers/insets';
 import { acrossLayers, probeOn } from '../helpers/layers';
+import { rowRadiusProbe } from '../helpers/radii';
 import { paintOfRow, rowNameOf, ROWS, rowsToHoverOf, rowTransitionFaultsOf } from '../helpers/rows';
 import { kitPixelsProbe, motionSettled, offPixel } from '../helpers/pixels';
 import { DataSection } from './data';
@@ -420,6 +421,21 @@ export class PlaygroundPage {
     );
 
     return [...new Set(found)].toSorted();
+  }
+
+  async setRadius(base: string): Promise<void> {
+    await this.page.evaluate((value) => {
+      document.documentElement.style.setProperty('--radius-base', value);
+    }, base);
+  }
+
+  async layerRowRadii(): Promise<string[]> {
+    await motionSettled(this.page);
+
+    const probe = await rowRadiusProbe(this.page);
+    const radii = await acrossLayers(this.page, ROW_LAYERS, probe);
+
+    return [...new Set(radii.flat())].toSorted();
   }
 
   private async rowInsetFaultsInLayers(selector: string, token: string): Promise<string[]> {

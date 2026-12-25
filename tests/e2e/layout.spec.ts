@@ -314,6 +314,11 @@ test.describe('layout', () => {
     await layout.subToggle.hover();
     await expect(layout.flyout).toBeVisible();
     await expect(layout.flyout).toContainText('Отчёты');
+
+    await expect(layout.flyout.getByRole('link').first()).toHaveCSS(
+      'border-start-start-radius',
+      '3px',
+    );
     await expect(layout.tooltip('Отчёты')).toBeHidden();
 
     const [toggle, flyout] = await Promise.all([boxOf(layout.subToggle), boxOf(layout.flyout)]);

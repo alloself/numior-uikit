@@ -35,7 +35,7 @@
     --_indicator: var(--spacing-icon);
 
     @apply box-border relative flex items-center gap-2 inline-full min-block-control-sm m-0 py-1;
-    @apply px-2 rounded-sm bg-transparent text-(--_tone) text-start no-underline cursor-pointer;
+    @apply px-2 rounded-layer-row bg-transparent text-(--_tone) text-start no-underline cursor-pointer;
     @apply select-none border-0 border-none outline-none transition-[background-color,color];
     @apply duration-fast ease-nui delay-0 transition-normal;
     font: inherit;

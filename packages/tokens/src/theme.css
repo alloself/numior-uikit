@@ -879,6 +879,7 @@
   --radius-lg: calc(var(--radius-base) * 1.5);
   --radius-xl: calc(var(--radius-base) * 2);
   --radius: var(--radius-base);
+  --radius-layer-row: max(0px, calc(var(--radius-base) - 1px - var(--spacing-layout-layer-inset)));
   --text-xs--line-height: var(--leading-normal);
   --text-sm--line-height: var(--leading-normal);
   --text-base--line-height: var(--leading-normal);
