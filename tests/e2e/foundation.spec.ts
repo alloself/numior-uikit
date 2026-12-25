@@ -318,7 +318,8 @@ test('the old icon of a button blurs out while the new one grows in its place', 
   const width = (await boxOf(swap)).width;
 
   await swap.click();
-  await expect(glyphs).toHaveClass(/lucide-check/);
+  await expect(glyphs.last()).toHaveClass(/lucide-check/);
+  await expect(glyphs).toHaveCount(1);
 
   await slowMotion(swap, '--transition-duration-normal');
   await swap.click();
