@@ -43,6 +43,9 @@ Pass the number to `badge`.
 A photo that fails to load gives way to the initials from the first and last words of `name`.
 Without a name, an icon shows.
 
+A gap around the status dot and between the round avatars of a group lets the background through.
+Square avatars stand side by side without overlapping.
+
 ## Accessibility
 
 A screen reader names the avatar by `alt` or `name` and skips an avatar without either. The

@@ -18,7 +18,7 @@ describe('NuiAvatar', () => {
     expect(avatar.label).toBe('Alice Brown');
     expect(avatar.hasModifier('size-md')).toBe(true);
     expect(avatar.hasModifier('shape-circle')).toBe(true);
-    expect(avatar.hasModifier('grouped')).toBe(false);
+    expect(avatar.hasModifier('with-status')).toBe(false);
 
     const described = AvatarDriver.mount({ props: { src: '/a.png', name: 'Alice', alt: 'Photo' } });
     expect(described.label).toBe('Photo');
@@ -69,6 +69,7 @@ describe('NuiAvatar', () => {
     });
 
     expect(avatar.hasModifier('status-online')).toBe(true);
+    expect(avatar.hasModifier('with-status')).toBe(true);
     expect(avatar.statusLabel).toBe('Online');
     expect(avatar.hasModifier('shape-square')).toBe(true);
     expect(avatar.hasModifier('size-xl')).toBe(true);
@@ -99,7 +100,7 @@ describe('NuiAvatarGroup', () => {
     expect(group.overflowText).toBe('+2');
     expect(group.sizes).toEqual(Array.from({ length: 4 }, () => 'nui-avatar--size-lg'));
     expect(group.shapes).toEqual(Array.from({ length: 4 }, () => 'nui-avatar--shape-square'));
-    expect(group.grouped).toBe(true);
+    expect(group.itemTexts).toEqual(['AB', 'BS', 'CL', '+2']);
 
     const all = AvatarGroupDriver.mount({ props: { items: PEOPLE } });
     expect(all.avatars).toHaveLength(5);
@@ -117,7 +118,6 @@ describe('NuiAvatarGroup', () => {
     });
 
     expect(group.avatars[0]?.classes()).toContain('lead');
-    expect(group.avatars[0]?.classes()).toContain('nui-avatar--grouped');
     expect(group.avatars[0]?.attributes('itemprop')).toBe('author');
     expect(group.avatars[1]?.attributes('itemprop')).toBeUndefined();
   });
@@ -132,6 +132,7 @@ describe('NuiAvatarGroup', () => {
 
     expect(group.avatars).toHaveLength(4);
     expect(group.overflowText).toBe('ещё 2');
+    expect(group.itemTexts).toEqual(['AB', 'BS', 'CL', 'ещё 2']);
     expect(group.sizes).toEqual(Array.from({ length: 4 }, () => 'nui-avatar--size-sm'));
 
     const mixed = AvatarGroupDriver.mount({

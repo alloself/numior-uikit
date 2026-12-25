@@ -100,7 +100,7 @@ export class AvatarGroupDriver extends ComponentDriver {
     return this.avatars.map((avatar) => modifierOf(avatar, 'shape'));
   }
 
-  get grouped(): boolean {
-    return this.avatars.every((avatar) => avatar.classes().includes('nui-avatar--grouped'));
+  get itemTexts(): string[] {
+    return this.wrapper.findAll(':scope > .nui-avatar-group__item').map((item) => item.text());
   }
 }

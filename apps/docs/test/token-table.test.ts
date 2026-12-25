@@ -4,7 +4,7 @@ import { themeToken, TokenTableDriver } from './drivers/token-table';
 
 const TOKENS = [
   themeToken('color-surface', 'oklch(1 0 0)', 'oklch(0.21 0.006 285.89)'),
-  themeToken('color-surface-ring', 'var(--color-surface)'),
+  themeToken('color-surface-overlay', 'var(--color-surface)'),
   themeToken('radius-base', '0.5rem'),
   themeToken('radius-sm', 'calc(var(--radius-base) / 2)'),
   themeToken('spacing-control-sm', '2rem'),
@@ -50,15 +50,15 @@ describe('TokenTable', () => {
 
     expect(table.rows).toEqual([
       ['', '--color-surface', 'oklch(1 0 0)', 'oklch(0.21 0.006 285.89)'],
-      ['', '--color-surface-ring', 'равен --color-surface', '—'],
+      ['', '--color-surface-overlay', 'равен --color-surface', '—'],
     ]);
 
-    expect(table.formulaOf('color-surface-ring')).toBe('');
+    expect(table.formulaOf('color-surface-overlay')).toBe('');
 
     expect(table.swatchSchemes('color-surface')).toEqual(['light', 'dark']);
-    expect(table.swatchSchemes('color-surface-ring')).toEqual(['light', 'dark']);
+    expect(table.swatchSchemes('color-surface-overlay')).toEqual(['light', 'dark']);
 
-    expect(table.sampleStyle('color-surface-ring')).toContain(
+    expect(table.sampleStyle('color-surface-overlay')).toContain(
       'light-dark(oklch(1 0 0), oklch(0.21 0.006 285.89))',
     );
 
@@ -179,7 +179,7 @@ describe('TokenTable', () => {
         '',
         ['--color-surface', 'oklch(1 0 0)', 'В тёмной схеме: oklch(0.21 0.006 285.89)'].join(''),
       ],
-      ['', ['--color-surface-ring', 'равен --color-surface'].join('')],
+      ['', ['--color-surface-overlay', 'равен --color-surface'].join('')],
     ]);
 
     table.unmount();

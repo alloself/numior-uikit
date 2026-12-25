@@ -5,7 +5,6 @@
   --color-surface-muted: light-dark(oklch(0.967 0.001 286.38), oklch(0.274 0.005 286.03));
   --color-surface-elevated: light-dark(oklch(1 0 0), oklch(0.274 0.005 286.03));
   --color-surface-overlay: light-dark(oklch(1 0 0), oklch(0.274 0.005 286.03));
-  --color-surface-ring: light-dark(oklch(1 0 0), oklch(0.34 0.006 286.03));
   --color-backdrop: light-dark(oklch(0.21 0.006 285.89 / 0.45), oklch(0 0 0 / 0.6));
   --color-foreground: light-dark(var(--nui-light-gray-12), var(--nui-dark-gray-12));
   --color-muted-foreground: light-dark(var(--nui-light-gray-11), var(--nui-dark-gray-11));

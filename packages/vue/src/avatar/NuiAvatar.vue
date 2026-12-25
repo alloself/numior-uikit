@@ -5,7 +5,7 @@
       `nui-avatar--size-${resolvedSize}`,
       `nui-avatar--shape-${resolvedShape}`,
       status ? `nui-avatar--status-${status}` : undefined,
-      { 'nui-avatar--grouped': group !== null },
+      { 'nui-avatar--with-status': status },
     ]"
   >
     <span
