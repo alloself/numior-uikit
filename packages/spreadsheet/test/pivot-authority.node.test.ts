@@ -19,6 +19,7 @@ import {
   type Workbook,
   type WorkbookStep,
 } from '../src/core';
+import { VALUES_FIELD } from '../src/core/pivot/pivot-engine';
 
 interface Shared {
   readonly apply: (steps: readonly WorkbookStep[]) => boolean;
@@ -62,6 +63,18 @@ const definitionOf = (bottom: number, right: number, field: number): PivotDefini
     all: 'a',
     multiple: 'm',
   },
+});
+
+const withValues = (definition: PivotDefinition, fields: readonly number[]): PivotDefinition => ({
+  ...definition,
+  columns: [VALUES_FIELD],
+  values: fields.map((field) => ({
+    field,
+    aggregate: 'sum',
+    name: `Total ${String(field)}`,
+    showAs: { kind: 'normal' },
+    format: undefined,
+  })),
 });
 
 const formulaCell = (row: number, col: number, text: string): CellEdit => {
@@ -144,7 +157,7 @@ const grandTotalOf = (book: Workbook): CellValue | undefined => {
   return row === undefined ? undefined : pivot?.cells.get(row, 1);
 };
 
-const smallSeed = (): WorkbookStep[] => {
+const smallSeed = (definition: PivotDefinition = definitionOf(3, 2, 2)): WorkbookStep[] => {
   const cells = [
     valueCell(0, 0, textValue('Key')),
     valueCell(0, 1, textValue('Number')),
@@ -156,7 +169,7 @@ const smallSeed = (): WorkbookStep[] => {
     cells.push(valueCell(row, 1, numberValue(row)));
     cells.push(formulaCell(row, 2, `=B${String(row + 1)}*$Z$1`));
   }
-  return bookSeed(cells, definitionOf(3, 2, 2));
+  return bookSeed(cells, definition);
 };
 
 const bigSeed = (): WorkbookStep[] => {
@@ -179,6 +192,23 @@ describe('a pivot in a shared workbook', () => {
     expect(book.apply([rateStep(3), REFRESH])).toBe(true);
 
     expect(grandTotalOf(book.opened())).toEqual(numberValue(18));
+  });
+
+  it('opens a pivot with two values and takes the next change of its fields', () => {
+    const definition = definitionOf(3, 2, 2);
+    const book = shared(smallSeed(withValues(definition, [1, 2])));
+
+    expect(grandTotalOf(book.opened())).toEqual(numberValue(6));
+
+    const turned: WorkbookStep = {
+      kind: 'setPivot',
+      sheet: 'Pivot',
+      name: 'Sales',
+      pivot: { anchor: { row: 0, col: 0 }, definition: withValues(definition, [2, 1]) },
+    };
+
+    expect(book.apply([turned])).toBe(true);
+    expect(grandTotalOf(book.opened())).toEqual(numberValue(12));
   });
 
   it(

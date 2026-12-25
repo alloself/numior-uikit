@@ -4,12 +4,14 @@ import {
   createStepCodec,
   createWorkbook,
   parseFormula,
+  pivotCaptions,
   type SheetChartQuote,
   type Workbook,
   type WorkbookStep,
 } from '../src/core';
 import { EMPTY_LAYOUT, lineLayoutsOf } from '../src/core/layout/line-layouts';
 import type { LineLayout, SheetLayout } from '../src/core/layout/layout.types';
+import { VALUES_FIELD } from '../src/core/pivot/pivot-engine';
 import { StepKind } from '../src/core/steps/step.types';
 
 type Rejected = readonly [what: string, value: unknown];
@@ -97,6 +99,39 @@ const PLAIN_STEPS: readonly (readonly [string, WorkbookStep])[] = [
           ],
         },
       ],
+    },
+  ],
+  [
+    'a pivot with two values on its columns',
+    {
+      kind: 'setPivot',
+      sheet: 'S',
+      name: 'P',
+      pivot: {
+        anchor: { row: 0, col: 0 },
+        definition: {
+          source: { kind: 'range', sheet: 'S', range: { top: 0, left: 5, bottom: 4, right: 6 } },
+          rows: [0],
+          columns: [VALUES_FIELD],
+          filters: [],
+          values: [
+            { field: 1, aggregate: 'sum', name: 'Sum', showAs: { kind: 'normal' }, format: '0' },
+            {
+              field: 1,
+              aggregate: 'average',
+              name: 'Average',
+              showAs: { kind: 'normal' },
+              format: undefined,
+            },
+          ],
+          fields: [],
+          layout: 'compact',
+          rowTotals: true,
+          columnTotals: true,
+          autofit: true,
+          captions: pivotCaptions('en'),
+        },
+      },
     },
   ],
   ['a refreshed pivot', { kind: 'refreshPivot', sheet: 'S', name: 'P' }],
