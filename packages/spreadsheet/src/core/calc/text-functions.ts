@@ -1,13 +1,13 @@
 import { DateSystem } from '../format/format.types';
 import { EN_NUMBERS, withDates } from '../format/number-locale';
 import { MAX_CELL_TEXT, numberValue, textValue } from '../values';
-import { MANY } from './aggregate';
+import { MANY, type Reference } from './aggregate';
 import { matrixOf } from './array';
 import { EvalValueKind, type EvalValue, type FunctionArgs, type FunctionSpec } from './calc.types';
 import { numberFromText, raise, toText } from './coerce';
 import { wildcardSource } from './criteria';
 import { defineFunction } from './registry';
-import { CellValueKind } from '../cell.types';
+import { CellValueKind, type CellValue } from '../cell.types';
 import { NEWER_MANY } from './signatures';
 
 const WINDOWS_1252 = [
@@ -128,25 +128,41 @@ const numberValueOf = (args: FunctionArgs): number => {
   return parsed === undefined ? raise('#VALUE!') : parsed / 100 ** percents;
 };
 
+const blocksOf = (value: EvalValue): readonly Reference[] => {
+  switch (value.kind) {
+    case EvalValueKind.Reference:
+      return [value];
+    case EvalValueKind.Sheets:
+      return value.sheets.map((sheet) => ({
+        kind: EvalValueKind.Reference,
+        sheet,
+        range: value.range,
+      }));
+    default:
+      return [];
+  }
+};
+
 const piecesOf = (args: FunctionArgs, from: number, keepEmpty: boolean): string[] => {
   const pieces: string[] = [];
 
-  for (let index = from; index < args.count; index += 1) {
-    const value = args.value(index);
+  const add = (cell: CellValue): void => {
+    pieces.push(toText(cell, args.locale));
+  };
 
-    if (keepEmpty && value.kind === EvalValueKind.Reference) {
-      matrixOf(value).forEach((row) => {
-        row.forEach((cell) => pieces.push(toText(cell, args.locale)));
+  for (let index = from; index < args.count; index += 1) {
+    const blocks = keepEmpty ? blocksOf(args.value(index)) : [];
+
+    for (const block of blocks) {
+      matrixOf(block).forEach((row) => {
+        row.forEach(add);
       });
-    } else {
-      args.forEachValue(
-        index,
-        (cell) => {
-          pieces.push(toText(cell, args.locale));
-        },
-        index + 1,
-      );
     }
+    if (blocks.length > 0) {
+      continue;
+    }
+
+    args.forEachValue(index, add, index + 1);
   }
   return pieces;
 };

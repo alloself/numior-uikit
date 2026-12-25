@@ -155,6 +155,10 @@ and a space intersects them (`A1:C3 B2:D4`). A list in parentheses joins several
 Areas can be passed to the same functions as in Excel — `SUM`, `COUNT`, `INDEX`, `AREAS` and
 others; the rest return `#VALUE!`.
 
+One reference can read the same cells on several sheets in a row: `=SUM(January:March!B2)`. A sheet
+added between "January" and "March" joins the sum by itself. Inserting rows on those sheets does not
+change the address, as in Excel.
+
 A large book recalculates in parts. Values still being computed are marked, and the bottom of the
 sheet shows the progress with a stop button.
 

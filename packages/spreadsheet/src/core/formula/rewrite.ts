@@ -1,6 +1,11 @@
 import { limitOf, shiftIndex, type LineMove } from '../lines';
 import { LineAxis, type CellAddress, type CellRange } from '../cell.types';
-import { FormulaNodeKind, FormulaReferenceKind, type FormulaNode } from './formula.types';
+import {
+  FormulaNodeKind,
+  FormulaReferenceKind,
+  type FormulaNode,
+  type SpanNode,
+} from './formula.types';
 import {
   colOf,
   lineOf,
@@ -10,12 +15,15 @@ import {
   type LocatedReference,
 } from './origin';
 import {
+  acrossSheets,
   formulaReferences,
   isSymbolic,
   mapReferences,
   onSheetNamed,
+  sheetsMapped,
   type FormulaReference,
 } from './references';
+import { placeWithout, sameName } from './sheet-names';
 import { findNode } from './walk';
 
 export interface LineChange extends LineMove {
@@ -30,9 +38,6 @@ export type StructuredReference = Extract<
 >;
 
 export const BROKEN: FormulaNode = { kind: 'error', code: '#REF!' };
-
-export const sameName = (left: string, right: string): boolean =>
-  left.toLowerCase() === right.toLowerCase();
 
 export const shiftSpan = ([first, last]: Span, change: LineChange): Span | undefined => {
   if (change.count > 0) {
@@ -73,7 +78,7 @@ const onChangedSheet = (
   change: LineChange,
   onSheet: boolean,
 ): boolean => {
-  if (reference.book !== undefined) {
+  if (reference.book !== undefined || acrossSheets(reference)) {
     return false;
   }
   return reference.sheet === undefined ? onSheet : sameName(reference.sheet, change.sheet);
@@ -298,12 +303,35 @@ export const changesMeaning = (
   formulaReferences(node).some((reference) => meaningOf(reference, change, onSheet, origin));
 
 export const renameInFormula = (node: FormulaNode, from: string, to: string): FormulaNode =>
-  mapReferences(node, (reference) =>
-    onSheetNamed(reference, from) ? { ...reference, sheet: to } : reference,
+  mapReferences(
+    node,
+    (reference) =>
+      sheetsMapped(reference, (sheet) => (sameName(sheet, from) ? to : sheet)) ?? BROKEN,
   );
 
-export const dropSheetFromFormula = (node: FormulaNode, name: string): FormulaNode =>
-  mapReferences(node, (reference) => (onSheetNamed(reference, name) ? BROKEN : reference));
+const narrowed = (reference: SpanNode, name: string, order: readonly string[]): FormulaNode => {
+  const { sheet } = reference;
+
+  if (!sameName(sheet.first, name) && !sameName(sheet.last, name)) {
+    return reference;
+  }
+
+  const rest = placeWithout(sheet, name, order);
+
+  return rest === undefined ? BROKEN : { ...reference, ...rest };
+};
+
+export const dropSheetFromFormula = (
+  node: FormulaNode,
+  name: string,
+  order: readonly string[],
+): FormulaNode =>
+  mapReferences(node, (reference) => {
+    if (acrossSheets(reference)) {
+      return narrowed(reference, name, order);
+    }
+    return onSheetNamed(reference, name) ? BROKEN : reference;
+  });
 
 const ownedBy = (reference: FormulaReference, table: string): boolean =>
   reference.kind === FormulaReferenceKind.Structured

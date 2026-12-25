@@ -6,7 +6,8 @@ import {
 } from '../conditional/shift';
 import type { ConditionalFormat } from '../conditional/conditional.types';
 import type { FormulaNode } from '../formula/formula.types';
-import { renameTableInFormula, sameName, shiftFormula, shiftSpan } from '../formula/rewrite';
+import { renameTableInFormula, shiftFormula, shiftSpan } from '../formula/rewrite';
+import { sameName } from '../formula/sheet-names';
 import { shiftIndex } from '../lines';
 import { mapLayoutFormulas, shiftLayout } from '../layout/line-layouts';
 import type { SheetLayout } from '../layout/layout.types';

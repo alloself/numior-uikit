@@ -216,11 +216,14 @@ export const createWorkbookDocument = ({
 
       return local.length === 0 ? undefined : (step) => stepOver(step, local);
     }
+
+    const order = [...before.entries.keys()];
+
     return (step) => {
       const keyed = keyedStep(step, before);
       const moved = keyed === undefined ? undefined : stepOver(keyed, moving);
 
-      return moved === undefined ? undefined : localStep(moved, names);
+      return moved === undefined ? undefined : localStep(moved, names, order);
     };
   };
 

@@ -8,10 +8,10 @@ import {
   dropTableFromFormula,
   mapStructured,
   renameTableInFormula,
-  sameName,
   type LineChange,
   type StructuredReference,
 } from '../formula/rewrite';
+import { sameName } from '../formula/sheet-names';
 import {
   columnNameAt,
   dataRows,

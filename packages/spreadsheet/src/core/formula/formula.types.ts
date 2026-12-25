@@ -46,10 +46,42 @@ export type BookIndexOf = (name: string) => number | undefined;
 
 export type BookLabelOf = (index: number) => string | undefined;
 
+export type SheetIndexOf = (name: string) => number | undefined;
+
 export interface SheetPlace {
   readonly book?: number | undefined;
   readonly sheet?: string | undefined;
 }
+
+export interface SheetSpan {
+  readonly first: string;
+  readonly last: string;
+}
+
+export interface SpanPlace {
+  readonly book?: undefined;
+  readonly sheet: SheetSpan;
+}
+
+type AreaNode<Place> =
+  | (Place & { readonly kind: typeof FormulaReferenceKind.Cell; readonly ref: CellRef })
+  | (Place & {
+      readonly kind: typeof FormulaReferenceKind.Range;
+      readonly from: CellRef;
+      readonly to: CellRef;
+    })
+  | (Place & {
+      readonly kind: typeof FormulaReferenceKind.Columns;
+      readonly from: LineRef;
+      readonly to: LineRef;
+    })
+  | (Place & {
+      readonly kind: typeof FormulaReferenceKind.Rows;
+      readonly from: LineRef;
+      readonly to: LineRef;
+    });
+
+export type SpanNode = AreaNode<SpanPlace>;
 
 export type FormulaNode =
   | { readonly kind: typeof FormulaNodeKind.Number; readonly value: number }
@@ -61,33 +93,8 @@ export type FormulaNode =
       readonly book?: number | undefined;
       readonly sheet?: string | undefined;
     }
-  | {
-      readonly kind: typeof FormulaReferenceKind.Cell;
-      readonly book?: number | undefined;
-      readonly sheet?: string | undefined;
-      readonly ref: CellRef;
-    }
-  | {
-      readonly kind: typeof FormulaReferenceKind.Range;
-      readonly book?: number | undefined;
-      readonly sheet?: string | undefined;
-      readonly from: CellRef;
-      readonly to: CellRef;
-    }
-  | {
-      readonly kind: typeof FormulaReferenceKind.Columns;
-      readonly book?: number | undefined;
-      readonly sheet?: string | undefined;
-      readonly from: LineRef;
-      readonly to: LineRef;
-    }
-  | {
-      readonly kind: typeof FormulaReferenceKind.Rows;
-      readonly book?: number | undefined;
-      readonly sheet?: string | undefined;
-      readonly from: LineRef;
-      readonly to: LineRef;
-    }
+  | AreaNode<SheetPlace>
+  | SpanNode
   | {
       readonly kind: typeof FormulaReferenceKind.Spill;
       readonly book?: number | undefined;

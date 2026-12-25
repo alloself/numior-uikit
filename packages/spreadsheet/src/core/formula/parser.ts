@@ -16,8 +16,11 @@ import {
   type FormulaNode,
   type FormulaParse,
   type LineRef,
+  type SheetIndexOf,
   type SheetPlace,
+  type SheetSpan,
   type SignatureOf,
+  type SpanPlace,
 } from './formula.types';
 import {
   callRefusal,
@@ -37,16 +40,20 @@ import { ORIGIN, relativeFormula } from './origin';
 import { booleanFromWord, canonicalFunction } from './localization';
 import { parseStructured } from './structured';
 import { printFormula } from './printer';
+import { isSpanPlace, sameName, sheetsNamed } from './sheet-names';
 import { formulaDepth } from './walk';
 
 export interface ParseOptions {
   readonly books?: BookIndexOf | undefined;
+  readonly sheets?: SheetIndexOf | undefined;
   readonly signatures?: SignatureOf | undefined;
 }
 
 interface Parser {
   formula(): FormulaNode;
 }
+
+type Place = SheetPlace | SpanPlace;
 
 class FormulaSyntaxError extends Error {
   readonly failure: FormulaFailure;
@@ -115,8 +122,9 @@ const createParser = (
   tokens: readonly Token[],
   locale: FormulaLocale,
   offset: number,
-  { books, signatures }: ParseOptions,
+  options: ParseOptions,
 ): Parser => {
+  const { signatures } = options;
   let at = 0;
   let groups = 0;
   let calls = 0;
@@ -198,20 +206,20 @@ const createParser = (
       return left;
     };
 
-  const rangeEnd = (place: SheetPlace): Token => {
+  const rangeEnd = (place: Place): Token => {
     const token = next();
 
     if (token.kind !== TokenKind.Sheet) {
       return token;
     }
-    const end = placeOf(token, books);
+    const end = placeOf(token, options);
 
     return end !== undefined && samePlace(end, place)
       ? next()
       : fail(token, FormulaFailureReason.Reference);
   };
 
-  const cellRange = (place: SheetPlace, from: CellRef): FormulaNode => {
+  const cellRange = (place: Place, from: CellRef): FormulaNode => {
     next();
     const end = parseCell(rangeEnd(place).text);
 
@@ -220,28 +228,19 @@ const createParser = (
       : { kind: 'range', ...place, from, to: end };
   };
 
-  const lineRange = (
-    kind: 'columns' | 'rows',
-    place: SheetPlace,
-    from: LineRef,
-    read: (token: Token) => LineRef | undefined,
-  ): FormulaNode => {
+  const lineEnd = (place: Place, read: (token: Token) => LineRef | undefined): LineRef => {
     next();
-    const to = read(rangeEnd(place));
-
-    return to === undefined
-      ? fail(peek(-1), FormulaFailureReason.Reference)
-      : { kind, ...place, from, to };
+    return read(rangeEnd(place)) ?? fail(peek(-1), FormulaFailureReason.Reference);
   };
 
-  const cellEndAhead = (place: SheetPlace): boolean => {
+  const cellEndAhead = (place: Place): boolean => {
     const end = peek(1);
 
     if (end.kind === TokenKind.Word) {
       return parseCell(end.text) !== undefined;
     }
 
-    const endPlace = end.kind === TokenKind.Sheet ? placeOf(end, books) : undefined;
+    const endPlace = end.kind === TokenKind.Sheet ? placeOf(end, options) : undefined;
     const cell = peek(2);
 
     return (
@@ -252,18 +251,22 @@ const createParser = (
     );
   };
 
-  const cellReference = (place: SheetPlace, ref: CellRef): FormulaNode => {
+  const cellReference = (place: Place, ref: CellRef): FormulaNode => {
     if (isOp(FormulaChar.Colon) && cellEndAhead(place)) {
       return cellRange(place, ref);
     }
-    if (peek().kind === TokenKind.Hash) {
-      next();
-      return { kind: 'spill', ...place, ref };
+    if (peek().kind !== TokenKind.Hash) {
+      return { kind: 'cell', ...place, ref };
     }
-    return { kind: 'cell', ...place, ref };
+
+    const hash = next();
+
+    return isSpanPlace(place)
+      ? fail(hash, FormulaFailureReason.Reference)
+      : { kind: 'spill', ...place, ref };
   };
 
-  const reference = (place: SheetPlace, token: Token): FormulaNode | undefined => {
+  const reference = (place: Place, token: Token): FormulaNode | undefined => {
     const cell = token.kind === TokenKind.Word ? parseCell(token.text) : undefined;
     const column = token.kind === TokenKind.Word ? columnLine(token.text) : undefined;
     const row = token.kind === TokenKind.Word ? rowLine(token.text) : lineOf(token);
@@ -272,12 +275,17 @@ const createParser = (
       return cellReference(place, cell);
     }
     if (column !== undefined && isOp(':')) {
-      return lineRange('columns', place, column, (end) => columnLine(end.text));
+      const to = lineEnd(place, (end) => columnLine(end.text));
+
+      return { kind: 'columns', ...place, from: column, to };
     }
-    if (row !== undefined && isOp(':')) {
-      return lineRange('rows', place, row, (end) => rowLine(end.text));
+    if (row === undefined || !isOp(':')) {
+      return undefined;
     }
-    return undefined;
+
+    const to = lineEnd(place, (end) => rowLine(end.text));
+
+    return { kind: 'rows', ...place, from: row, to };
   };
 
   const constant = (token: Token): FormulaNode => {
@@ -411,6 +419,9 @@ const createParser = (
     return found === undefined ? undefined : { ...found, book: place.book };
   };
 
+  const spanItem = (place: SpanPlace, token: Token): FormulaNode =>
+    reference(place, token) ?? fail(token, FormulaFailureReason.Reference);
+
   const sheetItem = (place: SheetPlace, token: Token): FormulaNode =>
     reference(place, token) ??
     bookTable(place, token) ??
@@ -431,11 +442,12 @@ const createParser = (
       case TokenKind.Word:
         return word(token);
       case TokenKind.Sheet: {
-        const place = placeOf(token, books);
+        const place = placeOf(token, options);
 
-        return place === undefined
-          ? fail(token, FormulaFailureReason.Reference)
-          : sheetItem(place, next());
+        if (place === undefined) {
+          return fail(token, FormulaFailureReason.Reference);
+        }
+        return isSpanPlace(place) ? spanItem(place, next()) : sheetItem(place, next());
       }
       case TokenKind.Structured:
         return parseStructured(token.text, locale) ?? fail(token, FormulaFailureReason.Reference);
@@ -573,21 +585,46 @@ const lostReference = (place: SheetPlace, token: Token): FormulaNode | undefined
     ? { kind: 'error', code: LOST_REFERENCE, ...place }
     : undefined;
 
-const placeOf = (token: Token, books: ParseOptions['books']): SheetPlace | undefined => {
-  const sheet = token.text === '' ? {} : { sheet: token.text };
-  const book = token.book === undefined ? token.value : books?.(token.book);
-  const acrossSheets = token.text.includes(FormulaChar.Colon);
+const inBookOrder = ({ first, last }: SheetSpan, sheets: SheetIndexOf | undefined): SheetSpan => {
+  const from = sheets?.(first);
+  const to = sheets?.(last);
 
-  if (book === undefined || acrossSheets) {
+  return from !== undefined && to !== undefined && from > to
+    ? { first: last, last: first }
+    : { first, last };
+};
+
+const startsWithName = (
+  token: Token,
+  { first }: SheetSpan,
+  sheets: SheetIndexOf | undefined,
+): boolean => token.joined === true && sheets !== undefined && sheets(first) === undefined;
+
+const placeOf = (token: Token, { books, sheets }: ParseOptions): Place | undefined => {
+  const named = sheetsNamed(token.text);
+  const book = token.book === undefined ? token.value : books?.(token.book);
+
+  if (book === undefined || named === undefined) {
     return undefined;
   }
+  if (typeof named === 'object') {
+    return book > 0 || startsWithName(token, named, sheets)
+      ? undefined
+      : { sheet: inBookOrder(named, sheets) };
+  }
+
+  const sheet = named === '' ? {} : { sheet: named };
+
   return book > 0 ? { book, ...sheet } : sheet;
 };
 
-const samePlace = (left: SheetPlace, right: SheetPlace): boolean =>
+const samePlace = (left: Place, right: Place): boolean =>
+  !isSpanPlace(left) &&
+  !isSpanPlace(right) &&
   left.book === right.book &&
   left.sheet !== undefined &&
-  left.sheet.toLowerCase() === right.sheet?.toLowerCase();
+  right.sheet !== undefined &&
+  sameName(left.sheet, right.sheet);
 
 const booleanOf = (token: Token, locale: FormulaLocale): FormulaNode | undefined => {
   const value = token.kind === TokenKind.Word ? booleanFromWord(token.text, locale) : undefined;

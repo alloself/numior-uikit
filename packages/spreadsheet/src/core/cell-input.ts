@@ -29,6 +29,7 @@ import { ORIGIN, referenceRange } from './formula/origin';
 import { parseFormula, type ParseOptions } from './formula/parser';
 import { printFormula } from './formula/printer';
 import {
+  acrossSheets,
   formulaReferences,
   isSymbolic,
   mapReferences,
@@ -318,8 +319,13 @@ const referencedFormat = (
   origin: CellAddress,
 ): string | undefined => {
   const first = inherits(node) ? formulaReferences(node).find(isCellOrRange) : undefined;
-  const source = first === undefined ? undefined : localSheet(book, first, sheet);
-  const range = first === undefined ? undefined : referenceRange(first, origin);
+
+  if (first === undefined || acrossSheets(first)) {
+    return undefined;
+  }
+
+  const source = localSheet(book, first, sheet);
+  const range = referenceRange(first, origin);
 
   if (range === undefined || source === undefined) {
     return undefined;

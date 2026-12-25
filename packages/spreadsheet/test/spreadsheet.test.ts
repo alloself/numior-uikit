@@ -1084,6 +1084,33 @@ describe('NuiSpreadsheet', () => {
     expect(sheet.changes).toEqual([]);
   });
 
+  it('frames a reference across sheets on each of its sheets and keeps the sheets while the frame moves', async () => {
+    const book = salesBook();
+
+    book.addSheet('Later');
+
+    const sheet = sheetOf({ book, label: 'Sales book' });
+
+    await sheet.enter(5, 1, '=SUM(Sales:Rates!B2:C3)');
+    await sheet.focus(5, 1);
+
+    expect(sheet.paintedReferences).toEqual(['Sales:Rates!B2:C3 1']);
+    expect(sheet.referenceFrames).toEqual(['body 1']);
+
+    await sheet.press('F2');
+    await sheet.dragGrip('top', { row: 1, col: 1 }, { row: 2, col: 2 });
+
+    expect(sheet.editorText).toBe('=SUM(Sales:Rates!C3:D4)');
+
+    await sheet.press('Escape');
+    await sheet.chooseTab('Later');
+    await sheet.enter(5, 1, '=SUM(Sales:Rates!B2:C3)');
+    await sheet.focus(5, 1);
+
+    expect(sheet.paintedReferences).toEqual(['Sales:Rates!B2:C3 1']);
+    expect(sheet.referenceFrames).toEqual([]);
+  });
+
   it('lists functions for a typed name, inserts the chosen one and hints its current argument', async () => {
     const sheet = sheetOf({ book: salesBook(), label: 'Sales book' });
 

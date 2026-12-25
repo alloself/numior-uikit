@@ -26,7 +26,7 @@ import {
 
 type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
-const UNREAD_FORMULAS = SALES_SHEET.replace('B2*Rate', 'SUM(Sales:Rates!B1)')
+const UNREAD_FORMULAS = SALES_SHEET.replace('B2*Rate', "SUM('[1]Sales:Rates'!B1)")
   .replace('B3*Rate', 'B2:B4 B3:C3')
   .replace('B4*Rate', 'Rates!#REF!+1');
 
@@ -340,7 +340,7 @@ describe('reading xlsx', () => {
     });
 
     expect(['C2', 'C3', 'C4'].map(sales.input)).toEqual([
-      '=SUM(Sales:Rates!B1)',
+      "=SUM('[1]Sales:Rates'!B1)",
       '=@B2:B4 B3:C3',
       '=Rates!#REF!+1',
     ]);
@@ -350,7 +350,10 @@ describe('reading xlsx', () => {
 
   it('keeps every cell of a shared formula whose first cell it cannot read', async () => {
     const read = await opened({
-      'xl/worksheets/sheet1.xml': SALES_SHEET.replace('>B2*2<', ">SUM('Sales:Rates'!B2,$B$2)+B$3<"),
+      'xl/worksheets/sheet1.xml': SALES_SHEET.replace(
+        '>B2*2<',
+        ">SUM('[1]Sales:Rates'!B2,$B$2)+B$3<",
+      ),
     });
 
     const sales = viewOf(read);
@@ -358,9 +361,9 @@ describe('reading xlsx', () => {
     expect(read.kind).toBe('editable');
 
     expect(['D2', 'D3', 'D4'].map(sales.input)).toEqual([
-      "=SUM('Sales:Rates'!B2,$B$2)+B$3",
-      "=SUM('Sales:Rates'!B3,$B$2)+B$3",
-      "=SUM('Sales:Rates'!B4,$B$2)+B$3",
+      "=SUM('[1]Sales:Rates'!B2,$B$2)+B$3",
+      "=SUM('[1]Sales:Rates'!B3,$B$2)+B$3",
+      "=SUM('[1]Sales:Rates'!B4,$B$2)+B$3",
     ]);
 
     expect(['D2', 'D3', 'D4'].map(sales.shown)).toEqual(['6', '2', '4']);

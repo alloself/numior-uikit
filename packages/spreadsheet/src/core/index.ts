@@ -29,7 +29,13 @@ export {
   MAX_CELL_TEXT,
   textValue,
 } from './values';
-export { createWorkbook, validDefinedName, validSheetName, validTableName } from './workbook';
+export {
+  createWorkbook,
+  spannedSheets,
+  validDefinedName,
+  validSheetName,
+  validTableName,
+} from './workbook';
 export { OFFICE_THEME, colorHex, tinted, type ThemePalette } from './theme';
 export { lineLayoutsOf, withLineSizes, withLineStyles } from './layout/line-layouts';
 export { layoutDelta } from './layout/merge-layout';
@@ -184,6 +190,7 @@ export {
   followLines,
   referenceSpans,
   retarget,
+  sheetsText,
   shiftOffset,
   toggleAnchors,
 } from './formula';
@@ -201,6 +208,7 @@ export type {
   FormulaReference,
   LineRef,
   ReferenceSpan,
+  SheetSpan,
   SignatureOf,
 } from './formula';
 export {

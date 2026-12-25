@@ -16,10 +16,10 @@ const WHAT_IF = SALES_SHEET.replace(
 );
 
 const UNREAD_FORMULAS = {
-  [SHEET]: SALES_SHEET.replace('B2*Rate', 'Chain+1').replace('B3*Rate', 'SUM(Sales:Rates!B1)'),
+  [SHEET]: SALES_SHEET.replace('B2*Rate', 'Chain+1').replace('B3*Rate', "SUM('[1]Sales:Rates'!B1)"),
   [BOOK]: workbookWith('').replace(
     '</definedNames>',
-    '<definedName name="Chain">Span*2</definedName><definedName name="Span">SUM(Sales:Rates!B1)</definedName></definedNames>',
+    '<definedName name="Chain">Span*2</definedName><definedName name="Span">SUM(\'[1]Sales:Rates\'!B1)</definedName></definedNames>',
   ),
 };
 
@@ -189,7 +189,7 @@ describe('formulas of a file the kit cannot read', () => {
 
     expect(['C2', 'C3'].map((cell) => again.input(cell))).toEqual([
       '=Chain+1',
-      '=SUM(Sales:Rates!B1)',
+      "=SUM('[1]Sales:Rates'!B1)",
     ]);
   });
 
@@ -241,7 +241,7 @@ describe('formulas of a file the kit cannot read', () => {
       await xlsxPackage({
         [BOOK]: workbookWith('').replace(
           '</definedNames>',
-          '<definedName name="Chain">Span*2</definedName><definedName name="Span">Rates!$B$1</definedName><definedName name="Span" localSheetId="0">SUM(Sales:Rates!B1)</definedName></definedNames>',
+          '<definedName name="Chain">Span*2</definedName><definedName name="Span">Rates!$B$1</definedName><definedName name="Span" localSheetId="0">SUM(\'[1]Sales:Rates\'!B1)</definedName></definedNames>',
         ),
         'xl/worksheets/sheet2.xml': sheetWith(
           '<row r="1"><c r="B1"><v>0.25</v></c><c r="C1"><f>Chain+1</f><v>1.5</v></c><c r="D1"><f>Span+1</f><v>1.25</v></c></row>',

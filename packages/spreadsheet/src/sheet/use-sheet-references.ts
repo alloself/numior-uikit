@@ -7,12 +7,15 @@ import {
   formatRange,
   referenceSpans,
   retarget,
+  sheetsText,
   shiftOffset,
+  spannedSheets,
   toggleAnchors,
   type LineChange,
   type ReferenceSpan,
   type Sheet,
   type TextShift,
+  type Workbook,
 } from '../core';
 import { draggedRange, type ReferenceDrag } from './reference-drag';
 import type {
@@ -59,7 +62,7 @@ const OPERAND_BEFORE = new Set(['=', '(', '+', '-', '*', '/', '^', '&', '<', '>'
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 const spanKey = (span: ReferenceSpan): string =>
-  `${(span.sheet ?? '').toLowerCase()}!${formatRange(span.range)}`;
+  `${sheetsText(span.sheet ?? '').toLowerCase()}!${formatRange(span.range)}`;
 
 const tonesOf = (spans: readonly ReferenceSpan[]): number[] => {
   const known = new Map<string, number>();
@@ -97,9 +100,12 @@ const segmentsOf = (text: string, spans: readonly ReferenceSpan[]): FormulaSegme
   );
 };
 
-const onThisSheet = (span: ReferenceSpan, sheet: Sheet): boolean =>
-  !span.external &&
-  (span.sheet === undefined || span.sheet.toLowerCase() === sheet.name.toLowerCase());
+const onThisSheet = (span: ReferenceSpan, sheet: Sheet, book: Workbook): boolean => {
+  if (typeof span.sheet === 'object') {
+    return spannedSheets(book, span.sheet).includes(sheet);
+  }
+  return !span.external && (span.sheet === undefined || book.sheet(span.sheet) === sheet);
+};
 
 const frameOf = (cells: SheetCells, span: ReferenceSpan, tone: number): ReferenceFrame => {
   const range = cells.tableRangeOf(span.range);
@@ -155,7 +161,7 @@ export const useSheetReferences = (options: SheetReferencesOptions): SheetRefere
       return [];
     }
     return spans.value.flatMap((span, index) =>
-      onThisSheet(span, sheet) ? [frameOf(cells, span, tones[index] ?? 1)] : [],
+      onThisSheet(span, sheet, options.book()) ? [frameOf(cells, span, tones[index] ?? 1)] : [],
     );
   });
 

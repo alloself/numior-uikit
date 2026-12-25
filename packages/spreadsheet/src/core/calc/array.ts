@@ -47,6 +47,7 @@ export const matrixOf = (value: EvalValue): Matrix => {
     case EvalValueKind.Array:
       return value.rows;
     case EvalValueKind.Areas:
+    case EvalValueKind.Sheets:
       return [[errorValue('#VALUE!')]];
     default:
       return [[value]];

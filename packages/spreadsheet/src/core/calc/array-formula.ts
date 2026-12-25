@@ -7,6 +7,7 @@ import {
   type FormulaNode,
 } from '../formula/formula.types';
 import type { Sheet, Workbook } from '../workbook';
+import { acrossSheets } from '../formula/references';
 import { foldFormula, operandsOf, withChildren } from '../formula/walk';
 import { ArrayScope, type FunctionRegistry, type FunctionSpec } from './calc.types';
 import { ARRAY_RESULTS } from './excel-signatures';
@@ -63,6 +64,9 @@ const arrayScoped = (spec: FunctionSpec | undefined, index: number): boolean =>
   spec?.arrays === ArrayScope.All || spec?.arrays?.includes(index) === true;
 
 const referenceCells = (node: FormulaNode): boolean | undefined => {
+  if (acrossSheets(node)) {
+    return false;
+  }
   switch (node.kind) {
     case FormulaNodeKind.Range:
       return !sameCell(node.from, node.to);

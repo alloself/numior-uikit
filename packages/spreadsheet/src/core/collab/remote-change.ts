@@ -1,4 +1,5 @@
-import { sameName, shiftSpan, type LineChange } from '../formula/rewrite';
+import { shiftSpan, type LineChange } from '../formula/rewrite';
+import { sameName } from '../formula/sheet-names';
 import { shiftIndex } from '../lines';
 import { StepKind, type WorkbookStep } from '../steps/step.types';
 import { RemoteChangeKind, type RemoteChange } from './collab.types';

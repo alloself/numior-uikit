@@ -133,7 +133,6 @@ describe('reference operators measured in Excel 16', () => {
     ['a call of a bracket', '=(1)(2)'],
     ['a union of numbers', '=(1,2)'],
     ['a union with a number', '=(1,A1)'],
-    ['a range into a sheet range', '=Sheet1:Rates!A1'],
   ])('refuses %s the way Excel does', (_what, text) => {
     const book = filled();
 

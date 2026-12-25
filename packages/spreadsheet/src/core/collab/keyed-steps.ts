@@ -1,8 +1,7 @@
 import { CellInputKind } from '../cell.types';
-import type { ConditionalFormat } from '../conditional/conditional.types';
 import { mapConditionalFormulas } from '../conditional/shift';
-import { FormulaReferenceKind, type FormulaNode } from '../formula/formula.types';
-import { mapReferences } from '../formula/references';
+import type { FormulaNode } from '../formula/formula.types';
+import { mapReferences, sheetsMapped } from '../formula/references';
 import { BROKEN, type LineChange } from '../formula/rewrite';
 import type { SheetLayout } from '../layout/layout.types';
 import { mapLayoutFormulas } from '../layout/line-layouts';
@@ -41,10 +40,12 @@ interface Overlay {
 
 type SheetMap = (sheet: string) => string | undefined;
 
+type FormulaMap = (ast: FormulaNode) => FormulaNode;
+
 type SourceMap = (source: PivotSource) => PivotSource;
 
 interface Mapping {
-  readonly formula: SheetMap;
+  readonly formula: FormulaMap;
   readonly source: SourceMap;
 }
 
@@ -62,6 +63,7 @@ interface Pass {
   readonly sheet: SheetMap;
   readonly scoped: (sheet: string, mapped: string) => string;
   readonly mapping: Mapping;
+  readonly order: string[];
 }
 
 const ABSENT = ':';
@@ -138,35 +140,22 @@ export const keptNames = (book: Workbook): KeptNames => {
 export const namesKept = (kept: KeptNames, book: Workbook): boolean =>
   [...kept.entries].every(([key, name]) => book.keyed(key)?.name === name);
 
-const sheetsMapped = (ast: FormulaNode, map: SheetMap): FormulaNode =>
-  mapReferences(ast, (reference) => {
-    if (
-      reference.kind === FormulaReferenceKind.Structured ||
-      reference.book !== undefined ||
-      reference.sheet === undefined
-    ) {
-      return reference;
-    }
+const formulaMap =
+  (map: SheetMap, order?: readonly string[]): FormulaMap =>
+  (ast) =>
+    mapReferences(ast, (reference) => sheetsMapped(reference, map, order) ?? BROKEN);
 
-    const sheet = map(reference.sheet);
-
-    if (sheet === undefined) {
-      return BROKEN;
-    }
-    return sheet === reference.sheet ? reference : { ...reference, sheet };
-  });
-
-const cellMapped = (edit: CellEdit, map: SheetMap): CellEdit => {
+const cellMapped = (edit: CellEdit, map: FormulaMap): CellEdit => {
   if (edit.content?.kind !== CellInputKind.Formula) {
     return edit;
   }
 
-  const ast = sheetsMapped(edit.content.ast, map);
+  const ast = map(edit.content.ast);
 
   return ast === edit.content.ast ? edit : { ...edit, content: { ...edit.content, ast } };
 };
 
-const cellsMapped = (cells: readonly CellEdit[], map: SheetMap): readonly CellEdit[] => {
+const cellsMapped = (cells: readonly CellEdit[], map: FormulaMap): readonly CellEdit[] => {
   let mapped: CellEdit[] | undefined;
 
   cells.forEach((edit, index) => {
@@ -183,14 +172,6 @@ const cellsMapped = (cells: readonly CellEdit[], map: SheetMap): readonly CellEd
   return mapped ?? cells;
 };
 
-const formatsMapped = (
-  formats: readonly ConditionalFormat[],
-  map: SheetMap,
-): readonly ConditionalFormat[] => mapConditionalFormulas(formats, (ast) => sheetsMapped(ast, map));
-
-const layoutMapped = (layout: SheetLayout, map: SheetMap): SheetLayout =>
-  mapLayoutFormulas(layout, (ast) => sheetsMapped(ast, map));
-
 const pivotMapped = <P extends PivotSpec>(pivot: P, source: SourceMap): P => ({
   ...pivot,
   definition: { ...pivot.definition, source: source(pivot.definition.source) },
@@ -201,7 +182,7 @@ const optional = <A, B>(value: A | undefined, map: (value: A) => B): B | undefin
 
 const sheetBody = (step: SheetStep, sheet: string, mapping: Mapping): WorkbookStep => {
   const { formula, source } = mapping;
-  const mappedLayout = (each: SheetLayout): SheetLayout => layoutMapped(each, formula);
+  const mappedLayout = (each: SheetLayout): SheetLayout => mapLayoutFormulas(each, formula);
   const mappedPivot = <P extends PivotSpec>(each: P): P => pivotMapped(each, source);
 
   switch (step.kind) {
@@ -216,8 +197,8 @@ const sheetBody = (step: SheetStep, sheet: string, mapping: Mapping): WorkbookSt
       return {
         ...step,
         sheet,
-        formats: formatsMapped(step.formats, formula),
-        base: optional(step.base, (base) => formatsMapped(base, formula)),
+        formats: mapConditionalFormulas(step.formats, formula),
+        base: optional(step.base, (base) => mapConditionalFormulas(base, formula)),
       };
     case StepKind.SetLayout:
       return {
@@ -280,14 +261,16 @@ const LOCAL: Direction = {
   source: (_scope, formula) => localSource(formula),
 };
 
-const passOf = (direction: Direction, scope: Scope): Pass => {
+const passOf = (direction: Direction, scope: Scope, sheets: readonly string[] = []): Pass => {
   const formula = direction.formula(scope);
+  const order = [...sheets];
 
   return {
     scope,
     sheet: direction.sheet(scope),
     scoped: direction.scoped,
-    mapping: { formula, source: direction.source(scope, formula) },
+    mapping: { formula: formulaMap(formula, order), source: direction.source(scope, formula) },
+    order,
   };
 };
 
@@ -315,6 +298,7 @@ const sheetAdded = (
     return undefined;
   }
   pass.scope.add(step.name, step.key);
+  pass.order.splice(step.index, 0, step.key);
   return step;
 };
 
@@ -353,7 +337,7 @@ const nameSet = (step: StepOf<typeof StepKind.SetName>, pass: Pass): WorkbookSte
   return {
     ...step,
     scope: home,
-    ast: optional(step.ast, (ast) => sheetsMapped(ast, pass.mapping.formula)),
+    ast: optional(step.ast, pass.mapping.formula),
   };
 };
 
@@ -405,11 +389,17 @@ const partOf = (step: WorkbookStep, pass: Pass): WorkbookStep | undefined => {
 export const keyedStep = (step: WorkbookStep, names: SheetNames): WorkbookStep | undefined =>
   partOf(step, passOf(KEYED, scopeOver(names)));
 
-export const localStep = (step: WorkbookStep, names: SheetNames): WorkbookStep | undefined =>
-  partOf(step, passOf(LOCAL, scopeOver(names)));
+export const localStep = (
+  step: WorkbookStep,
+  names: SheetNames,
+  order?: readonly string[],
+): WorkbookStep | undefined => partOf(step, passOf(LOCAL, scopeOver(names), order));
 
 export const keyedLayout = (layout: SheetLayout, names: SheetNames): SheetLayout =>
-  layoutMapped(layout, (name) => names.keyOf(name) ?? `${ABSENT}${name}`);
+  mapLayoutFormulas(
+    layout,
+    formulaMap((name) => names.keyOf(name) ?? `${ABSENT}${name}`),
+  );
 
 const keyedChangesOf = (part: WorkbookStep, pass: Pass): readonly RemoteChange[] => {
   switch (part.kind) {

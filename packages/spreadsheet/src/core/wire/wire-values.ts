@@ -1,4 +1,5 @@
 import {
+  anyOf,
   isBoolean,
   isNumber,
   isRecord,
@@ -9,6 +10,8 @@ import {
   shapeOf,
   type Guard,
   type Guarded,
+  type Shape,
+  type ShapeOf,
 } from '@numior/primitives/guards';
 import { MAX_COLS, MAX_ROWS } from '../address';
 import type { CellContent, ValueRows } from '../calc/calc.types';
@@ -28,6 +31,7 @@ import {
   StructuredArea,
   UnaryOperator,
   type FormulaNode,
+  type SheetSpan,
 } from '../formula/formula.types';
 import { MAX_FORMULA_DEPTH } from '../formula/excel-limits';
 import { childrenOf } from '../formula/walk';
@@ -98,6 +102,17 @@ const isLineRef = shapeOf({ index: isRowOffset, absolute: isBoolean });
 
 const PLACE = { book: optional(isCount), sheet: optional(isString) };
 
+const isSheetSpan: Guard<SheetSpan> = shapeOf({ first: isString, last: isString });
+
+const isNothing: Guard<undefined> = (value): value is undefined => value === undefined;
+
+const SPAN = { book: isNothing, sheet: isSheetSpan };
+
+const placed = <S extends Shape>(
+  shape: S,
+): Guard<ShapeOf<S & typeof PLACE> | ShapeOf<S & typeof SPAN>> =>
+  anyOf(shapeOf({ ...shape, ...PLACE }), shapeOf({ ...shape, ...SPAN }));
+
 const operand = (value: unknown): value is FormulaNode => isRecord(value);
 
 const isAreaList = (value: unknown): value is FormulaNode[] =>
@@ -112,26 +127,22 @@ const isFormulaNode: Guard<FormulaNode> = byKind({
     code: isCellError,
     ...PLACE,
   }),
-  [FormulaNodeKind.Cell]: shapeOf({
+  [FormulaNodeKind.Cell]: placed({
     kind: oneOf(FormulaNodeKind.Cell),
-    ...PLACE,
     ref: isCellRef,
   }),
-  [FormulaNodeKind.Range]: shapeOf({
+  [FormulaNodeKind.Range]: placed({
     kind: oneOf(FormulaNodeKind.Range),
-    ...PLACE,
     from: isCellRef,
     to: isCellRef,
   }),
-  [FormulaNodeKind.Columns]: shapeOf({
+  [FormulaNodeKind.Columns]: placed({
     kind: oneOf(FormulaNodeKind.Columns),
-    ...PLACE,
     from: isLineRef,
     to: isLineRef,
   }),
-  [FormulaNodeKind.Rows]: shapeOf({
+  [FormulaNodeKind.Rows]: placed({
     kind: oneOf(FormulaNodeKind.Rows),
-    ...PLACE,
     from: isLineRef,
     to: isLineRef,
   }),

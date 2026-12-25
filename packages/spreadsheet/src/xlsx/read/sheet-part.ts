@@ -23,7 +23,7 @@ import {
   numberValue,
   textValue,
 } from '../../core/values';
-import type { Sheet, Workbook } from '../../core/workbook';
+import { bookNames, type Sheet, type Workbook } from '../../core/workbook';
 import type { DifferentialStyle } from '../../core/conditional/conditional.types';
 import { XmlBoolean, type XmlAttribute } from '../xml/xml.types';
 import {
@@ -324,7 +324,7 @@ export const readSheetPart = async (
       return sharedOf(formula.shared, current);
     }
 
-    const parsed = parseFileFormula(formula.text, current);
+    const parsed = parseFileFormula(formula.text, current, bookNames(context.book).sheets);
 
     if (!parsed.ok) {
       return share(current, { kind: 'opaque', text: formula.text });
