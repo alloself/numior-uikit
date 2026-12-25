@@ -443,6 +443,19 @@ describe('NuiChart', () => {
     expect(shown.tableHeaders[0]).toBe('Category');
   });
 
+  it('leaves the arrows to a shown table that scrolls sideways', async () => {
+    const chart = chartOf({ spec: revenue, props: { showTable: true } });
+
+    await chart.pressInTable('ArrowRight');
+
+    expect(chart.tableRegion).toEqual({ role: 'group', tabindex: '0', name: 'Revenue' });
+    expect(chart.tooltip).toBeUndefined();
+
+    await chart.press('ArrowRight');
+
+    expect(chart.tooltip).toBeDefined();
+  });
+
   it('names time categories in the table by the grain of their values', async () => {
     const chart = chartOf({
       spec: {

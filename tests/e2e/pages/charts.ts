@@ -171,6 +171,12 @@ export class ChartsSection {
     await this.tableSwitch.click();
   }
 
+  tableEdges(chart: Locator): Promise<{ readonly box: number; readonly content: number }> {
+    return chart
+      .locator('.nui-chart__data')
+      .evaluate((data) => ({ box: data.clientWidth, content: data.scrollWidth }));
+  }
+
   async tableWidth(chart: Locator): Promise<number> {
     return renderedWidth(chart.locator('.nui-chart__data'));
   }

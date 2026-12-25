@@ -79,6 +79,10 @@ export const useChartPointer = (options: ChartPointerOptions): ChartPointer => {
   };
 
   const onKeydown = (event: KeyboardEvent): void => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     source.value = 'keyboard';
     if (move(event)) {
       event.preventDefault();

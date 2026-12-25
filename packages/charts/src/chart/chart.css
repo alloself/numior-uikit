@@ -340,6 +340,15 @@
     clip-path: inset(50%);
   }
 
+  .nui-chart__data--shown {
+    @apply overflow-x-auto scrollbar-thin;
+  }
+
+  .nui-chart__data--shown:focus-visible {
+    @apply rounded-md outline-(length:--focus-ring-width) outline-ring;
+    @apply outline-offset-(--focus-ring-offset) outline-solid;
+  }
+
   .nui-chart__table {
     @apply box-border inline-full border-collapse text-foreground text-(length:--text-sm);
     @apply tabular-nums;

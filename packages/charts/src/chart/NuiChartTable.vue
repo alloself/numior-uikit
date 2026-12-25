@@ -1,7 +1,13 @@
 <template>
-  <div class="nui-chart__data" :class="{ 'nui-chart__data--shown': shown }">
+  <div
+    class="nui-chart__data"
+    :class="{ 'nui-chart__data--shown': shown }"
+    :role="shown ? 'group' : undefined"
+    :aria-labelledby="shown ? captionId : undefined"
+    :tabindex="shown ? 0 : undefined"
+  >
     <table class="nui-chart__table">
-      <caption class="nui-chart__caption">
+      <caption :id="shown ? captionId : undefined" class="nui-chart__caption">
         {{
           label
         }}
@@ -22,12 +28,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { chartTable } from './chart-table';
 import type { NuiChartTableProps } from './chart.types';
 
 const { spec, label, locale, categoryName, categoryTitle, seriesTitle, sizeTitle, shown } =
   defineProps<NuiChartTableProps>();
+
+const captionId = useId();
 
 const table = computed(() =>
   chartTable(spec, { locale, categoryName, categoryTitle, seriesTitle, sizeTitle }),

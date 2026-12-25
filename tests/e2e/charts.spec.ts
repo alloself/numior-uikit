@@ -35,6 +35,17 @@ test.describe('charts', () => {
     await expect(charts.rows(charts.columns).nth(2)).toHaveText(/III кв\.\s*58\s*59\s*—/);
   });
 
+  test('scrolls a table wider than the screen inside the chart', async ({ playground, charts }) => {
+    await playground.resize({ width: 360, height: 740 });
+    await playground.open();
+    await charts.showTable();
+
+    const { box, content } = await charts.tableEdges(charts.stock);
+
+    expect(content).toBeGreaterThan(box);
+    expect(await playground.hasHorizontalOverflow()).toBe(false);
+  });
+
   test('breaks lines at missing days or bridges them on request and stacks areas under their lines', async ({
     playground,
     charts,
