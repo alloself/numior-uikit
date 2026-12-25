@@ -96,7 +96,7 @@ describe('docs reference', () => {
 
   it('turns component meta into typed props, models, slots and defaults', () => {
     const variant = button.props.find((prop) => prop.name === 'variant');
-    const loading = button.props.find((prop) => prop.name === 'loading');
+    const round = button.props.find((prop) => prop.name === 'round');
 
     expect(variant).toMatchObject({
       kind: 'enum',
@@ -106,7 +106,7 @@ describe('docs reference', () => {
       values: ['solid', 'soft', 'outline', 'ghost', 'plain', 'link'],
     });
 
-    expect(loading).toMatchObject({ kind: 'boolean', default: 'false', values: undefined });
+    expect(round).toMatchObject({ kind: 'boolean', default: 'false', values: undefined });
     expect(button.slots.map((slot) => slot.name)).toEqual(['default']);
     expect(button.models).toEqual([]);
   });
