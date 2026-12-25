@@ -204,6 +204,7 @@ export type {
 export { UploadReason, UploadStatus } from './upload/upload.types';
 export { splitAttrs, useSplitAttrs } from './attrs/useSplitAttrs';
 export type { AttrParts, AttrRecord, SplitAttrs } from './attrs/useSplitAttrs';
+export { followPlace } from './floating/follow-place';
 export { useFloating } from './floating/useFloating';
 export type { FloatingOptions, FloatingSize } from './floating/useFloating';
 export {

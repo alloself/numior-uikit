@@ -209,7 +209,7 @@ import {
   type Keymap,
   type Transaction,
 } from '@numior/editor-core';
-import { createEditorView, type EditorView } from '@numior/editor-core/view';
+import { createEditorView, type CaretRect, type EditorView } from '@numior/editor-core/view';
 import {
   Key,
   provideHighlighter,
@@ -803,6 +803,15 @@ const stuckBar = (): number => {
 
 const layout = useLayoutWatch(frameElement, contentElement);
 
+const placeOf = (pos: number): CaretRect | undefined => {
+  const line = view?.nodeDOM(view.state.doc.resolve(pos).parent.id);
+
+  if (line !== undefined) {
+    layout.follow(line);
+  }
+  return view?.coordsAtPos(pos);
+};
+
 const caretLayerOpen = (): boolean =>
   slash.open.value || mention.open.value || mediaOpen.value || links.pasted.value !== undefined;
 
@@ -811,6 +820,7 @@ const overlays = useEditorOverlays({
   content: contentElement,
   range: rangeElement,
   watchLayout: layout.watch,
+  placeOf,
   bar: stuckBar,
   view: () => view,
   state: () => current.value,
@@ -829,7 +839,7 @@ const editor: NuiEditorApi = {
   flush: () => {
     settleValue();
   },
-  coordsAt: (pos) => (view?.drawn(pos) ? view.coordsAtPos(pos) : undefined),
+  coordsAt: (pos) => (view?.drawn(pos) ? placeOf(pos) : undefined),
   posAt: (x, y) => view?.posAtCoords(x, y),
   contentBox: () => contentElement.value?.getBoundingClientRect(),
   revealNode: (nodeId) => {

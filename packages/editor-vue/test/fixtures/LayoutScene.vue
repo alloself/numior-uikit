@@ -15,5 +15,5 @@ const content = useTemplateRef<HTMLElement>('content');
 
 const layout = useLayoutWatch(frame, content);
 
-defineExpose({ watchLayout: layout.watch });
+defineExpose({ watchLayout: layout.watch, follow: layout.follow });
 </script>

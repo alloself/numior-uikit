@@ -23,6 +23,8 @@ const HALF = '+'.repeat(TURNS.length / 2);
 
 const TALL_TEXT = 60;
 
+const INDENT = 40;
+
 test.describe('collaboration', () => {
   test('merges what was typed without a connection when it comes back', async ({ collab }) => {
     const anna = await collab.joinOffline(ANNA);
@@ -513,6 +515,25 @@ test.describe('collaboration', () => {
 
     expect(pushed).toBeLessThanOrEqual(1);
     expect(released).toBeLessThanOrEqual(1);
+  });
+
+  test('moves the caret of someone else with a line that only a media query shifts', async ({
+    collab,
+  }) => {
+    const anna = await collab.join(ANNA);
+    const boris = await collab.join(BORIS);
+
+    await anna.write('Первая');
+    await boris.appendTo(0, '!');
+    await expect(anna.paragraph(0)).toHaveText('Первая!');
+    await expect(anna.caretOf(BORIS)).toHaveCSS('opacity', '1');
+
+    const end = await anna.textEnd(0);
+
+    await anna.indentLinesUnderReducedMotion(INDENT);
+
+    await expect.poll(() => anna.textEnd(0)).toBeCloseTo(end + INDENT, 0);
+    await expect.poll(() => anna.caretFromTextEnd(BORIS, 0)).toBeLessThanOrEqual(CARET_TOLERANCE);
   });
 
   test('keeps the other person and the sync when a line turns into a list item or a to-do item', async ({

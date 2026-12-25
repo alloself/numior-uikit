@@ -82,6 +82,57 @@ describe('an overlay told that the text may have moved', () => {
     expect(layout.calls).toBe(1);
   });
 
+  it('hears that a style sheet moved the line it stands at', async () => {
+    const layout: LayoutWatchDriver = await listening();
+
+    await layout.moveLineBySheet();
+
+    expect(layout.calls).toBe(0);
+
+    await layout.standAtLine();
+    await layout.moveLineBySheet();
+
+    expect(layout.calls).toBe(1);
+  });
+
+  it('hears once a frame while the text is scrolled', async () => {
+    const layout: LayoutWatchDriver = await listening();
+
+    await layout.scrollText();
+
+    expect(layout.calls).toBe(1);
+  });
+
+  it('rests while the line is out of view and follows it again when it is back', async () => {
+    const layout: LayoutWatchDriver = await listening();
+
+    await layout.standAtLine();
+    await layout.hideLine();
+
+    const whileHidden = layout.followed;
+    const heard = layout.calls;
+
+    await layout.showLine();
+    await layout.moveLineBySheet();
+
+    expect(whileHidden).toBe(false);
+    expect(heard).toBe(1);
+    expect(layout.followed).toBe(true);
+    expect(layout.calls).toBe(3);
+  });
+
+  it('stops watching a line once nobody stands at it', async () => {
+    const layout: LayoutWatchDriver = await listening();
+
+    await layout.standAtLine();
+
+    expect(layout.followed).toBe(true);
+
+    await layout.standElsewhere();
+
+    expect(layout.followed).toBe(false);
+  });
+
   it('hears nothing after it has left', async () => {
     const layout: LayoutWatchDriver = await listening();
 

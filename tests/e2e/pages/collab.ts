@@ -225,6 +225,29 @@ export class CollabClient {
     return lag.evaluate((held) => held.measured);
   }
 
+  async indentLinesUnderReducedMotion(indent: number): Promise<void> {
+    await this.page.addStyleTag({
+      content: `@media (prefers-reduced-motion: reduce) { .nui-editor p { padding-inline-start: ${String(indent)}px; } }`,
+    });
+
+    await this.page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+
+  textEnd(index: number): Promise<number> {
+    return this.paragraph(index).evaluate((line) => {
+      const range = document.createRange();
+
+      range.selectNodeContents(line);
+      return range.getBoundingClientRect().right;
+    });
+  }
+
+  async caretFromTextEnd(name: string, index: number): Promise<number> {
+    const [caret, end] = await Promise.all([boxOf(this.caretOf(name)), this.textEnd(index)]);
+
+    return Math.abs(caret.x - end);
+  }
+
   async pushLine(index: number): Promise<void> {
     const box = await boxOf(this.paragraph(index));
 
