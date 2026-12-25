@@ -8,6 +8,7 @@ import {
   type TextPart,
   type ViewContext,
 } from './desc';
+import { currentOffset, shownOffset, type HeldLine } from './held-line';
 import { DescKind, type DomPoint } from './view.types';
 
 const startOf = (desc: Desc): number => {
@@ -130,6 +131,26 @@ const indexOf = (node: Node): number => {
   return index;
 };
 
+const heldAround = (
+  desc: Desc,
+): { readonly line: ElementDesc; readonly held: HeldLine } | undefined => {
+  for (let at: Desc | null = desc; at !== null; at = at.parent) {
+    if (at.kind === DescKind.Element && at.held !== undefined) {
+      return { line: at, held: at.held };
+    }
+  }
+  return undefined;
+};
+
+const currentPosition = (desc: Desc, pos: number): number => {
+  const around = heldAround(desc);
+  const start = around === undefined ? 0 : contentStart(around.line);
+
+  return around === undefined || pos < start
+    ? pos
+    : start + currentOffset(around.held, pos - start);
+};
+
 export const posAtDOM = (context: ViewContext, node: Node, offset: number): number => {
   let current = node;
   let at = offset;
@@ -148,7 +169,18 @@ export const posAtDOM = (context: ViewContext, node: Node, offset: number): numb
 
   return desc === undefined
     ? chunkPosition(context, current, at)
-    : positionIn(context, desc, current, at);
+    : currentPosition(desc, positionIn(context, desc, current, at));
+};
+
+const pointInHeld = (line: ElementDesc, held: HeldLine, offset: number): DomPoint => {
+  const shown = shownOffset(held, offset);
+  const starts = childOffsets(line.node);
+  const index = starts.findLastIndex((start) => start < shown);
+  const child = line.children[Math.max(index, 0)];
+
+  return child?.kind === DescKind.Text
+    ? pointInText(child, shown - (starts[Math.max(index, 0)] ?? 0))
+    : pointBetween(line.contentDOM ?? line.dom, child, index >= 0, index + 1);
 };
 
 export const domAtPos = (
@@ -167,6 +199,9 @@ export const domAtPos = (
 
     if (child?.kind !== DescKind.Element) {
       throw new RangeError(`The view does not match the document at ${pos}`);
+    }
+    if (child.held !== undefined) {
+      return pointInHeld(child, child.held, pos - contentStart(child));
     }
     desc = child;
   }
@@ -194,7 +229,7 @@ const pointInText = (desc: TextDesc, offset: number): DomPoint => {
   if (part === undefined) {
     throw new RangeError('A text node has no rendered parts');
   }
-  return { node: part.dom, offset: offset - part.start };
+  return { node: part.dom, offset: Math.min(offset - part.start, part.dom.data.length) };
 };
 
 const pointBetween = (
@@ -207,7 +242,7 @@ const pointBetween = (
   const parent = outer?.parentNode;
 
   if (outer === undefined || parent === null || parent === undefined || parent === content) {
-    return { node: content, offset: index };
+    return { node: content, offset: Math.min(index, content.childNodes.length) };
   }
   return { node: parent, offset: indexOf(outer) + (after ? 1 : 0) };
 };

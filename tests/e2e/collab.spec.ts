@@ -377,6 +377,57 @@ test.describe('collaboration', () => {
     expect(await anna.compositionsStarted()).toBe(1);
   });
 
+  test('keeps a word being composed while the other person formats, deletes or splits its line', async ({
+    collab,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'the composition is driven through the DevTools protocol',
+    );
+
+    const anna = await collab.join(ANNA);
+    const boris = await collab.join(BORIS);
+
+    await anna.write('one two');
+    await expect(boris.editor).toContainText('one two');
+
+    await anna.startComposing('に');
+    await boris.selectLine(0);
+    await boris.pressKeys(['ControlOrMeta+b']);
+    await expect(boris.editor.locator('strong')).toHaveText('one two');
+
+    await anna.startComposing('にほ');
+    await anna.commitComposed('日本');
+
+    await expect(boris.paragraph(0)).toHaveText('one two日本');
+    await expect(anna.editor.locator('strong')).toContainText('one two');
+
+    await anna.startComposing('ご');
+    await boris.selectLine(0);
+    await boris.pressKeys(['Delete']);
+    await expect(boris.paragraph(0)).toHaveText('');
+
+    await anna.commitComposed('語');
+
+    await expect(boris.paragraph(0)).toHaveText('語');
+    await expect(anna.paragraph(0)).toHaveText('語');
+
+    await anna.keepTyping(' end');
+    await expect(boris.paragraph(0)).toHaveText('語 end');
+
+    await anna.startComposing('に');
+    await boris.splitAt(0, 1);
+    await expect(boris.paragraph(1)).toHaveText(' end');
+
+    await anna.commitComposed('日');
+
+    await expect(boris.paragraph(1)).toHaveText(' end日');
+    await expect(anna.paragraph(0)).toHaveText('語');
+    await expect(anna.paragraph(1)).toHaveText(' end日');
+    expect(await anna.compositionsStarted()).toBe(3);
+  });
+
   test('loads the current document for someone who joins later', async ({ collab }) => {
     const anna = await collab.join(ANNA);
 

@@ -550,18 +550,28 @@ export const attachInput = (host: ViewHost, parts: InputParts): (() => void) => 
     parts.sync.write();
   };
 
+  const onCompositionend = (): void => {
+    if (!host.composing()) {
+      return;
+    }
+
+    parts.setComposing(false);
+    parts.watch.endComposition();
+  };
+
   const onCompositionstart = (): void => {
+    onCompositionend();
     openLine();
     parts.setComposing(true);
     parts.watch.startComposition();
   };
 
-  const onCompositionend = (): void => {
-    parts.setComposing(false);
-    parts.watch.endComposition();
-  };
-
   const onKeydown = (event: KeyboardEvent): void => {
+    const fromIme = event.isComposing || IME_KEYS.has(event.key);
+
+    if (!fromIme) {
+      onCompositionend();
+    }
     opened = IME_KEYS.has(event.key) ? openGap() : undefined;
 
     if (host.composing() || event.isComposing || event.key === Key.Process) {

@@ -4,7 +4,9 @@ import type { InputIntent } from '../state/input.types';
 import { nearestCursor } from '../state/selection';
 import {
   descAround,
+  heldFrom,
   redrawContent,
+  releaseLine,
   textblockAround,
   widgetAround,
   type Desc,
@@ -12,6 +14,8 @@ import {
   type ViewContext,
 } from './desc';
 import type { ViewHost } from './host.types';
+import { composedText, followLine, whileCaretStood, type HeldLine } from './held-line';
+import { placeIn, strayedFrom, type LinePlace } from './line-place';
 import { contentStart } from './positions';
 import { commonPrefix, commonSuffix } from './text-diff';
 import { DescKind, DomName } from './view.types';
@@ -123,6 +127,52 @@ const intentOf = (
   };
 };
 
+const topOf = (desc: ElementDesc): ElementDesc => {
+  let top = desc;
+
+  while (top.parent !== null && top.parent.parent !== null) {
+    top = top.parent;
+  }
+  return top;
+};
+
+const lineAtCaret = (host: ViewHost): ElementDesc | undefined => {
+  const focus = host.root.ownerDocument.getSelection()?.focusNode ?? null;
+  const desc = host.root.contains(focus) ? textblockAround(host.context, focus) : undefined;
+
+  return desc !== undefined && isTextblock(host.context, desc) ? desc : undefined;
+};
+
+export const wasMoved = (context: ViewContext, line: ElementDesc): boolean =>
+  !line.dom.isConnected && context.byId.get(line.node.id) !== line;
+
+const standingText = (context: ViewContext, line: ElementDesc): string | undefined => {
+  const standing = context.byId.get(line.node.id);
+
+  return standing === undefined ? undefined : (standing.held?.text ?? inlineText(standing.node));
+};
+
+const composedIntents = (
+  start: number,
+  held: HeldLine,
+  { text: shown, caret: seen }: Seen,
+): readonly InputIntent[] => {
+  const { edits, caret } = composedText(held, shown, seen);
+
+  return edits.map(({ from, to, text }, index) => {
+    const written = text.replaceAll(ATOM, '');
+    const isLast = index === edits.length - 1;
+    const after = isLast && written === text ? caret : undefined;
+
+    return {
+      kind: 'compose',
+      text: written,
+      range: { from: start + from, to: start + to },
+      caret: start + (after ?? from + written.length),
+    };
+  });
+};
+
 export const createDomWatch = (
   host: ViewHost,
   apply: (intent: InputIntent) => void,
@@ -148,6 +198,52 @@ export const createDomWatch = (
       host.dispatch(state.tr.setSelection(nearestCursor(state.doc, contentStart(desc))), 'key');
       apply({ kind: 'delete', direction: 'backward', unit: 'character' });
     }
+  };
+
+  const bringBack = (line: ElementDesc, place: LinePlace | undefined): void => {
+    const { context } = host;
+    const now = placeIn(host.state());
+    const strayed = strayedFrom(place, now, standingText(context, line));
+    const held = heldFrom(line, place);
+    const seen = seenIn(context, line);
+    const standing = releaseLine(context, line, host.state().doc.root);
+
+    redrawn();
+    observer?.takeRecords();
+    if (seen !== undefined && strayed !== undefined) {
+      const followed = followLine(whileCaretStood(held), strayed.text, strayed.offset);
+
+      composedIntents(strayed.start, followed, seen).forEach(apply);
+    } else if (seen !== undefined && standing !== undefined && isTextblock(context, standing)) {
+      const caret = now?.id === standing.node.id ? now.offset : undefined;
+      const followed = followLine(held, inlineText(standing.node), caret);
+
+      composedIntents(contentStart(standing), followed, seen).forEach(apply);
+    }
+    restored();
+  };
+
+  const settleComposed = (): void => {
+    const { context } = host;
+    const { composed: line, place } = context;
+
+    context.composed = undefined;
+    context.place = undefined;
+    if (line === undefined) {
+      return;
+    }
+
+    const lags =
+      line.held !== undefined ||
+      wasMoved(context, line) ||
+      strayedFrom(place, placeIn(host.state()), standingText(context, line)) !== undefined;
+
+    if (!lags) {
+      return;
+    }
+
+    pending.delete(line);
+    bringBack(line, place);
   };
 
   const flush = (): void => {
@@ -176,7 +272,7 @@ export const createDomWatch = (
       apply(intent);
     }
 
-    if (containers.length === 0) {
+    if (containers.length === 0 && !blocks.some((desc) => seen.get(desc)?.caret !== undefined)) {
       return;
     }
 
@@ -213,11 +309,24 @@ export const createDomWatch = (
       observer?.takeRecords();
     },
     startComposition: () => {
+      const line = lineAtCaret(host);
+
       composing = true;
+      if (line !== undefined) {
+        host.fresh(host.rootDesc, topOf(line).index);
+      }
+
+      const composed = lineAtCaret(host);
+      const place = placeIn(host.state());
+
+      host.context.composed = composed;
+      host.context.place = place?.id === composed?.node.id ? place : undefined;
     },
     endComposition: () => {
-      composing = false;
       collect(observer?.takeRecords() ?? []);
+      composing = false;
+      settleComposed();
+      flush();
     },
     destroy: () => {
       observer?.disconnect();
