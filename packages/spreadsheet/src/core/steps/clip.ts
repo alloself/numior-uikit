@@ -5,8 +5,7 @@ import type { CellContent } from '../calc/calc.types';
 import { computedContent, formulaContent } from '../calc/cell-content';
 import { CellInputKind, CellValueKind, type CellAddress, type CellRange } from '../cell.types';
 import type { CellDecoration } from '../decorations';
-import { parseNumberFormat } from '../format/format-code';
-import { SectionKind } from '../format/format.types';
+import { isDateCode } from '../format/format-code';
 import { followMove, type BlockMove, type FormulaSite } from '../formula/follow-move';
 import { numberValue, textValue } from '../values';
 import type { Sheet, Workbook } from '../workbook';
@@ -110,9 +109,6 @@ const numberedOf = (content: CellContent | undefined): Numbered | undefined => {
 
   return match === null ? undefined : { prefix: match[1] ?? '', digits: match[2] ?? '' };
 };
-
-const isDateCode = (code: string): boolean =>
-  parseNumberFormat(code).sections[0]?.kind === SectionKind.Date;
 
 const definedAll = <T>(values: readonly (T | undefined)[]): T[] | undefined =>
   values.every((value) => value !== undefined)

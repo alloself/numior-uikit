@@ -146,6 +146,7 @@ const MIXED: SheetDrawing = {
   ...CHART,
   content: {
     kind: DrawingKind.Chart,
+    part: 'xl/charts/chart1.xml',
     chart: {
       kind: SheetChartKind.Column,
       title: 'Sales and margin',
@@ -200,6 +201,24 @@ const drawnBook = (drawings: readonly SheetDrawing[]): Workbook => {
   });
 
   sales.layout = { ...sales.layout, drawings };
+  return book;
+};
+
+const adsBook = (): Workbook => {
+  const book = createWorkbook();
+  const { cells } = book.addSheet('Sales');
+
+  ['Ad', 'Price', 'Rate', 'Budget'].forEach((text, col) => {
+    cells.set(0, col, textValue(text));
+  });
+
+  for (let row = 1; row <= 6; row += 1) {
+    cells.set(row, 0, textValue(`Ad ${String(row)}`));
+
+    [row * 10, row, row * 5, row * 3].forEach((value, index) => {
+      cells.set(row, index + 1, numberValue(value));
+    });
+  }
   return book;
 };
 
@@ -605,7 +624,7 @@ describe('NuiSpreadsheet drawings', () => {
     expect(sheet.chartSettingsOpen).toBe(false);
   });
 
-  it('draws a combined chart and leaves only removal in its menu', async () => {
+  it('draws a combined chart of a file and leaves only removal in its menu', async () => {
     const book = drawnBook([MIXED]);
     const sheet = sheetOf(book);
 
@@ -633,6 +652,73 @@ describe('NuiSpreadsheet drawings', () => {
     await sheet.press('z', { ctrl: true });
 
     expect(chartInBook(book).kind).toBe(SheetChartKind.Column);
+  });
+
+  it('lets the columns of an inserted bubble chart be chosen, undo gives the old ones back', async () => {
+    const book = adsBook();
+    const sheet = sheetOf(book);
+
+    await sheet.insertChart(1, 1, 'Bubble');
+    await sheet.press('Enter');
+
+    expect([sheet.chartSettingsLabels, sheet.chartSettingsValues]).toEqual([
+      ['Chart type', 'X values', 'Y values', 'Bubble size'],
+      ['Bubble', 'Price', 'Rate', 'Budget'],
+    ]);
+
+    await sheet.chooseChartOption(3, 'Column E');
+
+    expect(sheet.chartSettingsValues).toEqual(['Bubble', 'Price', 'Rate', 'Column E']);
+
+    await sheet.chooseChartOption(3, 'None');
+
+    expect(chartInBook(book).series[0]?.sizes).toBeUndefined();
+
+    await sheet.closeChartSettings();
+    await sheet.press('z', { ctrl: true });
+    await sheet.press('Enter');
+
+    expect(sheet.chartSettingsValues).toEqual(['Bubble', 'Price', 'Rate', 'Column E']);
+  });
+
+  it('gives every series of a combined chart a look and a scale of its own', async () => {
+    const book = adsBook();
+    const sheet = sheetOf(book);
+
+    await sheet.insertChart(1, 1, 'Column and line');
+    await sheet.press('Enter');
+
+    expect([sheet.chartSettingsLabels.slice(1, 4), sheet.chartSettingsValues.slice(1, 4)]).toEqual([
+      ['Price', 'Rate', 'Budget'],
+      ['Columns', 'Columns', 'Columns'],
+    ]);
+
+    await sheet.chooseChartOption(2, 'Line, second scale');
+
+    expect(chartInBook(book).series[1]).toMatchObject({ mark: 'line', axis: 'secondary' });
+    expect(sheet.chartSettingsValues[2]).toBe('Line, second scale');
+  });
+
+  it('says what a stock chart needs and keeps the chart as it was', async () => {
+    const book = drawnBook([]);
+    const sheet = sheetOf(book);
+
+    await sheet.insertChart(2, 1, 'Stock');
+
+    expect([sheet.drawings, sheet.announcement]).toEqual([
+      [],
+      'Select columns with the high, low and closing prices',
+    ]);
+
+    await sheet.insertChart(2, 1, 'Bar');
+    await sheet.press('Enter');
+    await sheet.chooseChartOption(0, 'Column and line');
+
+    expect([chartInBook(book).kind, sheet.chartSettingsValues[0], sheet.announcement]).toEqual([
+      SheetChartKind.Bar,
+      'Bar',
+      'Select at least two columns of numbers for this chart',
+    ]);
   });
 
   it('sets the title when the field is committed and removes an empty one', async () => {

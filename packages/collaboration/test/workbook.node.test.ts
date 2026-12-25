@@ -1,6 +1,6 @@
 import {
   DrawingKind,
-  SheetChartKind,
+  SheetChartForm,
   StepKind,
   chartAnchorAt,
   chartOfRange,
@@ -148,8 +148,8 @@ const heightened = (client: BookClient, row: number, size: number): void => {
 
 const chartInserted = (client: BookClient, row: number, name: string): void => {
   const sheet = sheetOf(client, SHEET);
-  const area = { top: 0, left: 0, bottom: 1, right: 1 };
-  const chart = chartOfRange(sheet.cells, SHEET, area, SheetChartKind.Column);
+  const range = { top: 0, left: 0, bottom: 1, right: 1 };
+  const chart = chartOfRange({ book: client.book, sheet, range }, SheetChartForm.Column);
 
   if (chart === undefined) {
     throw new Error('the cells make no chart');

@@ -14,11 +14,29 @@
       </NuiButton>
     </div>
     <NuiSelect
-      :model-value="chart.kind"
-      :options="kinds"
+      :model-value="form"
+      :options="forms"
       :label="texts.chartKind"
       size="sm"
-      @update:model-value="setKind"
+      @update:model-value="setForm"
+    />
+    <NuiSelect
+      v-for="{ role, lane } in roles"
+      :key="role"
+      :model-value="lane ?? NO_LANE"
+      :options="isFreeRole(role) ? freeLaneOptions : laneOptions"
+      :label="roleLabels[role]"
+      size="sm"
+      @update:model-value="setRole(role, $event)"
+    />
+    <NuiSelect
+      v-for="(look, index) in looks"
+      :key="index"
+      :model-value="look.value"
+      :options="lookOptions"
+      :label="look.label"
+      size="sm"
+      @update:model-value="setLook(index, $event)"
     />
     <NuiInput v-model.lazy="title" :label="texts.chartTitleField" size="sm" autocomplete="off" />
     <NuiSwitch
@@ -49,9 +67,26 @@
 <script setup lang="ts">
 import { NuiButton, NuiIcon, NuiInput, NuiSelect, NuiSwitch, type NuiOption } from '@numior/vue';
 import { computed, useTemplateRef } from 'vue';
-import { SheetChartGaps, SheetChartKind, SheetChartStacking, type SheetChart } from '../../core';
+import {
+  SheetChartForm,
+  SheetChartGaps,
+  SheetChartKind,
+  SheetChartMark,
+  SheetChartRole,
+  SheetChartSeriesAxis,
+  SheetChartStacking,
+  chartFormOf,
+  isFreeRole,
+  type SheetChart,
+} from '../../core';
 import { CHART_CHOICES } from './chart-choices';
 import type { ChartSettingsPanelProps } from './drawings.types';
+
+interface ChartLook {
+  readonly value: string;
+  readonly mark: SheetChartMark;
+  readonly axis: SheetChartSeriesAxis | undefined;
+}
 
 const STACKED_KINDS: ReadonlySet<SheetChartKind> = new Set([
   SheetChartKind.Column,
@@ -60,15 +95,35 @@ const STACKED_KINDS: ReadonlySet<SheetChartKind> = new Set([
   SheetChartKind.Area,
 ]);
 
+const NO_LANE = -1;
+
+const OWN_MARKS: Readonly<Partial<Record<SheetChartKind, SheetChartMark>>> = {
+  [SheetChartKind.Line]: SheetChartMark.Line,
+  [SheetChartKind.Area]: SheetChartMark.Area,
+};
+
+const lookOf = (mark: SheetChartMark, axis: SheetChartSeriesAxis | undefined): string =>
+  `${mark}-${axis ?? SheetChartSeriesAxis.Primary}`;
+
+const LOOKS: readonly ChartLook[] = Object.values(SheetChartMark).flatMap((mark) =>
+  [undefined, SheetChartSeriesAxis.Secondary].map((axis) => ({
+    value: lookOf(mark, axis),
+    mark,
+    axis,
+  })),
+);
+
 const ROUND_KINDS: ReadonlySet<SheetChartKind> = new Set([
   SheetChartKind.Pie,
   SheetChartKind.Doughnut,
 ]);
 
-const { chart, titleId, texts } = defineProps<ChartSettingsPanelProps>();
+const { chart, names, roles, lanes, titleId, texts } = defineProps<ChartSettingsPanelProps>();
 
 const emit = defineEmits<{
   change: [chart: SheetChart];
+  reshape: [form: SheetChartForm];
+  assign: [role: SheetChartRole, lane: number | undefined];
   close: [];
 }>();
 
@@ -78,8 +133,56 @@ const change = (patch: Partial<SheetChart>): void => {
   emit('change', { ...chart, ...patch });
 };
 
-const kinds = computed((): NuiOption<SheetChartKind>[] =>
-  CHART_CHOICES.map((choice) => ({ value: choice.kind, label: choice.label(texts) })),
+const form = computed(() => chartFormOf(chart));
+
+const forms = computed((): NuiOption<SheetChartForm>[] =>
+  CHART_CHOICES.map((choice) => ({ value: choice.form, label: choice.label(texts) })),
+);
+
+const roleLabels = computed((): Readonly<Record<SheetChartRole, string>> => ({
+  [SheetChartRole.X]: texts.chartRoleX,
+  [SheetChartRole.Y]: texts.chartRoleY,
+  [SheetChartRole.Size]: texts.chartRoleSize,
+  [SheetChartRole.Open]: texts.chartRoleOpen,
+  [SheetChartRole.High]: texts.chartRoleHigh,
+  [SheetChartRole.Low]: texts.chartRoleLow,
+  [SheetChartRole.Close]: texts.chartRoleClose,
+  [SheetChartRole.Volume]: texts.chartRoleVolume,
+}));
+
+const laneOptions = computed((): NuiOption<number>[] =>
+  lanes.map(({ lane, label }) => ({ value: lane, label })),
+);
+
+const freeLaneOptions = computed((): NuiOption<number>[] => [
+  { value: NO_LANE, label: texts.chartRoleNone },
+  ...laneOptions.value,
+]);
+
+const markLabels = computed((): Readonly<Record<SheetChartMark, string>> => ({
+  [SheetChartMark.Column]: texts.chartLookColumn,
+  [SheetChartMark.Line]: texts.chartLookLine,
+  [SheetChartMark.Area]: texts.chartLookArea,
+}));
+
+const lookOptions = computed((): NuiOption<string>[] =>
+  LOOKS.map(({ value, mark, axis }) => {
+    const look = markLabels.value[mark];
+
+    return {
+      value,
+      label: axis === SheetChartSeriesAxis.Secondary ? texts.chartSecondScale({ look }) : look,
+    };
+  }),
+);
+
+const looks = computed(() =>
+  form.value === SheetChartForm.Combo
+    ? chart.series.map(({ mark, axis }, index) => ({
+        value: lookOf(mark ?? OWN_MARKS[chart.kind] ?? SheetChartMark.Column, axis),
+        label: names[index] ?? '',
+      }))
+    : [],
 );
 
 const stackings = computed((): NuiOption<SheetChartStacking>[] => [
@@ -97,18 +200,47 @@ const title = computed({
   },
 });
 
-const hasLegend = computed(() => ROUND_KINDS.has(chart.kind) || chart.series.length > 1);
+const hasLegend = computed(
+  () =>
+    ROUND_KINDS.has(chart.kind) || (chart.kind !== SheetChartKind.Stock && chart.series.length > 1),
+);
 
 const stacks = computed(() => STACKED_KINDS.has(chart.kind));
 
-const bridges = computed(() => chart.kind === SheetChartKind.Line);
+const bridges = computed(
+  () =>
+    chart.kind === SheetChartKind.Line ||
+    chart.series.some(({ mark }) => mark === SheetChartMark.Line),
+);
 
-const setKind = (kind: SheetChartKind | null): void => {
-  if (kind === null) {
+const setForm = (next: SheetChartForm | null): void => {
+  if (next === null || next === form.value) {
     return;
   }
 
-  change({ kind });
+  emit('reshape', next);
+};
+
+const setRole = (role: SheetChartRole, lane: number | null): void => {
+  if (lane === null) {
+    return;
+  }
+
+  emit('assign', role, lane === NO_LANE ? undefined : lane);
+};
+
+const setLook = (index: number, value: string | null): void => {
+  const look = LOOKS.find((entry) => entry.value === value);
+
+  if (look === undefined) {
+    return;
+  }
+
+  change({
+    series: chart.series.map((entry, at) =>
+      at === index ? { ...entry, mark: look.mark, axis: look.axis } : entry,
+    ),
+  });
 };
 
 const setLegend = (legend: boolean): void => {

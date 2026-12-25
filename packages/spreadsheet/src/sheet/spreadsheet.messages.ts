@@ -121,7 +121,28 @@ export interface NuiSpreadsheetMessages {
   readonly chartPie: string;
   readonly chartDoughnut: string;
   readonly chartScatter: string;
+  readonly chartCombo: string;
+  readonly chartBubble: string;
+  readonly chartRadar: string;
+  readonly chartStock: string;
   readonly chartNoData: string;
+  readonly chartNeedsPair: string;
+  readonly chartNeedsPrices: string;
+  readonly chartRoleX: string;
+  readonly chartRoleY: string;
+  readonly chartRoleSize: string;
+  readonly chartRoleOpen: string;
+  readonly chartRoleHigh: string;
+  readonly chartRoleLow: string;
+  readonly chartRoleClose: string;
+  readonly chartRoleVolume: string;
+  readonly chartRoleNone: string;
+  readonly chartDataColumn: (params: { readonly name: string }) => string;
+  readonly chartDataRow: (params: { readonly name: string }) => string;
+  readonly chartLookColumn: string;
+  readonly chartLookLine: string;
+  readonly chartLookArea: string;
+  readonly chartSecondScale: (params: { readonly look: string }) => string;
   readonly chartName: (params: { readonly index: number }) => string;
 }
 
@@ -372,7 +393,28 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     chartPie: 'Pie',
     chartDoughnut: 'Doughnut',
     chartScatter: 'Scatter',
+    chartCombo: 'Column and line',
+    chartBubble: 'Bubble',
+    chartRadar: 'Radar',
+    chartStock: 'Stock',
     chartNoData: 'Select cells with numbers to build a chart',
+    chartNeedsPair: 'Select at least two columns of numbers for this chart',
+    chartNeedsPrices: 'Select columns with the high, low and closing prices',
+    chartRoleX: 'X values',
+    chartRoleY: 'Y values',
+    chartRoleSize: 'Bubble size',
+    chartRoleOpen: 'Opening price',
+    chartRoleHigh: 'High',
+    chartRoleLow: 'Low',
+    chartRoleClose: 'Closing price',
+    chartRoleVolume: 'Volume',
+    chartRoleNone: 'None',
+    chartDataColumn: ({ name }) => `Column ${name}`,
+    chartDataRow: ({ name }) => `Row ${name}`,
+    chartLookColumn: 'Columns',
+    chartLookLine: 'Line',
+    chartLookArea: 'Area',
+    chartSecondScale: ({ look }) => `${look}, second scale`,
     chartName: ({ index }) => `Chart ${String(index)}`,
   },
   ru: {
@@ -501,7 +543,28 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     chartPie: 'Круговая',
     chartDoughnut: 'Кольцевая',
     chartScatter: 'Точечная',
+    chartCombo: 'Гистограмма с линией',
+    chartBubble: 'Пузырьковая',
+    chartRadar: 'Лепестковая',
+    chartStock: 'Биржевая',
     chartNoData: 'Выделите ячейки с числами, чтобы построить диаграмму',
+    chartNeedsPair: 'Для этой диаграммы выделите хотя бы два столбца с числами',
+    chartNeedsPrices: 'Выделите столбцы с ценами: максимум, минимум и закрытие',
+    chartRoleX: 'Значения X',
+    chartRoleY: 'Значения Y',
+    chartRoleSize: 'Размер пузырька',
+    chartRoleOpen: 'Цена открытия',
+    chartRoleHigh: 'Максимум',
+    chartRoleLow: 'Минимум',
+    chartRoleClose: 'Цена закрытия',
+    chartRoleVolume: 'Объём',
+    chartRoleNone: 'Нет',
+    chartDataColumn: ({ name }) => `Столбец ${name}`,
+    chartDataRow: ({ name }) => `Строка ${name}`,
+    chartLookColumn: 'Столбцы',
+    chartLookLine: 'Линия',
+    chartLookArea: 'Область',
+    chartSecondScale: ({ look }) => `${look}, вторая шкала`,
     chartName: ({ index }) => `Диаграмма ${String(index)}`,
   },
 };

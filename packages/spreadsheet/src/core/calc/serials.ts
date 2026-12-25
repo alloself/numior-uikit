@@ -68,6 +68,9 @@ export const civilOf = (serial: number): CivilDate => {
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 };
 
+export const instantOf = (serial: number): number =>
+  Math.round(EPOCH + (serial < PHANTOM_LEAP_DAY ? serial + 1 : serial) * DAY_MS);
+
 export const daysInMonth = (year: number, month: number): number =>
   month === 2 && isLeapYear(year) ? 29 : (MONTH_DAYS[month - 1] ?? 30);
 

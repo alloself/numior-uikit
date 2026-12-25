@@ -974,6 +974,27 @@ export class BookSection extends SheetKeys {
     await this.page.getByRole('option', { name: kind, exact: true }).click();
   }
 
+  chartData(label: string): Locator {
+    return this.chartSettings.getByRole('combobox', { name: label, exact: true });
+  }
+
+  async chooseChartData(label: string, option: string): Promise<void> {
+    await this.chartData(label).click();
+    await this.page.getByRole('option', { name: option, exact: true }).click();
+  }
+
+  async openInsertedChartSettings(): Promise<void> {
+    await expect(this.selectionFrame).toBeVisible();
+    await this.page.keyboard.press('Enter');
+    await expect(this.chartSettings).toBeVisible();
+  }
+
+  async pasteOnNewSheet(rows: readonly (readonly string[])[]): Promise<void> {
+    await this.addSheetButton.click();
+    await this.cell('1', 0).click();
+    await this.paste(rows.map((row) => row.join('\t')).join('\n'));
+  }
+
   async setChartTitle(title: string): Promise<void> {
     const field = this.chartSettings.getByRole('textbox', { name: 'Заголовок' });
 

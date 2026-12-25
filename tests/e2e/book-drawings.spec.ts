@@ -6,6 +6,17 @@ const CHART_ROWS = 16;
 
 const near = (actual: number, expected: number): boolean => Math.abs(actual - expected) < 1.5;
 
+const PRICES = [
+  ['Дата', 'Открытие', 'Максимум', 'Минимум', 'Закрытие', 'Объём'],
+  ['01.10.2026', '310', '316', '307', '314', '900'],
+  ['02.10.2026', '314', '321', '312', '318', '700'],
+  ['05.10.2026', '318', '320', '309', '311', '1200'],
+  ['06.10.2026', '311', '315', '304', '306', '1500'],
+  ['07.10.2026', '306', '313', '305', '312', '800'],
+  ['08.10.2026', '312', '319', '311', '317', '1000'],
+  ['09.10.2026', '317', '324', '316', '323', '1100'],
+] as const;
+
 test.describe('book drawings', () => {
   test('anchors the budget chart to its cells and draws it from the cell values', async ({
     playground,
@@ -241,6 +252,54 @@ test.describe('book drawings', () => {
     await book.undo();
 
     await expect(book.charts).toHaveCount(1);
+  });
+
+  test('builds candles from a table of prices and changes the column of the volume', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.pasteOnNewSheet(PRICES);
+    await book.insertChart('2', 1, 'Биржевая');
+
+    await expect(book.charts.locator('.nui-chart__candle')).toHaveCount(PRICES.length - 1);
+    await expect(book.charts.locator('.nui-chart__bar')).toHaveCount(PRICES.length - 1);
+
+    await book.openInsertedChartSettings();
+    await expect(book.chartData('Цена открытия')).toHaveText('Открытие');
+    await expect(book.chartData('Цена закрытия')).toHaveText('Закрытие');
+    await expect(book.chartData('Объём')).toHaveText('Объём');
+
+    await book.chooseChartData('Объём', 'Нет');
+
+    await expect(book.charts.locator('.nui-chart__bar')).toHaveCount(0);
+    await expect(book.charts.locator('.nui-chart__candle')).toHaveCount(PRICES.length - 1);
+  });
+
+  test('builds bubbles with dates across and turns them into columns with a line', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.pasteOnNewSheet(PRICES);
+    await book.insertChart('2', 1, 'Пузырьковая');
+
+    await expect(book.charts.locator('.nui-chart__point--bubble')).toHaveCount(PRICES.length - 1);
+    await expect(book.charts.getByText('6 окт.')).toBeVisible();
+
+    await book.openInsertedChartSettings();
+    await book.chooseChartData('Размер пузырька', 'Объём');
+    await expect(book.chartData('Размер пузырька')).toHaveText('Объём');
+
+    await book.chooseChartKind('Гистограмма с линией');
+    await book.chooseChartData('Открытие', 'Линия, вторая шкала');
+
+    await expect(book.chartData('Открытие')).toHaveText('Линия, вторая шкала');
+    await expect(book.charts.locator('.nui-chart__bar').first()).toBeVisible();
   });
 
   test('shows every handle of a picture in the first cell of the sheet whole', async ({

@@ -155,6 +155,75 @@ describe('the picture of a sheet chart', () => {
     ]);
   });
 
+  it('passes a column of dates across as time, one cell of plain numbers keeps them numbers', () => {
+    const book = createWorkbook();
+    const sheet = book.addSheet('Data');
+    const chart = chartOf(SheetChartKind.Bubble, [['A1:A2', 'B1:B2']]);
+    const source = { book, sheet, locale: EN_LOCALE, seriesName: String };
+
+    [46_296, 46_297.5].forEach((serial, row) => {
+      sheet.cells.set(row, 0, numberValue(serial));
+      sheet.cells.set(row, 1, numberValue(row));
+      sheet.formats.set(row, 0, book.formats.id('dd.mm.yyyy'));
+    });
+
+    expect(chartSpecOf(chart, source).categories).toEqual({
+      kind: ChartCategoriesKind.Time,
+      values: [Date.UTC(2026, 9, 1), Date.UTC(2026, 9, 2, 12)],
+    });
+
+    sheet.formats.set(1, 0, book.formats.id('0.00'));
+
+    expect(chartSpecOf(chart, source).categories).toEqual({
+      kind: ChartCategoriesKind.Number,
+      values: [46_296, 46_297.5],
+    });
+  });
+
+  it('keeps the dates across when one of them is missing or the values go further', () => {
+    const book = createWorkbook();
+    const sheet = book.addSheet('Data');
+    const source = { book, sheet, locale: EN_LOCALE, seriesName: String };
+
+    book.setDates('1904');
+
+    [44_834, undefined, 44_836].forEach((serial, row) => {
+      sheet.cells.set(row, 1, numberValue(row));
+
+      if (serial === undefined) {
+        return;
+      }
+
+      sheet.cells.set(row, 0, numberValue(serial));
+      sheet.formats.set(row, 0, book.formats.id('dd.mm.yyyy'));
+    });
+
+    sheet.cells.set(3, 1, numberValue(9));
+
+    expect(
+      chartSpecOf(chartOf(SheetChartKind.Scatter, [['A1:A3', 'B1:B4']]), source).categories,
+    ).toEqual({
+      kind: ChartCategoriesKind.Time,
+      values: [Date.UTC(2026, 9, 1), Number.NaN, Date.UTC(2026, 9, 3), Number.NaN],
+    });
+  });
+
+  it('keeps times of a day across as numbers', () => {
+    const book = createWorkbook();
+    const sheet = book.addSheet('Data');
+    const source = { book, sheet, locale: EN_LOCALE, seriesName: String };
+
+    [0.25, 0.5].forEach((time, row) => {
+      sheet.cells.set(row, 0, numberValue(time));
+      sheet.cells.set(row, 1, numberValue(row));
+      sheet.formats.set(row, 0, book.formats.id('h:mm'));
+    });
+
+    expect(
+      chartSpecOf(chartOf(SheetChartKind.Scatter, [['A1:A2', 'B1:B2']]), source).categories.kind,
+    ).toBe(ChartCategoriesKind.Number);
+  });
+
   it('passes the role of every price series to a stock chart', () => {
     const chart = chartOf(SheetChartKind.Stock, [
       ['A1:A2', 'B1:B2'],

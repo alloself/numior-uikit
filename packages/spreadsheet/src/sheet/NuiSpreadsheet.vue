@@ -860,7 +860,13 @@ const drawingMenu = useSheetDrawingMenu({
 });
 
 const chartSettings = useSheetChartSettings({
+  book: () => book,
   sheet: () => shownSheet.value,
+  locale: () => bookLocale.value,
+  messages: () => messages.value,
+  refuse: (reason, message) => {
+    refuse(reason, message);
+  },
   selected: () => drawingEdit.selected.value,
   editing,
   root,
@@ -873,6 +879,7 @@ const chartSettings = useSheetChartSettings({
 });
 
 const chartInsert = useSheetChartInsert({
+  book: () => book,
   sheet: () => shownSheet.value,
   cells: () => cells.value,
   readonly: () => readonly,

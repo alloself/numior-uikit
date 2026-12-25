@@ -6,10 +6,14 @@ import type { ComputedRef, Ref, ShallowRef } from 'vue';
 import type {
   BookLocale,
   CellAddress,
+  DrawingContent,
+  DrawingKind,
   DrawingMark,
   DrawingSize,
   Sheet,
   SheetChart,
+  SheetChartForm,
+  SheetChartRole,
   SheetDrawing,
   Workbook,
 } from '../../core';
@@ -40,6 +44,8 @@ export interface DrawingSpan {
   readonly height: number;
   readonly cells?: DrawingSize | undefined;
 }
+
+export type ChartContent = Extract<DrawingContent, { readonly kind: typeof DrawingKind.Chart }>;
 
 export interface ChartSource {
   readonly book: Workbook;
@@ -202,6 +208,7 @@ export interface DrawingInsertOptions extends InsertSpotOptions {
 }
 
 export interface ChartInsertOptions extends DrawingInsertOptions {
+  readonly book: () => Workbook;
   readonly selection: SheetSelection;
 }
 
@@ -232,7 +239,21 @@ export interface DrawingEdit {
   onKeydown(event: KeyboardEvent): void;
 }
 
+export interface ChartRoleChoice {
+  readonly role: SheetChartRole;
+  readonly lane: number | undefined;
+}
+
+export interface ChartLaneChoice {
+  readonly lane: number;
+  readonly label: string;
+}
+
 export interface ChartSettingsOptions {
+  readonly book: () => Workbook;
+  readonly locale: () => BookLocale;
+  readonly messages: () => NuiSpreadsheetMessages;
+  readonly refuse: Refuse;
   readonly sheet: () => Sheet | undefined;
   readonly selected: () => ShownDrawing | undefined;
   readonly editing: SheetEditing;
@@ -244,13 +265,21 @@ export interface ChartSettingsOptions {
 export interface ChartSettings {
   readonly popover: SheetPopover;
   readonly chart: ComputedRef<SheetChart | undefined>;
+  readonly names: ComputedRef<readonly string[]>;
+  readonly roles: ComputedRef<readonly ChartRoleChoice[]>;
+  readonly lanes: ComputedRef<readonly ChartLaneChoice[]>;
   readonly placement: Readonly<ShallowRef<FloatingPlacement>>;
   show(): void;
   change(chart: SheetChart): void;
+  reshape(form: SheetChartForm): void;
+  assign(role: SheetChartRole, lane: number | undefined): void;
 }
 
 export interface ChartSettingsPanelProps {
   readonly chart: SheetChart;
+  readonly names: readonly string[];
+  readonly roles: readonly ChartRoleChoice[];
+  readonly lanes: readonly ChartLaneChoice[];
   readonly titleId: string;
   readonly texts: NuiSpreadsheetMessages;
 }
