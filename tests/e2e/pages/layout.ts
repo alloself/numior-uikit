@@ -153,6 +153,23 @@ export class LayoutSection {
     });
   }
 
+  async iconsOffLogo(): Promise<number> {
+    const [mark, ...icons] = await this.sidebar
+      .locator('.nui-sidebar-brand__mark > *, .nui-list-item .nui-row__leading > *')
+      .evaluateAll((parts) =>
+        parts.reduce<number[]>((centres, part) => {
+          const box = part.getBoundingClientRect();
+
+          if (box.width > 0) {
+            centres.push(box.x + box.width / 2);
+          }
+          return centres;
+        }, []),
+      );
+
+    return icons.reduce((most, icon) => Math.max(most, Math.abs(icon - (mark ?? 0))), 0);
+  }
+
   async badgePastPanelEdge(key: string): Promise<number> {
     const [panel, badge] = await Promise.all([boxOf(this.sidebar), boxOf(this.itemBadge(key))]);
 

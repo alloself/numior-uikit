@@ -222,6 +222,30 @@ test.describe('layout', () => {
     await expect.poll(() => layout.sidebarWidth()).toBeGreaterThan(200);
   });
 
+  for (const variant of ['panel', 'plain', 'inset', 'floating'] as const) {
+    test(`the icons of a ${variant} sidebar stand under the logo in the rail and reach it without a jump`, async ({
+      playground,
+      layout,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'desktop sidebar');
+      await playground.open();
+      await layout.root.scrollIntoViewIfNeeded();
+      await layout.variant.selectOption(variant);
+
+      const collapsing = await layout.startDriftWhile(() => layout.trigger.click());
+
+      await expect.poll(() => layout.sidebarWidth()).toBeLessThan(80);
+      await expect.poll(() => layout.iconsOffLogo()).toBeLessThan(1);
+      expect(collapsing.icons).toBeLessThan(20);
+
+      const expanding = await layout.startDriftWhile(() => layout.trigger.click());
+
+      await expect.poll(() => layout.sidebarWidth()).toBeGreaterThan(200);
+      expect(expanding.icons).toBeLessThan(20);
+    });
+  }
+
   test('a branch that holds the current page keeps its accent text and icon under the pointer', async ({
     playground,
     layout,
