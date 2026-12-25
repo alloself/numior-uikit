@@ -212,6 +212,9 @@ const moving =
     client.run(moveChild(root.id, from % blocks, to % blocks));
   };
 
+const everyoneOnline = ({ clients }: CollabNetwork): boolean =>
+  clients.every((client) => client.status().kind === CollabStatusKind.Online);
+
 const lettersOf = (doc: Doc): number => doc.textBetween(0, doc.size, '').length;
 
 const sending: Change = (client) => {
@@ -501,6 +504,9 @@ describe('convergence under the server order', () => {
             action(client);
           }
           network.mend();
+
+          const online = everyoneOnline(network);
+
           network.close();
 
           for (const doc of network.docs()) {
@@ -508,8 +514,8 @@ describe('convergence under the server order', () => {
           }
           for (const client of network.clients) {
             expect(client.pending()).toBe(0);
-            expect(client.status().kind).toBe(CollabStatusKind.Online);
           }
+          expect(online).toBe(true);
         },
       ),
       { numRuns: 120 },
@@ -563,15 +569,18 @@ describe('convergence under the server order', () => {
             }, lettersOf(start));
 
             network.mend();
+
+            const online = everyoneOnline(network);
+
             network.close();
 
             for (const client of network.clients) {
               expect(lettersOf(client.state().doc)).toBe(written);
-              expect(client.status().kind).toBe(CollabStatusKind.Online);
             }
             for (const doc of network.docs()) {
               expect(doc).toEqual(network.server());
             }
+            expect(online).toBe(true);
           },
         ),
         { numRuns: 120 },
@@ -593,15 +602,18 @@ describe('convergence under the server order', () => {
 
           network.mend();
           network.settle();
+
+          const online = everyoneOnline(network);
+
           network.close();
 
           for (const doc of network.docs()) {
             expect(doc).toEqual(network.server());
           }
           for (const client of network.clients) {
-            expect(client.status().kind).toBe(CollabStatusKind.Online);
             expect(fixtureSchema.check(client.state().doc.root).ok).toBe(true);
           }
+          expect(online).toBe(true);
         },
       ),
       { numRuns: 150 },
