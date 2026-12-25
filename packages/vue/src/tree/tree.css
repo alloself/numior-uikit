@@ -63,6 +63,9 @@
     @apply grid-rows-1 block-(--_row) mbs-0 mbe-(--_row-gap) rounded-sm;
     @apply transition-[opacity,block-size,margin] duration-normal ease-nui;
   }
+  .nui-tree.nui-list--variant-floating .nui-list-item {
+    @apply rounded-layer-row;
+  }
   .nui-tree .nui-tree__item--last {
     @apply mbe-0;
   }

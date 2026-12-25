@@ -44,6 +44,18 @@ describe('@numior/tailwind', () => {
     );
   });
 
+  it('rounds a row of a layer by the inner corner of that layer and takes a radius set by hand', async () => {
+    const kit = new KitBuild(await kitCss());
+    const byHand = new KitBuild(await kitCss({ theme: '@theme { --radius-layer-row: 2px; }' }));
+
+    expect(kit.valueOf('.nui-menu-item', 'border-radius')).toBe(
+      'max(0px, calc(var(--radius-base) - 1px - var(--spacing-layout-layer-inset)))',
+    );
+
+    expect(byHand.valueOf(ROOT, '--radius-layer-row')).toBe('2px');
+    expect(byHand.valueOf('.nui-menu-item', 'border-radius')).toBe('var(--radius-layer-row)');
+  });
+
   it('carries a theme override of the consumer to the root and a derivation to every use', async () => {
     const kit = new KitBuild(
       await kitCss({

@@ -15,6 +15,10 @@ const FLUID_DEMO_PARTS = /^nui-card(__media)? > |^nui-splitter__pane text/;
 
 const STATE_THEMES: readonly Theme[] = ['light', 'dark'];
 
+const RADIUS_BASES = ['0rem', '0.25rem', '0.5rem', '0.75rem', '1rem'];
+
+const LAYER_ROW_RADII = [['0px'], ['0px'], ['3px'], ['7px'], ['11px']];
+
 const SCHEME_GAP = 30;
 
 const sizedByKit = (part: string): boolean => !FLUID_DEMO_PARTS.test(part);
@@ -279,6 +283,16 @@ test('list rows keep one inset from the edge of panels and another in layers', a
   await playground.open();
 
   expect(await playground.rowInsetFaults()).toEqual([]);
+});
+
+test('rows of a layer are rounded by the inner corner of that layer at any radius of the theme', async ({
+  playground,
+}) => {
+  test.slow();
+
+  await playground.open();
+
+  expect(await playground.layerRowRadii(RADIUS_BASES)).toEqual(LAYER_ROW_RADII);
 });
 
 test('list rows keep their text colour under the pointer and move fill and text together', async ({

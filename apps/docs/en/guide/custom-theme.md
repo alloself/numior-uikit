@@ -75,7 +75,10 @@ All radii follow one key, and another key names the font:
 ```
 
 The other radii follow `--radius-base`: `sm` is half of it, `lg` one and a half times, `xl` twice
-as large. The theme only names the family, and the font files come from a package such as
+as large. Rows of menus, dropdown lists and the command palette repeat the inner corner of their
+layer: its radius minus the border and the inset. The key `--radius-layer-row` sets your own value.
+
+The theme only names the family, and the font files come from a package such as
 `@fontsource-variable/manrope`.
 
 ### Details

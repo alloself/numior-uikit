@@ -33,7 +33,7 @@
     --_group-gap: var(--spacing);
   }
   .nui-command__list .nui-list-item {
-    @apply rounded-sm;
+    @apply rounded-layer-row;
   }
   .nui-command__list .nui-list__group-label {
     @apply pbs-2 pbe-1;

@@ -64,7 +64,7 @@ vuetifyjs.com, весь интерфейс доки — из компонент�
 
 Токены: шкала заголовков `--text-xl…4xl`, начертания `--font-weight-*`,
 `--leading-relaxed`, `--tracking-tight`, `--container-prose`; радиусы выводятся из
-`--radius-base` (`sm` = ½, `md` = 1, `lg` = 1½, `xl` = 2); `--color-surface-code` и
+`--radius-base` (`sm` = ½, `md` = 1, `lg` = 1½, `xl` = 2, строка слоя `layer-row` = база − рамка − отступ); `--color-surface-code` и
 `--color-syntax-*` (keyword, string, number, function, type, tag, attribute, property, comment,
 punctuation, highlight) с контрастом ≥ 4.5 к поверхности кода в обеих схемах; пресеты акцента
 в отдельном `@numior/tokens/accents.css` классами `nui-theme--accent-<имя>` (indigo, blue,
