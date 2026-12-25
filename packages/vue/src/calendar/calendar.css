@@ -136,7 +136,7 @@
     @apply text-(--_range-fg);
   }
   .nui-calendar__cell--range-middle .nui-calendar__day:hover {
-    background: color-mix(in oklab, var(--_range-bg), var(--_range-fg) var(--state-hover));
+    @apply bg-primary-soft-hover bg-none;
   }
   .nui-calendar__day--selected {
     @apply text-primary-foreground bg-primary bg-none shadow-none;

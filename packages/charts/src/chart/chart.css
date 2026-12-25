@@ -61,7 +61,7 @@
   }
 
   .nui-chart__line--grid {
-    @apply stroke-chart-grid;
+    @apply fill-none stroke-chart-grid;
   }
 
   .nui-chart__line--baseline {

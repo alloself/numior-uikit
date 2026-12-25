@@ -8,6 +8,12 @@ export type Paper = (typeof Paper)[keyof typeof Paper];
 
 export type Tone = (typeof Tone)[keyof typeof Tone];
 
+export type LabelTone = (typeof LabelTone)[keyof typeof LabelTone];
+
+export type SoftState = (typeof SoftState)[keyof typeof SoftState];
+
+export type NeutralKey = (typeof NeutralKey)[keyof typeof NeutralKey];
+
 export type Axis = (typeof Axis)[keyof typeof Axis];
 
 export type FillState = (typeof FillState)[keyof typeof FillState];
@@ -159,7 +165,10 @@ export interface ScaleSheet {
   readonly shared: readonly Declaration[];
   readonly schemes: Readonly<Record<Scheme, readonly Declaration[]>>;
   readonly accent: AccentRules;
+  readonly neutrals: readonly Declaration[];
+  readonly neutralKeys: readonly Declaration[];
   readonly states: readonly Declaration[];
+  readonly softs: readonly Declaration[];
   readonly alphas: readonly Declaration[];
 }
 
@@ -193,6 +202,18 @@ export const Tone = {
   Info: 'info',
 } as const;
 
+export const LabelTone = { ...Tone, Secondary: 'secondary', Neutral: 'neutral' } as const;
+
+export const SoftState = { Rest: 'soft', Hover: 'soft-hover', Pressed: 'soft-pressed' } as const;
+
+export const NeutralKey = {
+  Foreground: 'foreground',
+  MutedForeground: 'muted-foreground',
+  Border: 'border',
+  FieldBorder: 'border-field',
+  StrongBorder: 'border-strong',
+} as const;
+
 export const Axis = { L: 'l', A: 'a', B: 'b' } as const;
 
 export const GREY = 'gray';
@@ -215,7 +236,10 @@ export const INK_STEP = 11;
 
 export const INK_FILL_STEP = 5;
 
-export const ALPHA_PAPER: Readonly<Record<Scheme, number>> = { light: 1, dark: 17 / 255 };
+export const ALPHA_PAPER: Readonly<Record<Scheme, Srgb>> = {
+  light: { red: 1, green: 1, blue: 1 },
+  dark: { red: 24 / 255, green: 24 / 255, blue: 27 / 255 },
+};
 
 export const ALPHA_FLOOR = 0.0001;
 
@@ -228,6 +252,18 @@ export const MIDDLE_LIGHTNESS = 0.5;
 export const STATE_ROOM = { min: 0.2, max: 0.96 } as const;
 
 export const TURNED_STEP = { rise: 0.03, offset: 0.1 } as const;
+
+export const SOFT_STEP = 5;
+
+export const SOFT_SHARE = { rest: 43, hover: 72 } as const;
+
+export const NEUTRAL_STEPS: Readonly<Record<NeutralKey, FittedStep>> = {
+  foreground: 12,
+  'muted-foreground': 11,
+  border: 6,
+  'border-field': 7,
+  'border-strong': 8,
+};
 
 export const PRESSED_STEP = 0.06;
 

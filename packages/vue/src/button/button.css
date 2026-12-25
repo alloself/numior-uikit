@@ -4,26 +4,7 @@
     --_tone-foreground: --theme(--color-primary-foreground);
     --_tone-soft: --theme(--color-primary-soft);
     --_tone-soft-foreground: --theme(--color-primary-soft-foreground);
-    --_soft-hover: color-mix(
-      in oklab,
-      var(--_tone-soft),
-      var(--_tone-soft-foreground) var(--state-hover)
-    );
-    --_soft-pressed: color-mix(
-      in oklab,
-      var(--_tone-soft),
-      var(--_tone-soft-foreground) var(--state-pressed)
-    );
-    --_tint-hover: color-mix(
-      in oklab,
-      var(--_tone-soft-foreground) var(--state-hover),
-      transparent
-    );
-    --_tint-pressed: color-mix(
-      in oklab,
-      var(--_tone-soft-foreground) var(--state-pressed),
-      transparent
-    );
+    --_tone-line: --theme(--color-primary-8);
     --_height: var(--spacing-control-md);
     --_padding: var(--spacing-control-pad-md);
     --_font-size: var(--text-control-md);
@@ -37,39 +18,45 @@
 
   .nui-button--tone-secondary {
     --_tone: var(--color-secondary);
-    --_tone-foreground: var(--color-secondary-foreground);
+    --_tone-foreground: --theme(--color-secondary-foreground);
     --_tone-soft: --theme(--color-secondary-soft);
     --_tone-soft-foreground: --theme(--color-secondary-soft-foreground);
+    --_tone-line: var(--color-border-strong);
   }
   .nui-button--tone-success {
     --_tone: var(--color-success);
     --_tone-foreground: --theme(--color-success-foreground);
     --_tone-soft: --theme(--color-success-soft);
     --_tone-soft-foreground: --theme(--color-success-soft-foreground);
+    --_tone-line: --theme(--color-success-8);
   }
   .nui-button--tone-warning {
     --_tone: var(--color-warning);
     --_tone-foreground: --theme(--color-warning-foreground);
     --_tone-soft: --theme(--color-warning-soft);
     --_tone-soft-foreground: --theme(--color-warning-soft-foreground);
+    --_tone-line: --theme(--color-warning-8);
   }
   .nui-button--tone-error {
     --_tone: var(--color-error);
     --_tone-foreground: --theme(--color-error-foreground);
     --_tone-soft: --theme(--color-error-soft);
     --_tone-soft-foreground: --theme(--color-error-soft-foreground);
+    --_tone-line: --theme(--color-error-8);
   }
   .nui-button--tone-info {
     --_tone: var(--color-info);
     --_tone-foreground: --theme(--color-info-foreground);
     --_tone-soft: --theme(--color-info-soft);
     --_tone-soft-foreground: --theme(--color-info-soft-foreground);
+    --_tone-line: --theme(--color-info-8);
   }
   .nui-button--tone-neutral {
     --_tone: var(--color-neutral);
-    --_tone-foreground: var(--color-neutral-foreground);
+    --_tone-foreground: --theme(--color-neutral-foreground);
     --_tone-soft: --theme(--color-neutral-soft);
     --_tone-soft-foreground: --theme(--color-neutral-soft-foreground);
+    --_tone-line: var(--color-border-strong);
   }
 
   .nui-button--size-inline {
@@ -111,8 +98,7 @@
     @apply bg-(--_tone-soft) text-(--_tone-soft-foreground);
   }
   .nui-button--variant-outline {
-    @apply bg-transparent text-(--_tone-soft-foreground);
-    border-color: color-mix(in oklab, var(--_tone) 50%, var(--color-border));
+    @apply border-(--_tone-line) bg-transparent text-(--_tone-soft-foreground);
   }
   .nui-button--variant-ghost {
     @apply bg-transparent text-(--_tone-soft-foreground);
@@ -128,128 +114,120 @@
   .nui-button:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
     @apply duration-instant;
   }
-  .nui-button--variant-solid.nui-button--tone-primary:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-primary-hover;
+  .nui-button:hover {
+    --_soft-state: color-mix(
+      in oklab,
+      var(--_tone-soft),
+      var(--_tone-soft-foreground) var(--state-hover)
+    );
+    --_tint-state: --theme(--color-hover);
+    --_text-state: var(--_tone-soft-foreground);
   }
-  .nui-button--variant-solid.nui-button--tone-primary:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-primary-pressed;
+  .nui-button:active {
+    --_soft-state: color-mix(
+      in oklab,
+      var(--_tone-soft),
+      var(--_tone-soft-foreground) var(--state-pressed)
+    );
+    --_tint-state: --theme(--color-pressed);
+    --_text-state: var(--_tone-soft-foreground);
   }
-  .nui-button--variant-solid.nui-button--tone-secondary:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-secondary-hover;
+  .nui-button--tone-primary:hover {
+    --_solid-state: --theme(--color-primary-hover);
+    --_soft-state: --theme(--color-primary-soft-hover);
+    --_tint-state: --theme(--color-primary-a3);
+    --_text-state: --theme(--color-primary-12);
   }
-  .nui-button--variant-solid.nui-button--tone-secondary:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-secondary-pressed;
+  .nui-button--tone-primary:active {
+    --_solid-state: --theme(--color-primary-pressed);
+    --_soft-state: --theme(--color-primary-soft-pressed);
+    --_tint-state: --theme(--color-primary-a4);
+    --_text-state: --theme(--color-primary-12);
   }
-  .nui-button--variant-solid.nui-button--tone-success:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-success-hover;
+  .nui-button--tone-success:hover {
+    --_solid-state: --theme(--color-success-hover);
+    --_soft-state: --theme(--color-success-soft-hover);
+    --_tint-state: --theme(--color-success-a3);
+    --_text-state: --theme(--color-success-12);
   }
-  .nui-button--variant-solid.nui-button--tone-success:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-success-pressed;
+  .nui-button--tone-success:active {
+    --_solid-state: --theme(--color-success-pressed);
+    --_soft-state: --theme(--color-success-soft-pressed);
+    --_tint-state: --theme(--color-success-a4);
+    --_text-state: --theme(--color-success-12);
   }
-  .nui-button--variant-solid.nui-button--tone-warning:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-warning-hover;
+  .nui-button--tone-warning:hover {
+    --_solid-state: --theme(--color-warning-hover);
+    --_soft-state: --theme(--color-warning-soft-hover);
+    --_tint-state: --theme(--color-warning-a3);
+    --_text-state: --theme(--color-warning-12);
   }
-  .nui-button--variant-solid.nui-button--tone-warning:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-warning-pressed;
+  .nui-button--tone-warning:active {
+    --_solid-state: --theme(--color-warning-pressed);
+    --_soft-state: --theme(--color-warning-soft-pressed);
+    --_tint-state: --theme(--color-warning-a4);
+    --_text-state: --theme(--color-warning-12);
   }
-  .nui-button--variant-solid.nui-button--tone-error:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-error-hover;
+  .nui-button--tone-error:hover {
+    --_solid-state: --theme(--color-error-hover);
+    --_soft-state: --theme(--color-error-soft-hover);
+    --_tint-state: --theme(--color-error-a3);
+    --_text-state: --theme(--color-error-12);
   }
-  .nui-button--variant-solid.nui-button--tone-error:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-error-pressed;
+  .nui-button--tone-error:active {
+    --_solid-state: --theme(--color-error-pressed);
+    --_soft-state: --theme(--color-error-soft-pressed);
+    --_tint-state: --theme(--color-error-a4);
+    --_text-state: --theme(--color-error-12);
   }
-  .nui-button--variant-solid.nui-button--tone-info:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-info-hover;
+  .nui-button--tone-info:hover {
+    --_solid-state: --theme(--color-info-hover);
+    --_soft-state: --theme(--color-info-soft-hover);
+    --_tint-state: --theme(--color-info-a3);
+    --_text-state: --theme(--color-info-12);
   }
-  .nui-button--variant-solid.nui-button--tone-info:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-info-pressed;
+  .nui-button--tone-info:active {
+    --_solid-state: --theme(--color-info-pressed);
+    --_soft-state: --theme(--color-info-soft-pressed);
+    --_tint-state: --theme(--color-info-a4);
+    --_text-state: --theme(--color-info-12);
   }
-  .nui-button--variant-solid.nui-button--tone-neutral:hover:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-neutral-hover;
+  .nui-button--tone-secondary:hover {
+    --_solid-state: --theme(--color-secondary-hover);
   }
-  .nui-button--variant-solid.nui-button--tone-neutral:active:not(
-      :disabled,
-      .nui-button--disabled,
-      .nui-button--loading
-    ) {
-    @apply bg-neutral-pressed;
+  .nui-button--tone-secondary:active {
+    --_solid-state: --theme(--color-secondary-pressed);
   }
-  .nui-button--variant-soft:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_soft-hover);
+  .nui-button--tone-neutral:hover {
+    --_solid-state: --theme(--color-neutral-hover);
   }
+  .nui-button--tone-neutral:active {
+    --_solid-state: --theme(--color-neutral-pressed);
+  }
+  .nui-button--variant-solid:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
+  .nui-button--variant-solid:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
+    @apply bg-(--_solid-state);
+  }
+  .nui-button--variant-soft:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
   .nui-button--variant-soft:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_soft-pressed);
+    @apply bg-(--_soft-state);
   }
   .nui-button--variant-outline:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
-  .nui-button--variant-ghost:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_tint-hover);
-  }
   .nui-button--variant-outline:active:not(:disabled, .nui-button--disabled, .nui-button--loading),
+  .nui-button--variant-ghost:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
   .nui-button--variant-ghost:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply bg-(--_tint-pressed);
+    @apply bg-(--_tint-state);
   }
   .nui-button--variant-plain[aria-expanded='true'],
   .nui-button--variant-plain:hover:not(:disabled, .nui-button--disabled, .nui-button--loading) {
     @apply text-foreground;
   }
   .nui-button--variant-plain:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply text-primary;
+    @apply text-primary-soft-foreground;
   }
   .nui-button--variant-link:hover:not(:disabled, .nui-button--disabled, .nui-button--loading),
   .nui-button--variant-link:active:not(:disabled, .nui-button--disabled, .nui-button--loading) {
-    @apply decoration-2;
+    @apply text-(--_text-state) decoration-2;
   }
 
   .nui-button:focus-visible {

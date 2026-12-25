@@ -69,8 +69,8 @@ in any Tailwind project, with your own `@theme` block after the preset:
 ```
 
 The components and classes such as `bg-primary` and `rounded-md` pick up the new values. The label
-on a fill and the hover and pressed shades are computed from `--color-primary`, the soft fill from
-it and the layer below. Any computed color can also be set with a key of its own.
+on a fill, the state shades, colored text and borders follow from `--color-primary`, the soft fill
+also from the layer below. Any computed color can also be set with a key of its own.
 
 [Theming](/en/guide/theming#tokens) lists every key, and
 [Custom theme](/en/guide/custom-theme) walks through the theme of this site step by step.
@@ -81,15 +81,15 @@ The preset keys add classes next to the standard Tailwind ones, and the Tailwind
 `zinc-200` and the rest) stays. The `bg-surface text-foreground` classes on `<body>` give the page
 its background and text color.
 
-| Group             | Classes                                                                                                                                                                                                                                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colors            | `bg-surface`, `bg-surface-muted`, `bg-surface-elevated`, `bg-<role>`, `bg-<role>-soft`, `text-foreground`, `text-muted-foreground`, `text-subtle-foreground`, `text-<role>`, `text-<role>-foreground`, `border-border`, `border-border-strong`, `ring-ring`, `bg-surface-code`, `text-syntax-<scope>` |
-| Radii             | `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` from `--radius-*`                                                                                                                                                                                                                              |
-| Spacing           | the `p-*`, `m-*`, `gap-*` scale from `--spacing`, that is 0.25rem per step                                                                                                                                                                                                                            |
-| Fonts             | `font-sans`, `font-mono`, `font-heading`, `text-xs` … `text-4xl` with line heights from the tokens, `font-normal` … `font-bold`, `leading-tight`, `leading-relaxed`, `tracking-tight`, `tracking-heading`, `max-w-prose`                                                                              |
-| Shadows           | `shadow-sm`, `shadow-md`, `shadow-lg`                                                                                                                                                                                                                                                                 |
-| Motion            | `ease-nui`; Tailwind transitions use the `--ease-nui` curve by default                                                                                                                                                                                                                                |
-| Grid and backdrop | `grid-auto`, `grid-auto-sm`, `grid-auto-lg`: a grid whose columns are at least 16, 12 or 20rem wide and wrap to a new row on their own; `bg-dots`: a dotted background                                                                                                                                |
+| Group             | Classes                                                                                                                                                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colors            | `bg-surface`, `bg-surface-muted`, `bg-surface-elevated`, `bg-<role>`, `bg-<role>-soft`, `text-foreground`, `text-muted-foreground`, `text-subtle-foreground`, `text-<role>`, `text-<role>-foreground`, `border-border`, `border-border-field`, `border-border-strong`, `ring-ring`, `bg-surface-code`, `text-syntax-<scope>` |
+| Radii             | `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` from `--radius-*`                                                                                                                                                                                                                                                     |
+| Spacing           | the `p-*`, `m-*`, `gap-*` scale from `--spacing`, that is 0.25rem per step                                                                                                                                                                                                                                                   |
+| Fonts             | `font-sans`, `font-mono`, `font-heading`, `text-xs` … `text-4xl` with line heights from the tokens, `font-normal` … `font-bold`, `leading-tight`, `leading-relaxed`, `tracking-tight`, `tracking-heading`, `max-w-prose`                                                                                                     |
+| Shadows           | `shadow-sm`, `shadow-md`, `shadow-lg`                                                                                                                                                                                                                                                                                        |
+| Motion            | `ease-nui`; Tailwind transitions use the `--ease-nui` curve by default                                                                                                                                                                                                                                                       |
+| Grid and backdrop | `grid-auto`, `grid-auto-sm`, `grid-auto-lg`: a grid whose columns are at least 16, 12 or 20rem wide and wrap to a new row on their own; `bg-dots`: a dotted background                                                                                                                                                       |
 
 Replace `<role>` with `primary`, `secondary`, `success`, `warning`, `error`, `info` or
 `neutral`. The `border` class without a color draws a border in `--color-border`, as on the

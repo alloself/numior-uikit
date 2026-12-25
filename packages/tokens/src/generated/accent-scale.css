@@ -333,16 +333,6 @@
         calc(var(--nui-scale-dark-12-b)) / 1
     )
   );
-  --nui-success-label: light-dark(
-    color(
-      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-light)
-    ),
-    color(
-      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
-    )
-  );
   --nui-warning-data: oklab(from var(--color-warning) var(--nui-scale-data));
   --nui-warning-1: light-dark(
     color-mix(
@@ -496,16 +486,6 @@
     oklab(
       from var(--nui-warning-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
-    )
-  );
-  --nui-warning-label: light-dark(
-    color(
-      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-light)
-    ),
-    color(
-      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
     )
   );
   --nui-error-data: oklab(from var(--color-error) var(--nui-scale-data));
@@ -663,16 +643,6 @@
         calc(var(--nui-scale-dark-12-b)) / 1
     )
   );
-  --nui-error-label: light-dark(
-    color(
-      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-light)
-    ),
-    color(
-      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
-    )
-  );
   --nui-info-data: oklab(from var(--color-info) var(--nui-scale-data));
   --nui-info-1: light-dark(
     color-mix(
@@ -828,16 +798,6 @@
         calc(var(--nui-scale-dark-12-b)) / 1
     )
   );
-  --nui-info-label: light-dark(
-    color(
-      from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-light)
-    ),
-    color(
-      from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
-    )
-  );
   --nui-gray-1: light-dark(
     oklab(from var(--color-gray) 0.9923 calc(0.108 * a + -0.021 * b) calc(0.021 * a + 0.108 * b)),
     oklab(
@@ -918,6 +878,66 @@
     ),
     oklab(
       from var(--color-gray) 0.9484 calc(0.1738 * a + -0.0034 * b) calc(0.0034 * a + 0.1738 * b)
+    )
+  );
+  --nui-success-label: light-dark(
+    color(
+      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    )
+  );
+  --nui-warning-label: light-dark(
+    color(
+      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    )
+  );
+  --nui-error-label: light-dark(
+    color(
+      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    )
+  );
+  --nui-info-label: light-dark(
+    color(
+      from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    )
+  );
+  --nui-secondary-label: light-dark(
+    color(
+      from color(from var(--color-secondary) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-secondary) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    )
+  );
+  --nui-neutral-label: light-dark(
+    color(
+      from color(from var(--color-neutral) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-light)
+    ),
+    color(
+      from color(from var(--color-neutral) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
     )
   );
   --color-primary-foreground: light-dark(

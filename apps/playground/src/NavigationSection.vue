@@ -28,6 +28,9 @@
         <NuiMenuSub label="Поделиться">
           <NuiMenuItem @select="act('email')">Почта</NuiMenuItem>
           <NuiMenuItem @select="act('link')">Ссылка</NuiMenuItem>
+          <NuiMenuItem href="#unshare" tone="error" @select="act('unshare')"
+            >Закрыть доступ</NuiMenuItem
+          >
         </NuiMenuSub>
         <NuiMenuItem tone="error" @select="act('delete')">Удалить</NuiMenuItem>
       </NuiMenu>

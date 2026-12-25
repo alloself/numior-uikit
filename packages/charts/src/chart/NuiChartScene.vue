@@ -7,15 +7,7 @@
       :viewBox="`0 0 ${scene.width} ${scene.height}`"
       focusable="false"
     >
-      <line
-        v-for="(line, index) in grid"
-        :key="`grid-${index}`"
-        class="nui-chart__line nui-chart__line--grid"
-        :x1="line.x1"
-        :y1="line.y1"
-        :x2="line.x2"
-        :y2="line.y2"
-      />
+      <path v-if="grid !== ''" class="nui-chart__line nui-chart__line--grid" :d="grid" />
       <path
         v-for="slice in scene.slices"
         :key="`slice-${slice.series}-${slice.index}`"
@@ -178,7 +170,13 @@ const pointClass = (point: ScenePoint): Record<string, boolean> => ({
     focus?.series !== undefined && scene.axis === undefined && !active(point),
 });
 
-const grid = computed(() => scene.lines.filter((line) => line.role === SceneLineRole.Grid));
+const grid = computed(() =>
+  scene.lines.reduce(
+    (path, { role, x1, y1, x2, y2 }) =>
+      role === SceneLineRole.Grid ? `${path}M${x1} ${y1}L${x2} ${y2}` : path,
+    '',
+  ),
+);
 
 const baselines = computed(() =>
   scene.lines.filter((line) => line.role === SceneLineRole.Baseline),

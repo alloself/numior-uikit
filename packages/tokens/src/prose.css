@@ -74,15 +74,18 @@
 }
 .nui-prose :where(a):not(:where([class], .nui-not-prose *)),
 .nui-not-prose .nui-prose :where(a):not(:where([class])) {
-  color: var(--color-primary);
+  color: --theme(--color-primary-soft-foreground);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   border-radius: --theme(--radius-sm inline);
-  transition: text-decoration-thickness var(--transition-duration-fast) var(--ease-nui);
+  transition:
+    color var(--transition-duration-fast) var(--ease-nui),
+    text-decoration-thickness var(--transition-duration-fast) var(--ease-nui);
 }
 .nui-prose :where(a):not(:where([class], .nui-not-prose *)):hover,
 .nui-not-prose .nui-prose :where(a):not(:where([class])):hover {
+  color: --theme(--color-primary-12);
   text-decoration-thickness: 2px;
 }
 .nui-prose :where(a):not(:where([class], .nui-not-prose *)):focus-visible,

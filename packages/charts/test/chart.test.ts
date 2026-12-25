@@ -32,6 +32,8 @@ afterEach(() => {
 
 const MIDDLE = 150;
 
+const GRID_LINE = /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/gu;
+
 describe('NuiChart', () => {
   it('names the figure, draws a mark per value and keeps series in palette order', () => {
     const chart = chartOf({ spec: revenue, label: 'Revenue by quarter' });
@@ -265,6 +267,27 @@ describe('NuiChart', () => {
 
     expect(chart.announcement).toBe('Q2: Online 51.5 · 55.1%');
     expect(chart.mutedMarks).toBe(1);
+  });
+
+  it('draws the crossing grid of a scatter chart with one stroke, so a translucent colour does not add up', () => {
+    const chart = chartOf({
+      spec: {
+        kind: 'scatter',
+        categories: { kind: 'number', values: [1, 2, 3] },
+        series: [{ id: 'load', name: 'Load', values: [10, 30, 20] }],
+      },
+    });
+
+    const [stroke = '', ...others] = chart.gridStrokes;
+
+    const lines = [...stroke.matchAll(GRID_LINE)].map(([, x1, y1, x2, y2]) => ({
+      isUpright: x1 === x2,
+      isLevel: y1 === y2,
+    }));
+
+    expect(others).toEqual([]);
+    expect(lines.some(({ isUpright }) => isUpright)).toBe(true);
+    expect(lines.some(({ isLevel }) => isLevel)).toBe(true);
   });
 
   it('shows the pair of a scatter point under the pointer', async () => {

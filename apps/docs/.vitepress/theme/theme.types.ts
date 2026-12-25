@@ -97,13 +97,11 @@ export interface TokenMix {
 export interface TokenStep {
   readonly kind: typeof TokenDerivationKind.Step;
   readonly source: string;
-  readonly base: string;
 }
 
 export interface TokenLabel {
   readonly kind: typeof TokenDerivationKind.Label;
   readonly source: string;
-  readonly base: string;
 }
 
 export interface TokenHover {
@@ -119,8 +117,6 @@ export interface TokenPressed {
 export interface TokenAlpha {
   readonly kind: typeof TokenDerivationKind.Alpha;
   readonly source: string;
-  readonly scale: string;
-  readonly base: string;
 }
 
 export type TokenDerivation =
@@ -135,6 +131,7 @@ export type TokenDerivation =
 export interface TokenRow extends TokenReference {
   readonly sample: TokenSample;
   readonly value: string;
+  readonly scaleBases: Readonly<Record<string, string>>;
   readonly derivation?: TokenDerivation | undefined;
   readonly lineHeight?: TokenLine | undefined;
 }

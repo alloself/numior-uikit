@@ -6,7 +6,7 @@
     --_font-size: var(--text-control-md);
 
     @apply box-border inline-flex items-center gap-1 inline-full min-block-(--_height);
-    @apply ps-(--_padding) pe-1 border border-border rounded bg-surface text-foreground font-sans;
+    @apply ps-(--_padding) pe-1 border border-border-field rounded bg-surface text-foreground font-sans;
     @apply text-(length:--_font-size) leading-control transition-[border-color,outline-color];
     @apply duration-fast ease-nui;
   }

@@ -49,11 +49,7 @@
   }
   .nui-pagination__control--current {
     --_tone: --theme(--color-primary-soft-foreground);
-    --_hover: color-mix(
-      in oklab,
-      --theme(--color-primary-soft),
-      --theme(--color-primary-soft-foreground) var(--state-hover)
-    );
+    --_hover: --theme(--color-primary-soft-hover);
 
     @apply bg-primary-soft;
   }

@@ -16,7 +16,7 @@
   .nui-spreadsheet__entry {
     @apply box-border rounded bg-surface outline-(length:--field-ring-width) outline-transparent;
     @apply outline-offset-(--focus-ring-offset) outline-solid border border-solid;
-    @apply border-(color:--color-border) transition-[border-color,outline-color] duration-fast;
+    @apply border-(color:--color-border-field) transition-[border-color,outline-color] duration-fast;
     @apply ease-nui;
   }
   .nui-spreadsheet__name:hover:not(:focus-within, .nui-spreadsheet__name--invalid),

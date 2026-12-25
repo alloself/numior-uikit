@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
 import { labelOf } from '../../../packages/tokens/scale/label.ts';
-import { Tone } from '../../../packages/tokens/scale/scale.types.ts';
+import { SCALE_MODEL } from '../../../packages/tokens/scale/model.ts';
+import { greyScaleOf, scaleOf } from '../../../packages/tokens/scale/predict.ts';
+import { LabelTone, Tone } from '../../../packages/tokens/scale/scale.types.ts';
+import type { Oklab } from '../../../packages/tokens/scale/scale.types.ts';
 import { DocsAccent } from '../.vitepress/theme/theme.types';
 import { contrastOf, mixColors, overlayColor, parseColor, type LabColor } from './support/color';
 
@@ -13,6 +16,11 @@ interface Pair {
   readonly text: string;
   readonly surface: string;
   readonly ratio: number;
+}
+
+interface SoftFill {
+  readonly role: string;
+  readonly soft: string;
 }
 
 const AA = 4.5;
@@ -29,12 +37,14 @@ const ROW_SURFACES = [
 
 const SCHEMES: readonly Scheme[] = ['light', 'dark'];
 const ROLES = ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'];
+const SOFTS = ['soft', 'soft-hover', 'soft-pressed'];
 
 const TEXTS = [
   'color-foreground',
   'color-muted-foreground',
   'color-subtle-foreground',
   'color-primary',
+  'color-primary-soft-foreground',
   'color-code-inline',
 ];
 
@@ -56,7 +66,7 @@ const LIGHT_DARK_RE = /^light-dark\((.+)\)$/su;
 const VAR_RE = /^var\(--([a-z0-9-]+)(?:,\s*(.+))?\)$/su;
 
 const SOFT_RE =
-  /^oklab\(\s*from color-mix\(in oklab, var\(--color-([a-z]+)\) (\d+)%, var\(--color-layer, var\(--color-surface\)\)\)\s+max\(l, var\(--soft-min-lightness\)\) a b\s*\)$/u;
+  /^oklab\(\s*from color-mix\(in oklab, var\(--([a-z0-9-]+)(?:, (var\(--[a-z0-9-]+\)))?\) (\d+)%, var\(--color-layer, var\(--color-surface\)\)\)\s+max\(l, var\(--soft-min-lightness\)\) a b\s*\)$/u;
 
 const MIX_RE =
   /^color-mix\(in oklab, var\(--([a-z-]+)\) (?:(\d+)%|var\(--([a-z-]+)\)), var\(--([a-z-]+)\)\)$/u;
@@ -168,29 +178,46 @@ const colorOf = (tokens: Tokens, name: string): LabColor => {
   );
 };
 
-const withLabels = (tokens: Tokens, scheme: Scheme): Tokens =>
-  new Map([
-    ...tokens,
-    ...Object.values(Tone).map((tone): [string, string] => {
-      const [lightness, first, second] = colorOf(tokens, `color-${tone}`);
-      const { l, a, b } = labelOf(scheme, { l: lightness, a: first, b: second });
+const baseOf = (tokens: Tokens, scale: string): Oklab => {
+  const [l, a, b] = colorOf(tokens, `color-${scale}`);
 
-      return [`nui-${tone}-label`, `oklab(${l} ${a} ${b})`];
-    }),
+  return { l, a, b };
+};
+
+const written = ({ l, a, b }: Oklab): string => `oklab(${l} ${a} ${b})`;
+
+const stepsOf = (prefix: string, steps: Readonly<Record<string, Oklab>>): [string, string][] =>
+  Object.entries(steps).map(([step, colour]) => [`${prefix}-${step}`, written(colour)]);
+
+const withScale = (tokens: Tokens, scheme: Scheme): Tokens => {
+  const greys = greyScaleOf(SCALE_MODEL, scheme, baseOf(tokens, 'gray'));
+
+  return new Map([
+    ...tokens,
+    ...stepsOf('nui-gray', greys),
+    ...stepsOf(`nui-${scheme}-gray`, greys),
+    ...Object.values(Tone).flatMap((tone) =>
+      stepsOf(`nui-${tone}`, scaleOf(SCALE_MODEL, scheme, baseOf(tokens, tone))),
+    ),
+    ...Object.values(LabelTone).map((tone): [string, string] => [
+      `nui-${tone}-label`,
+      written(labelOf(scheme, baseOf(tokens, tone))),
+    ]),
   ]);
+};
 
 const themeOf = (scheme: Scheme, css = ''): Tokens =>
-  withLabels(tokensOf(css, scheme, kitTokens(scheme)), scheme);
+  withScale(tokensOf(css, scheme, kitTokens(scheme)), scheme);
 
-const softOf = (tokens: Tokens, role: string, layer: string): LabColor => {
-  const share = SOFT_RE.exec(tokens.get(`color-${role}-soft`) ?? '')?.[2];
+const softOf = (tokens: Tokens, soft: string, layer: string): LabColor => {
+  const [, source, fallback, share] = SOFT_RE.exec(tokens.get(soft) ?? '') ?? [];
 
-  if (share === undefined) {
-    throw new Error(`No soft mix for ${role}`);
+  if (source === undefined) {
+    return colorOf(tokens, soft);
   }
 
   const [lightness, a, b] = mixColors(
-    colorOf(tokens, `color-${role}`),
+    colorOf(withFallback(tokens, source, fallback), source),
     colorOf(tokens, layer),
     Number(share) / 100,
   );
@@ -232,6 +259,15 @@ const rowPairs = (tokens: Tokens): Pair[] =>
     return [{ text: NEUTRAL_FILL, surface: layer, ratio: contrastOf(fill, surface) }, ...states];
   });
 
+const softFillsOf = (tokens: Tokens, roles: readonly string[]): SoftFill[] =>
+  roles.flatMap((role) =>
+    SOFTS.reduce<SoftFill[]>((fills, part) => {
+      const soft = `color-${role}-${part}`;
+
+      return tokens.has(soft) ? [...fills, { role, soft }] : fills;
+    }, []),
+  );
+
 const rolePairs = (tokens: Tokens, roles: readonly string[], scheme: Scheme): Pair[] => [
   ...roles.map((role) => ({
     text: `color-${role}-foreground`,
@@ -241,13 +277,13 @@ const rolePairs = (tokens: Tokens, roles: readonly string[], scheme: Scheme): Pa
       colorOf(tokens, `color-${role}`),
     ),
   })),
-  ...roles.flatMap((role) =>
+  ...softFillsOf(tokens, roles).flatMap(({ role, soft }) =>
     layersOf(scheme).map((layer) => ({
       text: `color-${role}-soft-foreground`,
-      surface: `color-${role}-soft on ${layer}`,
+      surface: `${soft} on ${layer}`,
       ratio: contrastOf(
         colorOf(tokens, `color-${role}-soft-foreground`),
-        softOf(tokens, role, layer),
+        softOf(tokens, soft, layer),
       ),
     })),
   ),
@@ -346,7 +382,7 @@ describe('Numior theme of the docs site', () => {
     const steps = [
       shareOf(kit, 'state-hover'),
       shareOf(kit, 'state-pressed'),
-      Number(SOFT_RE.exec(kit.get('color-neutral-soft') ?? '')?.[2]) / 100,
+      Number(SOFT_RE.exec(kit.get('color-neutral-soft') ?? '')?.[3]) / 100,
       shareOf(kit, 'neutral-muted-mix'),
     ];
 
@@ -375,7 +411,7 @@ describe('Numior theme of the docs site', () => {
         const tokens = themeOf(scheme, accentCss(accent));
 
         return failing([
-          ...textPairs(tokens, ['color-primary']),
+          ...textPairs(tokens, ['color-primary', 'color-primary-soft-foreground']),
           ...rolePairs(tokens, ['primary'], scheme),
         ]).map((line) => `${accent} ${scheme}: ${line}`);
       }),

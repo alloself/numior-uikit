@@ -15,7 +15,7 @@
             <code>{{ row.name }}</code>
             <NuiTooltip v-if="isRequired(row)" placement="top">
               <template #trigger="{ attrs }">
-                <span v-bind="attrs" class="text-error">
+                <span v-bind="attrs" class="text-error-soft-foreground">
                   <span aria-hidden="true">*</span>
                   <span class="sr-only">{{ requiredLabel }}</span>
                 </span>

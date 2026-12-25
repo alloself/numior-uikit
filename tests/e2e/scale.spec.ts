@@ -1,12 +1,20 @@
 import { difference } from 'lodash-es';
 import { distance } from '../../packages/tokens/scale/oklab.ts';
-import { BASE_STEP, FillState, GREY, Scheme } from '../../packages/tokens/scale/scale.types.ts';
+import {
+  BASE_STEP,
+  FillState,
+  GREY,
+  INK_STEP,
+  Scheme,
+} from '../../packages/tokens/scale/scale.types.ts';
+import type { Oklab } from '../../packages/tokens/scale/scale.types.ts';
 import { NuiButtonVariant } from '../../packages/vue/src/button/button.types.ts';
 import { NuiTone } from '../../packages/vue/src/shared/scale.types.ts';
 import { expect, test } from './fixtures';
 import {
   alphaGapToModel,
   alphaOfScale,
+  alphaPairGap,
   baseOfScale,
   gapToModel,
   labelGap,
@@ -22,6 +30,8 @@ const SAME_COLOUR = 0.0005;
 const OTHER_COLOUR = 0.02;
 const SEEN_STEP = 0.015;
 const HOVER_STEP = 10;
+const LINE_STEP = 8;
+const NEAR_STEP = 0.02;
 const SAME_ALPHA_LEVELS = 1.5;
 const OTHER_ALPHA = 0.05;
 const TEXT_RATIO = 4.5;
@@ -40,6 +50,12 @@ const FILLED_VARIANTS: readonly NuiButtonVariant[] = difference(Object.values(Nu
 const OWN_SCOPES: readonly StateScope[] = ['light', 'dark', 'accent'];
 const EDGE_SCOPES: readonly StateScope[] = ['edge', 'reverse'];
 const LABEL_SCOPES: readonly StateScope[] = ['page', 'light', 'dark', 'accent', 'own'];
+
+const TINTED_VARIANTS: readonly NuiButtonVariant[] = [
+  NuiButtonVariant.Outline,
+  NuiButtonVariant.Ghost,
+];
+
 const IDLE_BUTTONS: readonly IdleButton[] = ['disabled', 'link', 'loading'];
 
 const HAND = {
@@ -168,7 +184,7 @@ for (const scheme of SCHEMES) {
     for (const scope of LABEL_SCOPES) {
       const shown = SCOPE_SCHEMES[scope] ?? scheme;
 
-      for (const tone of SCALE_TONES) {
+      for (const tone of TONES) {
         const { fill, label } = await scale.labelOf(scope, tone);
 
         expect(labelGap(label, fill, shown)).toBeLessThan(SAME_COLOUR);
@@ -418,6 +434,38 @@ for (const scheme of SCHEMES) {
       }
     });
   }
+
+  test(`a soft button goes through steps three, four and five of its tone and an outline and a ghost one lay the alpha pairs in the ${scheme} theme`, async ({
+    playground,
+    scale,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await playground.setTheme(scheme);
+
+    const steps = await scale.read('page');
+
+    for (const tone of SCALE_TONES) {
+      const soft = await scale.paintsOfVariant(tone, NuiButtonVariant.Soft);
+      const lines = await scale.linesOfVariant(tone, NuiButtonVariant.Outline);
+      const stepOf = (step: 3 | 4 | 5 | 8 | 11): Oklab => stepOfScale(steps, tone, step);
+
+      expect(distance(parseColour(soft.rest), stepOf(3))).toBeLessThan(NEAR_STEP);
+      expect(distance(parseColour(soft.hovered), stepOf(4))).toBeLessThan(NEAR_STEP);
+      expect(distance(parseColour(soft.pressed), stepOf(5))).toBeLessThan(SAME_COLOUR);
+      expect(distance(lines.ink, stepOf(INK_STEP))).toBeLessThan(SAME_COLOUR);
+      expect(distance(lines.border, stepOf(LINE_STEP))).toBeLessThan(SAME_COLOUR);
+
+      for (const variant of TINTED_VARIANTS) {
+        const { hovered, pressed } = await scale.paintsOfVariant(tone, variant);
+
+        expect(alphaPairGap(hovered, stepOf(3), scheme)).toBeLessThan(SAME_ALPHA_LEVELS);
+        expect(alphaPairGap(pressed, stepOf(4), scheme)).toBeLessThan(SAME_ALPHA_LEVELS);
+      }
+    }
+  });
 
   test(`a disabled button, a disabled link and a loading button keep their fill under the pointer and when pressed in the ${scheme} theme`, async ({
     playground,

@@ -45,7 +45,7 @@
     --_tone-soft-foreground: var(--color-foreground);
   }
   .nui-time-field.nui-time-field--open .nui-time-field__clock {
-    --_tone-soft-foreground: var(--color-primary);
+    --_tone-soft-foreground: --theme(--color-primary-soft-foreground);
   }
   .nui-time-field--disabled .nui-time-field__segment {
     @apply cursor-not-allowed;

@@ -1,11 +1,6 @@
 import { max, min, range, uniq } from 'lodash-es';
-import {
-  accentSelectors,
-  renderAccentScale,
-  renderScale,
-  scaleSheet,
-  stepProperty,
-} from '../../scale/css.ts';
+import { stepProperty } from '../../scale/css-text.ts';
+import { accentSelectors, renderAccentScale, renderScale, scaleSheet } from '../../scale/css.ts';
 import { distance, fromOklch } from '../../scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../scale/predict.ts';
 import { radixReference } from '../../scale/reference.ts';
@@ -30,7 +25,13 @@ import { readColour } from '../support/css-colour.ts';
 import type { CssColour } from '../support/css-colour.ts';
 import { sampleBases, shownLightness, srgbExcess } from '../support/gamut.ts';
 import { sharedTextReader } from '../support/shared-text.ts';
-import { computedThemeKeys, kitColours, sourceOf, spaced } from '../support/theme-source.ts';
+import {
+  computedThemeKeys,
+  kitColours,
+  missingKeys,
+  sourceOf,
+  spaced,
+} from '../support/theme-source.ts';
 
 type BaseOf = (scale: string) => Oklab;
 
@@ -153,11 +154,7 @@ export class ScaleStyles {
   }
 
   get stateKeysToWrite(): string[] {
-    return this.sheet.states.reduce<string[]>(
-      (missing, { name, value }) =>
-        this.themeKeys.get(name) === spaced(value) ? missing : [...missing, `${name}: ${value};`],
-      [],
-    );
+    return missingKeys(this.themeKeys, this.sheet.states);
   }
 
   get stateKeysToRemove(): string[] {

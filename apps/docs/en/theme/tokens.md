@@ -12,15 +12,17 @@ To change the theme, set a key again in the `@theme` block of your Tailwind CSS 
 
 Page and panel backgrounds, three levels of text, and borders. `light-dark()` holds the value for both schemes.
 
+The main and muted text and the borders are steps of the gray scale from `--color-gray`. The border of cards and tables is translucent, so it suits a background of any color. Set your own `--color-gray` in `@theme` and the text and borders take its tint.
+
 <TokenReference section="surfaces" />
 
 ## Tones
 
-Each tone has four tokens: a fill, the label on it, a soft fill and the text on the soft fill. The soft fill is derived from the main one, so you rarely set it yourself. The neutral tone also has a middle step, `--color-neutral-muted`, for counts in rows: the share `--neutral-muted-mix` of the neutral over the surface.
+Each tone has four tokens: a fill, the label on it, a soft fill and the text on the soft fill. The soft fill mixes step 5 of the tone with the background under it: on the page it looks like step 3. The neutral tone also has a middle step, `--color-neutral-muted`, for counts in rows: the share `--neutral-muted-mix` of the neutral over the surface.
 
-The browser computes the label on a fill from the tone color too. It is white or dark with a tint of the fill, whichever reads better by APCA.
+The browser computes the label on a fill from the tone color. It is white or dark with a tint of the fill, whichever reads better by APCA.
 
-To use another one, set `--color-primary-foreground` in `@theme` or on your own class. The label of `secondary` and `neutral` is not computed: set it together with the fill.
+To use another one, set `--color-primary-foreground` in `@theme` or on your own class.
 
 <TokenReference section="tones" />
 
@@ -52,13 +54,11 @@ Gray text, `gray-11`, keeps the same thresholds on gray steps 1–5. So does you
 
 ### Alpha steps
 
-Each step has a translucent pair: `--color-primary-a1…a12`, and the same for the other tones and gray. Over white in the light scheme and over `#111111` in the dark one it looks like the solid step. On any other background that background shows through, so alpha steps suit borders and fills on colored layers.
+Each step has a translucent pair: `--color-primary-a1…a12`, and the same for the other tones and gray. Over white in the light scheme and over the kit surface `#18181b` in the dark one it looks like the solid step. On any other background that background shows through, so alpha steps suit borders and fills on colored layers.
 
 The browser computes an alpha step from the solid step of its scope: `bg-primary-a3`, `border-gray-a6` or `--theme(--color-gray-a6)` in your own CSS. A block with its own color needs the `nui-theme--accent` class for it, as for the solid steps.
 
-In the dark scheme the pair lightens the background, and lightening cannot make a channel darker than `#111111`. An exact pair would be almost opaque. So some steps of saturated kit colors differ from the solid ones by up to 14 levels of 255, as in Radix alpha scales.
-
-The kit's dark surface `--color-surface` is lighter than `#111111`. Alpha steps look a few levels lighter there than the solid ones.
+In the dark scheme the pair lightens the background, and lightening cannot make a channel darker than the background. An exact pair would be almost opaque. So some steps of saturated kit colors differ from the solid ones, by no more than 20 levels of 255.
 
 <TokenReference section="alphas" />
 
@@ -67,6 +67,8 @@ The kit's dark surface `--color-surface` is lighter than `#111111`. Alpha steps 
 The focus ring, the opacity of disabled elements, and the hover and press colors.
 
 For the `primary`, `success`, `warning`, `error` and `info` fills hover is step 10 of the scale. Press is one more step the same way: darker in the light scheme, lighter in the dark one. A near-black or near-white color of your own takes both steps toward its label.
+
+The soft fill of these tones takes steps 3, 4 and 5. Outline and ghost buttons take alpha steps 3 and 4.
 
 The `secondary` and `neutral` fills and rows mix in their label color: `--state-hover` and `--state-pressed`.
 

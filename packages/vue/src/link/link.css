@@ -1,6 +1,7 @@
 @layer components {
   .nui-link {
-    --_tone: var(--color-primary);
+    --_tone: --theme(--color-primary-soft-foreground);
+    --_tone-hover: --theme(--color-primary-12);
 
     @apply box-border rounded-sm text-(--_tone) underline cursor-pointer decoration-1;
     @apply underline-offset-[0.2em] transition-[color,text-decoration-color] duration-fast ease-nui;
@@ -8,26 +9,31 @@
     text-decoration-color: color-mix(in oklab, var(--_tone) 40%, transparent);
   }
   .nui-link--tone-secondary {
-    --_tone: var(--color-secondary);
+    --_tone: --theme(--color-secondary-soft-foreground);
+    --_tone-hover: var(--color-foreground);
   }
   .nui-link--tone-success {
-    --_tone: var(--color-success);
+    --_tone: --theme(--color-success-soft-foreground);
+    --_tone-hover: --theme(--color-success-12);
   }
   .nui-link--tone-warning {
-    --_tone: var(--color-warning);
+    --_tone: --theme(--color-warning-soft-foreground);
+    --_tone-hover: --theme(--color-warning-12);
   }
   .nui-link--tone-error {
-    --_tone: var(--color-error);
+    --_tone: --theme(--color-error-soft-foreground);
+    --_tone-hover: --theme(--color-error-12);
   }
   .nui-link--tone-info {
-    --_tone: var(--color-info);
+    --_tone: --theme(--color-info-soft-foreground);
+    --_tone-hover: --theme(--color-info-12);
   }
   .nui-link--tone-neutral {
     --_tone: var(--color-foreground);
+    --_tone-hover: var(--color-foreground);
   }
   .nui-link:hover {
-    @apply decoration-current;
-    color: color-mix(in oklab, var(--_tone), var(--color-foreground) 15%);
+    @apply text-(--_tone-hover) decoration-current;
   }
   .nui-link--underline-hover {
     @apply decoration-transparent;

@@ -58,7 +58,7 @@
     --_foot-size: calc(var(--_row) - 2px);
     --_empty-min: calc(var(--_height) - var(--_head-size) - var(--_foot));
 
-    @apply box-border relative grid border border-(--_line) border-solid rounded bg-surface;
+    @apply box-border relative grid border border-transparent border-solid rounded bg-surface;
     @apply text-foreground font-sans text-(length:--_font-size) leading-control isolate;
   }
   .nui-table::after {
@@ -640,8 +640,8 @@
     @apply border-0 border-transparent border-s-(length:--_seam-start);
     @apply border-e-(length:--_seam-end) border-be-(length:--_seam-drop);
     background:
-      linear-gradient(var(--_line), var(--_line)) padding-box var(--_seam-x) 0 / var(--_grid-x) 100%
-        no-repeat,
+      linear-gradient(var(--_line), var(--_line)) padding-box var(--_seam-x)
+        calc(100% - var(--_seam-y)) / var(--_grid-x) calc(100% - 1px) no-repeat,
       linear-gradient(var(--_line), var(--_line)) padding-box 0 var(--_seam-y) / 100% 1px no-repeat,
       none border-box;
     @apply bg-inherit;
@@ -698,11 +698,7 @@
   .nui-table
     .nui-table__body
     > .nui-table__row--selected:where(:not(:has(> .nui-table__cell--tall:hover))):hover {
-    --_row-bg: color-mix(
-      in oklab,
-      --theme(--color-primary-soft),
-      var(--color-foreground) var(--state-hover)
-    );
+    --_row-bg: --theme(--color-primary-soft-hover);
   }
   .nui-table--loading .nui-table__body {
     @apply pointer-events-none;

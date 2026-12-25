@@ -31,7 +31,7 @@ for the light scheme, the second for the dark one.
 @theme {
   --color-primary: light-dark(#ae3f10, #e0561a);
   --color-primary-foreground: light-dark(#f3f2ef, #030304);
-  --color-primary-soft-foreground: light-dark(#7a2c04, #f2662f);
+  --color-primary-soft-foreground: light-dark(#7a2c04, #ff713c);
 }
 ```
 
@@ -56,8 +56,12 @@ too:
   --color-foreground: light-dark(#151414, #f3f2ef);
   --color-muted-foreground: light-dark(#5a5655, #9b9797);
   --color-border: light-dark(#d5d4d1, #2c2929);
+  --color-border-field: light-dark(#d5d4d1, #2c2929);
 }
 ```
+
+Without values of your own the text and the borders take steps of the gray scale. One key,
+`--color-gray`, sets their tint.
 
 The remaining keys for surfaces, text and secondary roles are in the
 [theme file of this site](#the-theme-file-of-this-site).
@@ -142,18 +146,23 @@ to the block:
 
 The `nui-theme--accent` class recomputes the label on a fill and the scale steps from the colors of
 the block. It covers `primary`, `success`, `warning`, `error`, `info` and the gray `--color-gray`.
-Without the class the label and the steps stay those of the page theme.
+Without the class the label and the steps stay those of the page theme, and with them the soft
+background, colored text and colored borders.
 
 The rule of the class lives in `accents.css`, and the [Theming](/en/guide/theming#setup) guide shows
 how to add that file.
 
-The soft background, focus and hover inside the block follow its colors without this class too. A
-block can set any computed color itself, for example `--color-primary-foreground` or
+Focus and the hover of a fill follow the colors of the block without this class too. A block can set
+any computed color itself, for example `--color-primary-foreground` or
 `--color-primary-soft-foreground`.
 
 Colors set by hand in the page theme also apply inside the block. The one exception is the
 `primary` label: the class computes it again. Set the other ones once more on the block when the
 page theme does not suit it.
+
+The text and borders of a block stay those of the page theme, even when it has its own
+`--color-gray`. For another tint set `--color-foreground` and `--color-muted-foreground` for the text
+and `--color-border`, `--color-border-field` and `--color-border-strong` for the borders.
 
 To make the block dark on a light page, add the `nui-theme--dark` class.
 

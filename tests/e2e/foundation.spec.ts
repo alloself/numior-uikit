@@ -22,6 +22,14 @@ const LAYER_ROW_RADII = [['0px'], ['0px'], ['3px'], ['7px'], ['11px']];
 
 const SCHEME_GAP = 30;
 
+const GREY_KEYS = [
+  { key: '--color-foreground', step: '--color-gray-12' },
+  { key: '--color-muted-foreground', step: '--color-gray-11' },
+  { key: '--color-border', step: '--color-gray-a6' },
+  { key: '--color-border-field', step: '--color-gray-7' },
+  { key: '--color-border-strong', step: '--color-gray-8' },
+] as const;
+
 const sizedByKit = (part: string): boolean => !FLUID_DEMO_PARTS.test(part);
 
 test('standalone button activates by keyboard and loading blocks activation', async ({
@@ -139,6 +147,24 @@ test('the dark variant follows the nearest scheme and the system one follows the
   await expectRgb(playground.variantSwatch, 'background-color', lightMuted);
   await expectRgb(playground.nestedVariant, 'background-color', darkPrimary);
 });
+
+for (const theme of STATE_THEMES) {
+  test(`text and borders take the gray steps of the nearest scheme in the ${theme} theme`, async ({
+    playground,
+  }) => {
+    await playground.open();
+    await playground.setTheme(theme);
+
+    for (const scope of [playground.workspace, playground.nestedScope, playground.nestedLight]) {
+      for (const { key, step } of GREY_KEYS) {
+        expect(
+          rgbDelta(await tokenRgbIn(scope, key), await tokenRgbIn(scope, step)),
+          key,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
 
 test('a scrollbar takes the strong border colour of its own scheme over a clear track', async ({
   playground,

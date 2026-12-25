@@ -39,7 +39,7 @@ const SECTION_RULES: readonly SectionRule[] = [
   {
     section: TokenSection.States,
     pattern:
-      /^(?:color-ring$|focus-|field-ring|opacity-disabled|state-|color-(?:[a-z]+-)?(?:hover|pressed)$)/,
+      /^(?:color-ring$|focus-|field-ring|opacity-disabled|state-|color-(?:[a-z]+-)?(?:soft-)?(?:hover|pressed)$)/,
   },
   {
     section: TokenSection.Tones,
@@ -75,9 +75,13 @@ const TONE_PARTS = ['', '-foreground', '-soft', '-soft-foreground', '-muted', '-
 
 const COLOR_VALUE_RE = /^(?:oklch|oklab|rgb|hsl|color-mix|color\(|light-dark|#)/;
 const VAR_NAME_RE = /var\(\s*(--[\w-]+)/gu;
-const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*\)$/u;
+const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*(?:,\s*var\(--nui-[\w-]+\)\s*)?\)$/u;
 const SCALE_RE = /^var\(\s*--nui-([a-z]+)-(\d+|label)\s*\)$/u;
-const MIX_RE = /^color-mix\(in oklab,\s*var\((--[\w-]+)\)\s+([^,]+),\s*(.+)\)$/u;
+const SCALE_READ_RE = /var\(--nui-([a-z]+)-(?:\d+|label)\)/gu;
+const NEUTRAL_RE = /^var\(\s*--nui-(?:light|dark)-gray-(a?\d+)\s*\)$/u;
+
+const MIX_RE =
+  /^color-mix\(in oklab,\s*var\((--[\w-]+)(?:,\s*var\(--nui-[\w-]+\))?\)\s+([^,]+),\s*(.+)\)$/u;
 
 const STATE_RE =
   /^oklab\(\s*from oklab\(from var\((--color-[a-z]+)\) var\(--nui-scale-data\)\) var\(--nui-scale-[a-z]+-(hover|pressed)\)\s*\)$/u;
@@ -230,7 +234,6 @@ const scaleOf = (
     : {
         kind: part === LABEL_PART ? TokenDerivationKind.Label : TokenDerivationKind.Step,
         source: source.name,
-        base: expanded(fullValueOf(source), byName, EXPANSION_DEPTH),
       };
 };
 
@@ -252,19 +255,11 @@ const alphaOf = (
   byName: ReadonlyMap<string, TokenReference>,
 ): TokenDerivation | undefined => {
   const [, scale = '', step = ''] = ALPHA_NAME_RE.exec(token.name) ?? [];
-  const base = byName.get(`${PREFIX}color-${scale}`);
   const solid = byName.get(`${PREFIX}color-${scale}-${step}`);
 
-  if (base === undefined || solid === undefined || !ALPHA_VALUE_RE.test(token.light.trim())) {
-    return undefined;
-  }
-
-  return {
-    kind: TokenDerivationKind.Alpha,
-    source: solid.name,
-    scale: base.name,
-    base: expanded(fullValueOf(base), byName, EXPANSION_DEPTH),
-  };
+  return solid !== undefined && ALPHA_VALUE_RE.test(token.light.trim())
+    ? { kind: TokenDerivationKind.Alpha, source: solid.name }
+    : undefined;
 };
 
 const derivationOf = (
@@ -301,10 +296,31 @@ const lineHeightOf = (
     : { ...line, value: expanded(fullValueOf(line), byName, EXPANSION_DEPTH) };
 };
 
+const asScaleStep = (token: TokenReference): TokenReference => {
+  const [, step] = NEUTRAL_RE.exec(token.light) ?? [];
+
+  return step === undefined
+    ? token
+    : { ...token, light: `var(${PREFIX}color-gray-${step})`, dark: undefined };
+};
+
+const scaleBasesOf = (
+  value: string,
+  byName: ReadonlyMap<string, TokenReference>,
+): Record<string, string> =>
+  Array.from(value.matchAll(SCALE_READ_RE)).reduce<Record<string, string>>((bases, [, scale]) => {
+    const base = byName.get(`${PREFIX}color-${scale}`);
+
+    return base === undefined
+      ? bases
+      : { ...bases, [base.name]: expanded(fullValueOf(base), byName, EXPANSION_DEPTH) };
+  }, {});
+
 export const tokenRowsOf = (
-  tokens: readonly TokenReference[],
+  source: readonly TokenReference[],
   section: TokenSection,
 ): TokenRow[] => {
+  const tokens = source.map(asScaleStep);
   const byName = new Map(tokens.map((token) => [token.name, token]));
 
   const rows = tokens.reduce<TokenRow[]>((found, token) => {
@@ -321,6 +337,7 @@ export const tokenRowsOf = (
       ...token,
       sample,
       value,
+      scaleBases: scaleBasesOf(value, byName),
       derivation: derivationOf(token, sample, byName),
       lineHeight: lineHeightOf(token, byName),
     });

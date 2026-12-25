@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { rgbOf } from './helpers/color';
 import { boxOf } from './helpers/geometry';
 import { expectOwnedGap } from './helpers/row-gap';
 
@@ -140,6 +141,28 @@ test.describe('navigation', () => {
     await navigation.clickOutside();
     await expect(navigation.subMenu).toBeHidden();
     await expect(navigation.menu).toBeHidden();
+  });
+
+  test('a red item that is a link stays red under the pointer', async ({
+    playground,
+    navigation,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'hover scenario');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await navigation.menuTrigger.click();
+    await navigation.subTrigger.hover();
+
+    const item = navigation.subItem('Закрыть доступ');
+    const ink = await rgbOf(item, 'color');
+    const fill = await rgbOf(item, 'background-color');
+
+    await item.hover();
+
+    expect(await rgbOf(item, 'background-color')).not.toEqual(fill);
+    expect(await rgbOf(item, 'color')).toEqual(ink);
+    expect(ink).not.toEqual(await rgbOf(navigation.subItem('Ссылка'), 'color'));
   });
 
   test('checkbox items toggle without closing while radio items pick a value and close', async ({

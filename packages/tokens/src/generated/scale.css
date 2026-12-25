@@ -406,12 +406,6 @@
   initial-value: transparent;
 }
 
-@property --nui-primary-label {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-
 @property --nui-success-11-plain {
   syntax: '<color>';
   inherits: true;
@@ -419,12 +413,6 @@
 }
 
 @property --nui-success-11-near {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --nui-success-label {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -442,12 +430,6 @@
   initial-value: transparent;
 }
 
-@property --nui-warning-label {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-
 @property --nui-error-11-plain {
   syntax: '<color>';
   inherits: true;
@@ -455,12 +437,6 @@
 }
 
 @property --nui-error-11-near {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --nui-error-label {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -478,7 +454,103 @@
   initial-value: transparent;
 }
 
+@property --nui-primary-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-success-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-warning-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-error-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --nui-info-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-secondary-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-neutral-label {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-light-gray-12 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-light-gray-11 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-light-gray-a6 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-light-gray-7 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-light-gray-8 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-dark-gray-12 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-dark-gray-11 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-dark-gray-a6 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-dark-gray-7 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --nui-dark-gray-8 {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
@@ -713,6 +785,74 @@
     )
     max(var(--nui-scale-label-dark-white), g * (var(--nui-scale-label-dark-share)))
     max(var(--nui-scale-label-dark-white), b * (var(--nui-scale-label-dark-share))) / 1;
+  --nui-light-gray-12: oklab(
+    from var(--color-gray) 0.2423 calc(0.7283 * a + 0.0712 * b) calc(-0.0712 * a + 0.7283 * b)
+  );
+  --nui-light-gray-11: oklab(
+    from var(--color-gray) 0.4967 calc(0.8242 * a + 0.0279 * b) calc(-0.0279 * a + 0.8242 * b)
+  );
+  --nui-light-gray-a6: color(
+    from
+      color(
+        from
+          oklab(
+            from var(--color-gray) 0.886 calc(0.5112 * a + -0.062 * b) calc(0.062 * a + 0.5112 * b)
+          )
+          srgb r g b / calc(1 - min(r, g, b))
+      )
+      srgb calc(1 + (r - 1) / max(alpha, 0.0001)) calc(1 + (g - 1) / max(alpha, 0.0001))
+      calc(1 + (b - 1) / max(alpha, 0.0001))
+  );
+  --nui-light-gray-7: oklab(
+    from var(--color-gray) 0.8519 calc(0.6252 * a + -0.0332 * b) calc(0.0332 * a + 0.6252 * b)
+  );
+  --nui-light-gray-8: oklab(
+    from var(--color-gray) 0.7925 calc(0.8308 * a + 0.0152 * b) calc(-0.0152 * a + 0.8308 * b)
+  );
+  --nui-dark-gray-12: oklab(
+    from var(--color-gray) 0.9484 calc(0.1738 * a + -0.0034 * b) calc(0.0034 * a + 0.1738 * b)
+  );
+  --nui-dark-gray-11: oklab(
+    from var(--color-gray) 0.7956 calc(0.7003 * a + -0.0052 * b) calc(0.0052 * a + 0.7003 * b)
+  );
+  --nui-dark-gray-a6: color(
+    from
+      color(
+        from
+          oklab(
+            from var(--color-gray) 0.3477 calc(0.4987 * a + 0.0125 * b)
+              calc(-0.0125 * a + 0.4987 * b)
+          )
+          srgb r g b /
+          calc(
+            max(
+              max(
+                (r - 0.0941176) / (1 - 0.0941176),
+                (g - 0.0941176) / (1 - 0.0941176),
+                (b - 0.1058824) / (1 - 0.1058824)
+              ),
+              min(
+                1 - min(r / 0.0941176, g / 0.0941176, b / 0.1058824),
+                1 - 1000000000 *
+                  max(
+                    (r - 0.0941176) / (1 - 0.0941176),
+                    (g - 0.0941176) / (1 - 0.0941176),
+                    (b - 0.1058824) / (1 - 0.1058824)
+                  )
+              )
+            )
+          )
+      )
+      srgb calc(0.0941176 + (r - 0.0941176) / max(alpha, 0.0001))
+      calc(0.0941176 + (g - 0.0941176) / max(alpha, 0.0001))
+      calc(0.1058824 + (b - 0.1058824) / max(alpha, 0.0001))
+  );
+  --nui-dark-gray-7: oklab(
+    from var(--color-gray) 0.4003 calc(0.5855 * a + 0.0252 * b) calc(-0.0252 * a + 0.5855 * b)
+  );
+  --nui-dark-gray-8: oklab(
+    from var(--color-gray) 0.4895 calc(0.7895 * a + 0.0195 * b) calc(-0.0195 * a + 0.7895 * b)
+  );
 }
 
 :root,
@@ -788,10 +928,6 @@
     from var(--nui-primary-data) calc(var(--nui-scale-light-12-l)) calc(var(--nui-scale-light-12-a))
       calc(var(--nui-scale-light-12-b)) / 1
   );
-  --nui-primary-label: color(
-    from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-light)
-  );
   --nui-success-data: oklab(from var(--color-success) var(--nui-scale-data));
   --nui-success-1: color-mix(
     in oklab,
@@ -861,10 +997,6 @@
   --nui-success-12: oklab(
     from var(--nui-success-data) calc(var(--nui-scale-light-12-l)) calc(var(--nui-scale-light-12-a))
       calc(var(--nui-scale-light-12-b)) / 1
-  );
-  --nui-success-label: color(
-    from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-light)
   );
   --nui-warning-data: oklab(from var(--color-warning) var(--nui-scale-data));
   --nui-warning-1: color-mix(
@@ -936,10 +1068,6 @@
     from var(--nui-warning-data) calc(var(--nui-scale-light-12-l)) calc(var(--nui-scale-light-12-a))
       calc(var(--nui-scale-light-12-b)) / 1
   );
-  --nui-warning-label: color(
-    from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-light)
-  );
   --nui-error-data: oklab(from var(--color-error) var(--nui-scale-data));
   --nui-error-1: color-mix(
     in oklab,
@@ -1007,10 +1135,6 @@
   --nui-error-12: oklab(
     from var(--nui-error-data) calc(var(--nui-scale-light-12-l)) calc(var(--nui-scale-light-12-a))
       calc(var(--nui-scale-light-12-b)) / 1
-  );
-  --nui-error-label: color(
-    from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-light)
   );
   --nui-info-data: oklab(from var(--color-info) var(--nui-scale-data));
   --nui-info-1: color-mix(
@@ -1080,8 +1204,32 @@
     from var(--nui-info-data) calc(var(--nui-scale-light-12-l)) calc(var(--nui-scale-light-12-a))
       calc(var(--nui-scale-light-12-b)) / 1
   );
+  --nui-primary-label: color(
+    from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
+  --nui-success-label: color(
+    from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
+  --nui-warning-label: color(
+    from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
+  --nui-error-label: color(
+    from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
   --nui-info-label: color(
     from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
+  --nui-secondary-label: color(
+    from color(from var(--color-secondary) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-light)
+  );
+  --nui-neutral-label: color(
+    from color(from var(--color-neutral) srgb-linear var(--nui-scale-fill)) srgb-linear
       var(--nui-scale-label-light)
   );
   --nui-gray-1: oklab(
@@ -1204,10 +1352,6 @@
       from var(--nui-primary-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
     );
-    --nui-primary-label: color(
-      from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
-    );
     --nui-success-data: oklab(from var(--color-success) var(--nui-scale-data));
     --nui-success-1: color-mix(
       in oklab,
@@ -1285,10 +1429,6 @@
     --nui-success-12: oklab(
       from var(--nui-success-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
-    );
-    --nui-success-label: color(
-      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
     );
     --nui-warning-data: oklab(from var(--color-warning) var(--nui-scale-data));
     --nui-warning-1: color-mix(
@@ -1368,10 +1508,6 @@
       from var(--nui-warning-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
     );
-    --nui-warning-label: color(
-      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
-    );
     --nui-error-data: oklab(from var(--color-error) var(--nui-scale-data));
     --nui-error-1: color-mix(
       in oklab,
@@ -1447,10 +1583,6 @@
     --nui-error-12: oklab(
       from var(--nui-error-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
-    );
-    --nui-error-label: color(
-      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
-        var(--nui-scale-label-dark)
     );
     --nui-info-data: oklab(from var(--color-info) var(--nui-scale-data));
     --nui-info-1: color-mix(
@@ -1528,8 +1660,32 @@
       from var(--nui-info-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
         calc(var(--nui-scale-dark-12-b)) / 1
     );
+    --nui-primary-label: color(
+      from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
+    --nui-success-label: color(
+      from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
+    --nui-warning-label: color(
+      from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
+    --nui-error-label: color(
+      from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
     --nui-info-label: color(
       from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
+    --nui-secondary-label: color(
+      from color(from var(--color-secondary) srgb-linear var(--nui-scale-fill)) srgb-linear
+        var(--nui-scale-label-dark)
+    );
+    --nui-neutral-label: color(
+      from color(from var(--color-neutral) srgb-linear var(--nui-scale-fill)) srgb-linear
         var(--nui-scale-label-dark)
     );
     --nui-gray-1: oklab(
@@ -1567,12 +1723,24 @@
       from var(--color-gray) 0.9484 calc(0.1738 * a + -0.0034 * b) calc(0.0034 * a + 0.1738 * b)
     );
     --nui-scale-alpha-cover: max(
-      (max(r, g, b) - 0.0666667) / 0.9333333,
-      min((0.0666667 - min(r, g, b)) / 0.0666667, 1 - 1000000000 * (max(r, g, b) - 0.0666667))
+      max(
+        (r - 0.0941176) / (1 - 0.0941176),
+        (g - 0.0941176) / (1 - 0.0941176),
+        (b - 0.1058824) / (1 - 0.1058824)
+      ),
+      min(
+        1 - min(r / 0.0941176, g / 0.0941176, b / 0.1058824),
+        1 - 1000000000 *
+          max(
+            (r - 0.0941176) / (1 - 0.0941176),
+            (g - 0.0941176) / (1 - 0.0941176),
+            (b - 0.1058824) / (1 - 0.1058824)
+          )
+      )
     );
-    --nui-scale-alpha-channels: calc(0.0666667 + (r - 0.0666667) / max(alpha, 0.0001))
-      calc(0.0666667 + (g - 0.0666667) / max(alpha, 0.0001))
-      calc(0.0666667 + (b - 0.0666667) / max(alpha, 0.0001));
+    --nui-scale-alpha-channels: calc(0.0941176 + (r - 0.0941176) / max(alpha, 0.0001))
+      calc(0.0941176 + (g - 0.0941176) / max(alpha, 0.0001))
+      calc(0.1058824 + (b - 0.1058824) / max(alpha, 0.0001));
   }
 }
 
@@ -1655,10 +1823,6 @@
     from var(--nui-primary-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
       calc(var(--nui-scale-dark-12-b)) / 1
   );
-  --nui-primary-label: color(
-    from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-dark)
-  );
   --nui-success-data: oklab(from var(--color-success) var(--nui-scale-data));
   --nui-success-1: color-mix(
     in oklab,
@@ -1736,10 +1900,6 @@
   --nui-success-12: oklab(
     from var(--nui-success-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
       calc(var(--nui-scale-dark-12-b)) / 1
-  );
-  --nui-success-label: color(
-    from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-dark)
   );
   --nui-warning-data: oklab(from var(--color-warning) var(--nui-scale-data));
   --nui-warning-1: color-mix(
@@ -1819,10 +1979,6 @@
     from var(--nui-warning-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
       calc(var(--nui-scale-dark-12-b)) / 1
   );
-  --nui-warning-label: color(
-    from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-dark)
-  );
   --nui-error-data: oklab(from var(--color-error) var(--nui-scale-data));
   --nui-error-1: color-mix(
     in oklab,
@@ -1898,10 +2054,6 @@
   --nui-error-12: oklab(
     from var(--nui-error-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
       calc(var(--nui-scale-dark-12-b)) / 1
-  );
-  --nui-error-label: color(
-    from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
-      var(--nui-scale-label-dark)
   );
   --nui-info-data: oklab(from var(--color-info) var(--nui-scale-data));
   --nui-info-1: color-mix(
@@ -1979,8 +2131,32 @@
     from var(--nui-info-data) calc(var(--nui-scale-dark-12-l)) calc(var(--nui-scale-dark-12-a))
       calc(var(--nui-scale-dark-12-b)) / 1
   );
+  --nui-primary-label: color(
+    from color(from var(--color-primary) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
+  --nui-success-label: color(
+    from color(from var(--color-success) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
+  --nui-warning-label: color(
+    from color(from var(--color-warning) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
+  --nui-error-label: color(
+    from color(from var(--color-error) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
   --nui-info-label: color(
     from color(from var(--color-info) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
+  --nui-secondary-label: color(
+    from color(from var(--color-secondary) srgb-linear var(--nui-scale-fill)) srgb-linear
+      var(--nui-scale-label-dark)
+  );
+  --nui-neutral-label: color(
+    from color(from var(--color-neutral) srgb-linear var(--nui-scale-fill)) srgb-linear
       var(--nui-scale-label-dark)
   );
   --nui-gray-1: oklab(
@@ -2018,10 +2194,22 @@
     from var(--color-gray) 0.9484 calc(0.1738 * a + -0.0034 * b) calc(0.0034 * a + 0.1738 * b)
   );
   --nui-scale-alpha-cover: max(
-    (max(r, g, b) - 0.0666667) / 0.9333333,
-    min((0.0666667 - min(r, g, b)) / 0.0666667, 1 - 1000000000 * (max(r, g, b) - 0.0666667))
+    max(
+      (r - 0.0941176) / (1 - 0.0941176),
+      (g - 0.0941176) / (1 - 0.0941176),
+      (b - 0.1058824) / (1 - 0.1058824)
+    ),
+    min(
+      1 - min(r / 0.0941176, g / 0.0941176, b / 0.1058824),
+      1 - 1000000000 *
+        max(
+          (r - 0.0941176) / (1 - 0.0941176),
+          (g - 0.0941176) / (1 - 0.0941176),
+          (b - 0.1058824) / (1 - 0.1058824)
+        )
+    )
   );
-  --nui-scale-alpha-channels: calc(0.0666667 + (r - 0.0666667) / max(alpha, 0.0001))
-    calc(0.0666667 + (g - 0.0666667) / max(alpha, 0.0001))
-    calc(0.0666667 + (b - 0.0666667) / max(alpha, 0.0001));
+  --nui-scale-alpha-channels: calc(0.0941176 + (r - 0.0941176) / max(alpha, 0.0001))
+    calc(0.0941176 + (g - 0.0941176) / max(alpha, 0.0001))
+    calc(0.1058824 + (b - 0.1058824) / max(alpha, 0.0001));
 }

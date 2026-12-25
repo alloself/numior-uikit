@@ -7,20 +7,19 @@
   --color-surface-overlay: light-dark(oklch(1 0 0), oklch(0.274 0.005 286.03));
   --color-surface-ring: light-dark(oklch(1 0 0), oklch(0.34 0.006 286.03));
   --color-backdrop: light-dark(oklch(0.21 0.006 285.89 / 0.45), oklch(0 0 0 / 0.6));
-  --color-foreground: light-dark(oklch(0.21 0.006 285.89), oklch(0.985 0 0));
-  --color-muted-foreground: light-dark(oklch(0.442 0.015 285.79), oklch(0.712 0.013 286.07));
+  --color-foreground: light-dark(var(--nui-light-gray-12), var(--nui-dark-gray-12));
+  --color-muted-foreground: light-dark(var(--nui-light-gray-11), var(--nui-dark-gray-11));
   --color-subtle-foreground: light-dark(oklch(0.552 0.014 285.94), oklch(0.65 0.013 286.03));
-  --color-border: light-dark(oklch(0.871 0.005 286.29), oklch(0.442 0.015 285.79));
-  --color-border-strong: light-dark(oklch(0.712 0.013 286.07), oklch(0.552 0.014 285.94));
+  --color-border: light-dark(var(--nui-light-gray-a6), var(--nui-dark-gray-a6));
+  --color-border-field: light-dark(var(--nui-light-gray-7), var(--nui-dark-gray-7));
+  --color-border-strong: light-dark(var(--nui-light-gray-8), var(--nui-dark-gray-8));
   --color-primary: light-dark(oklch(0.457 0.215 277.02), oklch(0.785 0.104 274.71));
   --color-secondary: light-dark(oklch(0.92 0.004 286.32), oklch(0.37 0.012 285.81));
-  --color-secondary-foreground: light-dark(oklch(0.21 0.006 285.89), oklch(0.985 0 0));
   --color-success: light-dark(oklch(0.448 0.108 151.33), oklch(0.871 0.136 154.45));
   --color-warning: light-dark(oklch(0.476 0.103 61.91), oklch(0.905 0.166 98.11));
   --color-error: light-dark(oklch(0.505 0.19 27.52), oklch(0.808 0.103 19.57));
   --color-info: light-dark(oklch(0.443 0.1 240.79), oklch(0.828 0.101 230.32));
   --color-neutral: light-dark(oklch(0.21 0.006 285.89), oklch(0.967 0.001 286.38));
-  --color-neutral-foreground: light-dark(oklch(0.985 0 0), oklch(0.21 0.006 285.89));
   --color-gray: oklch(0.552 0.014 285.94);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -118,10 +117,12 @@
 
 @theme reference {
   --color-primary-foreground: var(--nui-primary-label);
+  --color-secondary-foreground: var(--nui-secondary-label);
   --color-success-foreground: var(--nui-success-label);
   --color-warning-foreground: var(--nui-warning-label);
   --color-error-foreground: var(--nui-error-label);
   --color-info-foreground: var(--nui-info-label);
+  --color-neutral-foreground: var(--nui-neutral-label);
   --color-primary-1: var(--nui-primary-1);
   --color-primary-2: var(--nui-primary-2);
   --color-primary-3: var(--nui-primary-3);
@@ -752,12 +753,15 @@
       )
       srgb var(--nui-scale-alpha-channels)
   );
-  --color-primary-soft-foreground: var(--color-theme-soft-foreground, var(--color-primary));
+  --color-primary-soft-foreground: var(
+    --color-theme-soft-foreground,
+    var(--color-primary-11, var(--nui-primary-11))
+  );
   --color-secondary-soft-foreground: var(--color-foreground);
-  --color-success-soft-foreground: var(--color-success);
-  --color-warning-soft-foreground: var(--color-warning);
-  --color-error-soft-foreground: var(--color-error);
-  --color-info-soft-foreground: var(--color-info);
+  --color-success-soft-foreground: var(--color-success-11, var(--nui-success-11));
+  --color-warning-soft-foreground: var(--color-warning-11, var(--nui-warning-11));
+  --color-error-soft-foreground: var(--color-error-11, var(--nui-error-11));
+  --color-info-soft-foreground: var(--color-info-11, var(--nui-info-11));
   --color-neutral-muted: color-mix(
     in oklab,
     var(--color-neutral) var(--neutral-muted-mix),
@@ -816,22 +820,22 @@
   );
   --color-secondary-hover: color-mix(
     in oklab,
-    var(--color-secondary-foreground) var(--state-hover),
+    var(--color-secondary-foreground, var(--nui-secondary-label)) var(--state-hover),
     var(--color-secondary)
   );
   --color-secondary-pressed: color-mix(
     in oklab,
-    var(--color-secondary-foreground) var(--state-pressed),
+    var(--color-secondary-foreground, var(--nui-secondary-label)) var(--state-pressed),
     var(--color-secondary)
   );
   --color-neutral-hover: color-mix(
     in oklab,
-    var(--color-neutral-foreground) var(--state-hover),
+    var(--color-neutral-foreground, var(--nui-neutral-label)) var(--state-hover),
     var(--color-neutral)
   );
   --color-neutral-pressed: color-mix(
     in oklab,
-    var(--color-neutral-foreground) var(--state-pressed),
+    var(--color-neutral-foreground, var(--nui-neutral-label)) var(--state-pressed),
     var(--color-neutral)
   );
   --color-prose-marker: var(--color-muted-foreground);
@@ -844,29 +848,104 @@
   --color-chart-grid: var(--color-border);
   --color-chart-axis: var(--color-border-strong);
   --color-primary-soft: oklab(
-    from color-mix(in oklab, var(--color-primary) 14%, var(--color-layer, var(--color-surface)))
+    from
+      color-mix(
+        in oklab,
+        var(--color-primary-5, var(--nui-primary-5)) 43%,
+        var(--color-layer, var(--color-surface))
+      )
       max(l, var(--soft-min-lightness)) a b
   );
+  --color-primary-soft-hover: oklab(
+    from
+      color-mix(
+        in oklab,
+        var(--color-primary-5, var(--nui-primary-5)) 72%,
+        var(--color-layer, var(--color-surface))
+      )
+      max(l, var(--soft-min-lightness)) a b
+  );
+  --color-primary-soft-pressed: var(--color-primary-5, var(--nui-primary-5));
   --color-secondary-soft: oklab(
     from color-mix(in oklab, var(--color-secondary) 60%, var(--color-layer, var(--color-surface)))
       max(l, var(--soft-min-lightness)) a b
   );
   --color-success-soft: oklab(
-    from color-mix(in oklab, var(--color-success) 14%, var(--color-layer, var(--color-surface)))
+    from
+      color-mix(
+        in oklab,
+        var(--color-success-5, var(--nui-success-5)) 43%,
+        var(--color-layer, var(--color-surface))
+      )
       max(l, var(--soft-min-lightness)) a b
   );
+  --color-success-soft-hover: oklab(
+    from
+      color-mix(
+        in oklab,
+        var(--color-success-5, var(--nui-success-5)) 72%,
+        var(--color-layer, var(--color-surface))
+      )
+      max(l, var(--soft-min-lightness)) a b
+  );
+  --color-success-soft-pressed: var(--color-success-5, var(--nui-success-5));
   --color-warning-soft: oklab(
-    from color-mix(in oklab, var(--color-warning) 14%, var(--color-layer, var(--color-surface)))
+    from
+      color-mix(
+        in oklab,
+        var(--color-warning-5, var(--nui-warning-5)) 43%,
+        var(--color-layer, var(--color-surface))
+      )
       max(l, var(--soft-min-lightness)) a b
   );
+  --color-warning-soft-hover: oklab(
+    from
+      color-mix(
+        in oklab,
+        var(--color-warning-5, var(--nui-warning-5)) 72%,
+        var(--color-layer, var(--color-surface))
+      )
+      max(l, var(--soft-min-lightness)) a b
+  );
+  --color-warning-soft-pressed: var(--color-warning-5, var(--nui-warning-5));
   --color-error-soft: oklab(
-    from color-mix(in oklab, var(--color-error) 14%, var(--color-layer, var(--color-surface)))
+    from
+      color-mix(
+        in oklab,
+        var(--color-error-5, var(--nui-error-5)) 43%,
+        var(--color-layer, var(--color-surface))
+      )
       max(l, var(--soft-min-lightness)) a b
   );
+  --color-error-soft-hover: oklab(
+    from
+      color-mix(
+        in oklab,
+        var(--color-error-5, var(--nui-error-5)) 72%,
+        var(--color-layer, var(--color-surface))
+      )
+      max(l, var(--soft-min-lightness)) a b
+  );
+  --color-error-soft-pressed: var(--color-error-5, var(--nui-error-5));
   --color-info-soft: oklab(
-    from color-mix(in oklab, var(--color-info) 14%, var(--color-layer, var(--color-surface)))
+    from
+      color-mix(
+        in oklab,
+        var(--color-info-5, var(--nui-info-5)) 43%,
+        var(--color-layer, var(--color-surface))
+      )
       max(l, var(--soft-min-lightness)) a b
   );
+  --color-info-soft-hover: oklab(
+    from
+      color-mix(
+        in oklab,
+        var(--color-info-5, var(--nui-info-5)) 72%,
+        var(--color-layer, var(--color-surface))
+      )
+      max(l, var(--soft-min-lightness)) a b
+  );
+  --color-info-soft-pressed: var(--color-info-5, var(--nui-info-5));
   --color-neutral-soft: oklab(
     from color-mix(in oklab, var(--color-neutral) 28%, var(--color-layer, var(--color-surface)))
       max(l, var(--soft-min-lightness)) a b

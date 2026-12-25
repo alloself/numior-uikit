@@ -44,7 +44,7 @@
     --_ring: var(--color-error);
     --_fill: --theme(--color-error-soft);
     --_ink: --theme(--color-error-soft-foreground);
-    --_label: var(--color-error);
+    --_label: --theme(--color-error-soft-foreground);
   }
   .nui-stepper__item--current.nui-stepper__item--error {
     --_halo: --theme(--color-error-soft);

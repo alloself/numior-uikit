@@ -25,7 +25,7 @@
 
   .nui-field-array__error,
   .nui-field-array__row-error {
-    @apply text-error;
+    @apply text-error-soft-foreground;
     @apply animate-[nui-field-array-reveal_var(--transition-duration-normal)_var(--ease-nui)];
   }
 

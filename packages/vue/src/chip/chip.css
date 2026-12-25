@@ -1,9 +1,10 @@
 @layer components {
   .nui-chip {
     --_tone: var(--color-neutral);
-    --_tone-foreground: var(--color-neutral-foreground);
+    --_tone-foreground: --theme(--color-neutral-foreground);
     --_tone-soft: --theme(--color-neutral-soft);
     --_tone-soft-foreground: --theme(--color-neutral-soft-foreground);
+    --_tone-line: var(--color-border-strong);
     --_height: var(--spacing-control-xs);
     --_padding: --spacing(3);
     --_font-size: var(--text-sm);
@@ -25,39 +26,45 @@
     --_tone-foreground: --theme(--color-primary-foreground);
     --_tone-soft: --theme(--color-primary-soft);
     --_tone-soft-foreground: --theme(--color-primary-soft-foreground);
+    --_tone-line: --theme(--color-primary-8);
   }
   .nui-chip--tone-secondary {
     --_tone: var(--color-secondary);
-    --_tone-foreground: var(--color-secondary-foreground);
+    --_tone-foreground: --theme(--color-secondary-foreground);
     --_tone-soft: --theme(--color-secondary-soft);
     --_tone-soft-foreground: --theme(--color-secondary-soft-foreground);
+    --_tone-line: var(--color-border-strong);
   }
   .nui-chip--tone-success {
     --_tone: var(--color-success);
     --_tone-foreground: --theme(--color-success-foreground);
     --_tone-soft: --theme(--color-success-soft);
     --_tone-soft-foreground: --theme(--color-success-soft-foreground);
+    --_tone-line: --theme(--color-success-8);
   }
   .nui-chip--tone-warning {
     --_tone: var(--color-warning);
     --_tone-foreground: --theme(--color-warning-foreground);
     --_tone-soft: --theme(--color-warning-soft);
     --_tone-soft-foreground: --theme(--color-warning-soft-foreground);
+    --_tone-line: --theme(--color-warning-8);
   }
   .nui-chip--tone-error {
     --_tone: var(--color-error);
     --_tone-foreground: --theme(--color-error-foreground);
     --_tone-soft: --theme(--color-error-soft);
     --_tone-soft-foreground: --theme(--color-error-soft-foreground);
+    --_tone-line: --theme(--color-error-8);
   }
   .nui-chip--tone-info {
     --_tone: var(--color-info);
     --_tone-foreground: --theme(--color-info-foreground);
     --_tone-soft: --theme(--color-info-soft);
     --_tone-soft-foreground: --theme(--color-info-soft-foreground);
+    --_tone-line: --theme(--color-info-8);
   }
   .nui-chip--variant-outline {
-    @apply bg-transparent inset-ring inset-ring-[color-mix(in_oklab,var(--_tone)_50%,var(--color-border))];
+    @apply bg-transparent inset-ring inset-ring-(color:--_tone-line);
   }
   .nui-chip--variant-solid {
     @apply bg-(--_tone) text-(--_tone-foreground);

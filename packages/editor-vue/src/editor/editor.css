@@ -6,7 +6,7 @@
     --_grip: var(--spacing-control-sm);
     --_halo: 4px;
 
-    @apply relative box-border inline-full border border-border rounded bg-surface text-foreground;
+    @apply relative box-border inline-full border border-border-field rounded bg-surface text-foreground;
     @apply transition-[border-color,outline-color] duration-fast ease-nui;
   }
   .nui-editor--size-sm {
