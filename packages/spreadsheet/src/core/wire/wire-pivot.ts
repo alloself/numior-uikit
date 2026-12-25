@@ -8,6 +8,7 @@ import {
   shapeOf,
   type Guard,
 } from '@numior/primitives/guards';
+import { VALUES_FIELD } from '../pivot/pivot-engine';
 import {
   PivotAggregate,
   PivotBaseStep,
@@ -86,10 +87,13 @@ const isCaptions: Guard<PivotCaptions> = shapeOf({
   multiple: isString,
 });
 
+const isAxisField: Guard<number> = (value): value is number =>
+  value === VALUES_FIELD || isCount(value);
+
 const isDefinition: Guard<PivotDefinition> = shapeOf({
   source: isPivotSource,
-  rows: listOf(isCount),
-  columns: listOf(isCount),
+  rows: listOf(isAxisField),
+  columns: listOf(isAxisField),
   filters: listOf(isPivotFilter),
   values: listOf(isPivotValue),
   fields: listOf(isPivotField),
