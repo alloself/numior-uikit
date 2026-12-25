@@ -633,6 +633,9 @@
   .nui-table__row--band {
     --_seam-drop: var(--_head-lap);
   }
+  .nui-table--underlay .nui-table__row--head {
+    --_seam-drop: 1px;
+  }
   :is(.nui-table__header, .nui-table__footer)
     .nui-table__cell:is(.nui-table__cell--pin-start, .nui-table__cell--pin-end, :last-child) {
     --_seam-end: 0px;
