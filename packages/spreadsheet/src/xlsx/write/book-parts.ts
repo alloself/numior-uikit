@@ -82,7 +82,7 @@ const externalReferencesXml = (ids: readonly string[]): string =>
         .map((id) => `<externalReference r:id="${escapeAttribute(id)}"/>`)
         .join('')}</externalReferences>`;
 
-const WRITTEN_DATES = /\sdate1904\s*=\s*(?:"[^"]*"|'[^']*')/u;
+const WRITTEN_DATES = /\s(?:date1904|dateCompatibility)\s*=\s*(?:"[^"]*"|'[^']*')/gu;
 
 const PROPERTIES_NAME = /^<(?:\w+:)?workbookPr/u;
 

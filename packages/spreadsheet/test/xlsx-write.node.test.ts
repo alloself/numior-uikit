@@ -28,7 +28,7 @@ import { corpusSource } from './corpus-files';
 import { corpusPackage, layoutOf } from './xlsx-corpus';
 import { SALES_SHEET, xlsxPackage } from './xlsx-package';
 
-type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
+type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
 const opened = async (bytes: Bytes): Promise<Opened> => {
   const read = await readWorkbook(bytes);
@@ -1316,7 +1316,7 @@ describe('writing xlsx', () => {
 
     expect(read).toMatchObject({
       kind: 'editable',
-      report: { items: [{ code: 'pivot-tables', severity: 'info', names: ['PivotTable1'] }] },
+      report: { items: [{ code: 'pivot-tables', names: ['PivotTable1'] }] },
     });
 
     typed('H20');
@@ -1341,13 +1341,5 @@ describe('writing xlsx', () => {
 
     expect(await partOf(saved, 'xl/pivotTables/pivotTable1.xml')).toBe('');
     expect(viewOf(await opened(saved), 'Report').shown('B4')).toBe('5');
-  });
-
-  it('gives back the original bytes of a read-only book', async () => {
-    const source = await corpusPackage('strict');
-    const read = await opened(source);
-    const result = await writeWorkbook(read.book, read.calculator, { source: read.source });
-
-    expect(result.ok && result.bytes).toBe(source);
   });
 });

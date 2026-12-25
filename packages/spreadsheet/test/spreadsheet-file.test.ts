@@ -8,7 +8,7 @@ import { readWorkbook, type Bytes, type XlsxRead } from '../src/xlsx';
 import { SpreadsheetDriver } from './drivers/spreadsheet';
 import { SALES_SHEET, xlsxPackage } from './xlsx-package';
 
-type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
+type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
 const opened = async (bytes: Bytes): Promise<Opened> => {
   const read = await readWorkbook(bytes);
@@ -193,7 +193,6 @@ describe('NuiSpreadsheet file', () => {
 
     expect(files[0]?.fileName).toBe('Orders.xlsx');
     expect(files[0]?.book.sheets.map((each) => each.name)).toContain('Sales');
-    expect(files[0]?.report.readOnly).toBe(false);
     expect(files[0]?.source.bytes.length).toBeGreaterThan(0);
   });
 

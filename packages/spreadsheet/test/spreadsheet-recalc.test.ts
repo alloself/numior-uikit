@@ -102,7 +102,6 @@ const slowRuns = (book: Workbook): SlowRuns => {
 };
 
 const report = (changes: Partial<LimitationsReport> = {}): LimitationsReport => ({
-  readOnly: false,
   staleFormulas: 0,
   items: [],
   ...changes,
@@ -235,7 +234,7 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
       label: 'Sales',
       report: report({
         staleFormulas: 3,
-        items: [{ code: 'comments', severity: 'info', count: 2, sheets: ['Sales'], names: [] }],
+        items: [{ code: 'comments', count: 2, sheets: ['Sales'], names: [] }],
       }),
     });
 
@@ -262,9 +261,7 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
       fileBar: true,
       report: report({
         staleFormulas: 300_000,
-        items: [
-          { code: 'external-tables', severity: 'info', count: 1, sheets: ['Linked'], names: [] },
-        ],
+        items: [{ code: 'external-tables', count: 1, sheets: ['Linked'], names: [] }],
       }),
     });
 
@@ -288,17 +285,15 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
     ]);
   });
 
-  it('opens a read-only book with the reasons and refuses edits', async () => {
+  it('names the limits of a file and leaves the book open for edits', async () => {
     const sheet = sheetOf({
       book: bookWith(),
       label: 'Sales',
       report: report({
-        readOnly: true,
         items: [
-          { code: 'strict-format', severity: 'read-only', count: 1, sheets: [], names: [] },
+          { code: 'strict-format', count: 1, sheets: [], names: [] },
           {
             code: 'unsupported-functions',
-            severity: 'info',
             count: 3,
             sheets: ['Sales'],
             names: ['WEBSERVICE'],
@@ -308,22 +303,22 @@ describe('NuiSpreadsheet recalculation and the limitations report', () => {
     });
 
     expect([sheet.reportBadge, sheet.reportTone, sheet.reportTitle]).toEqual([
-      'Read-only',
-      'warning',
-      'The book is open read-only',
+      'Limitations: 2',
+      'info',
+      'Some parts of the book are not fully supported',
     ]);
 
     expect(sheet.reportLines).toEqual([
-      'Strict Open XML',
+      'Strict Open XML, the file is saved as a regular XLSX',
       'Unsupported functions keep the values saved by Excel: 3 WEBSERVICE (sheet Sales)',
     ]);
 
-    expect(sheet.formulaReadonly).toBe(true);
+    expect(sheet.formulaReadonly).toBe(false);
 
     await sheet.focus(2, 1);
     await sheet.press('F2');
 
-    expect(sheet.editing).toBe(false);
+    expect(sheet.editing).toBe(true);
   });
 
   it('recalculates the values saved in the file on request', async () => {

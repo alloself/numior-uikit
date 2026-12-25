@@ -5,13 +5,11 @@
     "items": [
       {
         "code": "external-tables",
-        "severity": "info",
         "count": 1,
         "names": []
       },
       {
         "code": "external-links",
-        "severity": "info",
         "count": 1,
         "names": []
       }

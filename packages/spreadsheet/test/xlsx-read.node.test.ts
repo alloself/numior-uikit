@@ -24,7 +24,7 @@ import {
   xlsxPackage,
 } from './xlsx-package';
 
-type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
+type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
 const UNREAD_FORMULAS = SALES_SHEET.replace('B2*Rate', 'SUM(Sales:Rates!B1)')
   .replace('B3*Rate', 'B2:B4 B3:C3')
@@ -311,16 +311,14 @@ describe('reading xlsx', () => {
   it('reports what the book holds beyond the model', async () => {
     const { report } = await opened();
 
-    expect(
-      Object.fromEntries(report.items.map((item) => [item.code, [item.severity, item.count]])),
-    ).toEqual({
-      'unsupported-functions': ['info', 1],
-      'rich-text': ['info', 1],
-      'merged-cells': ['info', 1],
-      'conditional-formats': ['info', 1],
-      hyperlinks: ['info', 1],
-      'sheet-layout': ['info', 2],
-      'hidden-sheets': ['info', 1],
+    expect(Object.fromEntries(report.items.map((item) => [item.code, item.count]))).toEqual({
+      'unsupported-functions': 1,
+      'rich-text': 1,
+      'merged-cells': 1,
+      'conditional-formats': 1,
+      hyperlinks: 1,
+      'sheet-layout': 2,
+      'hidden-sheets': 1,
     });
 
     expect(report.items.find((item) => item.code === 'unsupported-functions')?.names).toEqual([
@@ -337,7 +335,6 @@ describe('reading xlsx', () => {
     expect(read.kind).toBe('editable');
 
     expect(read.report.items.find((item) => item.code === 'formula-kept')).toMatchObject({
-      severity: 'info',
       count: 1,
       sheets: ['Sales'],
     });

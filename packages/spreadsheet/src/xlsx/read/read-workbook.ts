@@ -33,7 +33,6 @@ import {
 } from './ooxml';
 import {
   ExternalPartKind,
-  LimitationSeverity,
   ReadPhase,
   RecalcMode,
   XlsxPartKind,
@@ -54,6 +53,7 @@ import { readDrawings } from './drawing-part';
 import { readSheetPart, type SheetCountKey } from './sheet-part';
 import { readValueErrors } from './value-errors';
 import { readStyles, type CellStyles } from './styles';
+import { transitionalPackage } from './strict-package';
 import { readTheme } from './theme-part';
 import { readTablePart } from './table-part';
 import { readWorkbookPart, type SheetEntry, type WorkbookPart } from './workbook-part';
@@ -114,6 +114,12 @@ interface PivotLoad {
   readonly styles: CellStyles;
 }
 
+interface BookPackage {
+  readonly archive: ZipArchive;
+  readonly bytes: Bytes;
+  readonly strict: boolean;
+}
+
 interface RefusedPivot {
   readonly sheet: Sheet;
   readonly name: string;
@@ -121,8 +127,6 @@ interface RefusedPivot {
 }
 
 const COMPOUND_FILE = [0xd0, 0xcf, 0x11, 0xe0];
-
-const READ_ONLY = new Set<XlsxLimitationCode>(['strict-format']);
 
 const SHEET_COUNTS: readonly (readonly [SheetCountKey, XlsxLimitationCode])[] = [
   ['unparsed', 'formula-syntax'],
@@ -171,17 +175,12 @@ const createReport = (): Report => {
     build: (staleFormulas) => {
       const items = [...found].map(([code, entry]): XlsxLimitation => ({
         code,
-        severity: READ_ONLY.has(code) ? 'read-only' : 'info',
         count: entry.count,
         sheets: [...entry.sheets],
         names: [...entry.names].toSorted(),
       }));
 
-      return {
-        readOnly: items.some((item) => item.severity === LimitationSeverity.ReadOnly),
-        staleFormulas,
-        items,
-      };
+      return { staleFormulas, items };
     },
   };
 };
@@ -388,7 +387,6 @@ const addBookLimits = (load: Load, workbook: WorkbookPart, context: BookContext)
   const { report } = load;
 
   report.add('recalc-on-load', workbook.recalcOnLoad ? 1 : 0);
-  report.add('strict-format', workbook.strict ? 1 : 0);
   report.add('external-links', load.book.externals.length - load.totals.linked);
   report.add('linked-objects', load.totals.linked);
   report.add('unsupported-functions', load.totals.kept, undefined, load.totals.unknown);
@@ -539,22 +537,39 @@ const officeOf = async (archive: ZipArchive, options: ReadOptions): Promise<stri
   return office.endsWith('.bin') ? rejected('binary') : office;
 };
 
-const readBook = async (
-  archive: ZipArchive,
-  bytes: Bytes,
-  options: ReadOptions,
-): Promise<XlsxRead> => {
+const transitional = async (archive: ZipArchive, options: ReadOptions): Promise<BookPackage> => {
+  const bytes = await transitionalPackage(archive, options);
+  const zip = readZip(bytes, options.codec);
+
+  if (!zip.ok) {
+    throw new ZipError(zip.reason);
+  }
+  return { archive: zip.archive, bytes, strict: true };
+};
+
+const staleFormulas = ({ options, totals }: Load): number =>
+  options.recalc === RecalcMode.Chunked ? totals.kept + totals.external : totals.formulas;
+
+const datesOf = ({ date1904 }: WorkbookPart): DateSystem =>
+  date1904 ? DateSystem.From1904 : DateSystem.From1900;
+
+const readBook = async (source: BookPackage, options: ReadOptions): Promise<XlsxRead> => {
+  const { archive, bytes } = source;
   const office = await officeOf(archive, options);
 
   if (typeof office !== 'string') {
     return office;
   }
 
-  const locale = options.locale ?? EN_LOCALE;
-  const functions = options.functions ?? createFunctionRegistry(BASE_FUNCTIONS);
+  const { locale = EN_LOCALE, functions = createFunctionRegistry(BASE_FUNCTIONS) } = options;
   const book: Workbook = createWorkbook();
   const relationships = await readRelationships(archive, office, options);
   const workbook = await readWorkbookPart(archive, office, options);
+
+  if (workbook.strict && !source.strict) {
+    return readBook(await transitional(archive, options), options);
+  }
+
   const stringsPart = targetOf(relationships, 'sharedStrings');
   const stylesPart = targetOf(relationships, 'styles');
   const themePart = targetOf(relationships, 'theme');
@@ -585,7 +600,7 @@ const readBook = async (
     totals: { formulas: 0, kept: 0, external: 0, linked: 0, unknown: new Set() },
   };
 
-  load.calculator.setDates(workbook.date1904 ? DateSystem.From1904 : DateSystem.From1900);
+  load.calculator.setDates(datesOf(workbook));
 
   const sheets = sheetParts.map(({ entry }) => book.addSheet(entry.name));
 
@@ -643,23 +658,17 @@ const readBook = async (
     refusedPivots.map((pivot) => pivot.name),
   );
 
+  load.report.add('strict-format', source.strict ? 1 : 0);
   addBookLimits(load, workbook, context);
   await recalculated(load);
 
-  const summary = load.report.build(
-    load.options.recalc === RecalcMode.Chunked
-      ? load.totals.kept + load.totals.external
-      : load.totals.formulas,
-  );
-
   return {
-    kind: summary.readOnly ? 'read-only' : 'editable',
+    kind: 'editable',
     book,
     calculator: load.calculator,
-    report: summary,
+    report: load.report.build(staleFormulas(load)),
     source: {
       bytes,
-      readOnly: summary.readOnly,
       revision: book.revision,
       workbook: office,
       externalLinks: workbook.externalLinks,
@@ -697,7 +706,7 @@ export const readWorkbook = async (bytes: Bytes, options: ReadOptions = {}): Pro
     return rejected(zip.reason === ZipFailure.NotZip ? 'not-xlsx' : 'damaged', zip.reason);
   }
   try {
-    return await readBook(zip.archive, bytes, options);
+    return await readBook({ archive: zip.archive, bytes, strict: false }, options);
   } catch (error) {
     if (error instanceof XlsxPartError) {
       return rejected('damaged', error.message);

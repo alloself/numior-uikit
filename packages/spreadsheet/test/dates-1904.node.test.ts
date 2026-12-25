@@ -229,7 +229,6 @@ describe('a book with the 1904 date system', () => {
     read.calculator.recalculate({ imported: true, budgetMs: Number.POSITIVE_INFINITY });
 
     expect(read.kind).toBe('editable');
-    expect(read.report.readOnly).toBe(false);
     expect([valueAt(read.book, 0, 0), valueAt(read.book, 0, 1)]).toEqual([1, 1904]);
 
     const saved = await writeWorkbook(read.book, read.calculator, { source: read.source });

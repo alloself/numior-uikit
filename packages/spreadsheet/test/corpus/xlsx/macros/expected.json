@@ -5,7 +5,6 @@
     "items": [
       {
         "code": "macros",
-        "severity": "info",
         "count": 1,
         "names": []
       }

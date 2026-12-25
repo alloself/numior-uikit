@@ -180,7 +180,7 @@ const createChartDrafter = () => {
         draft.grouping = valueOf(attributes);
         return true;
       case OoxmlElement.HoleSize:
-        draft.hole = numberOf(valueOf(attributes), DEFAULT_HOLE);
+        draft.hole = numberOf(valueOf(attributes)?.replace('%', ''), DEFAULT_HOLE);
         return true;
       case OoxmlElement.DispBlanksAs:
         draft.blanks = valueOf(attributes);

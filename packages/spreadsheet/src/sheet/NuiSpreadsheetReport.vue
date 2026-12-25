@@ -8,13 +8,7 @@
       :aria-labelledby="titleId"
     >
       <template #trigger="{ attrs }">
-        <NuiButton
-          v-bind="attrs"
-          size="xs"
-          variant="soft"
-          :tone="readOnly ? 'warning' : 'info'"
-          :icon="readOnly ? LOCK_ICON : INFO_ICON"
-        >
+        <NuiButton v-bind="attrs" size="xs" variant="soft" tone="info" :icon="INFO_ICON">
           {{ badge }}
         </NuiButton>
       </template>
@@ -24,7 +18,7 @@
         <ul v-if="lines.length > 0" class="nui-spreadsheet__report-list">
           <li v-for="line in lines" :key="line.key">{{ line.text }}</li>
         </ul>
-        <div v-if="recalcOffered" class="nui-spreadsheet__report-actions">
+        <div v-if="staleShown" class="nui-spreadsheet__report-actions">
           <NuiButton size="sm" variant="outline" tone="neutral" @click="onRecalculate">
             {{ messages.reportRecalc }}
           </NuiButton>
@@ -35,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { Info, Lock } from '@lucide/vue';
+import { Info } from '@lucide/vue';
 import { NuiButton, NuiPopover } from '@numior/vue';
 import { computed, markRaw, ref, useId, watch } from 'vue';
 import type { XlsxLimitation } from '../xlsx/read/read.types';
@@ -43,8 +37,6 @@ import type { NuiSpreadsheetMessages } from './spreadsheet.messages';
 import type { ReportLine, SheetReportProps } from './sheet.types';
 
 const INFO_ICON = markRaw(Info);
-
-const LOCK_ICON = markRaw(Lock);
 
 const detailOf = (item: XlsxLimitation, texts: NuiSpreadsheetMessages): string => {
   const subject = [
@@ -80,33 +72,21 @@ const lines = computed((): ReportLine[] =>
   (report?.items ?? []).map((item) => lineOf(item, messages)),
 );
 
-const readOnly = computed(() => report?.readOnly === true);
-
 const staleShown = computed(() => !recalculated && (report?.staleFormulas ?? 0) > 0);
 
 const staleText = computed(() => messages.reportStale({ count: report?.staleFormulas ?? 0 }));
 
-const title = computed(() => {
-  if (readOnly.value) {
-    return messages.reportReadOnly;
-  }
-  return lines.value.length > 0 ? messages.reportPartial : staleText.value;
-});
+const title = computed(() => (lines.value.length > 0 ? messages.reportPartial : staleText.value));
 
 const staleNote = computed(() => staleShown.value && title.value !== staleText.value);
 
-const recalcOffered = computed(() => staleShown.value && !readOnly.value);
-
-const badge = computed(() => {
-  if (readOnly.value) {
-    return messages.reportReadOnlyShort;
-  }
-  return lines.value.length > 0
+const badge = computed(() =>
+  lines.value.length > 0
     ? messages.reportLimits({ count: lines.value.length })
-    : messages.reportFileValues;
-});
+    : messages.reportFileValues,
+);
 
-const shown = computed(() => readOnly.value || staleShown.value || lines.value.length > 0);
+const shown = computed(() => staleShown.value || lines.value.length > 0);
 
 const spoken = computed(() => (shown.value ? title.value : ''));
 

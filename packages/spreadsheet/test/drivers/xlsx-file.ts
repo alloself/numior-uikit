@@ -106,6 +106,12 @@ export const openFile = async (bytes: Bytes) => {
 
       return editor.shown(sheetNamed(sheet), row, col).text;
     },
+    value: (address: string, sheet = 'Sales'): number | string | undefined => {
+      const { row, col } = at(address);
+      const value = sheetNamed(sheet).cells.get(row, col);
+
+      return value.kind === 'number' || value.kind === 'string' ? value.value : undefined;
+    },
     losses: async (): Promise<readonly XlsxLoss[]> =>
       (await writeWorkbook(book, calculator, { source })).report.losses,
     save: async ({ lossy = false, sourced = true } = {}): Promise<Bytes> => {

@@ -40,8 +40,8 @@ const docs: DocsMap = {
         en: 'Adds items to the cell menu. Receives `{ sheet, selection }` and returns menu items.',
       },
       report: {
-        ru: 'Отчёт об ограничениях открытого файла. Лист показывает его значком с поповером. Книга с `readOnly: true` открывается только для чтения.',
-        en: 'Limitations report of an opened file. The sheet shows it as a badge with a popover. A book with `readOnly: true` opens read-only.',
+        ru: 'Отчёт об ограничениях открытого файла. Лист показывает его значком с поповером.',
+        en: 'Limitations report of an opened file. The sheet shows it as a badge with a popover.',
       },
       fileBar: {
         ru: 'Показывает панель с именем файла, кнопками «Открыть» и «Сохранить» и включает `Ctrl+O` и `Ctrl+S`.',

@@ -236,7 +236,7 @@ describe('sheet drawings', () => {
   });
 
   it('reads bars, doughnuts, scatter plots and literal series names', async () => {
-    const doughnut = `<?xml version="1.0"?><c:chartSpace xmlns:c="${CHART}"><c:chart><c:plotArea><c:doughnutChart><c:ser><c:tx><c:v>Share</c:v></c:tx><c:val><c:numRef><c:f>Sales!$B$2:$B$4</c:f></c:numRef></c:val></c:ser><c:holeSize val="75"/></c:doughnutChart></c:plotArea></c:chart></c:chartSpace>`;
+    const doughnut = `<?xml version="1.0"?><c:chartSpace xmlns:c="${CHART}"><c:chart><c:plotArea><c:doughnutChart><c:ser><c:tx><c:v>Share</c:v></c:tx><c:val><c:numRef><c:f>Sales!$B$2:$B$4</c:f></c:numRef></c:val></c:ser><c:holeSize val="75%"/></c:doughnutChart></c:plotArea></c:chart></c:chartSpace>`;
 
     const scatter = `<?xml version="1.0"?><c:chartSpace xmlns:c="${CHART}"><c:chart><c:plotArea><c:scatterChart><c:ser><c:xVal><c:numRef><c:f>Sales!$B$2:$B$4</c:f></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Sales!$D$2:$D$4</c:f></c:numRef></c:yVal></c:ser></c:scatterChart></c:plotArea><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
 

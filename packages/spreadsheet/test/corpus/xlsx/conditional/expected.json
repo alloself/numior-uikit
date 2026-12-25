@@ -5,7 +5,6 @@
     "items": [
       {
         "code": "conditional-formats",
-        "severity": "info",
         "count": 1,
         "names": []
       }

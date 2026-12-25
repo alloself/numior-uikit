@@ -5,7 +5,6 @@
     "items": [
       {
         "code": "pivot-tables",
-        "severity": "info",
         "count": 1,
         "names": [
           "PivotTable1"
