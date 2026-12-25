@@ -1,3 +1,4 @@
+import { createAddressJournal, type AddressJournal } from './addresses';
 import { parseCell } from './address';
 import { createCellFormats, type CellFormats } from './cell-formats';
 import { createCellStore, type CellStore, type WriteCount } from './cell-store';
@@ -20,7 +21,6 @@ export interface Sheet {
   readonly cells: CellStore;
   readonly formats: CellFormats;
   readonly decorations: CellFormats;
-  shifts: number;
   conditional: readonly ConditionalFormat[];
   layout: SheetLayout;
 }
@@ -80,10 +80,12 @@ export interface ExternalBookInit {
   readonly target: string;
   readonly sheets: readonly string[];
   readonly names: readonly ExternalName[];
+  readonly linked?: boolean | undefined;
 }
 
 export interface ExternalBook {
   readonly target: string;
+  readonly linked: boolean;
   readonly sheets: readonly Sheet[];
   readonly names: readonly ExternalName[];
   sheet(name: string): Sheet | undefined;
@@ -100,6 +102,7 @@ export interface Workbook {
   readonly sheets: readonly Sheet[];
   readonly externals: readonly ExternalBook[];
   readonly revision: number;
+  readonly addresses: AddressJournal;
   addSheet(name?: string, index?: number, key?: string): Sheet;
   addExternal(init: ExternalBookInit): ExternalBook;
   removeSheet(sheet: Sheet): void;
@@ -323,13 +326,13 @@ const blankSheet = (
   cells: createCellStore(strings, count),
   formats: createCellFormats(),
   decorations: createCellFormats(),
-  shifts: 0,
   conditional: [],
   layout: EMPTY_LAYOUT,
 });
 
 const externalBook = (init: ExternalBookInit, sheets: readonly Sheet[]): ExternalBook => ({
   target: init.target,
+  linked: init.linked === true,
   sheets,
   names: init.names,
   sheet: (name) => named(sheets, name),
@@ -390,6 +393,7 @@ export const createWorkbook = (): Workbook => {
     get revision() {
       return count.writes;
     },
+    addresses: createAddressJournal(),
     addSheet: (name, index = sheets.length, key = freshKey()) => {
       const title = name ?? freeName();
 

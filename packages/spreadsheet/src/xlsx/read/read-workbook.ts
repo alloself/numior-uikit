@@ -2,6 +2,7 @@ import type { CellError } from '../../core/cell.types';
 import { createCalculator, type Calculator } from '../../core/calc/calculator';
 import type { FunctionRegistry } from '../../core/calc/calc.types';
 import { BASE_FUNCTIONS } from '../../core/calc/functions';
+import { uncomputableIn } from '../../core/calc/node-search';
 import { createFunctionRegistry } from '../../core/calc/registry';
 import { nextTask } from '../../core/calc/tasks';
 import { mapReferences } from '../../core/formula/references';
@@ -18,6 +19,7 @@ import {
   type SheetPivot,
   type Workbook,
 } from '../../core/workbook';
+import { areaOf, type OriginalArea } from '../original-area';
 import { readZip } from '../zip/read-zip';
 import { ZipError } from '../zip/streams';
 import { ZipFailure, type Bytes, type ZipArchive } from '../zip/zip.types';
@@ -35,6 +37,7 @@ import {
   RecalcMode,
   XlsxPartKind,
   type LimitationsReport,
+  type OriginalSheet,
   type ReadOptions,
   type XlsxLimitation,
   type XlsxLimitationCode,
@@ -43,11 +46,11 @@ import {
 } from './read.types';
 import { readExternalPart, type ExternalNameEntry } from './external-part';
 import { readSharedStrings, type SharedStrings } from './shared-strings';
-import { readPivotCache, readPivotTable, type CacheEntry } from './pivot-part';
+import { pivotAreas, readPivotCache, readPivotTable, type CacheEntry } from './pivot-part';
 import { pivotOf } from './pivot-model';
 import { readPositionalParts } from './positional-parts';
 import { readDrawings } from './drawing-part';
-import { readSheetPart, type SheetCounts } from './sheet-part';
+import { readSheetPart, type SheetCountKey } from './sheet-part';
 import { readValueErrors } from './value-errors';
 import { readStyles, type CellStyles } from './styles';
 import { readTheme } from './theme-part';
@@ -81,6 +84,7 @@ interface Load {
   readonly report: Report;
   readonly parsed: Set<string>;
   readonly parts: PartOptions;
+  readonly unread: Map<Sheet, Pick<OriginalSheet, 'unread' | 'whatIf'>>;
   readonly totals: {
     formulas: number;
     kept: number;
@@ -109,32 +113,30 @@ interface PivotLoad {
   readonly styles: CellStyles;
 }
 
+interface RefusedPivot {
+  readonly sheet: Sheet;
+  readonly name: string;
+  readonly areas: readonly OriginalArea[];
+}
+
 const COMPOUND_FILE = [0xd0, 0xcf, 0x11, 0xe0];
 
-const READ_ONLY = new Set<XlsxLimitationCode>([
-  'date-1904',
-  'linked-objects',
-  'pivot-tables',
-  'data-tables',
-  'formula-syntax',
-  'strict-format',
-]);
+const READ_ONLY = new Set<XlsxLimitationCode>(['date-1904', 'strict-format']);
 
-const SHEET_COUNTS: readonly (readonly [keyof Omit<SheetCounts, 'unknown'>, XlsxLimitationCode])[] =
-  [
-    ['unparsed', 'formula-syntax'],
-    ['opaque', 'formula-kept'],
-    ['dataTables', 'data-tables'],
-    ['merges', 'merged-cells'],
-    ['conditional', 'conditional-formats'],
-    ['validations', 'data-validation'],
-    ['hyperlinks', 'hyperlinks'],
-    ['drawings', 'drawings'],
-    ['comments', 'comments'],
-    ['layout', 'sheet-layout'],
-    ['protection', 'protection'],
-    ['externalTables', 'external-tables'],
-  ];
+const SHEET_COUNTS: readonly (readonly [SheetCountKey, XlsxLimitationCode])[] = [
+  ['unparsed', 'formula-syntax'],
+  ['opaque', 'formula-kept'],
+  ['dataTables', 'data-tables'],
+  ['merges', 'merged-cells'],
+  ['conditional', 'conditional-formats'],
+  ['validations', 'data-validation'],
+  ['hyperlinks', 'hyperlinks'],
+  ['drawings', 'drawings'],
+  ['comments', 'comments'],
+  ['layout', 'sheet-layout'],
+  ['protection', 'protection'],
+  ['externalTables', 'external-tables'],
+];
 
 const rejected = (reason: XlsxRejection, detail?: string): XlsxRead => ({
   kind: 'rejected',
@@ -286,7 +288,7 @@ const loadExternals = async (
         external.sheets[cell.sheet]?.cells.set(cell.row, cell.col, cell.value);
       });
     } else {
-      load.book.addExternal({ target: '', sheets: [], names: [] });
+      load.book.addExternal({ target: '', sheets: [], names: [], linked: true });
       load.totals.linked += 1;
     }
   }
@@ -345,7 +347,11 @@ const loadSheet = async (
       decorations: context.decorations,
       differentials: context.styles.differentials,
       known: (name) => load.functions.get(name) !== undefined,
-      judged: new Map(),
+      uncomputable: uncomputableIn(
+        load.book,
+        sheet,
+        (name) => load.functions.get(name) !== undefined,
+      ),
       recalculate: load.options.recalc === RecalcMode.Chunked,
     },
     load.parts,
@@ -361,6 +367,15 @@ const loadSheet = async (
   load.totals.formulas += counts.formulas;
   load.totals.kept += counts.kept;
   load.totals.external += counts.externalTables;
+
+  load.unread.set(sheet, {
+    unread: counts.unread,
+    whatIf: counts.whatIf.map(({ range, attributes }) => ({
+      ...areaOf(sheet, range),
+      attributes,
+    })),
+  });
+
   counts.unknown.forEach((name) => load.totals.unknown.add(name));
   load.report.add('tables', refused, entry.name);
   load.report.add('hidden-sheets', entry.hidden ? 1 : 0, entry.name);
@@ -411,7 +426,7 @@ const loadPivot = async (
   context: PivotLoad,
   sheet: Sheet,
   part: string,
-): Promise<string | undefined> => {
+): Promise<RefusedPivot | undefined> => {
   const { load } = context;
   const table = await readPivotTable(load.archive, part, load.options).catch(() => undefined);
 
@@ -435,16 +450,34 @@ const loadPivot = async (
     load.book.pivots.set(reading.pivot);
     return undefined;
   }
-  return table?.name ?? part;
+  const placed = table === undefined ? [] : pivotAreas(table);
+
+  return {
+    sheet,
+    name: table?.name ?? part,
+    areas: placed.map((range) => areaOf(sheet, range)),
+  };
 };
+
+const refusedAreas = (
+  refused: readonly RefusedPivot[],
+  sheet: Sheet,
+): OriginalSheet['refusedPivots'] =>
+  refused.reduce<(readonly OriginalArea[])[]>((pivots, pivot) => {
+    if (pivot.sheet === sheet) {
+      pivots.push(pivot.areas);
+    }
+
+    return pivots;
+  }, []);
 
 const loadPivots = async (
   load: Load,
   workbook: WorkbookPart,
   context: { readonly relationships: readonly Relationship[]; readonly styles: CellStyles },
   sheets: readonly { readonly sheet: Sheet; readonly part: string | undefined }[],
-): Promise<string[]> => {
-  const refused: string[] = [];
+): Promise<RefusedPivot[]> => {
+  const refused: RefusedPivot[] = [];
 
   const pivots: PivotLoad = {
     load,
@@ -542,6 +575,7 @@ const readBook = async (
       [stringsPart, stylesPart, ...sheetParts.map(({ part }) => part)],
       options,
     ),
+    unread: new Map(),
     totals: { formulas: 0, kept: 0, external: 0, linked: 0, unknown: new Set() },
   };
 
@@ -594,7 +628,13 @@ const readBook = async (
     sheets.map((sheet, index) => ({ sheet, part: sheetParts[index]?.part })),
   );
 
-  load.report.add('pivot-tables', refusedPivots.length, undefined, refusedPivots);
+  load.report.add(
+    'pivot-tables',
+    refusedPivots.length,
+    undefined,
+    refusedPivots.map((pivot) => pivot.name),
+  );
+
   addBookLimits(load, workbook, context);
   await recalculated(load);
 
@@ -616,12 +656,15 @@ const readBook = async (
       workbook: office,
       externalLinks: workbook.externalLinks,
       sheets: sheets.map((sheet, index) => ({
-        sheet: sheet.id,
+        key: sheet.key,
         name: sheet.name,
         part: sheetParts[index]?.part ?? '',
         sheetId: sheetParts[index]?.entry.sheetId ?? index + 1,
         hidden: sheetParts[index]?.entry.hidden ?? false,
         conditional: sheet.conditional,
+        unread: load.unread.get(sheet)?.unread ?? [],
+        whatIf: load.unread.get(sheet)?.whatIf ?? [],
+        refusedPivots: refusedAreas(refusedPivots, sheet),
         xml: sheet.layout.xml,
         parts: sheet.layout.parts,
       })),

@@ -39,7 +39,7 @@ const elementPattern = (local: string): RegExp =>
   new RegExp(`<(${NAME})${local}(?=[\\s/>])[^>]*?(?:/>|>[\\s\\S]*?</\\1${local}>)`, 'u');
 
 const MAIN_DECLARATION =
-  /xmlns:([\w.-]+)="http:\/\/schemas\.openxmlformats\.org\/spreadsheetml\/2006\/main"/u;
+  /xmlns:([\w.-]+)\s*=\s*["']http:\/\/schemas\.openxmlformats\.org\/spreadsheetml\/2006\/main["']/u;
 
 const unprefixed = (text: string, slice: string): string => {
   const prefix = MAIN_DECLARATION.exec(text)?.[1];
@@ -55,6 +55,82 @@ export const elementSlice = (text: string, local: string): string | undefined =>
   return slice === undefined ? undefined : unprefixed(text, slice);
 };
 
+const ROOT_TAG = /<(?![?!])[^>]*>/u;
+
+const MARKUP =
+  /<!--[\s\S]*?-->|<[?!][^>]*>|<(\/?)([\w.:-]+)((?:\s+[\w.:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/gu;
+
+const PREFIXED = /[<\s]([\w.-]+):[\w.-]+/gu;
+
+const DECLARED = /\sxmlns:([\w.-]+)\s*=\s*(?:"[^"]*"|'[^']*')/gu;
+
+const EXTENSION_LIST = /^(?:[\w.-]+:)?extLst$/u;
+
+const VIEW_EXTENSION = /<(?:[\w.-]+:)?(?:slicerList|timelineRefs)[\s>]/u;
+
+const EXTENSION = new RegExp(`<(${NAME})ext(?=[\\s>])[^>]*>[\\s\\S]*?</\\1ext>`, 'gu');
+
+const ANCHOR = new RegExp(
+  `<(${NAME}(?:twoCell|oneCell|absolute)Anchor)(?=[\\s>])[^>]*>[\\s\\S]*?</\\1>`,
+  'gu',
+);
+
+const VIEW_SHAPE = /\/drawing\/20\d\d\/(?:time)?slicer["']/u;
+
+export const holdsViewShapes = (text: string): boolean => VIEW_SHAPE.test(text);
+
+export const withoutViewShapes = (text: string): string =>
+  text.replace(ANCHOR, (anchor) => (holdsViewShapes(anchor) ? '' : anchor));
+
+export const withoutViews = (text: string): string =>
+  text.replace(EXTENSION, (extension) => (VIEW_EXTENSION.test(extension) ? '' : extension));
+
+const rootExtensions = (text: string): string | undefined => {
+  let depth = 0;
+  let start = -1;
+
+  for (const { 0: tag, 1: closing, 2: name, 4: empty, index } of text.matchAll(MARKUP)) {
+    if (name === undefined || empty !== '') {
+      continue;
+    }
+    if (closing === '') {
+      start = depth === 1 && EXTENSION_LIST.test(name) ? index : start;
+      depth += 1;
+      continue;
+    }
+
+    depth -= 1;
+
+    if (depth === 1 && EXTENSION_LIST.test(name)) {
+      return text.slice(start, index + tag.length);
+    }
+  }
+
+  return undefined;
+};
+
+export const bookExtensions = (text: string): string | undefined => {
+  const slice = rootExtensions(text);
+
+  if (slice === undefined) {
+    return undefined;
+  }
+
+  const extensions = unprefixed(text, slice);
+  const end = extensions.indexOf('>');
+  const own = new Set(Array.from(extensions.slice(0, end).matchAll(DECLARED), ([, name]) => name));
+  const used = new Set(Array.from(extensions.matchAll(PREFIXED), ([, name]) => name));
+  const root = ROOT_TAG.exec(text)?.[0] ?? '';
+
+  const missing = Array.from(root.matchAll(DECLARED)).reduce(
+    (found, [declaration, name]) =>
+      used.has(name) && !own.has(name) ? found + declaration : found,
+    '',
+  );
+
+  return `${extensions.slice(0, end)}${missing}${extensions.slice(end)}`;
+};
+
 const withoutElement = (text: string, local: string): string =>
   text.replace(elementPattern(local), '');
 
@@ -63,8 +139,6 @@ export const cleanHead = (text: string): string =>
 
 export const cleanTail = (text: string): string =>
   withoutElement(withoutElement(text, 'tableParts'), 'mergeCells');
-
-const ROOT_TAG = /<(?![?!])[^>]*>/u;
 
 export const splicePart = (text: string, content: string): string => {
   const root = ROOT_TAG.exec(text);

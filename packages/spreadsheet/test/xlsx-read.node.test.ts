@@ -328,18 +328,10 @@ describe('reading xlsx', () => {
     ]);
   });
 
-  it('opens books it cannot keep faithful as read-only', async () => {
+  it('opens a book with the 1904 date system as read-only', async () => {
     expect((await opened({ 'xl/workbook.xml': workbookWith(' date1904="1"') })).kind).toBe(
       'read-only',
     );
-
-    expect(
-      (
-        await opened({
-          'xl/worksheets/sheet1.xml': SALES_SHEET.replace('si="0">B2*2</f>', 'si="1"/>'),
-        })
-      ).report.items.find((item) => item.code === 'formula-syntax'),
-    ).toMatchObject({ severity: 'read-only', count: 3, sheets: ['Sales'] });
   });
 
   it('keeps a formula it cannot read with the value saved in the file', async () => {

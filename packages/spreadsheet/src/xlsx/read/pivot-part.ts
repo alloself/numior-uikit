@@ -57,6 +57,7 @@ export interface PivotTableEntry {
   readonly cacheId: number;
   readonly location: CellRange | undefined;
   readonly pageRows: number;
+  readonly pageColumns: number;
   readonly rowTotals: boolean;
   readonly columnTotals: boolean;
   readonly autofit: boolean;
@@ -92,6 +93,8 @@ const CAPTIONS = [
   'colHeaderCaption',
   'missingCaption',
 ];
+
+const PAGE_FIELD_WIDTH = 3;
 
 const UNSUPPORTED_TABLE = new Set(['filters', 'calculatedItems', 'conditionalFormats']);
 
@@ -195,6 +198,7 @@ const emptyTable = (): PivotTableEntry => ({
   cacheId: -1,
   location: undefined,
   pageRows: 0,
+  pageColumns: 1,
   rowTotals: true,
   columnTotals: true,
   autofit: false,
@@ -206,6 +210,26 @@ const emptyTable = (): PivotTableEntry => ({
   values: [],
   unsupported: [],
 });
+
+export const pivotAreas = ({ location, pageRows, pageColumns }: PivotTableEntry): CellRange[] => {
+  if (location === undefined) {
+    return [];
+  }
+
+  const { top, left } = location;
+
+  return pageRows === 0
+    ? [location]
+    : [
+        location,
+        {
+          top: Math.max(0, top - pageRows - 1),
+          left,
+          bottom: Math.max(0, top - 2),
+          right: left + pageColumns * PAGE_FIELD_WIDTH - 2,
+        },
+      ];
+};
 
 const tableHead = (
   table: PivotTableEntry,
@@ -274,6 +298,7 @@ const headed = (
         ...table,
         location: parseRange(attributeOf(attributes, 'ref') ?? ''),
         pageRows: numberOf(attributeOf(attributes, 'rowPageCount'), 0),
+        pageColumns: numberOf(attributeOf(attributes, 'colPageCount'), 1),
       }
     : table;
 };

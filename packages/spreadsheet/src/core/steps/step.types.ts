@@ -25,6 +25,7 @@ export type WorkbookStep =
       readonly kind: typeof StepKind.SetCells;
       readonly sheet: string;
       readonly cells: readonly CellEdit[];
+      readonly moves?: boolean | undefined;
     }
   | {
       readonly kind: typeof StepKind.SetFormat;
@@ -89,6 +90,10 @@ export type WorkbookStep =
       readonly base?: SheetLayout | undefined;
     }
   | { readonly kind: typeof StepKind.Batch; readonly steps: readonly WorkbookStep[] };
+
+export type CellsStep = Extract<WorkbookStep, { readonly kind: typeof StepKind.SetCells }>;
+
+export type LinesStep = Extract<WorkbookStep, { readonly axis: LineAxis }>;
 
 export type SheetStep = Extract<WorkbookStep, { readonly sheet: string }>;
 

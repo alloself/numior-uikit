@@ -1,5 +1,5 @@
 import { max } from 'lodash-es';
-import { MAX_COLS, formatCell, formatRange } from '../../core/address';
+import { MAX_COLS, cellIndex, formatCell, formatRange } from '../../core/address';
 import {
   bookArrays,
   needsArrayEvaluation,
@@ -23,6 +23,7 @@ import type { Bytes } from '../zip/zip.types';
 import { withFuturePrefixes } from './future-functions';
 import { richErrorSlot } from './value-errors';
 import { refusedByExcel } from './refused-formulas';
+import type { UnreadFormulas } from './unread-formulas';
 import { conditionalXml, extensionXml, withConditional, withExtensions } from './conditional-part';
 import { colsXml, mergesXml, rowAttributes } from './layout-part';
 import { placeInTail } from './tail';
@@ -41,6 +42,8 @@ export interface SheetWriting {
   readonly sheet: Sheet;
   readonly calculator: Calculator;
   readonly outdated: (sheet: Sheet, row: number, col: number) => boolean;
+  readonly stuck: UnreadFormulas['stuck'];
+  readonly whatIf: ReadonlyMap<number, string>;
   readonly styles: StyleBook;
   readonly strings: StringTable;
   readonly extras: SheetExtras | undefined;
@@ -153,20 +156,28 @@ const bandRange = (band: number): CellRange => ({
   right: MAX_COLS - 1,
 });
 
-const formulaBands = (sheet: Sheet, calculator: Calculator): Map<number, number[]> => {
+const formulaBands = ({ sheet, calculator, whatIf }: SheetWriting): Map<number, number[]> => {
   const bands = new Map<number, number[]>();
+
+  const add = (key: number): void => {
+    const band = Math.floor(key / MAX_COLS / CHUNK_ROWS);
+    const keys = bands.get(band) ?? [];
+
+    keys.push(key);
+    bands.set(band, keys);
+  };
 
   calculator.forEachFormula((owner, row, col) => {
     if (owner !== sheet) {
       return;
     }
 
-    const band = Math.floor(row / CHUNK_ROWS);
-    const keys = bands.get(band) ?? [];
-
-    keys.push(row * MAX_COLS + col);
-    bands.set(band, keys);
+    add(cellIndex(row, col));
   });
+
+  for (const key of whatIf.keys()) {
+    add(key);
+  }
 
   return bands;
 };
@@ -310,7 +321,7 @@ const formulaCellXml = (
   const { sheet, calculator } = writing;
   const formula = calculator.formulaAt(sheet, place.row, place.col);
 
-  if (formula === undefined) {
+  if (formula === undefined || writing.stuck(sheet, formula.ast)) {
     return undefined;
   }
 
@@ -353,6 +364,16 @@ const cellXmlOf =
     }
 
     const value = sheet.cells.get(row, col);
+    const whatIf = writing.whatIf.get(cellIndex(row, col));
+
+    if (whatIf !== undefined) {
+      const [kind, text] = valueParts(value, true, writing.strings, q);
+
+      counts.kept += 1;
+      counts.errors += richErrors(value);
+      return `${head}${kind}><${q}f${whatIf}/>${text}</${q}c>`;
+    }
+
     const [type, inner] = valueParts(value, false, writing.strings, q);
 
     counts.errors += richErrors(value);
@@ -387,7 +408,7 @@ const writeRows = async (
   q: string,
 ): Promise<void> => {
   const { rows } = writing.sheet.layout;
-  const formulas = formulaBands(writing.sheet, writing.calculator);
+  const formulas = formulaBands(writing);
   const lastBand = Math.floor(lastRowOf(writing.sheet, formulas) / CHUNK_ROWS);
   let row = -1;
 

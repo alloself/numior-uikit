@@ -1,11 +1,11 @@
 {
-  "kind": "read-only",
+  "kind": "editable",
   "report": {
     "staleFormulas": 0,
     "items": [
       {
         "code": "pivot-tables",
-        "severity": "read-only",
+        "severity": "info",
         "count": 1,
         "names": [
           "PivotTable1"

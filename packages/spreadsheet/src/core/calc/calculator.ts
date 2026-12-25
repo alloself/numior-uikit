@@ -65,7 +65,7 @@ import {
   type RecalcPlanner,
 } from './graph';
 import { formulaContent, isArray } from './cell-content';
-import { computable, definedFor } from './computable';
+import { definedFor, reachesNode, uncomputableIn } from './node-search';
 import { signaturesOf } from './excel-signatures';
 import { dependentsWithin, reachOf, type DependentsOf } from './reach';
 import { createFunctionRegistry } from './registry';
@@ -867,12 +867,10 @@ export const createCalculator = (
   };
 
   const computes = ({ cell, sheet }: FormulaRecord): boolean =>
-    computable(cell.ast, {
-      book: workbook,
-      sheet,
-      known: (name) => functions.get(name) !== undefined,
-      judged: new Map(),
-    });
+    !reachesNode(
+      cell.ast,
+      uncomputableIn(workbook, sheet, (name) => functions.get(name) !== undefined),
+    );
 
   const standsAsKept = ({ id, cell }: FormulaRecord, kept: ValueRows): boolean =>
     showsKept(cell) && (!isArray(kept) || spills.areaOf(id) !== undefined);

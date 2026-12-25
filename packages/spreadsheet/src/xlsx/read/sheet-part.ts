@@ -1,7 +1,7 @@
-import { MAX_COLS, MAX_ROWS, parseRange } from '../../core/address';
+import { MAX_COLS, MAX_ROWS, containsCell, parseRange } from '../../core/address';
 import { bookArrays, withImplicitIntersections } from '../../core/calc/array-formula';
 import type { Calculator } from '../../core/calc/calculator';
-import { namesCompute } from '../../core/calc/computable';
+import { namesReach, readsClosedBook, type NodeSearch } from '../../core/calc/node-search';
 import {
   CellValueKind,
   type CellError,
@@ -23,7 +23,7 @@ import {
   numberValue,
   textValue,
 } from '../../core/values';
-import type { DefinedName, Sheet, Workbook } from '../../core/workbook';
+import type { Sheet, Workbook } from '../../core/workbook';
 import type { DifferentialStyle } from '../../core/conditional/conditional.types';
 import { XmlBoolean, type XmlAttribute } from '../xml/xml.types';
 import {
@@ -38,7 +38,7 @@ import { SHEET_SPECS, opaqueInSheet } from './fragment-specs';
 import { createLayoutCollector } from './layout-part';
 import type { ZipArchive } from '../zip/zip.types';
 import { MAIN, attributeOf, numberOf, readPart, type PartOptions } from './ooxml';
-import { CellCapture, FormulaKind } from './read.types';
+import { CellCapture, FormulaKind, type UnreadFormula, type WhatIfTable } from './read.types';
 import { CellTypeCode, OoxmlElement } from '../ooxml.types';
 import { FormatCode } from '../../core/format/format.types';
 import { parseFileFormula } from './file-formula';
@@ -54,7 +54,7 @@ export interface SheetContext {
   readonly decorations: readonly number[];
   readonly differentials: readonly DifferentialStyle[];
   readonly known: (name: string) => boolean;
-  readonly judged: Map<DefinedName, boolean>;
+  readonly uncomputable: NodeSearch;
   readonly recalculate: boolean;
 }
 
@@ -73,13 +73,26 @@ export interface SheetCounts {
   layout: number;
   protection: number;
   externalTables: number;
+  readonly unread: UnreadFormula[];
+  readonly whatIf: Omit<WhatIfTable, 'values'>[];
   readonly unknown: Set<string>;
 }
 
-interface SharedOpaque {
-  readonly text: string;
+export type SheetCountKey = Exclude<keyof SheetCounts, 'unknown' | 'unread' | 'whatIf'>;
+
+interface SharedMaster {
+  readonly range: CellRange;
   readonly row: number;
   readonly col: number;
+  readonly ast: FormulaNode;
+}
+
+interface CellFormula {
+  kind: FormulaKind;
+  ref: string | undefined;
+  shared: string | undefined;
+  attributes: readonly XmlAttribute[];
+  text: string;
 }
 
 interface Cell {
@@ -90,9 +103,12 @@ interface Cell {
   slot: number;
   value: string;
   inline: string;
-  formula:
-    | { kind: FormulaKind; ref: string | undefined; shared: string | undefined; text: string }
-    | undefined;
+  formula: CellFormula | undefined;
+}
+
+interface AwaitingFormula {
+  readonly cell: Cell;
+  readonly value: CellValue;
 }
 
 const SPREADSHEET = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -101,7 +117,7 @@ const DAY_MS = 86_400_000;
 
 const EPOCH_SERIAL = 25_569;
 
-const COUNTED: Readonly<Record<string, keyof Omit<SheetCounts, 'unknown'>>> = {
+const COUNTED: Readonly<Record<string, SheetCountKey>> = {
   dataValidation: 'validations',
   hyperlink: 'hyperlinks',
   drawing: 'drawings',
@@ -131,6 +147,8 @@ const emptyCounts = (): SheetCounts => ({
   layout: 0,
   protection: 0,
   externalTables: 0,
+  unread: [],
+  whatIf: [],
   unknown: new Set(),
 });
 
@@ -219,6 +237,20 @@ const spillOf = (cell: Cell): CellRange | undefined =>
     ? parseRange(cell.formula.ref)
     : undefined;
 
+const rangeOf = ({ row, col, formula }: Cell): CellRange =>
+  (formula?.ref === undefined ? undefined : parseRange(formula.ref)) ?? {
+    top: row,
+    left: col,
+    bottom: row,
+    right: col,
+  };
+
+const isOneCell = ({ top, left, bottom, right }: CellRange): boolean =>
+  top === bottom && left === right;
+
+const isBlank = ({ kind, shared, text }: CellFormula): boolean =>
+  kind !== FormulaKind.DataTable && shared === undefined && text.trim() === '';
+
 export const readSheetPart = async (
   archive: ZipArchive,
   part: string,
@@ -227,8 +259,8 @@ export const readSheetPart = async (
 ): Promise<SheetCounts> => {
   const { calculator, sheet } = context;
   const counts = emptyCounts();
-  const shared = new Map<string, FormulaNode>();
-  const sharedOpaque = new Map<string, SharedOpaque>();
+  const shared = new Map<string, SharedMaster[]>();
+  const awaiting: AwaitingFormula[] = [];
   let row = -1;
   let col = -1;
   let cell: Cell | undefined;
@@ -247,24 +279,38 @@ export const readSheetPart = async (
   let depth = 0;
   let inData = false;
 
-  const sharedOf = (key: string, current: Cell): FormulaNode | undefined => {
-    const parsed = shared.get(key);
-    const opaque = sharedOpaque.get(key);
+  const coveringMaster = (key: string, current: Cell): SharedMaster | undefined =>
+    shared.get(key)?.findLast(({ range }) => containsCell(range, current.row, current.col));
 
-    if (parsed !== undefined || opaque === undefined) {
-      return parsed;
-    }
-    return {
-      kind: 'opaque',
-      text: offsetText(opaque.text, current.row - opaque.row, current.col - opaque.col),
-    };
+  const sharedOf = (key: string, current: Cell): FormulaNode | undefined => {
+    const known = shared.get(key) ?? [];
+    const only = known.length === 1 ? known[0] : undefined;
+
+    const master =
+      coveringMaster(key, current) ??
+      (only !== undefined && isOneCell(only.range) ? only : undefined);
+
+    return master?.ast.kind === FormulaNodeKind.Opaque
+      ? {
+          kind: 'opaque',
+          text: offsetText(master.ast.text, current.row - master.row, current.col - master.col),
+        }
+      : master?.ast;
   };
 
-  const opaqueOf = (current: Cell, text: string, key: string | undefined): FormulaNode => {
-    if (key !== undefined) {
-      sharedOpaque.set(key, { text, row: current.row, col: current.col });
+  const share = (current: Cell, ast: FormulaNode): FormulaNode => {
+    const { kind, shared: key } = current.formula ?? {};
+
+    if (kind === FormulaKind.Shared && key !== undefined) {
+      const master = { range: rangeOf(current), row: current.row, col: current.col, ast };
+
+      const known = shared.get(key) ?? [];
+
+      known.push(master);
+      shared.set(key, known);
     }
-    return { kind: 'opaque', text };
+
+    return ast;
   };
 
   const astOf = (current: Cell): FormulaNode | undefined => {
@@ -278,32 +324,48 @@ export const readSheetPart = async (
     }
 
     const parsed = parseFileFormula(formula.text, current);
-    const key = formula.kind === FormulaKind.Shared ? formula.shared : undefined;
 
     if (!parsed.ok) {
-      return formula.text.trim() === '' ? undefined : opaqueOf(current, formula.text, key);
+      return share(current, { kind: 'opaque', text: formula.text });
     }
 
-    const ast =
-      formula.kind === FormulaKind.Array
-        ? parsed.ast
-        : withImplicitIntersections(
+    return formula.kind === FormulaKind.Array
+      ? parsed.ast
+      : share(
+          current,
+          withImplicitIntersections(
             parsed.ast,
             bookArrays(context.book, calculator.functions, sheet),
-          );
+          ),
+        );
+  };
 
-    if (formula.kind === FormulaKind.Shared && formula.shared !== undefined) {
-      shared.set(formula.shared, ast);
+  const awaitsMaster = (current: Cell): boolean =>
+    current.formula?.text === '' &&
+    current.formula.shared !== undefined &&
+    coveringMaster(current.formula.shared, current) === undefined;
+
+  const importUnread = (current: Cell, value: CellValue): void => {
+    if (current.formula?.kind === FormulaKind.DataTable) {
+      counts.dataTables += 1;
+
+      counts.whatIf.push({
+        range: rangeOf(current),
+        attributes: current.formula.attributes,
+      });
+    } else {
+      counts.unparsed += 1;
+      counts.unread.push({ row: current.row, col: current.col, value });
     }
-    return ast;
+
+    calculator.importValue(sheet, current.row, current.col, value);
   };
 
   const commitFormula = (current: Cell, value: CellValue): void => {
     const ast = current.formula?.kind === FormulaKind.DataTable ? undefined : astOf(current);
 
     if (ast === undefined) {
-      counts[current.formula?.kind === FormulaKind.DataTable ? 'dataTables' : 'unparsed'] += 1;
-      calculator.importValue(sheet, current.row, current.col, value);
+      importUnread(current, value);
       return;
     }
 
@@ -326,11 +388,12 @@ export const readSheetPart = async (
         reference.kind === FormulaReferenceKind.Structured && reference.book !== undefined,
     );
 
-    const named = namesCompute(references, context);
+    const linked = references.some((reference) => readsClosedBook(context.book, reference));
+    const blocked = linked || namesReach(references, context.uncomputable);
 
-    known &&= named;
+    known &&= !blocked;
     counts.formulas += 1;
-    counts.opaque += opaque || !named ? 1 : 0;
+    counts.opaque += opaque || blocked ? 1 : 0;
     counts.kept += known ? 0 : 1;
     counts.externalTables += external ? 1 : 0;
 
@@ -342,11 +405,19 @@ export const readSheetPart = async (
     });
   };
 
+  const commitAwaiting = (): void => {
+    for (const { cell: current, value } of awaiting) {
+      commitFormula(current, value);
+    }
+  };
+
   const commit = (current: Cell): void => {
     const value = richError(current, context.errors) ?? valueOf(current, context.strings);
     const format = context.formats[current.style];
 
-    if (current.formula !== undefined) {
+    if (awaitsMaster(current)) {
+      awaiting.push({ cell: current, value });
+    } else if (current.formula !== undefined && !isBlank(current.formula)) {
       commitFormula(current, value);
     } else if (value.kind !== CellValueKind.Empty) {
       calculator.importValue(sheet, current.row, current.col, value);
@@ -428,6 +499,7 @@ export const readSheetPart = async (
             kind: formulaKind(attributeOf(attributes, 't')),
             ref: attributeOf(attributes, 'ref'),
             shared: attributeOf(attributes, 'si'),
+            attributes,
             text: '',
           };
         }
@@ -546,6 +618,8 @@ export const readSheetPart = async (
     },
     options,
   );
+
+  commitAwaiting();
 
   sheet.conditional = withAutomaticEnds([...conditional.formats(), ...extensions.formats()]);
   sheet.layout = { ...layout.layout(), xml: recorder.result() };

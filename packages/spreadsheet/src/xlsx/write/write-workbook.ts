@@ -1,3 +1,4 @@
+import type { AddressJournal } from '../../core/addresses';
 import { maxBy } from 'lodash-es';
 import type { Calculator } from '../../core/calc/calculator';
 import { nextTask } from '../../core/calc/tasks';
@@ -31,8 +32,12 @@ import { withoutConditional, withoutExtensions } from './conditional-part';
 import { createStringTable, writeSheetPart, type StringTable } from './sheet-part';
 import { fragmentXml } from './fragment-xml';
 import { textLosses } from './long-text';
+import { pivotsStranded, refusedPivotLosses } from './refused-pivots';
+import { unreadFormulas, type UnreadFormulas } from './unread-formulas';
+import { whatIfTables, type WhatIfTables } from './what-if-tables';
 import { formulaLosses } from './refused-formulas';
 import {
+  bookExtensions,
   cleanHead,
   cleanTail,
   elementSlice,
@@ -41,6 +46,9 @@ import {
   readContentTypes,
   readSheetExtras,
   splicePart,
+  holdsViewShapes,
+  withoutViewShapes,
+  withoutViews,
   type ContentTypes,
   type SheetExtras,
 } from './source';
@@ -64,6 +72,7 @@ interface Original {
 interface SheetPlan {
   readonly sheet: Sheet;
   readonly original: OriginalSheet | undefined;
+  readonly keepViews: boolean;
   readonly part: string;
   readonly extras: SheetExtras | undefined;
   readonly kept: readonly Relationship[];
@@ -117,10 +126,17 @@ interface Writing {
   readonly strings: StringTable;
   readonly outdated: (sheet: Sheet, row: number, col: number) => boolean;
   readonly edited: boolean;
+  readonly traits: SourceTraits;
   readonly signal: AbortSignal | undefined;
   readonly totals: { stale: number; kept: number; spills: number; errors: number };
   readonly recalculateOnOpen: boolean;
   readonly pivots: PivotWriting;
+}
+
+interface SourceTraits {
+  readonly sheets: readonly OriginalSheet[];
+  readonly unread: UnreadFormulas;
+  readonly whatIf: WhatIfTables;
 }
 
 interface PivotWriting {
@@ -140,6 +156,16 @@ const REGENERATED = new Set([
 ]);
 
 const FIRST_TABLE_ID = 1000;
+
+const CLOSED_LINK = 'linked-object';
+
+const BOOK_VIEWS = new Set([
+  'slicer',
+  'slicerCache',
+  'timeline',
+  'timelineCache',
+  'powerPivotData',
+]);
 
 const officeType = (kind: string): string => `${OFFICE}/${kind}`;
 
@@ -200,7 +226,7 @@ const lossOf = (
   sheet: Sheet,
   original: OriginalSheet | undefined,
   extras: SheetExtras | undefined,
-  charts: boolean,
+  { charts, moved }: { readonly charts: boolean; readonly moved: boolean },
 ): XlsxLoss | undefined => {
   if (original === undefined || extras === undefined) {
     return undefined;
@@ -208,7 +234,7 @@ const lossOf = (
 
   const text = withoutExtensions(withoutConditional(extras.before + extras.after));
 
-  if (sheet.shifts > 0 && opaqueOf(sheet) > 0) {
+  if (moved && opaqueOf(sheet) > 0) {
     return { sheet: sheet.name, reason: 'moved-lines' };
   }
   return original.name !== sheet.name && (text.includes(`${original.name}!`) || charts)
@@ -248,9 +274,11 @@ const planSheet = async (
     readonly charts: boolean;
     readonly taken: Set<string>;
     readonly keepPivots: boolean;
+    readonly keepViews: boolean;
+    readonly addresses: AddressJournal;
   },
 ): Promise<{ readonly plan: SheetPlan; readonly loss: XlsxLoss | undefined }> => {
-  const known = original?.source.sheets.find((entry) => entry.sheet === sheet.id);
+  const known = original?.source.sheets.find((entry) => entry.key === sheet.key);
 
   const part =
     known?.part ?? freshName(context.taken, (index) => `xl/worksheets/sheet${String(index)}.xml`);
@@ -262,7 +290,10 @@ const planSheet = async (
 
   const extras = currentExtras(raw, known, sheet.layout.xml);
 
-  const loss = lossOf(sheet, known, extras, context.charts);
+  const loss = lossOf(sheet, known, extras, {
+    charts: context.charts,
+    moved: context.addresses.linesMovedOn(sheet.key),
+  });
 
   const relationships =
     known === undefined || original === undefined || loss !== undefined
@@ -275,11 +306,13 @@ const planSheet = async (
       sheet,
       original: known,
       part,
-      extras: loss === undefined ? extras : undefined,
+      keepViews: context.keepViews,
+      extras: loss === undefined ? shownExtras(extras, context.keepViews) : undefined,
       kept: relationships.filter(
         (relationship) =>
           relationship.kind !== RelationshipKind.Table &&
-          (context.keepPivots || relationship.kind !== RelationshipKind.PivotTable),
+          (context.keepPivots || relationship.kind !== RelationshipKind.PivotTable) &&
+          (context.keepViews || !BOOK_VIEWS.has(relationship.kind)),
       ),
       tables: relationships.filter((relationship) => relationship.kind === RelationshipKind.Table),
     },
@@ -298,6 +331,12 @@ const currentExtras = (
         before: cleanHead(fragmentXml(xml.head)),
         after: cleanTail(fragmentXml(xml.tail)),
       };
+
+const shownExtras = (
+  extras: SheetExtras | undefined,
+  keepViews: boolean,
+): SheetExtras | undefined =>
+  extras === undefined || keepViews ? extras : { ...extras, after: withoutViews(extras.after) };
 
 const toPlanned = (relationship: Relationship, from: string): PlannedRelationship => ({
   id: relationship.id,
@@ -526,15 +565,20 @@ const writeParts = async (
   }
   for (const part of plan.sheet.layout.parts) {
     const extra = appended?.part === part.path ? appended.anchors : '';
+    const content = fragmentXml(part.root);
+    const orphaned = !plan.keepViews && holdsViewShapes(content);
+    const intact = known.includes(part) && extra === '' && !orphaned;
 
-    if ((known.includes(part) && extra === '') || output.written.has(part.path)) {
+    if (intact || output.written.has(part.path)) {
       continue;
     }
 
     const text = await partText(original.archive, part.path);
     const type = original.types.overrides.get(part.path);
 
-    output.entries.push(textEntry(part.path, splicePart(text, fragmentXml(part.root) + extra)));
+    const shown = orphaned ? withoutViewShapes(content) : content;
+
+    output.entries.push(textEntry(part.path, splicePart(text, shown + extra)));
     output.written.add(part.path);
     output.rewritten.add(part.path);
     if (type === undefined) {
@@ -627,6 +671,11 @@ const samePivots = (book: Workbook, original: Original | undefined): boolean => 
   return same && count === known.length;
 };
 
+const VIEWS = /slicer|timeline|dataModel/iu;
+
+const holdsViews = (workbookText: string): boolean =>
+  VIEWS.test(bookExtensions(workbookText) ?? '');
+
 const pivotLosses = (book: Workbook): XlsxLoss[] => {
   const losses: XlsxLoss[] = [];
 
@@ -645,6 +694,7 @@ const planAll = async (
   book: Workbook,
   calculator: Calculator,
   original: Original | undefined,
+  { sheets, unread, whatIf }: SourceTraits,
   lossy: boolean,
 ): Promise<{
   readonly plans: SheetPlan[];
@@ -653,8 +703,15 @@ const planAll = async (
   readonly refused: boolean;
 }> => {
   const taken = new Set(original?.archive.names ?? []);
-  const keepPivots = samePivots(book, original);
+  const keepPivots = samePivots(book, original) && !pivotsStranded(book, calculator, sheets);
   const refused = formulaLosses(book, calculator);
+
+  const workbookText =
+    original === undefined || keepPivots
+      ? ''
+      : await partText(original.archive, original.source.workbook);
+
+  const losesViews = holdsViews(workbookText);
 
   const charts = book.sheets.some((sheet) =>
     sheet.layout.parts.some((part) => part.opaque.length > 0),
@@ -663,13 +720,23 @@ const planAll = async (
   const plans: SheetPlan[] = [];
 
   const losses: XlsxLoss[] = [
-    ...(keepPivots ? [] : pivotLosses(book)),
+    ...(keepPivots ? [] : [...pivotLosses(book), ...refusedPivotLosses(book, sheets)]),
+    ...(losesViews ? [{ sheet: '', reason: 'book-extensions' } as const] : []),
+    ...unread.losses,
+    ...whatIf.losses,
     ...textLosses(book, calculator),
     ...refused,
   ];
 
   for (const sheet of book.sheets) {
-    const { plan, loss } = await planSheet(sheet, original, { lossy, charts, taken, keepPivots });
+    const { plan, loss } = await planSheet(sheet, original, {
+      lossy,
+      charts,
+      taken,
+      keepPivots,
+      keepViews: !losesViews,
+      addresses: book.addresses,
+    });
 
     plans.push(plan);
     if (loss === undefined) {
@@ -678,7 +745,12 @@ const planAll = async (
 
     losses.push(loss);
   }
-  return { plans, losses, keepPivots, refused: refused.length > 0 };
+  return {
+    plans,
+    losses,
+    keepPivots,
+    refused: refused.length > 0 || unread.losses.length > 0,
+  };
 };
 
 const settleRefused = (calculator: Calculator, refused: boolean): void => {
@@ -803,6 +875,8 @@ const writeSheet = async (writing: Writing, plan: SheetPlan, firstNewId: number)
     sheet: plan.sheet,
     calculator: writing.calculator,
     outdated: writing.outdated,
+    stuck: writing.traits.unread.stuck,
+    whatIf: writing.traits.whatIf.on(plan.sheet),
     styles: writing.styles,
     strings: writing.strings,
     extras: plan.extras,
@@ -901,7 +975,7 @@ const writeExternal = (writing: Writing, external: ExternalBook): string => {
         {
           id: 'rId1',
           type: officeType('externalLinkPath'),
-          target: external.target,
+          target: external.linked ? CLOSED_LINK : external.target,
           external: true,
         },
       ]),
@@ -933,7 +1007,8 @@ const writeWorkbookPart = async (writing: Writing): Promise<void> => {
   const keptBook = (original?.workbookRelationships ?? []).filter(
     (item) =>
       !REGENERATED.has(item.kind) &&
-      (writing.pivots.keep || item.kind !== RelationshipKind.PivotCacheDefinition),
+      (writing.pivots.keep ||
+        (item.kind !== RelationshipKind.PivotCacheDefinition && !BOOK_VIEWS.has(item.kind))),
   );
 
   const rootRelationships =
@@ -964,6 +1039,8 @@ const writeWorkbookPart = async (writing: Writing): Promise<void> => {
         pivotCaches: pivotCachesXml(writing, workbookText),
         recalculate: needsRecalculation(writing),
         externals,
+        stuckName: writing.traits.unread.stuckName,
+        extensions: writing.pivots.keep ? (bookExtensions(workbookText) ?? '') : '',
       }),
     ),
     textEntry(relationshipsOf(workbookPart), relationshipsXml(writing.workbookRelationships)),
@@ -976,6 +1053,19 @@ const writeWorkbookPart = async (writing: Writing): Promise<void> => {
     output.written.add(part),
   );
 };
+
+const traitsOf = (
+  book: Workbook,
+  calculator: Calculator,
+  sheets: SourceTraits['sheets'],
+): SourceTraits => ({
+  sheets,
+  unread: unreadFormulas(book, calculator, sheets),
+  whatIf: whatIfTables(book, calculator, sheets),
+});
+
+const freeSheetId = (sheets: SourceTraits['sheets']): number =>
+  Math.max(0, maxBy(sheets, (entry) => entry.sheetId)?.sheetId ?? 0) + 1;
 
 export const writeWorkbook = async (
   book: Workbook,
@@ -993,12 +1083,14 @@ export const writeWorkbook = async (
   }
   await nextTask();
 
+  const traits = traitsOf(book, calculator, source?.sheets ?? []);
   const original = source === undefined ? undefined : await openOriginal(source);
 
   const { plans, losses, keepPivots, refused } = await planAll(
     book,
     calculator,
     original,
+    traits,
     options.lossy === true,
   );
 
@@ -1028,13 +1120,14 @@ export const writeWorkbook = async (
     strings: createStringTable(),
     outdated: calculator.outdated(),
     edited: source?.revision !== book.revision,
+    traits,
     signal: options.signal,
     totals: { stale: 0, kept: 0, spills: 0, errors: 0 },
     recalculateOnOpen: options.recalculateOnOpen === true,
     pivots: { keep: keepPivots, caches: [] },
   };
 
-  const firstNewId = Math.max(0, maxBy(source?.sheets, (entry) => entry.sheetId)?.sheetId ?? 0) + 1;
+  const firstNewId = freeSheetId(traits.sheets);
 
   for (const plan of plans) {
     await writeSheet(writing, plan, firstNewId);

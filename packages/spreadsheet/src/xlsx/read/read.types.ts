@@ -6,7 +6,10 @@ import type {
 import type { PartXml, SheetXml } from '../../core/layout/fragments.types';
 import type { FunctionRegistry } from '../../core/calc/calc.types';
 import type { BookLocale } from '../../core/locale';
+import type { CellAddress, CellValue } from '../../core/cell.types';
 import type { SheetPivot, Workbook } from '../../core/workbook';
+import type { OriginalArea } from '../original-area';
+import type { XmlAttribute } from '../xml/xml.types';
 import type { Bytes, ZipCodec } from '../zip/zip.types';
 import { OoxmlElement } from '../ooxml.types';
 
@@ -33,14 +36,25 @@ export interface LimitationsReport {
 }
 
 export interface OriginalSheet {
-  readonly sheet: number;
+  readonly key: string;
   readonly name: string;
   readonly part: string;
   readonly sheetId: number;
   readonly hidden: boolean;
   readonly conditional: readonly ConditionalFormat[];
+  readonly unread: readonly UnreadFormula[];
+  readonly whatIf: readonly WhatIfTable[];
+  readonly refusedPivots: readonly (readonly OriginalArea[])[];
   readonly xml: SheetXml | undefined;
   readonly parts: readonly PartXml[];
+}
+
+export interface UnreadFormula extends CellAddress {
+  readonly value: CellValue;
+}
+
+export interface WhatIfTable extends OriginalArea {
+  readonly attributes: readonly XmlAttribute[];
 }
 
 export interface OriginalPackage {

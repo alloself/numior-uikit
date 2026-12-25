@@ -65,7 +65,7 @@
   >
     <template v-if="dialog.lines.length > 0" #default>
       <ul class="nui-spreadsheet__file-losses">
-        <li v-for="line in dialog.lines" :key="line">{{ line }}</li>
+        <li v-for="(line, index) in dialog.lines" :key="index">{{ line }}</li>
       </ul>
     </template>
     <template #footer>

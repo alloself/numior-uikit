@@ -24,6 +24,8 @@ import {
   StepKind,
   StepRefusal,
   type CellEdit,
+  type CellsStep,
+  type LinesStep,
   type SheetStep,
   type StepResult,
   type WorkbookStep,
@@ -194,7 +196,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     return done({ kind: 'setName', name, scope: scope?.name, ast: previous?.ast });
   };
 
-  const setCells = (sheet: Sheet, cells: readonly CellEdit[]): StepResult => {
+  const setCells = (sheet: Sheet, { cells, moves }: CellsStep): StepResult => {
     const previous = cells
       .map((cell): CellEdit => ({
         row: cell.row,
@@ -213,8 +215,23 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
       write(sheet, cell);
     });
 
-    tables.syncHeaders(sheet, cells);
-    return done({ kind: 'setCells', sheet: sheet.name, cells: previous });
+    const renamed = tables.syncHeaders(sheet, cells);
+
+    const inverse: WorkbookStep = {
+      kind: 'setCells',
+      sheet: sheet.name,
+      cells: previous,
+      ...(moves === true ? { moves } : {}),
+    };
+
+    if (renamed) {
+      book.addresses.note({});
+    }
+    if (moves === true) {
+      book.addresses.note({ sheet: sheet.key });
+    }
+
+    return done(inverse);
   };
 
   const setFormat = (sheet: Sheet, range: CellRange, format: string): StepResult => {
@@ -292,7 +309,6 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
 
     sheet.formats.shiftLines(change.axis, change.at, change.count);
     sheet.decorations.shiftLines(change.axis, change.at, change.count);
-    sheet.shifts += 1;
     tables.move(sheet, moves, change);
 
     return {
@@ -308,7 +324,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     };
   };
 
-  const insertLines = (sheet: Sheet, axis: LineAxis, at: number, count: number): StepResult => {
+  const insertLines = (sheet: Sheet, { axis, at, count }: LinesStep): StepResult => {
     const limit = limitOf(axis);
 
     if (occupied(sheet, linesRange(axis, limit - count, limit - 1))) {
@@ -322,6 +338,8 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     }
 
     const { rewrites, names, drops, restores } = moveLines(sheet, change);
+
+    book.addresses.note({ sheet: sheet.key, lines: true });
 
     return done(
       {
@@ -339,7 +357,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     );
   };
 
-  const deleteLines = (sheet: Sheet, axis: LineAxis, at: number, count: number): StepResult => {
+  const deleteLines = (sheet: Sheet, { axis, at, count }: LinesStep): StepResult => {
     const change: LineChange = { sheet: sheet.name, axis, at, count: -count };
 
     if (pivots.crossed(sheet, change)) {
@@ -347,6 +365,8 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     }
 
     const { deleted, rewrites, names, drops, restores } = moveLines(sheet, change);
+
+    book.addresses.note({ sheet: sheet.key, lines: true });
 
     return done(
       {
@@ -482,6 +502,8 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
 
     const dropped = book.sheets.toReversed().map(dropSheet);
 
+    book.addresses.note({ whole: true });
+
     return { kind: 'batch', steps: [...dropped.toReversed(), ...named] };
   };
 
@@ -490,6 +512,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
 
     if (result.ok) {
       pivots.renameTable(from, to);
+      book.addresses.note({});
     }
     return result;
   };
@@ -545,13 +568,13 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
       case StepKind.SetCells:
         return pivots.covers(sheet, step.cells)
           ? refused(StepRefusal.PivotOutput)
-          : setCells(sheet, step.cells);
+          : setCells(sheet, step);
       case StepKind.SetFormat:
         return setFormat(sheet, step.range, step.format);
       case StepKind.InsertLines:
-        return insertLines(sheet, step.axis, step.at, step.count);
+        return insertLines(sheet, step);
       case StepKind.DeleteLines:
-        return deleteLines(sheet, step.axis, step.at, step.count);
+        return deleteLines(sheet, step);
       case StepKind.SetConditional:
         return setConditional(sheet, step.formats, step.base);
       case StepKind.SetLayout:
@@ -565,7 +588,7 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     }
   };
 
-  const apply = (step: WorkbookStep): StepResult => {
+  const applied = (step: WorkbookStep): StepResult => {
     switch (step.kind) {
       case StepKind.AddSheet:
         return addSheet(step.name, step.index, step.key);
@@ -590,5 +613,11 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
     }
   };
 
-  return { apply, clear: clearBook };
+  const apply = (step: WorkbookStep): StepResult =>
+    book.addresses.around(step, () => applied(step));
+
+  const clearAll = (): WorkbookStep =>
+    book.addresses.around({}, () => ({ ok: true, inverse: clearBook() }) as const).inverse;
+
+  return { apply, clear: clearAll };
 };

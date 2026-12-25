@@ -151,7 +151,18 @@ const EN_LOSSES: Readonly<Record<XlsxLoss['reason'], (sheet: string) => string>>
     `${sheet}: a cell of the file holds 32,767 characters, longer texts are cut in the file`,
   'refused-formula': (sheet) =>
     `${sheet}: Excel does not take some formulas of the sheet, the file keeps their values`,
+  'unread-formula': (sheet) =>
+    `${sheet}: some formulas of the file could not be read, the file keeps their values`,
+  'unread-name': (name) =>
+    `${name}: the formula of this name could not be read, so the name is dropped`,
+  'data-table': (sheet) =>
+    `${sheet}: a what-if data table was edited or moved, so it becomes values`,
+  'refused-pivot': (sheet) => `${sheet}: a pivot table with unsupported features becomes values`,
+  'book-extensions': () => 'Slicers, timelines and the data model of the file are dropped',
 };
+
+const lossSubject = (sheet: string, name: string | undefined): string =>
+  [sheet, name].filter(Boolean).join('!');
 
 const RU_LOSSES: Readonly<Record<XlsxLoss['reason'], (sheet: string) => string>> = {
   'moved-lines': (sheet) =>
@@ -163,6 +174,15 @@ const RU_LOSSES: Readonly<Record<XlsxLoss['reason'], (sheet: string) => string>>
     `${sheet}: ячейка файла вмещает 32 767 символов, более длинный текст в файле будет обрезан`,
   'refused-formula': (sheet) =>
     `${sheet}: Excel не принимает часть формул листа, в файле останутся их значения`,
+  'unread-formula': (sheet) =>
+    `${sheet}: часть формул файла не прочиталась, в файле останутся их значения`,
+  'unread-name': (name) =>
+    `${name}: формулу этого имени не удалось прочитать, имя не попадёт в файл`,
+  'data-table': (sheet) =>
+    `${sheet}: таблица подстановки изменена или сдвинута, она станет значениями`,
+  'refused-pivot': (sheet) =>
+    `${sheet}: сводная таблица с неподдерживаемыми возможностями станет значениями`,
+  'book-extensions': () => 'Срезы, временные шкалы и модель данных файла будут удалены',
 };
 
 const EN_COUNT = new Intl.NumberFormat('en');
@@ -173,10 +193,10 @@ const EN_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
   'date-1904': 'Dates in the 1904 date system',
   'external-links': 'Links to other books show the values saved in the file',
   'external-tables': 'Tables of other books show the values saved in the file',
-  'linked-objects': 'Linked DDE and OLE objects',
-  'pivot-tables': 'Pivot tables with unsupported features',
-  'data-tables': 'What-if data tables',
-  'formula-syntax': 'Formulas that could not be read',
+  'linked-objects': 'DDE and OLE links show the values saved in the file',
+  'pivot-tables': 'Pivot tables with unsupported features are shown as values',
+  'data-tables': 'What-if data tables show the values saved in the file',
+  'formula-syntax': 'Formulas that could not be read are shown as values',
   'formula-kept': 'Formulas in a notation the sheet does not read keep the values saved by Excel',
   'unsupported-functions': 'Unsupported functions keep the values saved by Excel',
   'cell-styles': 'Part of the cell formatting',
@@ -200,10 +220,10 @@ const RU_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
   'date-1904': 'Даты в системе 1904 года',
   'external-links': 'Ссылки на другие книги показывают значения, сохранённые в файле',
   'external-tables': 'Таблицы других книг показывают значения, сохранённые в файле',
-  'linked-objects': 'Связанные объекты DDE и OLE',
-  'pivot-tables': 'Сводные таблицы с неподдерживаемыми возможностями',
-  'data-tables': 'Таблицы подстановки',
-  'formula-syntax': 'Формулы, которые не удалось прочитать',
+  'linked-objects': 'Связи DDE и OLE показывают значения, сохранённые в файле',
+  'pivot-tables': 'Сводные таблицы с неподдерживаемыми возможностями показаны значениями',
+  'data-tables': 'Таблицы подстановки показывают значения, сохранённые в файле',
+  'formula-syntax': 'Формулы, которые не удалось прочитать, показаны значениями',
   'formula-kept': 'Формулы в записи, которую лист не читает, хранят значения, сохранённые Excel',
   'unsupported-functions': 'Неподдерживаемые функции хранят значения, сохранённые Excel',
   'cell-styles': 'Часть оформления ячеек',
@@ -318,9 +338,9 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     fileSaveFailed: 'The book could not be saved',
     fileOpenFailed: 'The file could not be opened',
     fileLossTitle: 'Save with losses?',
-    fileLossDescription: 'Some parts of the original file cannot be kept after these edits.',
+    fileLossDescription: 'Some parts of the original file cannot be kept.',
     fileLossConfirm: 'Save anyway',
-    fileLoss: ({ sheet, reason }) => EN_LOSSES[reason](sheet),
+    fileLoss: ({ sheet, reason, name }) => EN_LOSSES[reason](lossSubject(sheet, name)),
     fileDiscardTitle: 'Discard unsaved edits?',
     fileDiscardDescription: 'Opening another file replaces this book and its unsaved edits.',
     fileDiscardConfirm: 'Open the file',
@@ -449,9 +469,9 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     fileSaveFailed: 'Книгу не удалось сохранить',
     fileOpenFailed: 'Файл не удалось открыть',
     fileLossTitle: 'Сохранить с потерями?',
-    fileLossDescription: 'После этих правок часть исходного файла не сохранится.',
+    fileLossDescription: 'Часть исходного файла не сохранится.',
     fileLossConfirm: 'Всё равно сохранить',
-    fileLoss: ({ sheet, reason }) => RU_LOSSES[reason](sheet),
+    fileLoss: ({ sheet, reason, name }) => RU_LOSSES[reason](lossSubject(sheet, name)),
     fileDiscardTitle: 'Отменить несохранённые правки?',
     fileDiscardDescription: 'Другой файл заменит эту книгу вместе с несохранёнными правками.',
     fileDiscardConfirm: 'Открыть файл',
