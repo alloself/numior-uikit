@@ -21,10 +21,13 @@ export interface UseCollabEditorOptions {
   readonly transport: CollabTransport;
   readonly editor: () => NuiEditorApi | undefined;
   readonly persistence?: CollabPersistence | undefined;
+  readonly history?: HistoryAdapter | undefined;
 }
 
 export interface CollabAlternatives {
-  readonly list: Readonly<ShallowRef<readonly CollabAlternative[]>>;
+  readonly list: Readonly<Ref<readonly CollabAlternative[]>>;
+  readonly failed: Readonly<Ref<boolean>>;
+  readonly canApply: Readonly<Ref<boolean>>;
   readonly apply: (alternative: CollabAlternative) => void;
   readonly dismiss: (alternative: CollabAlternative) => void;
   readonly reveal: (alternative: CollabAlternative) => void;

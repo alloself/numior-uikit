@@ -27,6 +27,7 @@ const BOB: RemotePeer = {
 
 const editorOf = (scene: Scene): NuiEditorApi => ({
   state: () => undefined,
+  isEditable: () => true,
   run: () => false,
   focus: () => undefined,
   flush: () => undefined,

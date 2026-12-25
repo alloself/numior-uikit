@@ -1,5 +1,6 @@
 import { fromJSON, stepFromJSON, stepToJSON, type Step } from '@numior/editor-core';
 import type { CollabDocument } from '../client/client.types';
+import { alternativeId } from '../history/alternatives';
 import type { WireStep } from '../protocol/protocol.types';
 import {
   collabVersion,
@@ -66,15 +67,19 @@ export const editorCollabDocument = ({
 
       if (conflicts.length > 0) {
         onAlternatives?.(
-          conflicts.map(({ index, nodeId, attr, value }) => ({
-            version: batch.version + index,
-            nodeId,
-            attr,
-            value,
-            clientId: batch.clientId,
-            author: authorOf?.(batch.clientId),
-            createdAt: new Date().toISOString(),
-          })),
+          conflicts.map(({ index, nodeId, attr, value }) => {
+            const source = { clientId: batch.clientId, version: batch.version + index };
+
+            return {
+              ...source,
+              id: alternativeId({ ...source, nodeId, attr }),
+              nodeId,
+              attr,
+              value,
+              author: authorOf?.(batch.clientId),
+              createdAt: new Date().toISOString(),
+            };
+          }),
         );
       }
       return true;

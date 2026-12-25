@@ -29,6 +29,7 @@ export interface NuiCollabMessages {
   readonly failureReadOnly: string;
   readonly failureRejoin: string;
   readonly alternatives: string;
+  readonly alternativesFailed: string;
   readonly alternativeRestore: string;
   readonly alternativeShow: string;
   readonly alternativeHide: string;
@@ -85,6 +86,7 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
     failureReadOnly: 'The document is read-only until you open it again.',
     failureRejoin: 'Open again',
     alternatives: 'Overwritten values',
+    alternativesFailed: 'The overwritten values could not be updated',
     alternativeRestore: 'Put back',
     alternativeShow: 'Show in the document',
     alternativeHide: 'Hide',
@@ -137,6 +139,7 @@ export const collabMessages: NuiMessageCatalog<NuiCollabMessages> = {
     failureReadOnly: 'Документ открыт только для чтения, пока вы не откроете его заново.',
     failureRejoin: 'Открыть заново',
     alternatives: 'Перезаписанные значения',
+    alternativesFailed: 'Не удалось обновить перезаписанные значения',
     alternativeRestore: 'Вернуть',
     alternativeShow: 'Показать в документе',
     alternativeHide: 'Скрыть',

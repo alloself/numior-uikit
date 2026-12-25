@@ -6,6 +6,8 @@ const ANNA = 'Анна';
 
 const BORIS = 'Борис';
 
+const VERA = 'Вера';
+
 const CARET_TOLERANCE = 4;
 
 const FRAME_TOLERANCE = 1;
@@ -37,9 +39,11 @@ test.describe('collaboration', () => {
     await expect(anna.editor).toContainText('Борис: Общая строка от Анны');
   });
 
-  test('settles one cell by server order and keeps the losing value', async ({ collab }) => {
+  test('settles one cell by server order and shows the losing value to everyone', async ({
+    collab,
+  }) => {
     const anna = await collab.joinOffline(ANNA);
-    const boris = await collab.join(BORIS);
+    const boris = await collab.joinBeside(anna, BORIS);
 
     await anna.insertTable();
     await boris.tableCell(0, 0).waitFor();
@@ -53,16 +57,22 @@ test.describe('collaboration', () => {
 
     await expect(boris.tableCell(0, 0)).toHaveText('Anna');
     await expect(anna.tableCell(0, 0)).toHaveText('Anna');
+    await expect(boris.overwritten).toContainText('Boris');
 
     await anna.reload();
 
+    const vera = await collab.joinBeside(anna, VERA);
+
     await expect(anna.overwritten).toHaveCount(1);
     await expect(anna.overwritten).toContainText('Boris');
+    await expect(vera.overwritten).toContainText('Boris');
     expect(await wcagViolationsOf(anna.page)).toEqual([]);
 
-    await anna.putBack(0);
+    await boris.putBack(0);
 
     await expect(anna.overwritten).toHaveCount(0);
+    await expect(vera.overwritten).toHaveCount(0);
+    await expect(boris.overwritten).toHaveCount(0);
     await expect(boris.tableCell(0, 0)).toHaveText('Boris');
     await expect(anna.tableCell(0, 0)).toHaveText('Boris');
   });

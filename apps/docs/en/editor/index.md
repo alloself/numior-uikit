@@ -126,6 +126,8 @@ useHotkey('mod+s', save);
 `focus()` puts the caret into the text, and `run()` applies a command from
 `@numior/kit/editor-core`. `revealNode()` scrolls to a block by its id.
 
+`isEditable()` tells whether the text can be edited now.
+
 `coordsAt`, `posAt`, `contentBox` and `watchLayout` help you draw your own layer in the `overlay`
 slot, such as the carets of co-authors.
 

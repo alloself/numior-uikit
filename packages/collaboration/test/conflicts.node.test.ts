@@ -171,6 +171,7 @@ describe('editorCollabDocument alternatives', () => {
 
     expect(found).toMatchObject([
       {
+        id: 'boris:8:title:level',
         version: 8,
         nodeId: 'title',
         attr: 'level',

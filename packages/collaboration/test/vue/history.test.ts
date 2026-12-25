@@ -197,6 +197,7 @@ describe('NuiEditorHistory', () => {
 });
 
 const LOST: CollabAlternative = {
+  id: 'b:3:cell:value',
   version: 3,
   nodeId: 'cell',
   attr: 'value',
@@ -250,6 +251,32 @@ describe('NuiEditorHistory overwritten values', () => {
     expect(alternatives.applied()).toEqual([LOST]);
   });
 
+  it('offers no return into a read-only document', async () => {
+    const alternatives = fakeAlternatives([LOST]);
+
+    alternatives.lock();
+
+    const driver = HistoryDriver.mount(fakeHistoryAdapter([]), undefined, undefined, alternatives);
+
+    await driver.loaded();
+
+    expect(driver.overwritten).toHaveLength(1);
+    expect(driver.canPutBack).toBe(false);
+  });
+
+  it('says that the values could not be updated', async () => {
+    const alternatives = fakeAlternatives([]);
+
+    alternatives.fail();
+
+    const driver = HistoryDriver.mount(fakeHistoryAdapter([]), undefined, undefined, alternatives);
+
+    await driver.loaded();
+
+    expect(driver.failed).toBe(true);
+    expect(driver.overwritten).toEqual([]);
+  });
+
   it('shows the node in the document', async () => {
     const alternatives = fakeAlternatives([LOST]);
     const driver = HistoryDriver.mount(fakeHistoryAdapter([]), undefined, undefined, alternatives);
@@ -267,5 +294,19 @@ describe('NuiEditorHistory overwritten values', () => {
 
     expect(driver.overwritten).toEqual([]);
     expect(alternatives.applied()).toEqual([]);
+  });
+
+  it('moves the focus to the next value and then to the title', async () => {
+    const next = { ...LOST, id: 'b:4:cell:value', value: 'Vera' };
+    const alternatives = fakeAlternatives([LOST, next]);
+    const driver = HistoryDriver.mount(fakeHistoryAdapter([]), undefined, undefined, alternatives);
+
+    await driver.pressFocused('Put back');
+
+    expect(driver.focused).toBe('Vera Put back');
+
+    await driver.pressFocused('Put back');
+
+    expect(driver.focused).toBe('Version history');
   });
 });

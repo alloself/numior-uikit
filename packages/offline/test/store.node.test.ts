@@ -1,3 +1,4 @@
+import { knownAlternatives } from '@numior/collaboration';
 import { toJSON } from '@numior/editor-core';
 import { fixtureSchema } from '@numior/editor-core/fixtures';
 import { IDBFactory } from 'fake-indexeddb';
@@ -138,6 +139,23 @@ describe('offline store', () => {
     expect(state?.snapshot).toEqual(snapshotOf('', 3));
     expect(state?.steps).toEqual(logOf(['b'], 3));
     expect(state?.outbox).toBeUndefined();
+  });
+
+  it('takes back only the overwritten values that carry an id', () => {
+    const saved = {
+      id: 'boris:3:cell:value',
+      version: 3,
+      nodeId: 'cell',
+      attr: 'value',
+      value: 'Борис',
+      clientId: 'boris',
+      author: undefined,
+      createdAt: '2026-11-09T10:00:00.000Z',
+    };
+
+    const nameless = { ...saved, id: undefined, version: 4 };
+
+    expect(knownAlternatives([nameless, saved])).toEqual([saved]);
   });
 
   it('drops steps a new snapshot already covers', async () => {

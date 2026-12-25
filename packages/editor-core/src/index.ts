@@ -28,7 +28,7 @@ export type {
 export { createDoc } from './doc/doc';
 export type { Doc, NodeVisitor, ResolvedPos, Slice } from './doc/doc.types';
 export { createEmptyDoc, defaultTextblock, isEmptyDoc } from './doc/empty';
-export { fromJSON, sameDocJSON, toJSON } from './doc/json';
+export { fromJSON, isAttrValue, sameDocJSON, toJSON } from './doc/json';
 export type {
   DocJSON,
   DocJSONIssue,

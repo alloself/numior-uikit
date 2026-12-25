@@ -3,9 +3,10 @@ import {
   ClientMessageKind,
   CollabBlockKind,
   CollabRestoreKind,
-  type CollabAlternative,
   type CollabBlocked,
 } from '../../src';
+import { fakeAlternativesAdapter, lostValue } from './alternatives-adapter';
+import { fakeHistoryAdapter } from './history-adapter';
 import { createPersistenceDriver, headingSnapshot, snapshotOfFixture } from './persistence-driver';
 
 const RESTORED = {
@@ -27,15 +28,7 @@ const BLOCKED: CollabBlocked = {
   },
 };
 
-const LOST: CollabAlternative = {
-  version: 3,
-  nodeId: 'title',
-  attr: 'level',
-  value: 3,
-  clientId: 'other',
-  author: undefined,
-  createdAt: '2026-11-09T10:00:00.000Z',
-};
+const LOST = lostValue({ clientId: 'other', author: undefined });
 
 describe('useCollabEditor with persistence', () => {
   it('connects at once when nothing was saved', async () => {
@@ -147,6 +140,76 @@ describe('useCollabEditor with persistence', () => {
     driver.putBack(stray);
 
     expect(driver.headingLevel()).toBe(1);
+    expect(driver.collab().alternatives.list.value).toEqual([]);
+  });
+
+  it('forgets a value the schema does not accept and keeps the document', async () => {
+    const wrong = lostValue({ value: 'third' });
+
+    const driver = createPersistenceDriver({
+      ...RESTORED,
+      snapshot: headingSnapshot(),
+      alternatives: [wrong],
+    });
+
+    await driver.loaded();
+    await driver.mountEditor();
+    driver.putBack(wrong);
+
+    expect(driver.headingLevel()).toBe(1);
+    expect(driver.collab().alternatives.list.value).toEqual([]);
+  });
+
+  it('shares saved overwritten values through the history adapter', async () => {
+    const known = lostValue({ version: 2 });
+    const alternatives = fakeAlternativesAdapter([known]);
+
+    const driver = createPersistenceDriver(
+      { ...RESTORED, alternatives: [LOST] },
+      { ...fakeHistoryAdapter(), alternatives },
+    );
+
+    await driver.loaded();
+    await driver.mountEditor();
+    await driver.welcome();
+
+    expect(driver.collab().alternatives.list.value).toEqual([LOST, known]);
+    expect(alternatives.stored()).toEqual([known.id, LOST.id]);
+    expect(driver.forgotten()).toEqual([LOST]);
+  });
+
+  it('does not put a value into a document that cannot be edited', async () => {
+    const saved = { ...RESTORED, snapshot: headingSnapshot(), alternatives: [LOST] };
+    const viewer = createPersistenceDriver(saved);
+    const blocked = createPersistenceDriver(BLOCKED);
+
+    await viewer.loaded();
+    await viewer.mountEditor(false);
+    await blocked.loaded();
+    viewer.putBack(LOST);
+
+    expect(viewer.collab().alternatives.canApply.value).toBe(false);
+    expect(viewer.collab().alternatives.list.value).toEqual([LOST]);
+    expect(viewer.forgotten()).toEqual([]);
+    expect(blocked.collab().alternatives.canApply.value).toBe(false);
+  });
+
+  it('keeps a value for later while the document is not open yet', async () => {
+    const driver = createPersistenceDriver({
+      ...RESTORED,
+      snapshot: headingSnapshot(),
+      alternatives: [LOST],
+    });
+
+    await driver.loaded();
+    driver.putBack(LOST);
+
+    expect(driver.collab().alternatives.list.value).toEqual([LOST]);
+
+    await driver.mountEditor();
+    driver.putBack(LOST);
+
+    expect(driver.headingLevel()).toBe(3);
     expect(driver.collab().alternatives.list.value).toEqual([]);
   });
 

@@ -1,4 +1,12 @@
-export type { DocumentVersion, HistoryAdapter, NewDocumentVersion } from './history/history.types';
+export { knownAlternatives } from './history/alternatives';
+export { AlternativeEventKind } from './history/history.types';
+export type {
+  AlternativeEvent,
+  AlternativesAdapter,
+  DocumentVersion,
+  HistoryAdapter,
+  NewDocumentVersion,
+} from './history/history.types';
 export { createCollabClient } from './client/client';
 export {
   CollabBlockKind,
