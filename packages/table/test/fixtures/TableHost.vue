@@ -23,13 +23,14 @@
       :rows="rows"
     >
       <template v-for="(view, name) in slots" :key="name" #[name]="scope">
-        <component :is="view" v-bind="scope" />
+        <component :is="toRaw(view)" v-bind="scope" />
       </template>
     </NuiTable>
   </div>
 </template>
 
 <script setup lang="ts" generic="T">
+import { toRaw } from 'vue';
 import { NuiTable, type NuiTableColumnDef } from '../../src';
 import type { TableHostListeners, TableHostState, TableSlotViews } from '../drivers/table';
 

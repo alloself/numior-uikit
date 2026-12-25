@@ -1,5 +1,5 @@
 import { renderTree, type ElementNode, type Schema } from '@numior/editor-core';
-import { h, type FunctionalComponent, type VNode } from 'vue';
+import { h, toRaw, type FunctionalComponent, type VNode } from 'vue';
 import NuiContentCallout from './NuiContentCallout.vue';
 import NuiContentLead from './NuiContentLead.vue';
 import NuiContentToggle from './NuiContentToggle.vue';
@@ -81,7 +81,7 @@ export const ContentNodes: FunctionalComponent<ContentNodesProps> = (props) => [
 
       return view === undefined || node === undefined
         ? plain(tag, attrs, children, key, node)
-        : h(view, { key: node.id, node });
+        : h(toRaw(view), { key: node.id, node });
     },
     text,
   }),

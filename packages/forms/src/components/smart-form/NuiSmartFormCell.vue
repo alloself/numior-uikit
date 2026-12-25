@@ -14,7 +14,7 @@
       :keep-value="entry.keepValue"
     >
       <template #default="{ field, error, invalid, touched, pending }">
-        <component :is="entry.component" v-bind="{ ...controlProps, ...bindModel(field) }">
+        <component :is="toRaw(entry.component)" v-bind="{ ...controlProps, ...bindModel(field) }">
           <template v-if="fieldSlot" #default>
             <component :is="fieldSlot" v-bind="{ error, invalid, touched, pending, row }" />
           </template>
@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends object">
-import { computed } from 'vue';
+import { computed, toRaw } from 'vue';
 import { FORM_HOST } from '../../form/form-context';
 import type { FieldScopeBinding } from '../form-field/form-field.types';
 import NuiFormField from '../form-field/NuiFormField.vue';

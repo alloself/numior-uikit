@@ -1,5 +1,5 @@
 import { useConfiguredLink, type NuiLinkComponent } from '@numior/primitives';
-import { computed, getCurrentInstance, type ComputedRef } from 'vue';
+import { computed, getCurrentInstance, toRaw, type ComputedRef } from 'vue';
 import { HtmlTag } from './tag.types';
 
 export interface NuiRouteRegister {}
@@ -30,10 +30,10 @@ export const useLinkTag = (
     const { as, to } = source();
 
     if (as !== undefined) {
-      return as;
+      return toRaw(as);
     }
     if (to !== undefined) {
-      return configured ?? registered ?? fallback;
+      return toRaw(configured ?? registered ?? fallback);
     }
     return fallback;
   });

@@ -279,7 +279,6 @@ describe('vNuiTooltip', () => {
     const tooltip = page.root.querySelector('.nui-tooltip');
 
     expect(page.html).not.toContain('nui-tooltip');
-    expect(page.warnings).toEqual([]);
     expect(button?.nextElementSibling?.className).toBe('nui-tooltip-host');
     expect(button?.getAttribute('aria-describedby')).toBe(tooltip?.id);
     expect(tooltip?.textContent).toBe('Deletes the draft');

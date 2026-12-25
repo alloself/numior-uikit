@@ -1,5 +1,5 @@
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { markRaw, nextTick } from 'vue';
 import HomeScreen from '../../.vitepress/theme/parts/HomeScreen.vue';
 import { ru } from '../../.vitepress/theme/texts';
 import { TopLayerStubs } from '../../../../packages/vue/test/support/top-layer';
@@ -19,7 +19,7 @@ export class HomeScreenDriver {
 
     return new HomeScreenDriver(
       mount(HomeScreen, {
-        props: { screen: SampleButton, texts: ru },
+        props: { screen: markRaw(SampleButton), texts: ru },
         attachTo: document.body,
       }),
       stubs,

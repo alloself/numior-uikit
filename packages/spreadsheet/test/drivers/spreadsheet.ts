@@ -141,16 +141,14 @@ export class SpreadsheetDriver {
   private constructor(
     private readonly wrapper: VueWrapper,
     readonly changes: readonly NuiSpreadsheetChange[],
-    readonly warnings: readonly string[],
   ) {}
 
   static around(wrapper: VueWrapper): SpreadsheetDriver {
-    return new SpreadsheetDriver(wrapper, [], []);
+    return new SpreadsheetDriver(wrapper, []);
   }
 
   static mount(props: SpreadsheetMount): SpreadsheetDriver {
     const changes: NuiSpreadsheetChange[] = [];
-    const warnings: string[] = [];
     const mounted: Mounted = { wrapper: undefined };
 
     const wrapper = mount(NuiSpreadsheet, {
@@ -163,19 +161,12 @@ export class SpreadsheetDriver {
           void mounted.wrapper?.setProps({ sheet });
         },
       },
-      global: {
-        config: {
-          warnHandler: (message: string) => {
-            warnings.push(message);
-          },
-        },
-      },
       attachTo: document.body,
     });
 
     mounted.wrapper = wrapper;
 
-    return new SpreadsheetDriver(wrapper, changes, warnings);
+    return new SpreadsheetDriver(wrapper, changes);
   }
 
   get peerNames(): string[] {

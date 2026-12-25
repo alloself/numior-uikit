@@ -32,7 +32,7 @@ import {
 import type { FormFieldConfig } from './scenes.types';
 
 const { control, name, value, change } = defineProps<{
-  control: FormFieldConfig['control'];
+  control?: FormFieldConfig['control'];
   name: string;
   value: unknown;
   change: (value: unknown) => void;

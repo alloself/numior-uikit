@@ -9,6 +9,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['@numior/source'] } },
   test: {
     server: { deps: { inline: [/^@numior\//] } },
+    setupFiles: [fileURLToPath(new URL('./tests/setup/vue-warnings.ts', import.meta.url))],
     tags: [
       {
         name: 'budget',
