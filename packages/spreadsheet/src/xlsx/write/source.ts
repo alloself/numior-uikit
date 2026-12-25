@@ -57,6 +57,8 @@ export const elementSlice = (text: string, local: string): string | undefined =>
 
 const ROOT_TAG = /<(?![?!])[^>]*>/u;
 
+const TAG_NAME = /[^<\s/>]+/u;
+
 const MARKUP =
   /<!--[\s\S]*?-->|<[?!][^>]*>|<(\/?)([\w.:-]+)((?:\s+[\w.:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/gu;
 
@@ -140,13 +142,34 @@ export const cleanHead = (text: string): string =>
 export const cleanTail = (text: string): string =>
   withoutElement(withoutElement(text, 'tableParts'), 'mergeCells');
 
-export const splicePart = (text: string, content: string): string => {
+const withOpenRoot = (text: string): string => {
+  const root = ROOT_TAG.exec(text);
+
+  if (root?.[0].endsWith('/>') !== true) {
+    return text;
+  }
+
+  const end = root.index + root[0].length;
+  const name = TAG_NAME.exec(root[0])?.[0] ?? '';
+
+  return `${text.slice(0, end - 2)}></${name}>${text.slice(end)}`;
+};
+
+export const splicePart = (part: string, content: string): string => {
+  const text = withOpenRoot(part);
   const root = ROOT_TAG.exec(text);
   const close = text.lastIndexOf('</');
 
   return root === null || close < root.index
     ? text
     : text.slice(0, root.index + root[0].length) + content + text.slice(close);
+};
+
+export const appendToPart = (part: string, content: string): string => {
+  const text = withOpenRoot(part);
+  const close = text.lastIndexOf('</');
+
+  return close < 0 ? text : text.slice(0, close) + content + text.slice(close);
 };
 
 export const partText = async (archive: ZipArchive, part: string): Promise<string> =>

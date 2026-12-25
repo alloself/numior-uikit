@@ -423,7 +423,7 @@ test.describe('book drawings', () => {
 
     await book.openContextMenuFromKeyboard();
     await book.focusNextMenuItem();
-    await expect(book.drawingMenu.getByRole('menuitem', { name: 'Удалить' })).toBeFocused();
+    await expect(book.drawingMenu.getByRole('menuitem', { name: 'Вырезать' })).toBeFocused();
 
     await book.pressEscape();
     await expect(book.drawingMenu).toBeHidden();
@@ -523,6 +523,10 @@ test.describe('book drawings', () => {
 
     await expect(book.drawingMenu.getByRole('menuitem')).toHaveText([
       'Настройки диаграммы',
+      'Вырезать',
+      'Копировать',
+      'На передний план',
+      'На задний план',
       'Удалить',
     ]);
 
@@ -536,6 +540,62 @@ test.describe('book drawings', () => {
     await book.undo();
 
     await expect(book.charts).toHaveCount(1);
+  });
+
+  test('pastes a copied picture next to it, sends the copy to the back and moves the cut one', async ({
+    playground,
+    book,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a right click');
+
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await book.stubClipboard();
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.chooseSheet('Заметки');
+
+    const picture = book.pictures.first();
+    const before = await boxOf(picture);
+
+    await book.openDrawingMenuAt(picture);
+    await book.chooseDrawingMenuItem('Копировать');
+    await expect.poll(() => book.lastCopy()).toBe('Логотип');
+
+    await book.paste('Логотип');
+
+    await expect(book.pictures).toHaveCount(2);
+    await expect(book.selectedDrawing).toHaveCount(1);
+
+    const copy = await boxOf(book.selectedDrawing);
+
+    expect([
+      near(copy.x, before.x + 20),
+      near(copy.y, before.y + 20),
+      near(copy.width, before.width),
+      near(copy.height, before.height),
+    ]).toEqual([true, true, true, true]);
+
+    await expect.poll(() => book.selectedOnTopAt(copy.x + 30, copy.y + 20)).toBe(true);
+
+    await book.openDrawingMenuAt(book.selectedDrawing);
+    await book.chooseDrawingMenuItem('На задний план');
+
+    await expect.poll(() => book.selectedOnTopAt(copy.x + 30, copy.y + 20)).toBe(false);
+
+    await book.openContextMenuFromKeyboard();
+    await book.chooseDrawingMenuItem('Вырезать');
+
+    await expect(book.cutDrawing).toHaveCount(1);
+
+    const target = await book.cellCorner('8', 0);
+
+    await book.cell('8', 0).click();
+    await book.paste('Логотип');
+
+    await expect(book.cutDrawing).toHaveCount(0);
+    await expect(book.pictures).toHaveCount(2);
+    await expect.poll(async () => near((await boxOf(book.selectedDrawing)).y, target.y)).toBe(true);
   });
 
   test('opens the menu of a selected chart from the keyboard and its settings from the menu', async ({
@@ -575,7 +635,13 @@ test.describe('book drawings', () => {
 
     await book.holdDrawing(book.pictures);
 
-    await expect(book.drawingMenu.getByRole('menuitem')).toHaveText(['Удалить']);
+    await expect(book.drawingMenu.getByRole('menuitem')).toHaveText([
+      'Вырезать',
+      'Копировать',
+      'На передний план',
+      'На задний план',
+      'Удалить',
+    ]);
 
     await book.drawingMenu.getByRole('menuitem', { name: 'Удалить', exact: true }).tap();
 

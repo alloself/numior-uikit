@@ -2,16 +2,20 @@ import {
   DrawingKind,
   SheetChartForm,
   StepKind,
+  bringToFront,
   chartAnchorAt,
   chartOfRange,
   createStepCodec,
   createWorkbook,
+  drawingsInOrder,
   freshDrawingId,
   insertDrawing,
   layoutDelta,
   lineLayoutsOf,
   moveRule,
   pivotCaptions,
+  placeDrawing,
+  removeDrawing,
   putRule,
   rulesOf,
   workbookAuthority,
@@ -20,6 +24,7 @@ import {
   type LineLayouts,
   type PivotSpec,
   type Sheet,
+  type SheetLayout,
   type WorkbookStep,
 } from '@numior/spreadsheet/core';
 import * as fc from 'fast-check';
@@ -55,6 +60,15 @@ const deleteRow = (at: number, count = 1): WorkbookStep => ({
   at,
   count,
 });
+
+const SMALL_TABLE: readonly WorkbookStep[] = [
+  writeCells(valueCell(0, 0, 'Item'), valueCell(0, 1, 'Sum'), valueCell(1, 0, 'Pen')),
+  writeCells({
+    row: 1,
+    col: 1,
+    content: { kind: 'value', value: { kind: 'number', value: 5 } },
+  }),
+];
 
 const REGIONS: PivotSpec = {
   anchor: { row: 0, col: 0 },
@@ -176,6 +190,30 @@ const chartsOf = (client: BookClient): readonly string[] =>
   sheetOf(client, SHEET)
     .layout.drawings.map((drawing) => drawing.name)
     .toSorted();
+
+const layersOf = (client: BookClient): readonly string[] =>
+  drawingsInOrder(sheetOf(client, SHEET).layout.drawings).map((drawing) => drawing.name);
+
+const drawingChanged = (
+  client: BookClient,
+  name: string,
+  change: (layout: SheetLayout, id: string) => SheetLayout,
+): void => {
+  const sheet = sheetOf(client, SHEET);
+  const drawing = sheet.layout.drawings.find((each) => each.name === name);
+
+  if (drawing === undefined) {
+    throw new Error(`${name} is not on the sheet`);
+  }
+
+  const delta = layoutDelta(sheet.layout, change(sheet.layout, drawing.id));
+
+  if (delta === undefined) {
+    throw new Error(`${name} did not change`);
+  }
+
+  client.commit([{ kind: StepKind.SetLayout, sheet: SHEET, ...delta }]);
+};
 
 const ruleOn = (top: number, bottom: number): ConditionalFormat => ({
   ranges: [{ top, left: 0, bottom, right: 0 }],
@@ -727,18 +765,7 @@ describe('workbook steps through the collaboration envelope', () => {
   });
 
   it('keeps two charts inserted on one sheet at the same time', () => {
-    const net = createBookNetwork(
-      ['ann', 'bob'],
-      [
-        seedSheet,
-        writeCells(valueCell(0, 0, 'Item'), valueCell(0, 1, 'Sum'), valueCell(1, 0, 'Pen')),
-        writeCells({
-          row: 1,
-          col: 1,
-          content: { kind: 'value', value: { kind: 'number', value: 5 } },
-        }),
-      ],
-    );
+    const net = createBookNetwork(['ann', 'bob'], [seedSheet, ...SMALL_TABLE]);
 
     const [ann, bob] = pair(net);
 
@@ -750,6 +777,62 @@ describe('workbook steps through the collaboration envelope', () => {
       ['Ann chart', 'Bob chart'],
       ['Ann chart', 'Bob chart'],
     ]);
+
+    expectSame(ann, bob);
+  });
+
+  it('shows everyone the same order of drawings two people insert, raise and move at once', () => {
+    const net = createBookNetwork(['ann', 'bob'], [seedSheet, ...SMALL_TABLE]);
+    const [ann, bob] = pair(net);
+
+    chartInserted(ann, 2, 'One');
+    chartInserted(ann, 8, 'Two');
+    net.settle();
+    chartInserted(bob, 14, 'Bob');
+    chartInserted(ann, 20, 'Ann');
+    net.settle();
+
+    expect(layersOf(bob)).toEqual(layersOf(ann));
+
+    drawingChanged(ann, 'One', bringToFront);
+    drawingChanged(bob, 'Two', bringToFront);
+    drawingChanged(bob, 'One', (layout, id) => placeDrawing(layout, id, chartAnchorAt(30, 5)));
+    net.settle();
+
+    expect(layersOf(bob)).toEqual(layersOf(ann));
+    expect(layersOf(ann).slice(2).toSorted()).toEqual(['One', 'Two']);
+
+    expect(
+      sheetOf(ann, SHEET).layout.drawings.find((drawing) => drawing.name === 'One'),
+    ).toMatchObject({ anchor: { from: { row: 30, col: 5 } }, layer: 3 });
+
+    expectSame(ann, bob);
+
+    ann.undo();
+    net.settle();
+
+    expect(layersOf(ann).at(-1)).toBe('Two');
+    expect(layersOf(bob)).toEqual(layersOf(ann));
+
+    expectSame(ann, bob);
+  });
+
+  it('takes a drawing away from everyone when somebody only changed its order meanwhile', () => {
+    const net = createBookNetwork(['ann', 'bob'], [seedSheet, ...SMALL_TABLE]);
+    const [ann, bob] = pair(net);
+
+    for (const [row, name] of ['One', 'Two', 'Three'].entries()) {
+      chartInserted(ann, row * 6, name);
+    }
+
+    net.settle();
+    drawingChanged(ann, 'One', removeDrawing);
+    drawingChanged(bob, 'One', bringToFront);
+    drawingChanged(bob, 'Two', removeDrawing);
+    drawingChanged(ann, 'Two', bringToFront);
+    net.settle();
+
+    expect([layersOf(ann), layersOf(bob)]).toEqual([['Three'], ['Three']]);
 
     expectSame(ann, bob);
   });

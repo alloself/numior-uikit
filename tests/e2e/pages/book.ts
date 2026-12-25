@@ -862,6 +862,17 @@ export class BookSection extends SheetKeys {
     return this.charts.locator('.nui-chart__legend-item');
   }
 
+  get cutDrawing(): Locator {
+    return this.sheet.locator('.nui-spreadsheet__drawing--cut');
+  }
+
+  selectedOnTopAt(x: number, y: number): Promise<boolean> {
+    return this.selectedDrawing.evaluate(
+      (drawing, [left, top]) => drawing.contains(document.elementFromPoint(left, top)),
+      [x, y] as const,
+    );
+  }
+
   get placeholders(): Locator {
     return this.sheet.locator('.nui-spreadsheet__drawing--kind-foreign');
   }

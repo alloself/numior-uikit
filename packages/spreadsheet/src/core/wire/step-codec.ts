@@ -14,6 +14,7 @@ import { lineLayoutsOf } from '../layout/line-layouts';
 import type { LineLayout, LineLayouts, SheetLayout } from '../layout/layout.types';
 import { StepKind, type CellEdit, type TableSpec, type WorkbookStep } from '../steps/step.types';
 import { SHEET_KEY, type Workbook } from '../workbook';
+import { fromBase64, toBase64 } from './base64';
 import { isWireLayout } from './wire-layout';
 import { isPivotSpec, isPivotState } from './wire-pivot';
 import { isConditionalFormat } from './wire-rules';
@@ -41,8 +42,6 @@ interface LayoutPair {
   readonly layout: SheetLayout | undefined;
   readonly base: SheetLayout | undefined;
 }
-
-const BYTES_PER_PIECE = 0x8000;
 
 const isCellEdit: Guard<CellEdit> = shapeOf({
   row: isRow,
@@ -161,23 +160,6 @@ const isWireStep: Guard<WireWorkbookStep> = byKind({
   }),
   [StepKind.Batch]: shapeOf({ kind: oneOf(StepKind.Batch), steps: listOf(nested) }),
 });
-
-const toBase64 = (bytes: Uint8Array): string => {
-  const pieces: string[] = [];
-
-  for (let at = 0; at < bytes.length; at += BYTES_PER_PIECE) {
-    pieces.push(String.fromCharCode(...bytes.subarray(at, at + BYTES_PER_PIECE)));
-  }
-  return btoa(pieces.join(''));
-};
-
-const fromBase64 = (text: string): Uint8Array | undefined => {
-  try {
-    return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
-  } catch {
-    return undefined;
-  }
-};
 
 const drawingToWire = (drawing: SheetDrawing): WireDrawing =>
   drawing.content.kind === DrawingKind.Picture

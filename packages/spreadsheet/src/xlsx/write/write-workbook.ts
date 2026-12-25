@@ -2,7 +2,7 @@ import type { AddressJournal } from '../../core/addresses';
 import { maxBy } from 'lodash-es';
 import type { Calculator } from '../../core/calc/calculator';
 import { nextTask } from '../../core/calc/tasks';
-import type { SheetXml } from '../../core/layout/fragments.types';
+import type { PartXml, SheetXml } from '../../core/layout/fragments.types';
 import type { ExternalBook, Sheet, SheetTable, Workbook } from '../../core/workbook';
 import { readRelationships, relationshipsOf, type Relationship } from '../read/ooxml';
 import type { OriginalPackage, OriginalSheet } from '../read/read.types';
@@ -46,6 +46,7 @@ import {
   reachableParts,
   readContentTypes,
   readSheetExtras,
+  appendToPart,
   splicePart,
   holdsViewShapes,
   withoutViewShapes,
@@ -56,7 +57,9 @@ import {
 import { createStyleBook, type StyleBook } from './styles-part';
 import { chartAnchorXml, chartXml, drawingXml, pictureAnchorXml } from './drawing-xml';
 import { pivotXml } from './pivot-part';
+import { drawingsInOrder } from '../../core/drawings/drawing-layers';
 import { DrawingKind, type SheetDrawing } from '../../core/drawings/drawing.types';
+import { drawnRoot, isUnread, lastShapeIn } from './drawn-part';
 import { pivotCacheOf, pivotSourceArea } from '../../core/pivot/pivot-cache';
 import { computePivot } from '../../core/pivot/pivot-engine';
 import { renderPivot } from '../../core/pivot/pivot-render';
@@ -95,7 +98,12 @@ interface NewDrawings {
 
 interface AppendedAnchors {
   readonly part: string;
-  readonly anchors: string;
+  readonly anchors: ReadonlyMap<string, string>;
+}
+
+interface PartEdit {
+  readonly content: string;
+  readonly splice: (part: string, content: string) => string;
 }
 
 interface AnchorWriting {
@@ -172,7 +180,7 @@ const officeType = (kind: string): string => `${OFFICE}/${kind}`;
 
 const encoder = new TextEncoder();
 
-const FIRST_NEW_SHAPE = 1025;
+const NO_ANCHORS: ReadonlyMap<string, string> = new Map();
 
 const MEDIA_EXTENSIONS: ReadonlyMap<string, string> = new Map([
   ['image/png', 'png'],
@@ -462,7 +470,7 @@ const newAnchorXml = (place: AnchorWriting, drawing: SheetDrawing, shape: number
       const name = freshName(place.names, (at) => `xl/charts/chart${String(at)}.xml`);
       const id = addNewPart(place, textEntry(name, chartXml(content.chart)), TYPES.chart, 'chart');
 
-      return chartAnchorXml(drawing.anchor, drawing.name, shape, id);
+      return chartAnchorXml(drawing, shape, id);
     }
     case DrawingKind.Picture: {
       const extension = MEDIA_EXTENSIONS.get(content.type) ?? '';
@@ -487,7 +495,7 @@ const writeNewDrawings = async (
   plan: SheetPlan,
   ids: Set<string>,
 ): Promise<NewDrawings> => {
-  const fresh = plan.sheet.layout.drawings.filter(canWriteNew);
+  const fresh = drawingsInOrder(plan.sheet.layout.drawings).filter(canWriteNew);
 
   if (fresh.length === 0) {
     return { relationship: undefined, appended: undefined };
@@ -509,10 +517,11 @@ const writeNewDrawings = async (
   const planned = known.map((item) => toPlanned(item, part));
 
   const place: AnchorWriting = { part, output, names, relationIds, planned };
+  const last = lastShapeIn(plan.sheet.layout.parts.find(({ path }) => path === part));
 
-  const anchors = fresh
-    .map((drawing, index) => newAnchorXml(place, drawing, FIRST_NEW_SHAPE + index))
-    .join('');
+  const anchors = new Map(
+    fresh.map((drawing, index) => [drawing.id, newAnchorXml(place, drawing, last + index + 1)]),
+  );
 
   output.entries.push(textEntry(relationshipsOf(part), relationshipsXml(planned)));
   output.written.add(relationshipsOf(part));
@@ -522,7 +531,7 @@ const writeNewDrawings = async (
     return { relationship: undefined, appended: { part, anchors } };
   }
 
-  output.entries.push(textEntry(part, drawingXml(anchors)));
+  output.entries.push(textEntry(part, drawingXml([...anchors.values()].join(''))));
   output.overrides.set(part, TYPES.drawing);
   output.written.add(part);
 
@@ -553,33 +562,48 @@ const writeChangedCharts = ({ output }: Writing, plan: SheetPlan): void => {
   });
 };
 
+const partEdit = (
+  plan: SheetPlan,
+  part: PartXml,
+  fresh: AppendedAnchors['anchors'],
+): PartEdit | undefined => {
+  const { parts: known = [], drawn = [] } = plan.original ?? {};
+  const root = drawnRoot(part, drawn, plan.sheet.layout.drawings, fresh);
+  const content = fragmentXml(root);
+  const unread = isUnread(part);
+  const same = unread ? fresh.size === 0 : known.includes(part) && root === part.root;
+  const orphaned = !plan.keepViews && holdsViewShapes(content);
+
+  return same && !orphaned
+    ? undefined
+    : {
+        content: orphaned ? withoutViewShapes(content) : content,
+        splice: unread ? appendToPart : splicePart,
+      };
+};
+
 const writeParts = async (
   writing: Writing,
   plan: SheetPlan,
   appended: AppendedAnchors | undefined,
 ): Promise<void> => {
   const { original, output } = writing;
-  const known = plan.original?.parts ?? [];
 
   if (original === undefined || plan.extras === undefined) {
     return;
   }
   for (const part of plan.sheet.layout.parts) {
-    const extra = appended?.part === part.path ? appended.anchors : '';
-    const content = fragmentXml(part.root);
-    const orphaned = !plan.keepViews && holdsViewShapes(content);
-    const intact = known.includes(part) && extra === '' && !orphaned;
+    const fresh = appended?.part === part.path ? appended.anchors : NO_ANCHORS;
+    const edit = partEdit(plan, part, fresh);
 
-    if (intact || output.written.has(part.path)) {
+    if (edit === undefined || output.written.has(part.path)) {
       continue;
     }
 
     const text = await partText(original.archive, part.path);
     const type = original.types.overrides.get(part.path);
 
-    const shown = orphaned ? withoutViewShapes(content) : content;
-
-    output.entries.push(textEntry(part.path, splicePart(text, shown + extra)));
+    output.entries.push(textEntry(part.path, edit.splice(text, edit.content)));
     output.written.add(part.path);
     output.rewritten.add(part.path);
     if (type === undefined) {

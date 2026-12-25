@@ -106,7 +106,18 @@ export interface NuiSpreadsheetMessages {
   readonly insertPicture: string;
   readonly chartSettings: string;
   readonly drawingMenu: string;
+  readonly cutDrawing: string;
+  readonly copyDrawing: string;
+  readonly drawingToFront: string;
+  readonly drawingToBack: string;
   readonly removeDrawing: string;
+  readonly drawingCopied: (params: { readonly label: string }) => string;
+  readonly drawingCut: (params: { readonly label: string }) => string;
+  readonly drawingCopyFailed: string;
+  readonly drawingNotCopied: (params: { readonly label: string }) => string;
+  readonly copiedChartGone: string;
+  readonly drawingInFront: (params: { readonly label: string }) => string;
+  readonly drawingAtBack: (params: { readonly label: string }) => string;
   readonly chartSettingsClose: string;
   readonly chartKind: string;
   readonly chartTitleField: string;
@@ -383,7 +394,19 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     insertPicture: 'Insert picture…',
     chartSettings: 'Chart settings',
     drawingMenu: 'Object actions',
+    cutDrawing: 'Cut',
+    copyDrawing: 'Copy',
+    drawingToFront: 'Bring to front',
+    drawingToBack: 'Send to back',
     removeDrawing: 'Delete',
+    drawingCopied: ({ label }) => `${label} copied`,
+    drawingCut: ({ label }) => `${label} will move when you paste it. Escape keeps it here`,
+    drawingCopyFailed: 'The browser did not allow copying to the clipboard',
+    drawingNotCopied: ({ label }) =>
+      `The sheet cannot draw this object, so it cannot copy it: ${label}`,
+    copiedChartGone: 'The chart you copied is no longer in the book',
+    drawingInFront: ({ label }) => `${label} is in front of the other objects`,
+    drawingAtBack: ({ label }) => `${label} is behind the other objects`,
     chartSettingsClose: 'Close chart settings',
     chartKind: 'Chart type',
     chartTitleField: 'Title',
@@ -537,7 +560,20 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     insertPicture: 'Вставить картинку…',
     chartSettings: 'Настройки диаграммы',
     drawingMenu: 'Действия с объектом',
+    cutDrawing: 'Вырезать',
+    copyDrawing: 'Копировать',
+    drawingToFront: 'На передний план',
+    drawingToBack: 'На задний план',
     removeDrawing: 'Удалить',
+    drawingCopied: ({ label }) => `Объект скопирован: ${label}`,
+    drawingCut: ({ label }) =>
+      `Объект переедет, когда вы его вставите: ${label}. Escape оставит его на месте`,
+    drawingCopyFailed: 'Браузер не разрешил копирование в буфер обмена',
+    drawingNotCopied: ({ label }) =>
+      `Лист не умеет рисовать этот объект и не может его скопировать: ${label}`,
+    copiedChartGone: 'Диаграммы, которую вы копировали, в книге больше нет',
+    drawingInFront: ({ label }) => `Объект впереди остальных: ${label}`,
+    drawingAtBack: ({ label }) => `Объект позади остальных: ${label}`,
     chartSettingsClose: 'Закрыть настройки диаграммы',
     chartKind: 'Тип диаграммы',
     chartTitleField: 'Заголовок',

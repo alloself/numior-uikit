@@ -22,9 +22,14 @@ import { spaceOf } from './fragment-specs';
 import { PivotLineKind } from '../../core/pivot/pivot.types';
 import { OoxmlAttribute, OoxmlElement } from '../ooxml.types';
 import { parseFileFormula } from './file-formula';
+import { MARKUP } from './ooxml';
 
 export interface FragmentRecorder {
-  open(name: XmlName, attributes: readonly XmlAttribute[]): void;
+  open(
+    name: XmlName,
+    attributes: readonly XmlAttribute[],
+    prefixes: ReadonlyMap<string, string>,
+  ): void;
   text(text: string): void;
   close(name: XmlName): void;
   tail(): void;
@@ -62,6 +67,8 @@ interface Top {
 }
 
 const FROZEN = new Set(['frozen', 'frozenSplit']);
+
+const PREFIX_LISTS = new Set(['Requires', 'Ignorable', 'MustUnderstand']);
 
 const ANCHOR_LINES: ReadonlyMap<number, LineAxis> = new Map([
   [0, 'cols'],
@@ -190,6 +197,10 @@ const adjusted = (
   return open.mode === AnchorMode.OneCell && open.inTo ? { ...spec, policy: 'follow' } : spec;
 };
 
+const listsPrefixes = (element: XmlName, { name }: XmlAttribute): boolean =>
+  PREFIX_LISTS.has(name.local) &&
+  (name.uri === MARKUP || (name.uri === '' && element.uri === MARKUP));
+
 const isPending = (piece: Recorded): piece is Pending =>
   typeof piece !== 'string' && 'kind' in piece && piece.kind === FragmentPieceKind.Pending;
 
@@ -245,6 +256,18 @@ export const createFragmentRecorder = (options: RecorderOptions): FragmentRecord
     }
 
     top.prefixes.set(prefix, name.uri);
+  };
+
+  const noteListed = (value: string, prefixes: ReadonlyMap<string, string>): void => {
+    for (const prefix of value.split(/\s+/u)) {
+      const uri = prefixes.get(prefix);
+
+      if (uri === undefined) {
+        continue;
+      }
+
+      top?.prefixes.set(prefix, uri);
+    }
   };
 
   const attributeXml = (
@@ -354,12 +377,20 @@ export const createFragmentRecorder = (options: RecorderOptions): FragmentRecord
   };
 
   return {
-    open: (name, attributes) => {
+    open: (name, attributes, prefixes) => {
       const parent = stack.at(-1);
       const spec = raw > 0 ? undefined : options.specs[`${spaceOf(name.uri)}:${name.local}`];
       const entry = openOf(name, attributes, spec, parent);
 
       begin(name, spec);
+
+      attributes.forEach((attribute) => {
+        if (!listsPrefixes(name, attribute)) {
+          return;
+        }
+
+        noteListed(attribute.value, prefixes);
+      });
 
       openingXml(name, attributes, spec, {
         axis: entry.axis,

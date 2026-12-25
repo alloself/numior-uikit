@@ -11,6 +11,7 @@ import {
   SheetChartSeriesAxis,
   SheetChartStacking,
   StepKind,
+  bringToFront,
   chartAnchorAt,
   changeChart,
   pictureAnchorAt,
@@ -19,13 +20,14 @@ import {
   placeDrawing,
   printFormula,
   removeDrawing,
+  sendToBack,
   type DrawingAnchor,
   type FormulaNode,
   type SheetChart,
   type SheetDrawing,
   type SheetLayout,
 } from '../src/core';
-import { readWorkbook, writeWorkbook } from '../src/xlsx';
+import { readWorkbook, readZip, writeWorkbook, type Bytes } from '../src/xlsx';
 import { SALES_SHEET, xlsxPackage } from './xlsx-package';
 
 interface DrawnBook {
@@ -34,9 +36,12 @@ interface DrawnBook {
   readonly place: (id: string, anchor: DrawingAnchor) => void;
   readonly remove: (id: string) => void;
   readonly insert: (drawing: SheetDrawing) => void;
+  readonly front: (id: string) => void;
+  readonly back: (id: string) => void;
   readonly edit: (id: string, chart: SheetChart) => void;
   readonly layout: () => SheetLayout;
   readonly saved: () => Promise<readonly SheetDrawing[]>;
+  readonly part: (path: string) => Promise<string>;
 }
 
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -101,6 +106,17 @@ const SHEET_RELATIONSHIPS = `<?xml version="1.0" encoding="UTF-8" standalone="ye
 
 const PICTURE = 'not really a png';
 
+const PIXELS = new Uint8Array([1, 2, 3]);
+
+const partOf = async (bytes: Bytes, path: string): Promise<string> => {
+  const zip = readZip(bytes);
+
+  if (!zip.ok || !zip.archive.has(path)) {
+    throw new Error(`${path} is not in the package`);
+  }
+  return zip.archive.text(path);
+};
+
 const drawingsOf = async (
   changes: Readonly<Record<string, string | undefined>> = {},
 ): Promise<DrawnBook> => {
@@ -130,6 +146,16 @@ const drawingsOf = async (
   if (sheet === undefined) {
     throw new Error('Sales is missing');
   }
+
+  const written = async (): Promise<Bytes> => {
+    const result = await writeWorkbook(read.book, read.calculator, { source: read.source });
+
+    if (!result.ok) {
+      throw new Error('the workbook was refused');
+    }
+    return result.bytes;
+  };
+
   return {
     get drawings() {
       return sheet.layout.drawings;
@@ -144,18 +170,19 @@ const drawingsOf = async (
     insert: (drawing) => {
       sheet.layout = insertDrawing(sheet.layout, drawing);
     },
+    front: (id) => {
+      sheet.layout = bringToFront(sheet.layout, id);
+    },
+    back: (id) => {
+      sheet.layout = sendToBack(sheet.layout, id);
+    },
     edit: (id, chart) => {
       sheet.layout = changeChart(sheet.layout, id, chart);
     },
     layout: () => sheet.layout,
+    part: async (path) => partOf(await written(), path),
     saved: async () => {
-      const written = await writeWorkbook(read.book, read.calculator, { source: read.source });
-
-      if (!written.ok) {
-        throw new Error('the workbook was refused');
-      }
-
-      const again = await readWorkbook(written.bytes);
+      const again = await readWorkbook(await written());
 
       if (again.kind === 'rejected') {
         throw new Error('the written package was rejected');
@@ -163,6 +190,20 @@ const drawingsOf = async (
       return again.book.sheet('Sales')?.layout.drawings ?? [];
     },
   };
+};
+
+const withPhoto = async (part: string): Promise<string> => {
+  const book = await drawingsOf({ 'xl/drawings/drawing1.xml': part });
+
+  book.insert({
+    id: 'new',
+    name: 'Photo',
+    alt: '',
+    anchor: pictureAnchorAt(0, 0, { width: 10, height: 10 }),
+    content: { kind: DrawingKind.Picture, media: 'new', type: 'image/png', bytes: PIXELS },
+  });
+
+  return book.part('xl/drawings/drawing1.xml');
 };
 
 const formula = (node: FormulaNode | string | undefined): string | undefined =>
@@ -749,6 +790,154 @@ describe('sheet drawings', () => {
     ]);
 
     expect(saved[2]?.anchor).toEqual(point);
+  });
+
+  it('writes the order of the layers and keeps an object with a stand-in for old apps whole', async () => {
+    const book = await drawingsOf();
+    const [logo, chart, , , waterfall] = book.drawings;
+
+    book.front(logo?.id ?? '');
+    book.back(waterfall?.id ?? '');
+
+    book.insert({
+      id: 'new',
+      name: 'Photo',
+      alt: '',
+      anchor: pictureAnchorAt(0, 0, { width: 10, height: 10 }),
+      content: {
+        kind: DrawingKind.Picture,
+        media: 'new',
+        type: 'image/png',
+        bytes: PIXELS,
+      },
+    });
+
+    book.front(chart?.id ?? '');
+
+    const saved = await book.saved();
+
+    expect(saved.map((drawing) => drawing.name)).toEqual([
+      'Waterfall',
+      'Note',
+      'Mixed',
+      'Logo',
+      'Photo',
+      'Sales chart',
+    ]);
+
+    expect(saved[0]).toMatchObject({ anchor: waterfall?.anchor, content: waterfall?.content });
+  });
+
+  it('leaves a chart of a new kind whole when the order changes', async () => {
+    const waterfall =
+      '<cx:chartSpace xmlns:cx="urn:cx"><cx:chart><cx:plotArea/></cx:chart></cx:chartSpace>';
+
+    const book = await drawingsOf({ 'xl/charts/chartEx1.xml': waterfall });
+
+    book.front('xl/drawings/drawing1.xml#2');
+
+    expect(await book.part('xl/charts/chartEx1.xml')).toBe(waterfall);
+  });
+
+  it('returns a removed drawing to its place in the order when the removal is undone', async () => {
+    const book = await drawingsOf();
+    const names = book.drawings.map((drawing) => drawing.name);
+
+    const removed = book.apply.apply({
+      kind: StepKind.SetLayout,
+      sheet: 'Sales',
+      layout: removeDrawing(book.layout(), 'xl/drawings/drawing1.xml#2'),
+    });
+
+    expect(removed.ok && book.apply.apply(removed.inverse).ok).toBe(true);
+    expect((await book.saved()).map((drawing) => drawing.name)).toEqual(names);
+  });
+
+  it('moves the stand-in for old apps together with its drawing and removes both', async () => {
+    const book = await drawingsOf();
+
+    const moved: DrawingAnchor = {
+      kind: DrawingAnchorKind.Cells,
+      placement: DrawingPlacement.Absolute,
+      from: { row: 2, col: 11, dx: 0, dy: 0 },
+      to: { row: 6, col: 15, dx: 0, dy: 0 },
+    };
+
+    book.place('xl/drawings/drawing1.xml#6', moved);
+
+    const placed = await book.part('xl/drawings/drawing1.xml');
+
+    book.remove('xl/drawings/drawing1.xml#6');
+
+    const cleared = await book.part('xl/drawings/drawing1.xml');
+
+    expect(placed.split(`<xdr:from>${mark(11, 2)}</xdr:from>`)).toHaveLength(3);
+
+    expect([placed.includes('AlternateContent'), cleared.includes('AlternateContent')]).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it('keeps the prefix that only the requirement of an alternative names', async () => {
+    const declared = DRAWING_PART.replace(
+      '<mc:Choice Requires="cx1">',
+      '<mc:Choice xmlns:cx1="urn:chartex" Requires="cx1">',
+    );
+
+    const book = await drawingsOf({ 'xl/drawings/drawing1.xml': declared });
+
+    book.front('xl/drawings/drawing1.xml#2');
+
+    expect(await book.part('xl/drawings/drawing1.xml')).toContain(
+      '<mc:AlternateContent xmlns:mc="' + MARKUP + '" xmlns:cx1="urn:chartex"',
+    );
+  });
+
+  it('numbers new shapes after the ones of the file and tells repeated numbers apart', async () => {
+    const book = await drawingsOf({
+      'xl/drawings/drawing1.xml': DRAWING_PART.replace('id="2"', 'id="1500"').replace(
+        'id="4"',
+        'id="3"',
+      ),
+    });
+
+    const ids = book.drawings.map((drawing) => drawing.id);
+
+    book.insert({
+      id: 'new',
+      name: 'Added',
+      alt: 'Sales by item',
+      anchor: chartAnchorAt(20, 2),
+      content: { kind: DrawingKind.Chart, chart: chartOf(book.drawings[1]) },
+    });
+
+    const added = (await book.saved()).at(-1);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([added?.id, added?.alt]).toEqual(['xl/drawings/drawing1.xml#1501', 'Sales by item']);
+  });
+
+  it('adds a picture to an empty and to a damaged drawing part', async () => {
+    const empty = `<xdr:wsDr xmlns:xdr="${SPREADSHEET_DRAWING}"/>`;
+    const damaged = `<xdr:wsDr xmlns:xdr="${SPREADSHEET_DRAWING}"><xdr:oneCellAnchor></xdr:wsDr>`;
+
+    expect(await withPhoto(empty)).toMatch(
+      /^<xdr:wsDr [^>]+[^/]><xdr:oneCellAnchor .*Photo.*<\/xdr:wsDr>$/,
+    );
+
+    expect(await withPhoto(damaged)).toMatch(/[^/]><xdr:oneCellAnchor><xdr:oneCellAnchor .*Photo/);
+  });
+
+  it('leaves the part as it was while the order of the layers is its own', async () => {
+    const book = await drawingsOf();
+    const last = book.drawings.at(-1);
+    const before = book.layout();
+
+    book.front(last?.id ?? '');
+    book.back(book.drawings[0]?.id ?? '');
+
+    expect(book.layout()).toBe(before);
   });
 
   it('undoes a placement through the layout step and writes the original part', async () => {

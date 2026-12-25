@@ -225,13 +225,27 @@ export class SpreadsheetDriver {
   }
 
   get selectedDrawings(): number[] {
+    return this.drawingsMarked('selected');
+  }
+
+  get cutDrawings(): number[] {
+    return this.drawingsMarked('cut');
+  }
+
+  get drawingKinds(): (string | undefined)[] {
     return this.wrapper
       .findAll('.nui-spreadsheet__drawing')
-      .reduce<number[]>((selected, drawing, index) => {
-        if (drawing.classes('nui-spreadsheet__drawing--selected')) {
-          selected.push(index);
+      .map((drawing) => toneOf(drawing.classes(), 'nui-spreadsheet__drawing--kind-'));
+  }
+
+  private drawingsMarked(state: string): number[] {
+    return this.wrapper
+      .findAll('.nui-spreadsheet__drawing')
+      .reduce<number[]>((marked, drawing, index) => {
+        if (drawing.classes(`nui-spreadsheet__drawing--${state}`)) {
+          marked.push(index);
         }
-        return selected;
+        return marked;
       }, []);
   }
 
@@ -252,6 +266,12 @@ export class SpreadsheetDriver {
     return [...document.querySelectorAll(`${DRAWING_MENU} [role="menuitem"]`)].map(
       (item) => item.textContent?.trim() ?? '',
     );
+  }
+
+  get drawingMenuDisabled(): string[] {
+    return [
+      ...document.querySelectorAll(`${DRAWING_MENU} [role="menuitem"][aria-disabled="true"]`),
+    ].map((item) => item.textContent.trim());
   }
 
   get drawingMenuFocused(): boolean {
@@ -281,10 +301,14 @@ export class SpreadsheetDriver {
   }
 
   async chooseDrawingMenuItem(label: string): Promise<void> {
-    [...document.querySelectorAll<HTMLElement>(`${DRAWING_MENU} [role="menuitem"]`)]
-      .find((item) => item.textContent?.trim() === label)
-      ?.click();
+    const chosen = [
+      ...document.querySelectorAll<HTMLElement>(`${DRAWING_MENU} [role="menuitem"]`),
+    ].find((item) => item.textContent?.trim() === label);
 
+    chosen?.dispatchEvent(pointer('pointerdown'));
+    await nextTick();
+    chosen?.dispatchEvent(pointer('pointerup'));
+    chosen?.click();
     await nextTick();
   }
 
@@ -554,6 +578,11 @@ export class SpreadsheetDriver {
 
   placeCaret(at: number): void {
     this.editorField?.setSelectionRange(at, at);
+  }
+
+  async enterCell(row: number, col: number): Promise<void> {
+    await this.pressCell(row, col);
+    await this.focus(row, col);
   }
 
   async focus(row: number, col: number): Promise<void> {
@@ -1440,6 +1469,11 @@ export class SpreadsheetDriver {
 
   async addSheet(): Promise<void> {
     await this.wrapper.find('.nui-spreadsheet__tabs > button').trigger('click');
+  }
+
+  async openTab(name: string): Promise<void> {
+    this.tab(name)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
   }
 
   async renameTab(name: string, next: string): Promise<void> {

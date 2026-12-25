@@ -202,8 +202,8 @@ const docs: DocsMap = {
         en: 'Maximum number of cells in one copy. 200,000 by default. Rows past the limit are dropped, and screen readers announce it.',
       },
       clipboard: {
-        ru: 'Задаёт свой формат буфера обмена. `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` заменяет копирование и вырезание. `parse(data, target)` получает текст и HTML вставки и возвращает блок строк, а при `undefined` текст разбирает таблица.',
-        en: 'Sets a custom clipboard format. `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` replaces copy and cut. `parse(data, target)` receives the pasted text and HTML and returns a block of strings, and `undefined` leaves parsing to the table.',
+        ru: 'Задаёт свой формат буфера обмена: `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` заменяет копирование и вырезание. `parse(data, target)` получает текст и HTML вставки и возвращает блок строк, а при `undefined` текст разбирает таблица. `paste(data, { ranges, target })` и `cut(ranges)` берут вставку и вырезание на себя.',
+        en: 'Sets a custom clipboard format: `serialize({ ranges, rows, cols, headers, rowAt, keyAt }) → { text, html }` replaces copy and cut. `parse(data, target)` receives the pasted text and HTML and returns a block of strings, and `undefined` leaves parsing to the table. `paste(data, { ranges, target })` and `cut(ranges)` take over the paste and the cut.',
       },
       commands: {
         ru: 'Подключает свою историю правок вместо встроенной. `push(command)` получает каждую правку, а Ctrl+Z, Ctrl+Y и методы `undo` и `redo` вызывают `undo()` и `redo()`, которые возвращают число изменённых ячеек.',

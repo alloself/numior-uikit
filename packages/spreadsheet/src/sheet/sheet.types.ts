@@ -516,6 +516,12 @@ export interface SheetClipboardOptions {
   readonly sheet: () => Sheet | undefined;
   readonly cells: () => SheetCells | undefined;
   readonly editing: SheetEditing;
+  readonly drawings: DrawingPasting;
+}
+
+export interface DrawingPasting {
+  readonly paste: (text: string) => boolean;
+  readonly forget: () => void;
 }
 
 export interface SheetClipMark {

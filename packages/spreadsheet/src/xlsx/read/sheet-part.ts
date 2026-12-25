@@ -531,11 +531,11 @@ export const readSheetPart = async (
     archive,
     part,
     {
-      open: (element, attributes) => {
+      open: (element, attributes, prefixes) => {
         if (depth === 1 && element.local === OoxmlElement.SheetData) {
           inData = true;
         } else if (depth >= 1 && !inData) {
-          recorder.open(element, attributes);
+          recorder.open(element, attributes, prefixes);
         }
         depth += 1;
         if (

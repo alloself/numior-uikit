@@ -99,6 +99,7 @@ export type {
   SheetChartSeries,
   SheetDrawing,
 } from './drawings/drawing.types';
+export { bringToFront, drawingsInOrder, sendToBack } from './drawings/drawing-layers';
 export { canEditDrawing, changeChart, placeDrawing, removeDrawing } from './drawings/drawing-parts';
 export {
   chartAnchorAt,
@@ -111,6 +112,7 @@ export { chartPlace } from './drawings/chart-place';
 export { chartRoles, isFreeRole, withRole, type ChartRoles } from './drawings/chart-roles';
 export type { ChartData, ChartFrame } from './drawings/chart-table';
 export { PICTURE_TYPES, fittedPictureSize, pictureAnchorAt } from './drawings/picture-insert';
+export { toBase64 } from './wire/base64';
 export type {
   AlignmentStyle,
   BorderSide,

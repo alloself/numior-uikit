@@ -548,6 +548,19 @@ describe('merging layouts', () => {
     expect(namesOf(merged)).toEqual(['mine', 'theirs', 'new']);
   });
 
+  it('keeps the place one person gave a drawing and the layer another gave it', () => {
+    const base = { ...drawing('a', 'a'), layer: undefined };
+    const moved = { ...base, anchor: { ...base.anchor, width: 5, height: 5 } };
+
+    const merged = mergeLayouts(
+      layoutWith({ drawings: [base] }),
+      layoutWith({ drawings: [{ ...base, layer: 1 }] }),
+      layoutWith({ drawings: [moved] }),
+    );
+
+    expect(merged.drawings).toEqual([{ ...moved, layer: 1 }]);
+  });
+
   it('compares pictures by media and not by bytes', () => {
     const base = layoutWith({ drawings: [picture('a', 'one.png')] });
 

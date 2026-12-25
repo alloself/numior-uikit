@@ -89,6 +89,13 @@ The `parse` function receives the text and HTML from the clipboard and the top l
 and returns rows of cell values. The paste then goes on as usual: parsing by column type, rule
 checks and a single undo step for the whole paste.
 
+When your app changes the data itself, the `paste` function takes over the whole paste. It returns
+the ranges the table should select. An empty list leaves the selection as it is, and `undefined`
+runs the usual paste.
+
+The `cut` function runs once the cells are on the clipboard and before the table clears them. When it
+returns `true`, the table leaves them as they are.
+
 When `parse` returns `undefined`, the table parses the paste itself.
 
 <Example name="table/Clipboard" />

@@ -450,9 +450,11 @@ export const useTableEditing = <T>(options: TableEditingOptions<T>): TableEditin
     if (area === undefined) {
       return false;
     }
-    if (area.length > 0) {
-      options.select(area);
+    if (area.length === 0) {
+      return true;
     }
+
+    options.select(area);
     options.applied(options.keys());
     options.announce(options.messages.value.pasted({ count: areaOf(area), skipped: 0 }));
     return true;

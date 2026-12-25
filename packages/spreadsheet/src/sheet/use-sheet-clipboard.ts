@@ -8,6 +8,7 @@ import {
 import { yieldToHost } from '@numior/table/engine';
 import { computed, shallowRef } from 'vue';
 import { columnName, createCellClips, type CellRange, type ClipPaste } from '../core';
+import { sameClipText } from './clip-text';
 import type {
   SheetCells,
   SheetClipboard,
@@ -15,8 +16,6 @@ import type {
   SheetClipFrame,
   SheetClipMark,
 } from './sheet.types';
-
-const LINE_BREAKS = /\r\n?/g;
 
 const SYNC_CELLS = 20_000;
 
@@ -55,9 +54,6 @@ const slicedLines = async (
 
 const headerOf = (cells: SheetCells, cols: readonly number[]): string[] =>
   cols.map((col) => columnName(cells.colAt(col)));
-
-const sameText = (pasted: string, copied: string): boolean =>
-  pasted.replaceAll(LINE_BREAKS, '\n') === copied.replaceAll(LINE_BREAKS, '\n');
 
 export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboard => {
   const mark = shallowRef<SheetClipMark>();
@@ -108,6 +104,8 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
   ): NuiTableClipboardData | Promise<NuiTableClipboardData> => {
     const cells = options.cells();
 
+    options.drawings.forget();
+
     if (cells === undefined || scope.rows.length === 0) {
       return { text: '' };
     }
@@ -143,6 +141,10 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
     data: NuiTableClipboardData,
     scope: NuiTablePasteScope,
   ): NuiTableRanges | undefined => {
+    if (options.drawings.paste(data.text)) {
+      return [];
+    }
+
     const current = live();
     const cells = options.cells();
     const last = scope.ranges.at(-1);
@@ -151,7 +153,7 @@ export const useSheetClipboard = (options: SheetClipboardOptions): SheetClipboar
       return undefined;
     }
 
-    const result = sameText(data.text, current.text)
+    const result = sameClipText(data.text, current.text)
       ? placed(current, cells.rangeOf(last))
       : undefined;
 
