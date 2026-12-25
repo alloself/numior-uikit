@@ -319,6 +319,7 @@ test.describe('layout', () => {
       'border-start-start-radius',
       '3px',
     );
+
     await expect(layout.tooltip('Отчёты')).toBeHidden();
 
     const [toggle, flyout] = await Promise.all([boxOf(layout.subToggle), boxOf(layout.flyout)]);
