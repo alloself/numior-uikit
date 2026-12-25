@@ -315,10 +315,7 @@ test.describe('layout', () => {
     await expect(layout.flyout).toBeVisible();
     await expect(layout.flyout).toContainText('Отчёты');
 
-    await expect(layout.flyout.getByRole('link').first()).toHaveCSS(
-      'border-start-start-radius',
-      '3px',
-    );
+    await expect(layout.itemRow('report-sales')).toHaveCSS('border-start-start-radius', '3px');
 
     await expect(layout.tooltip('Отчёты')).toBeHidden();
 
