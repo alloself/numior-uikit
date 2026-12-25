@@ -85,6 +85,9 @@
   .nui-avatar-group__item {
     @apply inline-flex flex-none;
   }
+  .nui-avatar-group__item .nui-avatar:not([popover] *) {
+    @apply align-top;
+  }
   .nui-avatar-group__item + .nui-avatar-group__item {
     @apply ms-(--_gap);
   }
