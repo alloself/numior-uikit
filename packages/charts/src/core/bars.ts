@@ -1,21 +1,24 @@
 import type { BandScale } from './scales';
-import {
-  BarEnd,
-  ChartStacking,
-  type Box,
-  type ChartSeries,
-  type ChartSlot,
-  type SceneBar,
-} from './chart.types';
+import { BarEnd, type Box, type ChartSeries, type ChartSlot, type SceneBar } from './chart.types';
 
 export interface BarFrame {
   readonly horizontal: boolean;
   readonly mirrored: boolean;
   readonly band: BandScale;
+  readonly slots: readonly ChartSlot[];
+}
+
+export interface BarStack {
+  readonly positions: readonly number[];
+  readonly series: readonly ChartSeries[];
+  readonly percent: boolean;
   readonly value: (value: number) => number;
   readonly baseline: number;
-  readonly stacking: ChartStacking;
-  readonly slots: readonly ChartSlot[];
+}
+
+interface BarPlace {
+  readonly start: number;
+  readonly thickness: number;
 }
 
 interface Segment {
@@ -96,76 +99,53 @@ const valueAt = (series: ChartSeries, index: number): number | undefined => {
   return value === null || value === undefined || !Number.isFinite(value) ? undefined : value;
 };
 
-const clustered = (frame: BarFrame, series: readonly ChartSeries[], index: number): Segment[] => {
-  const count = Math.max(series.length, 1);
-  const room = frame.band.width - SURFACE_GAP * (count - 1);
-  const thickness = Math.max(Math.min(MAX_THICKNESS, room / count), 1);
-  const group = thickness * count + SURFACE_GAP * (count - 1);
+const placeOf = (frame: BarFrame, stacks: number, stack: number, index: number): BarPlace => {
+  const count = Math.max(stacks, 1);
+  const gaps = SURFACE_GAP * (count - 1);
+  const thickness = Math.max(Math.min(MAX_THICKNESS, (frame.band.width - gaps) / count), 1);
+  const group = thickness * count + gaps;
   const first = frame.band.start(index) + (frame.band.width - group) / 2;
+  const turn = frame.mirrored ? count - 1 - stack : stack;
 
-  return series.reduce<Segment[]>((segments, item, position) => {
-    const value = valueAt(item, index);
-
-    if (value !== undefined) {
-      segments.push({
-        series: position,
-        index,
-        value,
-        from: frame.baseline,
-        to: frame.value(value),
-        start:
-          first + (frame.mirrored ? count - 1 - position : position) * (thickness + SURFACE_GAP),
-        thickness,
-        round: true,
-      });
-    }
-    return segments;
-  }, []);
+  return { start: first + turn * (thickness + SURFACE_GAP), thickness };
 };
 
-const segmentStart = (frame: BarFrame, base: number, top: number): number => {
+const segmentStart = (stack: BarStack, base: number, top: number): number => {
   if (base === 0) {
-    return frame.baseline;
+    return stack.baseline;
   }
 
-  const from = frame.value(base);
+  const from = stack.value(base);
 
-  return from + Math.sign(frame.value(top) - from) * SURFACE_GAP;
+  return from + Math.sign(stack.value(top) - from) * SURFACE_GAP;
 };
 
-const stacked = (frame: BarFrame, series: readonly ChartSeries[], index: number): Segment[] => {
-  const values = series.map((item) => valueAt(item, index) ?? 0);
-  const total = values.reduce((sum, value) => sum + Math.abs(value), 0);
-
-  const share = (value: number): number =>
-    frame.stacking === ChartStacking.Percent && total > 0 ? value / total : value;
-
-  const thickness = Math.max(Math.min(MAX_THICKNESS, frame.band.width), 1);
-  const start = frame.band.start(index) + (frame.band.width - thickness) / 2;
+const segmentsOf = (stack: BarStack, place: BarPlace, index: number): Segment[] => {
+  const values = stack.series.map((item) => valueAt(item, index) ?? 0);
+  const total = stack.percent ? values.reduce((sum, value) => sum + Math.abs(value), 0) : 0;
   const lastPositive = values.findLastIndex((value) => value > 0);
   const lastNegative = values.findLastIndex((value) => value < 0);
   const sums = { positive: 0, negative: 0 };
 
-  return values.reduce<Segment[]>((segments, value, position) => {
+  return values.reduce<Segment[]>((segments, value, order) => {
     if (value === 0) {
       return segments;
     }
 
     const side = value > 0 ? 'positive' : 'negative';
     const base = sums[side];
-    const top = base + share(value);
+    const top = base + (total > 0 ? value / total : value);
 
     sums[side] = top;
 
     segments.push({
-      series: position,
+      ...place,
+      series: stack.positions[order] ?? order,
       index,
       value,
-      from: segmentStart(frame, base, top),
-      to: frame.value(top),
-      start,
-      thickness,
-      round: position === (value > 0 ? lastPositive : lastNegative),
+      from: segmentStart(stack, base, top),
+      to: stack.value(top),
+      round: order === (value > 0 ? lastPositive : lastNegative),
     });
 
     return segments;
@@ -174,23 +154,23 @@ const stacked = (frame: BarFrame, series: readonly ChartSeries[], index: number)
 
 export const layoutBars = (
   frame: BarFrame,
-  series: readonly ChartSeries[],
+  stacks: readonly BarStack[],
   count: number,
-): SceneBar[] =>
-  Array.from({ length: count }, (_unused, index) =>
-    frame.stacking === ChartStacking.None
-      ? clustered(frame, series, index)
-      : stacked(frame, series, index),
-  ).reduce<SceneBar[]>((bars, segments) => {
-    segments.forEach((segment) => {
-      const bar = barOf(frame, segment);
+): SceneBar[] => {
+  const bars: SceneBar[] = [];
 
-      if (bar === undefined) {
-        return;
+  for (let index = 0; index < count; index += 1) {
+    for (const [order, stack] of stacks.entries()) {
+      for (const segment of segmentsOf(stack, placeOf(frame, stacks.length, order, index), index)) {
+        const bar = barOf(frame, segment);
+
+        if (bar === undefined) {
+          continue;
+        }
+
+        bars.push(bar);
       }
-
-      bars.push(bar);
-    });
-
-    return bars;
-  }, []);
+    }
+  }
+  return bars;
+};

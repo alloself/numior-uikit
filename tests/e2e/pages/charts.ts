@@ -16,6 +16,7 @@ const PLOT_EDGE = 3;
 export class ChartsSection {
   readonly section: Locator;
   readonly columns: Locator;
+  readonly mixed: Locator;
   readonly bars: Locator;
   readonly lines: Locator;
   readonly areas: Locator;
@@ -33,6 +34,7 @@ export class ChartsSection {
   constructor(private readonly page: Page) {
     this.section = page.locator('section[aria-labelledby="charts-title"]');
     this.columns = page.getByTestId('chart-columns');
+    this.mixed = page.getByTestId('chart-mixed');
     this.bars = page.getByTestId('chart-bars');
     this.lines = page.getByTestId('chart-lines');
     this.areas = page.getByTestId('chart-areas');
@@ -113,6 +115,12 @@ export class ChartsSection {
       width: plot.right - plot.left,
       height: plot.top - PLOT_EDGE,
     });
+  }
+
+  valueTicks(chart: Locator, side: 'start' | 'end'): Locator {
+    return chart.locator(
+      `.nui-chart__text--value-tick.nui-chart__text--anchor-${side === 'start' ? 'end' : 'start'}`,
+    );
   }
 
   points(chart: Locator): Locator {

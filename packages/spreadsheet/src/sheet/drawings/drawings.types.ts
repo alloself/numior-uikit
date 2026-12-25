@@ -63,6 +63,7 @@ export type ShownDrawing =
       readonly spec: ChartSpec;
       readonly title: string | undefined;
       readonly legend: boolean;
+      readonly adjustable: boolean;
       readonly label: string;
     }
   | {

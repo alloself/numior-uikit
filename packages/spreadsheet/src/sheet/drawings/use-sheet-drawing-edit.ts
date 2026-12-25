@@ -122,7 +122,7 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
   };
 
   const openSettings = (shown: ShownDrawing): void => {
-    if (shown.kind !== ShownDrawingKind.Chart || !canEdit(shown)) {
+    if (shown.kind !== ShownDrawingKind.Chart || !shown.adjustable || !canEdit(shown)) {
       return;
     }
 

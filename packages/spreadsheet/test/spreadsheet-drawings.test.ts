@@ -142,6 +142,31 @@ const TWO_SERIES: SheetDrawing = {
   },
 };
 
+const MIXED: SheetDrawing = {
+  ...CHART,
+  content: {
+    kind: DrawingKind.Chart,
+    chart: {
+      kind: SheetChartKind.Column,
+      title: 'Sales and margin',
+      legend: true,
+      stacking: SheetChartStacking.None,
+      gaps: SheetChartGaps.Break,
+      hole: undefined,
+      series: [
+        { name: 'Sales', categories: undefined, values: reference('Sales!$B$2:$B$4') },
+        {
+          name: 'Margin',
+          categories: undefined,
+          values: reference('Sales!$B$2:$B$4'),
+          mark: 'line',
+          axis: 'secondary',
+        },
+      ],
+    },
+  },
+};
+
 const SHAPE: SheetDrawing = {
   id: 'shape',
   name: 'Arrow',
@@ -578,6 +603,20 @@ describe('NuiSpreadsheet drawings', () => {
     await sheet.doubleClickDrawing(0);
 
     expect(sheet.chartSettingsOpen).toBe(false);
+  });
+
+  it('draws a combined chart and leaves only removal in its menu', async () => {
+    const book = drawnBook([MIXED]);
+    const sheet = sheetOf(book);
+
+    await sheet.clickDrawing(0);
+    await sheet.press('Enter');
+    await sheet.openDrawingMenu(0);
+
+    expect(sheet.chartBars(0)).toBe(3);
+    expect(sheet.chartSettingsOpen).toBe(false);
+    expect(sheet.chartSettingsOffered).toBe(false);
+    expect(sheet.drawingMenuItems).toEqual(['Delete']);
   });
 
   it('changes the chart type and undo brings it back', async () => {

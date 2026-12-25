@@ -1,10 +1,12 @@
-import { clamp } from 'lodash-es';
+import { clamp, groupBy, sortBy } from 'lodash-es';
 import { emuOfPixels } from '../../core/drawings/drawings';
 import {
   DrawingAnchorKind,
   DrawingPlacement,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartSeriesAxis,
   SheetChartStacking,
   type DrawingAnchor,
   type DrawingMark,
@@ -16,6 +18,21 @@ import type { FormulaNode } from '../../core/formula/formula.types';
 import { printFormula } from '../../core/formula/printer';
 import { escapeAttribute, escapeText } from '../xml/writer';
 
+interface AxisPair {
+  readonly category: number;
+  readonly value: number;
+}
+
+interface AxisXml {
+  readonly tag: string;
+  readonly id: number;
+  readonly cross: number;
+  readonly position: string;
+  readonly grid?: boolean;
+  readonly hidden?: boolean;
+  readonly opposite?: boolean;
+}
+
 const HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 const SPREADSHEET_DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
@@ -26,17 +43,25 @@ const CHART = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
 
 const RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
-const CATEGORY_AXIS = 111;
+const AXES: Readonly<Record<SheetChartSeriesAxis, AxisPair>> = {
+  [SheetChartSeriesAxis.Primary]: { category: 111, value: 222 },
+  [SheetChartSeriesAxis.Secondary]: { category: 333, value: 444 },
+};
 
-const VALUE_AXIS = 222;
+const MARK_KINDS: Readonly<Record<SheetChartMark, SheetChartKind>> = {
+  [SheetChartMark.Area]: SheetChartKind.Area,
+  [SheetChartMark.Column]: SheetChartKind.Column,
+  [SheetChartMark.Line]: SheetChartKind.Line,
+};
 
 const DOUGHNUT_HOLE = 0.5;
 
 const HOLE_PERCENTS = { least: 1, most: 90 } as const;
 
-const AXIS_IDS = `<c:axId val="${String(CATEGORY_AXIS)}"/><c:axId val="${String(VALUE_AXIS)}"/>`;
-
 const NAMESPACES = `xmlns:xdr="${SPREADSHEET_DRAWING}" xmlns:a="${DRAWING}" xmlns:r="${RELATIONSHIPS}"`;
+
+const axisIds = ({ category, value }: AxisPair): string =>
+  `<c:axId val="${String(category)}"/><c:axId val="${String(value)}"/>`;
 
 const formulaXml = (node: FormulaNode): string => `<c:f>${escapeText(printFormula(node))}</c:f>`;
 
@@ -72,48 +97,131 @@ const groupingOf = (stacking: SheetChartStacking, plain: string): string => {
   }
 };
 
-const axisXml = (tag: string, id: number, cross: number, position: string, extra: string): string =>
-  `<c:${tag}><c:axId val="${String(id)}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${position}"/>${extra}<c:crossAx val="${String(cross)}"/><c:crosses val="autoZero"/></c:${tag}>`;
-
-const GRID = '<c:majorGridlines/>';
+const axisXml = ({ tag, id, cross, position, grid, hidden, opposite }: AxisXml): string =>
+  `<c:${tag}><c:axId val="${String(id)}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="${hidden === true ? '1' : '0'}"/><c:axPos val="${position}"/>${grid === true ? '<c:majorGridlines/>' : ''}<c:crossAx val="${String(cross)}"/><c:crosses val="${opposite === true ? 'max' : 'autoZero'}"/></c:${tag}>`;
 
 const holePercent = (hole = DOUGHNUT_HOLE): number =>
   clamp(Math.round(hole * 100), HOLE_PERCENTS.least, HOLE_PERCENTS.most);
 
-const axesXml = (kind: SheetChartKind): string => {
+const primaryAxes = (kind: SheetChartKind): string => {
+  const { category, value } = AXES[SheetChartSeriesAxis.Primary];
   const sideways = kind === SheetChartKind.Bar;
-  const first = kind === SheetChartKind.Scatter ? 'valAx' : 'catAx';
+  const tag = kind === SheetChartKind.Scatter ? 'valAx' : 'catAx';
 
   return (
-    axisXml(first, CATEGORY_AXIS, VALUE_AXIS, sideways ? 'l' : 'b', '') +
-    axisXml('valAx', VALUE_AXIS, CATEGORY_AXIS, sideways ? 'b' : 'l', GRID)
+    axisXml({ tag, id: category, cross: value, position: sideways ? 'l' : 'b' }) +
+    axisXml({
+      tag: 'valAx',
+      id: value,
+      cross: category,
+      position: sideways ? 'b' : 'l',
+      grid: true,
+    })
   );
 };
 
-const barXml = (chart: SheetChart, series: string): string => {
-  const direction = chart.kind === SheetChartKind.Bar ? 'bar' : 'col';
-  const overlap = chart.stacking === SheetChartStacking.None ? '' : '<c:overlap val="100"/>';
+const secondaryAxes = (): string => {
+  const { category, value } = AXES[SheetChartSeriesAxis.Secondary];
 
-  return `<c:barChart><c:barDir val="${direction}"/><c:grouping val="${groupingOf(chart.stacking, 'clustered')}"/><c:varyColors val="0"/>${series}<c:gapWidth val="150"/>${overlap}${AXIS_IDS}</c:barChart>`;
+  return (
+    axisXml({ tag: 'valAx', id: value, cross: category, position: 'r', opposite: true }) +
+    axisXml({ tag: 'catAx', id: category, cross: value, position: 'b', hidden: true })
+  );
 };
 
-const plotXml = (chart: SheetChart, series: string): string => {
-  const grouping = `<c:grouping val="${groupingOf(chart.stacking, 'standard')}"/>`;
+const barXml = (
+  kind: SheetChartKind,
+  stacking: SheetChartStacking,
+  series: string,
+  ids: string,
+): string => {
+  const direction = kind === SheetChartKind.Bar ? 'bar' : 'col';
+  const overlap = stacking === SheetChartStacking.None ? '' : '<c:overlap val="100"/>';
 
+  return `<c:barChart><c:barDir val="${direction}"/><c:grouping val="${groupingOf(stacking, 'clustered')}"/><c:varyColors val="0"/>${series}<c:gapWidth val="150"/>${overlap}${ids}</c:barChart>`;
+};
+
+const groupXml = (
+  kind: SheetChartKind,
+  stacking: SheetChartStacking,
+  series: string,
+  axes: AxisPair,
+): string => {
+  const grouping = `<c:grouping val="${groupingOf(stacking, 'standard')}"/>`;
+  const ids = axisIds(axes);
+
+  switch (kind) {
+    case SheetChartKind.Line:
+      return `<c:lineChart>${grouping}<c:varyColors val="0"/>${series}<c:marker val="1"/>${ids}</c:lineChart>`;
+    case SheetChartKind.Area:
+      return `<c:areaChart>${grouping}<c:varyColors val="0"/>${series}${ids}</c:areaChart>`;
+    default:
+      return barXml(kind, stacking, series, ids);
+  }
+};
+
+const axisOf = (chart: SheetChart, series: SheetChartSeries): SheetChartSeriesAxis =>
+  (chart.kind === SheetChartKind.Bar ? undefined : series.axis) ?? SheetChartSeriesAxis.Primary;
+
+const kindOf = (chart: SheetChart, series: SheetChartSeries): SheetChartKind =>
+  chart.kind === SheetChartKind.Bar || series.mark === undefined
+    ? chart.kind
+    : MARK_KINDS[series.mark];
+
+const groupsXml = (chart: SheetChart): string => {
+  if (chart.series.length === 0) {
+    return groupXml(chart.kind, chart.stacking, '', AXES[SheetChartSeriesAxis.Primary]);
+  }
+
+  const groups = groupBy(
+    chart.series.map((series, index) => ({
+      kind: kindOf(chart, series),
+      axis: axisOf(chart, series),
+      xml: plainSeries(series, index),
+    })),
+    ({ axis, kind }) => `${axis} ${kind}`,
+  );
+
+  const ordered = sortBy(Object.values(groups), ([first]) =>
+    first?.axis === SheetChartSeriesAxis.Secondary ? 1 : 0,
+  );
+
+  return ordered
+    .map((group) => {
+      const [first] = group;
+      const kind = first?.kind ?? chart.kind;
+
+      return groupXml(
+        kind,
+        kind === chart.kind ? chart.stacking : SheetChartStacking.None,
+        group.map(({ xml }) => xml).join(''),
+        AXES[first?.axis ?? SheetChartSeriesAxis.Primary],
+      );
+    })
+    .join('');
+};
+
+const plainPlotXml = (chart: SheetChart): string => {
+  const twoScales = chart.series.some(
+    (series) => axisOf(chart, series) === SheetChartSeriesAxis.Secondary,
+  );
+
+  return groupsXml(chart) + primaryAxes(chart.kind) + (twoScales ? secondaryAxes() : '');
+};
+
+const plotXml = (chart: SheetChart): string => {
   switch (chart.kind) {
     case SheetChartKind.Column:
     case SheetChartKind.Bar:
-      return barXml(chart, series) + axesXml(chart.kind);
     case SheetChartKind.Line:
-      return `<c:lineChart>${grouping}<c:varyColors val="0"/>${series}<c:marker val="1"/>${AXIS_IDS}</c:lineChart>${axesXml(chart.kind)}`;
     case SheetChartKind.Area:
-      return `<c:areaChart>${grouping}<c:varyColors val="0"/>${series}${AXIS_IDS}</c:areaChart>${axesXml(chart.kind)}`;
+      return plainPlotXml(chart);
     case SheetChartKind.Pie:
-      return `<c:pieChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="0"/></c:pieChart>`;
+      return `<c:pieChart><c:varyColors val="1"/>${chart.series.map(plainSeries).join('')}<c:firstSliceAng val="0"/></c:pieChart>`;
     case SheetChartKind.Doughnut:
-      return `<c:doughnutChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="0"/><c:holeSize val="${String(holePercent(chart.hole))}"/></c:doughnutChart>`;
+      return `<c:doughnutChart><c:varyColors val="1"/>${chart.series.map(plainSeries).join('')}<c:firstSliceAng val="0"/><c:holeSize val="${String(holePercent(chart.hole))}"/></c:doughnutChart>`;
     case SheetChartKind.Scatter:
-      return `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${series}${AXIS_IDS}</c:scatterChart>${axesXml(chart.kind)}`;
+      return `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${chart.series.map(dotSeries).join('')}${axisIds(AXES[SheetChartSeriesAxis.Primary])}</c:scatterChart>${primaryAxes(chart.kind)}`;
   }
 };
 
@@ -123,15 +231,13 @@ const titleXml = (title: string | undefined): string =>
     : `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>${escapeText(title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`;
 
 export const chartXml = (chart: SheetChart): string => {
-  const write = chart.kind === SheetChartKind.Scatter ? dotSeries : plainSeries;
-  const series = chart.series.map(write).join('');
   const blanks = chart.gaps === SheetChartGaps.Connect ? 'span' : 'gap';
 
   const legend = chart.legend
     ? '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>'
     : '';
 
-  return `${HEADER}<c:chartSpace xmlns:c="${CHART}" xmlns:a="${DRAWING}" xmlns:r="${RELATIONSHIPS}"><c:chart>${titleXml(chart.title)}<c:plotArea><c:layout/>${plotXml(chart, series)}</c:plotArea>${legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="${blanks}"/></c:chart></c:chartSpace>`;
+  return `${HEADER}<c:chartSpace xmlns:c="${CHART}" xmlns:a="${DRAWING}" xmlns:r="${RELATIONSHIPS}"><c:chart>${titleXml(chart.title)}<c:plotArea><c:layout/>${plotXml(chart)}</c:plotArea>${legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="${blanks}"/></c:chart></c:chartSpace>`;
 };
 
 const markXml = (tag: string, mark: DrawingMark): string =>

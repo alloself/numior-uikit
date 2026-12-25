@@ -5,6 +5,8 @@ import {
   DrawingPlacement,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartSeriesAxis,
   SheetChartStacking,
   StepKind,
   chartAnchorAt,
@@ -64,6 +66,22 @@ const COLUMN_CHART = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 const COMBO_CHART = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="${CHART}"><c:chart><c:autoTitleDeleted val="1"/><c:plotArea><c:barChart><c:barDir val="bar"/></c:barChart><c:lineChart/></c:plotArea></c:chart></c:chartSpace>`;
+
+const mixedXml = (groups: string): string =>
+  `<?xml version="1.0"?><c:chartSpace xmlns:c="${CHART}"><c:chart><c:plotArea>${groups}<c:catAx><c:axId val="1"/><c:crossAx val="2"/></c:catAx><c:valAx><c:axId val="2"/><c:crossAx val="1"/></c:valAx><c:valAx><c:axId val="4"/><c:crossAx val="3"/></c:valAx><c:catAx><c:axId val="3"/><c:crossAx val="4"/></c:catAx></c:plotArea></c:chart></c:chartSpace>`;
+
+const PRIMARY = '<c:axId val="1"/><c:axId val="2"/>';
+
+const SECONDARY = '<c:axId val="3"/><c:axId val="4"/>';
+
+const columnsXml = (grouping: string, content: string, axes: string): string =>
+  `<c:barChart><c:barDir val="col"/><c:grouping val="${grouping}"/>${content}${axes}</c:barChart>`;
+
+const linesXml = (grouping: string, content: string, axes: string): string =>
+  `<c:lineChart><c:grouping val="${grouping}"/>${content}${axes}</c:lineChart>`;
+
+const seriesPair = (from: number): string =>
+  series(from, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(from + 1, 'Sales!$D$1', 'Sales!$D$2:$D$4');
 
 const DRAWING_RELATIONSHIPS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="${PACKAGE}"><Relationship Id="rId1" Type="${OFFICE}/image" Target="../media/image1.png"/><Relationship Id="rId2" Type="${OFFICE}/chart" Target="../charts/chart1.xml"/><Relationship Id="rId3" Type="${OFFICE}/chart" Target="../charts/chart2.xml"/><Relationship Id="rId4" Type="http://schemas.microsoft.com/office/2014/relationships/chartEx" Target="../charts/chartEx1.xml"/></Relationships>`;
@@ -146,6 +164,9 @@ const chartOf = (drawing: SheetDrawing | undefined): SheetChart => {
   }
   return drawing.content.chart;
 };
+
+const seriesPlaces = (chart: SheetChart) =>
+  chart.series.map((entry) => [formula(entry.values), entry.mark, entry.axis]);
 
 const seriesTexts = (chart: SheetChart) =>
   chart.series.map((entry) => ({
@@ -261,6 +282,198 @@ describe('sheet drawings', () => {
       SheetChartKind.Scatter,
       SheetChartGaps.Break,
       [{ name: undefined, categories: 'Sales!$B$2:$B$4', values: 'Sales!$D$2:$D$4' }],
+    ]);
+  });
+
+  it('keeps the name of a series whose data label takes its text from another cell', async () => {
+    const label =
+      '<c:dLbls><c:dLbl><c:idx val="0"/><c:tx><c:strRef><c:f>Sales!$A$3</c:f></c:strRef></c:tx></c:dLbl></c:dLbls>';
+
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart1.xml': COLUMN_CHART.replace('<c:cat>', `${label}<c:cat>`),
+    });
+
+    expect(seriesTexts(chartOf(drawings[1])).map(({ name }) => name)).toEqual([
+      'Sales!$B$1',
+      'Sales!$D$1',
+    ]);
+  });
+
+  it('reads stacked columns with a line on the second scale in the order of the series', async () => {
+    const line =
+      '<c:trendline><c:trendlineType val="poly"/><c:order val="9"/></c:trendline><c:cat>';
+
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart2.xml': mixedXml(
+        columnsXml(
+          'stacked',
+          series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(2, 'Sales!$D$1', 'Sales!$D$2:$D$4'),
+          PRIMARY,
+        ) +
+          linesXml(
+            'standard',
+            series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4').replace('<c:cat>', line),
+            SECONDARY,
+          ),
+      ),
+    });
+
+    const chart = chartOf(drawings[3]);
+
+    expect([chart.kind, chart.stacking]).toEqual([
+      SheetChartKind.Column,
+      SheetChartStacking.Stacked,
+    ]);
+
+    expect(seriesPlaces(chart)).toEqual([
+      ['Sales!$B$2:$B$4', undefined, undefined],
+      ['Sales!$C$2:$C$4', SheetChartMark.Line, SheetChartSeriesAxis.Secondary],
+      ['Sales!$D$2:$D$4', undefined, undefined],
+    ]);
+  });
+
+  it('takes the kind from the stacked plot and lets a single series join any stacking', async () => {
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        linesXml('standard', series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4'), PRIMARY) +
+          columnsXml(
+            'percentStacked',
+            series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4') + series(2, 'Sales!$D$1', 'Sales!$D$2:$D$4'),
+            PRIMARY,
+          ),
+      ),
+      'xl/charts/chart2.xml': mixedXml(
+        columnsXml(
+          'stacked',
+          series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4'),
+          PRIMARY,
+        ) + columnsXml('clustered', series(2, 'Sales!$D$1', 'Sales!$D$2:$D$4'), SECONDARY),
+      ),
+    });
+
+    const shares = chartOf(drawings[1]);
+
+    expect([shares.kind, shares.stacking]).toEqual([
+      SheetChartKind.Column,
+      SheetChartStacking.Percent,
+    ]);
+
+    expect(seriesPlaces(shares)[0]).toEqual(['Sales!$B$2:$B$4', SheetChartMark.Line, undefined]);
+
+    const scales = chartOf(drawings[3]);
+
+    expect(scales.stacking).toBe(SheetChartStacking.Stacked);
+
+    expect(seriesPlaces(scales)[2]).toEqual([
+      'Sales!$D$2:$D$4',
+      undefined,
+      SheetChartSeriesAxis.Secondary,
+    ]);
+  });
+
+  it('labels a combined plot whose parts are stacked in different ways', async () => {
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        columnsXml('stacked', seriesPair(0), PRIMARY) +
+          linesXml('stacked', seriesPair(2), SECONDARY),
+      ),
+      'xl/charts/chart2.xml': mixedXml(
+        columnsXml('stacked', seriesPair(0), PRIMARY) +
+          columnsXml('clustered', seriesPair(2), SECONDARY),
+      ),
+    });
+
+    expect([drawings[1]?.content, drawings[3]?.content]).toEqual([
+      { kind: DrawingKind.Foreign, label: 'combo' },
+      { kind: DrawingKind.Foreign, label: 'combo' },
+    ]);
+  });
+
+  it('labels a combined plot that would lose the labels or the bars of a part', async () => {
+    const other = series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4').replaceAll('$A$', '$D$');
+
+    const columns = columnsXml(
+      'stacked',
+      series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(2, 'Sales!$D$1', 'Sales!$D$2:$D$4'),
+      PRIMARY,
+    );
+
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(columns + linesXml('standard', other, SECONDARY)),
+      'xl/charts/chart2.xml': mixedXml(columns + columnsXml('clustered', other, PRIMARY)),
+    });
+
+    expect([drawings[1]?.content, drawings[3]?.content]).toEqual([
+      { kind: DrawingKind.Foreign, label: 'combo' },
+      { kind: DrawingKind.Foreign, label: 'combo' },
+    ]);
+  });
+
+  it('draws a combined plot whose other categories the file hides', async () => {
+    const lines = linesXml(
+      'standard',
+      series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4').replaceAll('$A$', '$D$'),
+      SECONDARY,
+    );
+
+    const { drawings } = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        columnsXml('clustered', series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4'), PRIMARY) + lines,
+      ).replace('<c:catAx><c:axId val="3"/>', '<c:catAx><c:axId val="3"/><c:delete val="1"/>'),
+    });
+
+    expect(chartOf(drawings[1]).series[1]?.axis).toBe(SheetChartSeriesAxis.Secondary);
+  });
+
+  it('keeps a changed chart without series a chart', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(columnsXml('clustered', '', PRIMARY)),
+    });
+
+    const [, drawing] = book.drawings;
+    const chart = chartOf(drawing);
+
+    book.edit(drawing?.id ?? '', { ...chart, title: 'Soon' });
+
+    const [, saved] = await book.saved();
+
+    expect(chartOf(saved)).toEqual({ ...chart, series: [], title: 'Soon' });
+  });
+
+  it('writes a changed combined chart with both scales and reads it back', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        columnsXml(
+          'stacked',
+          series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4') + series(1, 'Sales!$C$1', 'Sales!$C$2:$C$4'),
+          PRIMARY,
+        ) + linesXml('standard', series(2, 'Sales!$D$1', 'Sales!$D$2:$D$4'), SECONDARY),
+      ),
+    });
+
+    const [, drawing] = book.drawings;
+    const chart = chartOf(drawing);
+
+    book.edit(drawing?.id ?? '', { ...chart, title: 'Sales and margin' });
+
+    const [, saved] = await book.saved();
+
+    expect(chartOf(saved)).toEqual({ ...chart, title: 'Sales and margin' });
+  });
+
+  it('keeps the look and the scale of a series when its cells move', async () => {
+    const book = await drawingsOf({
+      'xl/charts/chart1.xml': mixedXml(
+        columnsXml('clustered', series(0, 'Sales!$B$1', 'Sales!$B$2:$B$4'), PRIMARY) +
+          linesXml('standard', series(1, 'Sales!$D$1', 'Sales!$D$2:$D$4'), SECONDARY),
+      ),
+    });
+
+    book.apply.apply({ kind: 'insertLines', sheet: 'Sales', axis: 'rows', at: 0, count: 1 });
+
+    expect(seriesPlaces(chartOf(book.drawings[1]))).toEqual([
+      ['Sales!$B$3:$B$5', undefined, undefined],
+      ['Sales!$D$3:$D$5', SheetChartMark.Line, SheetChartSeriesAxis.Secondary],
     ]);
   });
 

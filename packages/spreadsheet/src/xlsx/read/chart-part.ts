@@ -3,12 +3,12 @@ import {
   SheetChartKind,
   SheetChartStacking,
   type SheetChart,
-  type SheetChartSeries,
 } from '../../core/drawings/drawing.types';
 import type { FormulaNode } from '../../core/formula/formula.types';
 import { OoxmlAttribute, OoxmlElement } from '../ooxml.types';
 import type { XmlAttribute, XmlName } from '../xml/xml.types';
 import type { ZipArchive } from '../zip/zip.types';
+import { plottedChart, type PlotGroup } from './chart-groups';
 import { XlsxPartError, attributeOf, numberOf, readPart, type PartOptions } from './ooxml';
 import { parseFileFormula } from './file-formula';
 
@@ -24,13 +24,25 @@ interface SeriesDraft {
   name: FormulaNode | string | undefined;
   categories: FormulaNode | undefined;
   values: FormulaNode | undefined;
+  order: number;
 }
 
-interface ChartDraft {
-  readonly plots: string[];
+interface GroupDraft {
+  readonly plot: string;
+  readonly axes: string[];
   readonly series: SeriesDraft[];
   direction: string | undefined;
   grouping: string | undefined;
+}
+
+interface AxisDraft {
+  id: string | undefined;
+  hidden: boolean;
+}
+
+interface ChartDraft {
+  readonly groups: GroupDraft[];
+  readonly categoryAxes: AxisDraft[];
   hole: number | undefined;
   blanks: string | undefined;
   legend: boolean;
@@ -74,6 +86,8 @@ const FOREIGN_PLOTS = new Set([
   'bubbleChart',
 ]);
 
+const CATEGORY_AXES = new Set<string>([OoxmlElement.CatAx, OoxmlElement.DateAx]);
+
 const SERIES_FIELDS: ReadonlyMap<string, SeriesField> = new Map([
   [OoxmlElement.Tx, SeriesField.Name],
   [OoxmlElement.Cat, SeriesField.Categories],
@@ -89,47 +103,52 @@ const STACKINGS: ReadonlyMap<string | undefined, SheetChartStacking> = new Map([
 
 const TRUE_VALUES = new Set(['1', 'true']);
 
+const DEFAULT_FLAG = '1';
+
 const formulaOf = (text: string): FormulaNode | undefined => {
   const parsed = parseFileFormula(text.trim());
 
   return parsed.ok ? parsed.ast : undefined;
 };
 
-const kindOf = (draft: ChartDraft): SheetChartKind | undefined => {
-  const [plot] = draft.plots;
-
+const kindOf = ({ plot, direction }: GroupDraft): SheetChartKind | undefined => {
   if (plot === OoxmlElement.BarChart) {
-    return draft.direction === BAR_DIRECTION ? SheetChartKind.Bar : SheetChartKind.Column;
+    return direction === BAR_DIRECTION ? SheetChartKind.Bar : SheetChartKind.Column;
   }
-  return plot === undefined ? undefined : PLOTS.get(plot);
+  return PLOTS.get(plot);
+};
+
+const groupOf = (draft: GroupDraft, axes: readonly AxisDraft[]): PlotGroup => ({
+  kind: kindOf(draft),
+  stacking: STACKINGS.get(draft.grouping) ?? SheetChartStacking.None,
+  axes: draft.axes.join(' '),
+  labelled: axes.some(({ id, hidden }) => !hidden && id !== undefined && draft.axes.includes(id)),
+  series: draft.series,
+});
+
+const labelOf = ([first, ...rest]: readonly GroupDraft[]): string => {
+  if (first === undefined) {
+    return 'chart';
+  }
+  return rest.length === 0 ? first.plot : 'combo';
 };
 
 const chartOf = (draft: ChartDraft): ChartReading => {
-  const kind = kindOf(draft);
+  const plotted = plottedChart(draft.groups.map((group) => groupOf(group, draft.categoryAxes)));
 
-  if (draft.plots.length !== 1) {
-    return { ok: false, label: draft.plots.length === 0 ? 'chart' : 'combo' };
+  if (plotted === undefined) {
+    return { ok: false, label: labelOf(draft.groups) };
   }
-  if (kind === undefined) {
-    return { ok: false, label: draft.plots[0] ?? 'chart' };
-  }
-
-  const series = draft.series.map((entry): SheetChartSeries => ({
-    name: entry.name,
-    categories: entry.categories,
-    values: entry.values,
-  }));
 
   return {
     ok: true,
     chart: {
-      kind,
+      ...plotted,
       title: draft.titleDeleted ? undefined : draft.title,
       legend: draft.legend,
-      stacking: STACKINGS.get(draft.grouping) ?? SheetChartStacking.None,
       gaps: draft.blanks === SPAN_BLANKS ? SheetChartGaps.Connect : SheetChartGaps.Break,
-      hole: kind === SheetChartKind.Doughnut ? (draft.hole ?? DEFAULT_HOLE) / 100 : undefined,
-      series,
+      hole:
+        plotted.kind === SheetChartKind.Doughnut ? (draft.hole ?? DEFAULT_HOLE) / 100 : undefined,
     },
   };
 };
@@ -142,10 +161,8 @@ const isTitleText = (name: XmlName): boolean =>
 
 const createChartDrafter = () => {
   const draft: ChartDraft = {
-    plots: [],
-    series: [],
-    direction: undefined,
-    grouping: undefined,
+    groups: [],
+    categoryAxes: [],
     hole: undefined,
     blanks: undefined,
     legend: false,
@@ -153,8 +170,11 @@ const createChartDrafter = () => {
     titleDeleted: false,
   };
 
+  let group: GroupDraft | undefined;
+  let axis: AxisDraft | undefined;
   let series: SeriesDraft | undefined;
   let seriesField: SeriesField | undefined;
+  let depth = 0;
   let inTitle = 0;
   let inPlotArea = 0;
   let capture: Capture | undefined;
@@ -173,12 +193,6 @@ const createChartDrafter = () => {
       case OoxmlElement.Legend:
         draft.legend = true;
         return true;
-      case OoxmlElement.BarDir:
-        draft.direction = valueOf(attributes);
-        return true;
-      case OoxmlElement.Grouping:
-        draft.grouping = valueOf(attributes);
-        return true;
       case OoxmlElement.HoleSize:
         draft.hole = numberOf(valueOf(attributes)?.replace('%', ''), DEFAULT_HOLE);
         return true;
@@ -190,11 +204,60 @@ const createChartDrafter = () => {
     }
   };
 
-  const openSeriesPart = (local: string): void => {
+  const openGroupPart = (
+    target: GroupDraft,
+    local: string,
+    attributes: readonly XmlAttribute[],
+  ): boolean => {
     switch (local) {
+      case OoxmlElement.BarDir:
+        target.direction = valueOf(attributes);
+        return true;
+      case OoxmlElement.Grouping:
+        target.grouping = valueOf(attributes);
+        return true;
+      case OoxmlElement.AxId:
+        target.axes.push(valueOf(attributes) ?? '');
+        return true;
       case OoxmlElement.Ser:
-        series = { name: undefined, categories: undefined, values: undefined };
-        draft.series.push(series);
+        series = {
+          name: undefined,
+          categories: undefined,
+          values: undefined,
+          order: target.series.length,
+        };
+
+        depth = 0;
+        target.series.push(series);
+        return true;
+      default:
+        return false;
+    }
+  };
+
+  const openAxisPart = (
+    target: AxisDraft,
+    local: string,
+    attributes: readonly XmlAttribute[],
+  ): boolean => {
+    switch (local) {
+      case OoxmlElement.AxId:
+        target.id = valueOf(attributes);
+        return true;
+      case OoxmlElement.Delete:
+        target.hidden = TRUE_VALUES.has(valueOf(attributes) ?? DEFAULT_FLAG);
+        return true;
+      default:
+        return false;
+    }
+  };
+
+  const openSeriesPart = (local: string, attributes: readonly XmlAttribute[]): void => {
+    switch (local) {
+      case OoxmlElement.Order:
+        if (series !== undefined && depth === 1) {
+          series.order = numberOf(valueOf(attributes), series.order);
+        }
         return;
       case OoxmlElement.F:
         if (series !== undefined && seriesField !== undefined) {
@@ -207,15 +270,30 @@ const createChartDrafter = () => {
         }
         return;
       default:
-        if (series !== undefined && inTitle === 0 && SERIES_FIELDS.has(local)) {
+        if (series !== undefined && depth === 1 && SERIES_FIELDS.has(local)) {
           seriesField = SERIES_FIELDS.get(local);
         }
     }
   };
 
   const openChart = (name: XmlName, attributes: readonly XmlAttribute[]): void => {
+    depth += 1;
+
     if (PLOTS.has(name.local) || FOREIGN_PLOTS.has(name.local)) {
-      draft.plots.push(name.local);
+      group = {
+        plot: name.local,
+        axes: [],
+        series: [],
+        direction: undefined,
+        grouping: undefined,
+      };
+
+      draft.groups.push(group);
+      return;
+    }
+    if (CATEGORY_AXES.has(name.local)) {
+      axis = { id: undefined, hidden: false };
+      draft.categoryAxes.push(axis);
       return;
     }
     if (name.local === OoxmlElement.Title) {
@@ -226,11 +304,17 @@ const createChartDrafter = () => {
       inPlotArea += 1;
       return;
     }
+    if (group !== undefined && openGroupPart(group, name.local, attributes)) {
+      return;
+    }
+    if (axis !== undefined && openAxisPart(axis, name.local, attributes)) {
+      return;
+    }
     if (openSetting(name.local, attributes)) {
       return;
     }
 
-    openSeriesPart(name.local);
+    openSeriesPart(name.local, attributes);
   };
 
   const closeCapture = (): void => {
@@ -243,12 +327,18 @@ const createChartDrafter = () => {
   };
 
   const closeChart = (name: XmlName): void => {
+    depth -= 1;
+
     switch (name.local) {
       case OoxmlElement.Title:
         inTitle -= 1;
         return;
       case OoxmlElement.PlotArea:
         inPlotArea -= 1;
+        return;
+      case OoxmlElement.CatAx:
+      case OoxmlElement.DateAx:
+        axis = undefined;
         return;
       case OoxmlElement.Ser:
         series = undefined;
@@ -259,7 +349,9 @@ const createChartDrafter = () => {
         closeCapture();
         return;
       default:
-        if (series !== undefined && SERIES_FIELDS.get(name.local) === seriesField) {
+        if (name.local === group?.plot) {
+          group = undefined;
+        } else if (series !== undefined && SERIES_FIELDS.get(name.local) === seriesField) {
           seriesField = undefined;
         }
     }

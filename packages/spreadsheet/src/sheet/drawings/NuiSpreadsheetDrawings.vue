@@ -37,6 +37,7 @@
         v-if="
           editable &&
           placed.shown.kind === ShownDrawingKind.Chart &&
+          placed.shown.adjustable &&
           placed.shown.drawing.id === selected
         "
         class="nui-spreadsheet__drawing-tools"

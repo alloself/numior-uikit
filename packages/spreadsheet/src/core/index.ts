@@ -74,6 +74,8 @@ export {
   DrawingPlacement,
   SheetChartGaps,
   SheetChartKind,
+  SheetChartMark,
+  SheetChartSeriesAxis,
   SheetChartStacking,
 } from './drawings/drawing.types';
 export type {

@@ -1,6 +1,6 @@
-import type { ChartHit, ChartScene, ChartSpec, ChartValue } from '../core';
-import { ChartStacking } from '../core/chart.types';
-import { valueText } from './chart-table';
+import type { ChartHit, ChartScene, ChartSeries, ChartSpec } from '../core';
+import { finite, stackOf, stacksToPercent } from '../core/sides';
+import { pairTitles, valueText } from './chart-table';
 import type { CategoryName, NuiChartTooltipContent } from './chart.types';
 
 const percents = new Map<string, Intl.NumberFormat>();
@@ -14,30 +14,26 @@ const percentText = (share: number, locale: string): string => {
   return known.format(share);
 };
 
-const finiteOf = (value: ChartValue | undefined): number | undefined =>
-  value === null || value === undefined || !Number.isFinite(value) ? undefined : value;
-
-const shareText = (
+const seriesText = (
   spec: ChartSpec,
+  series: ChartSeries,
   index: number,
   locale: string,
-): ((value: ChartValue | undefined) => string) => {
-  if (spec.stacking !== ChartStacking.Percent) {
-    return (value) => valueText(value, locale);
+): string => {
+  const value = series.values[index];
+  const text = valueText(value, locale);
+
+  if (!finite(value) || !stacksToPercent(spec, series)) {
+    return text;
   }
 
-  const total = spec.series.reduce(
-    (sum, item) => sum + Math.abs(finiteOf(item.values[index]) ?? 0),
-    0,
-  );
+  const total = stackOf(spec, series).reduce((sum, item) => {
+    const part = item.values[index];
 
-  return (value) => {
-    const finite = finiteOf(value);
+    return finite(part) ? sum + Math.abs(part) : sum;
+  }, 0);
 
-    return finite === undefined || total === 0
-      ? valueText(value, locale)
-      : `${valueText(finite, locale)} · ${percentText(Math.abs(finite) / total, locale)}`;
-  };
+  return total === 0 ? text : `${text} · ${percentText(Math.abs(value) / total, locale)}`;
 };
 
 export const tooltipContent = (
@@ -47,7 +43,7 @@ export const tooltipContent = (
   locale: string,
   name: CategoryName,
 ): NuiChartTooltipContent => {
-  const category = name(hit.index);
+  const category = name(hit.index, hit.series);
   const series = hit.series === undefined ? undefined : spec.series[hit.series];
   const slice = scene.slices.find((item) => item.index === hit.index && item.series === hit.series);
 
@@ -65,28 +61,28 @@ export const tooltipContent = (
     };
   }
   if (series !== undefined) {
+    const titles = pairTitles(spec);
+
     return {
       title: series.name,
       rows: [
-        { key: 'x', slot: undefined, name: spec.categoryAxis?.title ?? 'X', value: category },
+        { key: 'x', slot: undefined, name: titles.x, value: category },
         {
           key: 'y',
           slot: undefined,
-          name: spec.valueAxis?.title ?? 'Y',
+          name: titles.y,
           value: valueText(series.values[hit.index], locale),
         },
       ],
     };
   }
-  const textOf = shareText(spec, hit.index, locale);
-
   return {
     title: category,
     rows: spec.series.map((item, position) => ({
       key: item.id,
       slot: scene.slots[position],
       name: item.name,
-      value: textOf(item.values[hit.index]),
+      value: seriesText(spec, item, hit.index, locale),
     })),
   };
 };

@@ -159,6 +159,39 @@ const layoutOf = (step: WorkbookStep | undefined): SheetLayout => {
   return step.layout;
 };
 
+const chartStep = (title: string): WorkbookStep =>
+  layoutWith({
+    drawings: [
+      {
+        id: 'd',
+        name: 'Chart',
+        alt: '',
+        anchor: { kind: 'point', x: 0, y: 0, width: 10, height: 10 },
+        content: {
+          kind: 'chart',
+          chart: {
+            kind: 'column',
+            title,
+            legend: true,
+            stacking: 'none',
+            gaps: 'break',
+            hole: undefined,
+            series: [
+              { name: 'Sales', categories: undefined, values: astOf('=B2:B4') },
+              {
+                name: 'Margin',
+                categories: undefined,
+                values: astOf('=C2:C4'),
+                mark: 'line',
+                axis: 'secondary',
+              },
+            ],
+          },
+        },
+      },
+    ],
+  });
+
 const pictureBytes = (layout: SheetLayout): Uint8Array | undefined => {
   const content = layout.drawings[0]?.content;
 
@@ -228,6 +261,15 @@ describe('workbook steps on the wire', () => {
     const decoded = overWire(step);
 
     expect(decoded).toEqual(step);
+  });
+
+  it('keeps the look and the scale of chart series and refuses an unknown look', () => {
+    const step = chartStep('Sales and margin');
+    const wire = JSON.stringify(createStepCodec(createWorkbook()).encode(step));
+    const foreign: unknown = JSON.parse(wire.replace('"mark":"line"', '"mark":"radar"'));
+
+    expect(overWire(step)).toEqual(step);
+    expect(createStepCodec(createWorkbook()).decode(foreign)).toBeUndefined();
   });
 
   it('carries line layouts as entries', () => {

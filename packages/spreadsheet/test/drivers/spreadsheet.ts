@@ -1073,6 +1073,10 @@ export class SpreadsheetDriver {
     return this.chartSettings.exists();
   }
 
+  get chartSettingsOffered(): boolean {
+    return this.wrapper.find('.nui-spreadsheet__drawing-tools button').exists();
+  }
+
   get chartLegendShown(): boolean {
     return this.wrapper.find('.nui-spreadsheet__drawing .nui-chart__legend').exists();
   }

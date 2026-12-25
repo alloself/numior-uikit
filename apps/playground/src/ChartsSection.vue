@@ -17,6 +17,12 @@
         <p class="charts-note" data-testid="charts-selected">{{ selectedText }}</p>
       </div>
       <NuiChart
+        :spec="traffic"
+        label="Заказы и конверсия по месяцам"
+        :show-table="showTable"
+        data-testid="chart-mixed"
+      />
+      <NuiChart
         :spec="channels"
         label="Доля каналов продаж по регионам"
         :height="260"
@@ -115,6 +121,25 @@ const revenue: ChartSpec = {
   ],
   valueAxis: { title: 'млн ₽' },
   categoryAxis: { title: 'Квартал' },
+};
+
+const traffic: ChartSpec = {
+  kind: 'column',
+  stacking: 'stacked',
+  categories: { kind: 'text', labels: ['Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь'] },
+  series: [
+    { id: 'new', name: 'Новые', values: [320, 410, 380, 450, 520, 610] },
+    { id: 'repeat', name: 'Повторные', values: [180, 220, 260, 240, 310, 350] },
+    {
+      id: 'conversion',
+      name: 'Конверсия, %',
+      values: [2.1, 2.4, 2.3, 2.9, 3.2, 3.6],
+      mark: 'line',
+      axis: 'secondary',
+    },
+  ],
+  valueAxis: { title: 'Заказы' },
+  secondaryAxis: { title: 'Конверсия, %' },
 };
 
 const channels: ChartSpec = {
