@@ -1,3 +1,4 @@
+import { clamp } from 'lodash-es';
 import { emuOfPixels } from '../../core/drawings/drawings';
 import {
   DrawingAnchorKind,
@@ -28,6 +29,10 @@ const RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/rel
 const CATEGORY_AXIS = 111;
 
 const VALUE_AXIS = 222;
+
+const DOUGHNUT_HOLE = 0.5;
+
+const HOLE_PERCENTS = { least: 1, most: 90 } as const;
 
 const AXIS_IDS = `<c:axId val="${String(CATEGORY_AXIS)}"/><c:axId val="${String(VALUE_AXIS)}"/>`;
 
@@ -72,6 +77,9 @@ const axisXml = (tag: string, id: number, cross: number, position: string, extra
 
 const GRID = '<c:majorGridlines/>';
 
+const holePercent = (hole = DOUGHNUT_HOLE): number =>
+  clamp(Math.round(hole * 100), HOLE_PERCENTS.least, HOLE_PERCENTS.most);
+
 const axesXml = (kind: SheetChartKind): string => {
   const sideways = kind === SheetChartKind.Bar;
   const first = kind === SheetChartKind.Scatter ? 'valAx' : 'catAx';
@@ -103,7 +111,7 @@ const plotXml = (chart: SheetChart, series: string): string => {
     case SheetChartKind.Pie:
       return `<c:pieChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="0"/></c:pieChart>`;
     case SheetChartKind.Doughnut:
-      return `<c:doughnutChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="0"/><c:holeSize val="${String(chart.hole ?? 50)}"/></c:doughnutChart>`;
+      return `<c:doughnutChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="0"/><c:holeSize val="${String(holePercent(chart.hole))}"/></c:doughnutChart>`;
     case SheetChartKind.Scatter:
       return `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${series}${AXIS_IDS}</c:scatterChart>${axesXml(chart.kind)}`;
   }
