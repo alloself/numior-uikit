@@ -1,7 +1,36 @@
 import { expect, test } from './fixtures';
+import { rgbDelta, rgbOf, type Point } from './helpers/color';
 import { motionOf, slowMotion } from './helpers/motion';
 import { boxOf, rowFillInsets } from './helpers/geometry';
 import { expectOwnedGap } from './helpers/row-gap';
+
+const MARKED_GAPS: readonly Point[] = [[27, 33]];
+
+const MARKED_FACES: readonly Point[] = [[20, 6]];
+
+const CREW_GAPS: readonly Point[] = [
+  [33, 28],
+  [67, 28],
+  [117, 28],
+  [61, 41],
+  [70, 41],
+];
+
+const CREW_FACES: readonly Point[] = [
+  [54, 12],
+  [119, 16],
+];
+
+const LINKED_GAPS: readonly Point[] = [
+  [33, 20],
+  [59, 20],
+  [101, 20],
+];
+
+const LINKED_FACES: readonly Point[] = [
+  [35, 9.5],
+  [98, 20],
+];
 
 test.describe('data display', () => {
   test('badge caps its count, a status dot exposes its label and a floating badge sits on its host', async ({
@@ -37,6 +66,12 @@ test.describe('data display', () => {
     await expect(avatars).toHaveCount(4);
     await expect(avatars.last()).toHaveText('+2');
 
+    const figures = data.avatarGroup.locator('.nui-avatar__figure');
+
+    expect(await rgbOf(figures.last(), 'background-color')).toEqual(
+      await rgbOf(figures.first(), 'background-color'),
+    );
+
     const first = await boxOf(avatars.nth(0));
     const second = await boxOf(avatars.nth(1));
     expect(first.width).toBe(40);
@@ -47,6 +82,48 @@ test.describe('data display', () => {
     const rtlFirst = await boxOf(avatars.nth(0));
     const rtlSecond = await boxOf(avatars.nth(1));
     expect(rtlSecond.x).toBeLessThan(rtlFirst.x);
+  });
+
+  for (const direction of ['ltr', 'rtl'] as const) {
+    test(`the gap around a status dot and between round avatars shows the background in ${direction}`, async ({
+      playground,
+      data,
+    }) => {
+      await playground.emulate({ reducedMotion: 'reduce' });
+      await playground.open();
+      await playground.setDirection(direction);
+
+      const background = await rgbOf(data.avatarStrip, 'background-color');
+
+      const scenes = [
+        { target: data.avatarMarked, gaps: MARKED_GAPS, faces: MARKED_FACES },
+        { target: data.avatarCrew, gaps: CREW_GAPS, faces: CREW_FACES },
+        { target: data.avatarLinked, gaps: LINKED_GAPS, faces: LINKED_FACES },
+      ];
+
+      for (const { target, gaps, faces } of scenes) {
+        for (const gap of await data.pixelsOf(target, direction, gaps)) {
+          expect(rgbDelta(gap, background)).toBeLessThanOrEqual(2);
+        }
+
+        for (const face of await data.pixelsOf(target, direction, faces)) {
+          expect(rgbDelta(face, background)).toBeGreaterThan(20);
+        }
+      }
+    });
+  }
+
+  test('square avatars of a group stand side by side with a gap', async ({ playground, data }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+
+    const avatars = data.avatarSquares.locator('.nui-avatar');
+    const first = await boxOf(avatars.nth(0));
+    const second = await boxOf(avatars.nth(1));
+    const last = await boxOf(avatars.nth(3));
+
+    expect(second.x - (first.x + first.width)).toBe(2);
+    expect([first.width, last.width]).toEqual([40, 40]);
   });
 
   test('a linked card is one link over its whole surface and a button card counts only its own clicks', async ({

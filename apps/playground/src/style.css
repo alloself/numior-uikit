@@ -286,6 +286,10 @@ label:has(> input[type='checkbox']) {
   position: relative;
   display: inline-flex;
 }
+.avatar-strip {
+  padding: --spacing(3);
+  background: var(--color-warning);
+}
 .card-grid,
 .data-lists {
   display: grid;

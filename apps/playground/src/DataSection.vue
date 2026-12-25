@@ -47,6 +47,34 @@
         data-testid="data-avatar-group"
       />
     </div>
+    <div class="data-row avatar-strip" data-testid="data-avatar-strip">
+      <NuiAvatar name="Анна Смирнова" size="lg" status="online" data-testid="data-avatar-marked" />
+      <NuiAvatarGroup size="lg" label="Смена" data-testid="data-avatar-crew">
+        <NuiAvatar :src="AVATAR_SRC" name="Анна Смирнова" />
+        <NuiAvatar name="Борис Ким" status="busy" />
+        <NuiAvatar name="Вера Ли" size="xl" />
+        <NuiAvatar name="Глеб Орлов" size="sm" />
+      </NuiAvatarGroup>
+      <NuiAvatarGroup size="lg" label="Авторы" data-testid="data-avatar-linked">
+        <a href="#anna"><NuiAvatar name="Анна Смирнова" /></a>
+        <NuiTooltip>
+          <template #trigger="{ attrs }">
+            <a href="#vera" v-bind="attrs"><NuiAvatar name="Вера Ли" size="sm" /></a>
+          </template>
+          Вера Ли
+        </NuiTooltip>
+        <NuiAvatar name="Студия" shape="square" />
+        <NuiAvatar name="Борис Ким" />
+      </NuiAvatarGroup>
+      <NuiAvatarGroup
+        :items="team"
+        :max="3"
+        size="lg"
+        shape="square"
+        label="Магазины"
+        data-testid="data-avatar-squares"
+      />
+    </div>
     <div class="card-grid">
       <NuiCard href="#card" data-testid="data-card-link">
         <NuiCardMedia :src="COVER_SRC" alt="" aspect="3 / 1" />
@@ -181,6 +209,7 @@ import {
   NuiList,
   NuiListItem,
   NuiSwitch,
+  NuiTooltip,
   type NuiAvatarItem,
   type NuiListEntry,
   type NuiListSource,

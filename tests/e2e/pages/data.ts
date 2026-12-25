@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
+import { paintedRgbAt, type Point, type Rgb } from '../helpers/color';
 import { boxOf } from '../helpers/geometry';
+import type { Direction } from './playground';
 import {
   isBoolean,
   isNumber,
@@ -35,6 +37,8 @@ const isDataOutput = shapeOf({
 
 const parseDataOutput = (text: string): DataOutput => parseAs(text, isDataOutput, 'data output');
 
+const shotOffset = (start: number): number => start - Math.floor(start + 0.001);
+
 export class DataSection {
   readonly scope = sectionScope('data');
 
@@ -44,6 +48,11 @@ export class DataSection {
   readonly avatarBroken: Locator;
   readonly avatarIcon: Locator;
   readonly avatarGroup: Locator;
+  readonly avatarStrip: Locator;
+  readonly avatarMarked: Locator;
+  readonly avatarCrew: Locator;
+  readonly avatarLinked: Locator;
+  readonly avatarSquares: Locator;
   readonly cardLink: Locator;
   readonly cardButton: Locator;
   readonly cardNested: Locator;
@@ -67,6 +76,11 @@ export class DataSection {
     this.avatarBroken = page.getByTestId('data-avatar-broken');
     this.avatarIcon = page.getByTestId('data-avatar-icon');
     this.avatarGroup = page.getByTestId('data-avatar-group');
+    this.avatarStrip = page.getByTestId('data-avatar-strip');
+    this.avatarMarked = page.getByTestId('data-avatar-marked');
+    this.avatarCrew = page.getByTestId('data-avatar-crew');
+    this.avatarLinked = page.getByTestId('data-avatar-linked');
+    this.avatarSquares = page.getByTestId('data-avatar-squares');
     this.cardLink = page.getByTestId('data-card-link');
     this.cardButton = page.getByTestId('data-card-button');
     this.cardNested = page.getByTestId('data-card-nested');
@@ -116,6 +130,19 @@ export class DataSection {
     ]);
 
     return { lead: first.y - top.y, seam: next.y - (previous.y + previous.height) };
+  }
+
+  async pixelsOf(target: Locator, direction: Direction, points: readonly Point[]): Promise<Rgb[]> {
+    await target.scrollIntoViewIfNeeded();
+    const box = await boxOf(target);
+    const ratio = await this.page.evaluate(() => devicePixelRatio);
+    const left = shotOffset(box.x) - 0.5 / ratio;
+    const top = shotOffset(box.y) - 0.5 / ratio;
+
+    return paintedRgbAt(
+      target,
+      points.map(([x, y]) => [left + (direction === 'rtl' ? box.width - x : x), top + y]),
+    );
   }
 
   async clickSurface(target: Locator): Promise<void> {

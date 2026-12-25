@@ -4,9 +4,18 @@
     --_radius: var(--radius-full);
     --_font-size: round(calc(var(--_size) * 0.4), 1px);
     --_status-tone: var(--color-subtle-foreground);
+    --_gap: 2px;
+    --_dot: round(calc(var(--_size) * 0.28), 2px);
+    --_side: 1;
+    --_dot-x: calc(var(--_size) / 2 + var(--_side) * (var(--_size) - var(--_dot)) / 2);
+    --_figure-mask: none;
+    --_dot-mask: none;
 
     @apply box-border relative inline-flex flex-none inline-(--_size) block-(--_size) font-sans;
     @apply align-middle;
+  }
+  .nui-avatar:dir(rtl) {
+    --_side: -1;
   }
   .nui-avatar--size-sm {
     --_size: 1.5rem;
@@ -32,8 +41,8 @@
   .nui-avatar__figure {
     @apply inline-flex items-center justify-center inline-full block-full overflow-hidden;
     @apply rounded-(--_radius) bg-neutral-soft text-foreground text-(length:--_font-size);
-    @apply leading-control select-none font-semibold transition-[background-color,box-shadow];
-    @apply duration-fast ease-nui;
+    @apply leading-control select-none font-semibold transition-[background-color];
+    @apply duration-fast ease-nui mask-(--_figure-mask) mask-intersect;
   }
   .nui-avatar__image {
     @apply block inline-full block-full object-cover;
@@ -43,10 +52,8 @@
   }
   .nui-avatar__status {
     @apply absolute inset-be-0 inset-e-0 bg-(--_status-tone);
-    @apply inline-[round(calc(var(--_size)_*_0.28),2px)];
-    @apply block-[round(calc(var(--_size)_*_0.28),2px)] rounded-[50%];
-    @apply shadow-[0_0_0_2px_var(--color-surface-ring)] transition-[background-color] duration-fast;
-    @apply ease-nui;
+    @apply inline-(--_dot) block-(--_dot) rounded-[50%] mask-(--_dot-mask);
+    @apply transition-[background-color] duration-fast ease-nui;
   }
   .nui-avatar__badge {
     @apply absolute inset-bs-0 inset-e-0 inline-flex translate-x-[round(30%,1px)];
@@ -55,14 +62,17 @@
   .nui-avatar__badge:dir(rtl) {
     @apply translate-x-[round(-30%,1px)] translate-y-[round(-30%,1px)];
   }
-  .nui-avatar--grouped:not(:first-child) {
-    @apply ms-[calc(-1_*_var(--_overlap,0.5rem))];
-  }
-  .nui-avatar--grouped .nui-avatar__figure {
-    @apply shadow-[0_0_0_2px_var(--color-surface-ring)];
+  .nui-avatar--with-status {
+    --_dot-cut: radial-gradient(
+      circle at var(--_dot-x) calc(var(--_size) - var(--_dot) / 2),
+      transparent calc(var(--_dot) / 2 + var(--_gap) - 0.25px),
+      #000 calc(var(--_dot) / 2 + var(--_gap) + 0.25px)
+    );
+    --_figure-mask: var(--_dot-cut);
   }
   .nui-avatar-group {
     --_overlap: 0.375rem;
+    --_gap: 2px;
 
     @apply box-border inline-flex items-center;
   }
@@ -72,9 +82,49 @@
   .nui-avatar-group--size-xl {
     --_overlap: 0.5rem;
   }
+  .nui-avatar-group__item {
+    @apply inline-flex flex-none;
+  }
+  .nui-avatar-group__item + .nui-avatar-group__item {
+    @apply ms-(--_gap);
+  }
+  .nui-avatar-group__item:has(.nui-avatar--shape-circle:not([popover] *))
+    + .nui-avatar-group__item:has(.nui-avatar--shape-circle:not([popover] *)) {
+    @apply ms-[calc(-1_*_var(--_overlap))];
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--size-sm:not([popover] *)) {
+    --_next: 1.5rem;
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--size-md:not([popover] *)) {
+    --_next: 2rem;
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--size-lg:not([popover] *)) {
+    --_next: 2.5rem;
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--size-xl:not([popover] *)) {
+    --_next: 3.5rem;
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--shape-circle:not([popover] *))
+    .nui-avatar--shape-circle:not([popover] *) {
+    --_next-x: calc(
+      var(--_size) / 2 + var(--_side) * (var(--_size) / 2 - var(--_overlap) + var(--_next) / 2)
+    );
+    --_next-edge:
+      transparent calc(var(--_next) / 2 + var(--_gap) - 0.25px),
+      #000 calc(var(--_next) / 2 + var(--_gap) + 0.25px);
+    --_next-cut: radial-gradient(circle at var(--_next-x) 50%, var(--_next-edge));
+    --_figure-mask: var(--_next-cut);
+    --_dot-mask: radial-gradient(
+      circle at calc(var(--_next-x) - var(--_dot-x) + var(--_dot) / 2)
+        calc(var(--_dot) - var(--_size) / 2),
+      var(--_next-edge)
+    );
+  }
+  .nui-avatar-group__item:has(+ .nui-avatar-group__item .nui-avatar--shape-circle:not([popover] *))
+    .nui-avatar--with-status.nui-avatar--shape-circle:not([popover] *) {
+    --_figure-mask: var(--_dot-cut), var(--_next-cut);
+  }
   .nui-avatar-group__overflow .nui-avatar__figure {
     --_font-size: round(calc(var(--_size) * 0.34), 1px);
-
-    @apply bg-surface-muted text-foreground;
   }
 }
