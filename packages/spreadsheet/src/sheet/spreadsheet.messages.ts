@@ -149,6 +149,8 @@ const EN_LOSSES: Readonly<Record<XlsxLoss['reason'], (sheet: string) => string>>
     `${sheet}: a cell of the file holds 32,767 characters, longer texts are cut in the file`,
   'refused-formula': (sheet) =>
     `${sheet}: Excel does not take some formulas of the sheet, the file keeps their values`,
+  'refused-rule': (sheet) =>
+    `${sheet}: Excel does not take some conditional formatting rules, they are dropped`,
   'unread-formula': (sheet) =>
     `${sheet}: some formulas of the file could not be read, the file keeps their values`,
   'unread-name': (name) =>
@@ -172,6 +174,8 @@ const RU_LOSSES: Readonly<Record<XlsxLoss['reason'], (sheet: string) => string>>
     `${sheet}: ячейка файла вмещает 32 767 символов, более длинный текст в файле будет обрезан`,
   'refused-formula': (sheet) =>
     `${sheet}: Excel не принимает часть формул листа, в файле останутся их значения`,
+  'refused-rule': (sheet) =>
+    `${sheet}: Excel не принимает часть правил форматирования, в файл они не попадут`,
   'unread-formula': (sheet) =>
     `${sheet}: часть формул файла не прочиталась, в файле останутся их значения`,
   'unread-name': (name) =>

@@ -66,7 +66,7 @@ const styled = computed(() => styledForm(form.value.kind));
 const stopFields = computed((): string[] => (styled.value ? ['stopIfTrue'] : []));
 
 const areaError = computed(() =>
-  error === RuleField.Area ? texts.error({ field: RuleField.Area }) : undefined,
+  error?.field === RuleField.Area ? texts.error(error) : undefined,
 );
 
 const setArea = (area: string): void => {

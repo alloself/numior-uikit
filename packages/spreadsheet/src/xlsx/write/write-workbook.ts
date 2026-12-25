@@ -36,6 +36,7 @@ import { pivotsStranded, refusedPivotLosses } from './refused-pivots';
 import { unreadFormulas, type UnreadFormulas } from './unread-formulas';
 import { whatIfTables, type WhatIfTables } from './what-if-tables';
 import { formulaLosses } from './refused-formulas';
+import { losesRules, rulesAsRead } from './refused-rules';
 import {
   bookExtensions,
   cleanHead,
@@ -739,6 +740,9 @@ const planAll = async (
     });
 
     plans.push(plan);
+    if (losesRules(sheet.conditional)) {
+      losses.push({ sheet: sheet.name, reason: 'refused-rule' });
+    }
     if (loss === undefined) {
       continue;
     }
@@ -882,7 +886,7 @@ const writeSheet = async (writing: Writing, plan: SheetPlan, firstNewId: number)
     extras: plan.extras,
     tables: tables.map((table) => table.id),
     drawing: drawings.relationship?.id,
-    keepConditional: plan.original?.conditional === plan.sheet.conditional,
+    keepConditional: rulesAsRead(plan.original?.conditional, plan.sheet.conditional),
     signal: writing.signal,
   });
 

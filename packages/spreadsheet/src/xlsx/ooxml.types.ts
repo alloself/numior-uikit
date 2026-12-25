@@ -1,3 +1,5 @@
+export const SPILL_FUNCTION = 'ANCHORARRAY';
+
 export const OoxmlElement = {
   AbsoluteAnchor: 'absoluteAnchor',
   Alignment: 'alignment',

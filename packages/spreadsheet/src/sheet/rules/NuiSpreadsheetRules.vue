@@ -333,7 +333,7 @@ const save = (): void => {
   const result = ruleOf(current.form, looks.locale, looks.signatures);
 
   if (!result.ok) {
-    editing.value = { ...current, error: result.field };
+    editing.value = { ...current, error: result.fault };
     void nextTick(() => editor.value?.focusInvalid());
     return;
   }

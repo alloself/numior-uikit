@@ -23,6 +23,7 @@ import type { Bytes } from '../zip/zip.types';
 import { withFuturePrefixes } from './future-functions';
 import { richErrorSlot } from './value-errors';
 import { refusedByExcel } from './refused-formulas';
+import { formatsForExcel } from './refused-rules';
 import type { UnreadFormulas } from './unread-formulas';
 import { conditionalXml, extensionXml, withConditional, withExtensions } from './conditional-part';
 import { colsXml, mergesXml, rowAttributes } from './layout-part';
@@ -471,11 +472,13 @@ export const writeSheetPart = async (writing: SheetWriting): Promise<SheetOutput
   sink.push(`</${q}sheetData>`);
   const after = extras?.after ?? '';
 
+  const formats = formatsForExcel(writing.sheet.conditional);
+
   const conditional = writing.keepConditional
     ? after
     : withExtensions(
-        withConditional(after, conditionalXml(writing.sheet.conditional, writing.styles, q)),
-        extensionXml(writing.sheet.conditional),
+        withConditional(after, conditionalXml(formats, writing.styles, q)),
+        extensionXml(formats),
         q,
       );
 

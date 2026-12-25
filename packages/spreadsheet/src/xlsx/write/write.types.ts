@@ -17,6 +17,7 @@ export interface XlsxLoss {
     | 'pivot-source'
     | 'long-text'
     | 'refused-formula'
+    | 'refused-rule'
     | 'unread-formula'
     | 'unread-name'
     | 'data-table'

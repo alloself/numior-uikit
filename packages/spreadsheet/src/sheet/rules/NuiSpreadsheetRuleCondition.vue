@@ -150,7 +150,7 @@ const secondFields = computed((): string[] =>
 );
 
 const errorOf = (field: RuleField): string | undefined =>
-  error === field ? texts.error({ field }) : undefined;
+  error?.field === field ? texts.error(error) : undefined;
 
 const set = <K extends keyof RuleForm>(key: K, value: RuleForm[K]): void => {
   form.value = { ...form.value, [key]: value };

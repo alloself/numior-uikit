@@ -9,6 +9,7 @@ import {
 import { FILE_FORMULAS } from '../../core/formula/locale';
 import { printFormula } from '../../core/formula/printer';
 import { foldFormula, operandsOf, withChildren } from '../../core/formula/walk';
+import { SPILL_FUNCTION } from '../ooxml.types';
 
 interface Parameter {
   readonly key: string;
@@ -290,6 +291,12 @@ const prefixedNode = (
       return node.op === UnaryOperator.Intersect
         ? { kind: 'call', name: '_xlfn.SINGLE', args: [parts[0] ?? node.operand] }
         : withChildren(node, parts);
+    case FormulaReferenceKind.Spill:
+      return {
+        kind: 'call',
+        name: `_xlfn.${SPILL_FUNCTION}`,
+        args: [{ ...node, kind: FormulaReferenceKind.Cell }],
+      };
     default:
       return withChildren(node, parts);
   }
