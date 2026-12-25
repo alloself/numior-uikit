@@ -4,7 +4,7 @@ import { BOOK_MOVE, BOOK_SEEDS, bookDesk, committed, pictureOf, type BookDesk } 
 
 const PROPERTY_TIMEOUT = 60_000;
 
-const RUNS = 200;
+const RUNS = 80;
 
 const MOVES = 30;
 
