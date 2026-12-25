@@ -6,7 +6,8 @@ import { ROUNDED_MIX_DIGITS } from './support/css-colour.ts';
 const SAME_COLOUR = 0.00002;
 const STEP_PROPERTIES = 66;
 const TEXT_STAGES = 10;
-const LABELS = 5;
+const LABELS = 7;
+const NEUTRALS = 10;
 const INSIDE_SRGB = 0.005;
 const OWN_ACCENT = '.nui-theme--accent';
 
@@ -42,7 +43,7 @@ describe('colour scale CSS', () => {
   it('registers every step as a colour property and leaves the colours that carry a number plain variables', () => {
     const styles = new ScaleStyles(SCALE_MODEL);
 
-    expect(styles.registered).toHaveLength(STEP_PROPERTIES + TEXT_STAGES + LABELS);
+    expect(styles.registered).toHaveLength(STEP_PROPERTIES + TEXT_STAGES + LABELS + NEUTRALS);
     expect(styles.registered).not.toContain('--nui-primary-data');
     expect(styles.registered).not.toContain('--nui-primary-11-goal');
     expect(styles.registered).toContain('--nui-primary-11-near');

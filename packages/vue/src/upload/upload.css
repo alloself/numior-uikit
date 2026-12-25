@@ -121,10 +121,10 @@
     @apply opacity-72;
   }
   .nui-upload-item--status-error {
-    --_row-muted: var(--color-error);
+    --_row-muted: --theme(--color-error-soft-foreground);
     --_row-icon: var(--color-error);
 
-    border-color: color-mix(in oklab, var(--color-error) 40%, var(--color-border));
+    @apply border-error-8;
   }
   .nui-upload--layout-grid .nui-upload__items {
     @apply gap-(--_gap) grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))];

@@ -187,15 +187,14 @@
     @apply box-content block-px bg-border border-0 border-none bg-clip-content py-[0.75em];
   }
   .nui-content__callout {
-    --_tone: var(--color-info);
+    --_line: --theme(--color-info-8);
     --_soft: --theme(--color-info-soft);
     --_mark: --theme(--color-info-soft-foreground);
 
     @apply box-border grid items-start rounded-lg;
     @apply grid-cols-[var(--spacing-control-sm)_minmax(0,1fr)] gap-x-[0.5em] py-[0.75em] px-[1em];
     @apply bg-(--_soft) bg-clip-border bg-none transition-[background-color,border-color];
-    @apply duration-fast ease-nui border border-solid;
-    border-color: color-mix(in oklab, var(--_tone) 35%, transparent);
+    @apply duration-fast ease-nui border border-(--_line) border-solid;
   }
   .nui-content__callout > * {
     @apply col-2;
@@ -207,17 +206,17 @@
     @apply text-(--_mark);
   }
   .nui-content__callout--tone-success {
-    --_tone: var(--color-success);
+    --_line: --theme(--color-success-8);
     --_soft: --theme(--color-success-soft);
     --_mark: --theme(--color-success-soft-foreground);
   }
   .nui-content__callout--tone-warning {
-    --_tone: var(--color-warning);
+    --_line: --theme(--color-warning-8);
     --_soft: --theme(--color-warning-soft);
     --_mark: --theme(--color-warning-soft-foreground);
   }
   .nui-content__callout--tone-error {
-    --_tone: var(--color-error);
+    --_line: --theme(--color-error-8);
     --_soft: --theme(--color-error-soft);
     --_mark: --theme(--color-error-soft-foreground);
   }
@@ -375,11 +374,11 @@
     @apply py-[0.05em] px-[0.35em] bg-primary-soft bg-none bg-clip-border box-decoration-clone;
   }
   .nui-content__link {
-    @apply rounded-sm text-primary underline decoration-1 underline-offset-[0.2em];
-    @apply transition-[text-decoration-thickness] duration-fast ease-nui;
+    @apply rounded-sm text-primary-soft-foreground underline decoration-1 underline-offset-[0.2em];
+    @apply transition-[color,text-decoration-thickness] duration-fast ease-nui;
   }
   .nui-content__link:hover {
-    @apply decoration-2;
+    @apply text-primary-12 decoration-2;
   }
   .nui-content__link:focus-visible {
     @apply outline-(length:--focus-ring-width) outline-solid outline-ring outline-offset-(--focus-ring-offset);

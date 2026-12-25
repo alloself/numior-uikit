@@ -65,8 +65,8 @@ Tailwind: `--color-*`, `--radius-*`, `--font-*`, `--spacing`. Меняются �
 ```
 
 Новые значения получат компоненты и классы вроде `bg-primary` и `rounded-md`. Подпись на заливке,
-оттенки наведения и нажатия рассчитаются из `--color-primary`, мягкий фон — из него и цвета слоя
-под ним. Любой рассчитанный цвет можно задать и своим ключом.
+оттенки наведения и нажатия, цветной текст и рамки рассчитаются из `--color-primary`, мягкий фон —
+из него и цвета слоя под ним. Любой рассчитанный цвет можно задать и своим ключом.
 
 Все ключи собраны в [Темах оформления](/guide/theming#токены), а тема этого сайта разобрана по
 шагам в руководстве [Своя тема](/guide/custom-theme).
@@ -77,15 +77,15 @@ Tailwind: `--color-*`, `--radius-*`, `--font-*`, `--spacing`. Меняются �
 `zinc-200` и другие) остаётся. Фон и цвет текста странице задают классы `bg-surface text-foreground`
 на `<body>`.
 
-| Группа      | Классы                                                                                                                                                                                                                                                                                                |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Цвета       | `bg-surface`, `bg-surface-muted`, `bg-surface-elevated`, `bg-<role>`, `bg-<role>-soft`, `text-foreground`, `text-muted-foreground`, `text-subtle-foreground`, `text-<role>`, `text-<role>-foreground`, `border-border`, `border-border-strong`, `ring-ring`, `bg-surface-code`, `text-syntax-<scope>` |
-| Скругления  | `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` из `--radius-*`                                                                                                                                                                                                                                |
-| Отступы     | шкала `p-*`, `m-*`, `gap-*` от `--spacing`, то есть 0.25rem за единицу                                                                                                                                                                                                                                |
-| Шрифты      | `font-sans`, `font-mono`, `font-heading`, `text-xs` … `text-4xl` с высотой строки из токенов, `font-normal` … `font-bold`, `leading-tight`, `leading-relaxed`, `tracking-tight`, `tracking-heading`, `max-w-prose`                                                                                    |
-| Тени        | `shadow-sm`, `shadow-md`, `shadow-lg`                                                                                                                                                                                                                                                                 |
-| Движение    | `ease-nui`; переходы Tailwind по умолчанию используют кривую `--ease-nui`                                                                                                                                                                                                                             |
-| Сетка и фон | `grid-auto`, `grid-auto-sm`, `grid-auto-lg` — сетка, где колонки не уже 16, 12 и 20rem и сами переносятся на новую строку; `bg-dots` — фон в точку                                                                                                                                                    |
+| Группа      | Классы                                                                                                                                                                                                                                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Цвета       | `bg-surface`, `bg-surface-muted`, `bg-surface-elevated`, `bg-<role>`, `bg-<role>-soft`, `text-foreground`, `text-muted-foreground`, `text-subtle-foreground`, `text-<role>`, `text-<role>-foreground`, `border-border`, `border-border-field`, `border-border-strong`, `ring-ring`, `bg-surface-code`, `text-syntax-<scope>` |
+| Скругления  | `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` из `--radius-*`                                                                                                                                                                                                                                                       |
+| Отступы     | шкала `p-*`, `m-*`, `gap-*` от `--spacing`, то есть 0.25rem за единицу                                                                                                                                                                                                                                                       |
+| Шрифты      | `font-sans`, `font-mono`, `font-heading`, `text-xs` … `text-4xl` с высотой строки из токенов, `font-normal` … `font-bold`, `leading-tight`, `leading-relaxed`, `tracking-tight`, `tracking-heading`, `max-w-prose`                                                                                                           |
+| Тени        | `shadow-sm`, `shadow-md`, `shadow-lg`                                                                                                                                                                                                                                                                                        |
+| Движение    | `ease-nui`; переходы Tailwind по умолчанию используют кривую `--ease-nui`                                                                                                                                                                                                                                                    |
+| Сетка и фон | `grid-auto`, `grid-auto-sm`, `grid-auto-lg` — сетка, где колонки не уже 16, 12 и 20rem и сами переносятся на новую строку; `bg-dots` — фон в точку                                                                                                                                                                           |
 
 Вместо `<role>` подставьте `primary`, `secondary`, `success`, `warning`, `error`, `info` или
 `neutral`. Класс `border` без цвета рисует рамку цвета `--color-border`, как у компонентов.

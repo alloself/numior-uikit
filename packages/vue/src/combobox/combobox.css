@@ -18,7 +18,7 @@
   }
   .nui-combobox__field {
     @apply box-border flex flex-wrap items-center gap-1 min-block-(--_height) py-1 ps-(--_padding);
-    @apply pe-1 border border-border border-solid rounded bg-surface text-foreground;
+    @apply pe-1 border border-border-field border-solid rounded bg-surface text-foreground;
     @apply text-(length:--_font-size) leading-control cursor-text;
     @apply transition-[border-color,outline-color] duration-fast ease-nui;
   }

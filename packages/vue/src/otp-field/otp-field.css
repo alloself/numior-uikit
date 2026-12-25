@@ -2,7 +2,7 @@
   .nui-otp-field {
     --_height: var(--spacing-control-md);
     --_font-size: var(--text-control-md);
-    --_border: var(--color-border);
+    --_border: var(--color-border-field);
     --_active: --theme(--color-ring);
 
     @apply box-border relative inline-flex max-inline-full text-foreground font-sans;

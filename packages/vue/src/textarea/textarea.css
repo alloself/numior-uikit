@@ -3,7 +3,7 @@
     --_padding: var(--spacing-field-pad-md);
     --_font-size: var(--text-control-md);
 
-    @apply box-border block inline-full py-2 px-(--_padding) border border-border rounded;
+    @apply box-border block inline-full py-2 px-(--_padding) border border-border-field rounded;
     @apply bg-surface text-foreground font-sans text-(length:--_font-size) leading-normal resize-y;
     @apply appearance-none transition-[border-color,outline-color] duration-fast ease-nui;
   }

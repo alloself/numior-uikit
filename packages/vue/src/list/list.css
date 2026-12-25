@@ -199,11 +199,7 @@
   .nui-list-item--current {
     --_row-icon: --theme(--color-primary-soft-foreground);
     --_row-weight: 500;
-    --_hover: color-mix(
-      in oklab,
-      --theme(--color-primary-soft),
-      --theme(--color-primary-soft-foreground) var(--state-hover)
-    );
+    --_hover: --theme(--color-primary-soft-hover);
 
     @apply bg-primary-soft text-primary-soft-foreground;
   }
@@ -220,11 +216,7 @@
   .nui-list-item--selected:hover,
   .nui-list-item--selected:focus-visible,
   .nui-list-item--selected.nui-list-item--active {
-    background-color: color-mix(
-      in oklab,
-      --theme(--color-primary-soft),
-      --theme(--color-primary-soft-foreground) var(--state-hover)
-    );
+    @apply bg-primary-soft-hover;
   }
   .nui-list--variant-floating .nui-list-item--selected {
     --_row-icon: var(--color-muted-foreground);

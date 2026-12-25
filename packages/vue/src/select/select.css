@@ -20,7 +20,7 @@
   }
   .nui-select__trigger {
     @apply box-border inline-flex items-center gap-2 inline-full min-inline-0 min-block-(--_height);
-    @apply py-0 border border-border rounded bg-surface text-foreground text-start cursor-pointer;
+    @apply py-0 border border-border-field rounded bg-surface text-foreground text-start cursor-pointer;
     @apply ps-(--_padding) pe-[calc(var(--_padding)_+_var(--_chevron)_+_--spacing(2))];
     @apply transition-[border-color,outline-color] duration-fast ease-nui;
     font: inherit;

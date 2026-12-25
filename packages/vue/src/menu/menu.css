@@ -32,6 +32,7 @@
 
   .nui-menu-item {
     --_tone: var(--color-foreground);
+    --_tone-hover: var(--_tone);
     --_indicator: var(--spacing-icon);
 
     @apply box-border relative flex items-center gap-2 inline-full min-block-control-sm m-0 py-1;
@@ -49,7 +50,7 @@
     @apply absolute inset-x-0 inset-be-full block-(--_row-lead) content-[''];
   }
   .nui-menu-item--tone-error {
-    --_tone: var(--color-error);
+    --_tone: --theme(--color-error-soft-foreground);
   }
   .nui-menu-item:hover,
   .nui-menu-item:focus,
@@ -65,7 +66,7 @@
   }
   .nui-menu-item--tone-error:hover,
   .nui-menu-item--tone-error:focus {
-    background: color-mix(in oklab, var(--color-error) var(--state-hover), transparent);
+    @apply bg-error-a3 bg-none;
   }
   .nui-menu-item--disabled,
   .nui-menu-item--disabled:hover,

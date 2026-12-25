@@ -4,7 +4,7 @@ import { labelKey, labelProperty } from '../../scale/label-css.ts';
 import { labelOf } from '../../scale/label.ts';
 import { BLACK, WHITE, distance, srgbToOklab } from '../../scale/oklab.ts';
 import { statesOf } from '../../scale/predict.ts';
-import { Scheme, Tone } from '../../scale/scale.types.ts';
+import { LabelTone, Scheme, Tone } from '../../scale/scale.types.ts';
 import type { Declaration, Oklab, ScaleModel, ScaleSheet } from '../../scale/scale.types.ts';
 import { readColour } from '../support/css-colour.ts';
 import { sharedTextReader } from '../support/shared-text.ts';
@@ -12,7 +12,7 @@ import { contrastOn, lowestContrast } from '../support/text-contrast.ts';
 import type { TextContrast } from '../support/text-contrast.ts';
 import { computedThemeKeys, kitColours, sourceOf } from '../support/theme-source.ts';
 
-const TONES: readonly Tone[] = Object.values(Tone);
+const TONES: readonly LabelTone[] = Object.values(LabelTone);
 const CUBE_LEVELS = 18;
 const COARSE_LEVELS = 11;
 const PRIMARY_KEY = labelKey(Tone.Primary);
@@ -45,7 +45,7 @@ export class ScaleLabels {
     this.expanded = sharedTextReader(this.sheet.shared);
   }
 
-  get tonesWithoutThemeKey(): Tone[] {
+  get tonesWithoutThemeKey(): LabelTone[] {
     const keys = computedThemeKeys();
 
     return TONES.filter((tone) => keys.get(labelKey(tone)) !== `var(${labelProperty(tone)})`);
@@ -131,8 +131,8 @@ export class ScaleLabels {
 
   private widestGap(
     scheme: Scheme,
-    tones: readonly Tone[],
-    textOf: (tone: Tone) => string,
+    tones: readonly LabelTone[],
+    textOf: (tone: LabelTone) => string,
   ): number {
     return (
       max(

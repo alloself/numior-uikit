@@ -20,6 +20,8 @@ const STATE_NAME = /-(?:hover|pressed)$/;
 const rowOf = (section: TokenSection, name: string) =>
   tokenRowsOf(THEME, section).find((row) => row.name === name);
 
+const derivationOf = (section: TokenSection, name: string) => rowOf(section, name)?.derivation;
+
 const namesOf = (section: TokenSection): string[] =>
   tokenRowsOf(THEME, section).map((row) => row.name);
 
@@ -60,21 +62,21 @@ describe('token sections', () => {
       derivation: {
         kind: 'step',
         source: '--color-primary',
-        base: rowOf(TokenSection.Tones, '--color-primary')?.value,
       },
+      scaleBases: { '--color-primary': rowOf(TokenSection.Tones, '--color-primary')?.value },
     });
 
-    expect(rowOf(TokenSection.Scale, '--color-primary-9')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.Scale, '--color-primary-9')).toEqual({
       kind: 'alias',
       source: '--color-primary',
     });
 
-    expect(rowOf(TokenSection.Scale, '--color-gray-11')?.derivation).toMatchObject({
+    expect(derivationOf(TokenSection.Scale, '--color-gray-11')).toMatchObject({
       kind: 'step',
       source: '--color-gray',
     });
 
-    expect(rowOf(TokenSection.Scale, '--color-gray')?.derivation).toBeUndefined();
+    expect(derivationOf(TokenSection.Scale, '--color-gray')).toBeUndefined();
   });
 
   it('reads the label of a scale tone as a colour computed from its fill', () => {
@@ -84,11 +86,36 @@ describe('token sections', () => {
       derivation: {
         kind: 'label',
         source: '--color-success',
-        base: rowOf(TokenSection.Tones, '--color-success')?.value,
       },
+      scaleBases: { '--color-success': rowOf(TokenSection.Tones, '--color-success')?.value },
     });
 
-    expect(rowOf(TokenSection.Tones, '--color-neutral-foreground')?.derivation).toBeUndefined();
+    expect(derivationOf(TokenSection.Tones, '--color-neutral-foreground')).toEqual({
+      kind: 'label',
+      source: '--color-neutral',
+    });
+  });
+
+  it('reads the text and the borders as the grey step the theme gives them', () => {
+    const { value, dark, derivation, scaleBases } = rowOf(
+      TokenSection.Surfaces,
+      '--color-foreground',
+    ) ?? { scaleBases: {} };
+
+    expect(derivation).toEqual({ kind: 'alias', source: '--color-gray-12' });
+    expect(value).toBe('var(--nui-gray-12)');
+    expect(dark).toBeUndefined();
+    expect(Object.keys(scaleBases)).toEqual(['--color-gray']);
+
+    expect(derivationOf(TokenSection.Surfaces, '--color-border')).toEqual({
+      kind: 'alias',
+      source: '--color-gray-a6',
+    });
+
+    expect(derivationOf(TokenSection.Surfaces, '--color-border-field')).toEqual({
+      kind: 'alias',
+      source: '--color-gray-7',
+    });
   });
 
   it('gives the alpha steps a section of their own and reads each as the translucent pair of its solid step', () => {
@@ -101,15 +128,13 @@ describe('token sections', () => {
       derivation: {
         kind: 'alpha',
         source: '--color-primary-3',
-        scale: '--color-primary',
-        base: rowOf(TokenSection.Tones, '--color-primary')?.value,
       },
+      scaleBases: { '--color-primary': rowOf(TokenSection.Tones, '--color-primary')?.value },
     });
 
-    expect(rowOf(TokenSection.Alphas, '--color-gray-a9')?.derivation).toMatchObject({
+    expect(derivationOf(TokenSection.Alphas, '--color-gray-a9')).toMatchObject({
       kind: 'alpha',
       source: '--color-gray-9',
-      scale: '--color-gray',
     });
   });
 
@@ -135,7 +160,7 @@ describe('token sections', () => {
 
     expect(soft?.light).toContain('var(--color-theme-soft-foreground,');
     expect(soft?.sample).toBe(TokenSample.Color);
-    expect(soft?.value).toBe(rowOf(TokenSection.Tones, '--color-primary')?.value);
+    expect(soft?.value).toBe('var(--nui-primary-11)');
     expect(highlight?.light).toContain('var(--color-theme-syntax-highlight,');
     expect(highlight?.sample).toBe(TokenSample.Color);
   });
@@ -154,41 +179,53 @@ describe('token sections', () => {
   });
 
   it('reads how a derived colour is made: a share of a token over a surface or a plain reference', () => {
-    expect(rowOf(TokenSection.Tones, '--color-primary-soft')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.Tones, '--color-primary-soft')).toEqual({
       kind: 'mix',
-      source: '--color-primary',
-      share: '14',
+      source: '--color-primary-5',
+      share: '43',
       over: '--color-surface',
     });
 
-    expect(rowOf(TokenSection.Tones, '--color-neutral-muted')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.States, '--color-primary-soft-hover')).toEqual({
+      kind: 'mix',
+      source: '--color-primary-5',
+      share: '72',
+      over: '--color-surface',
+    });
+
+    expect(derivationOf(TokenSection.States, '--color-primary-soft-pressed')).toEqual({
+      kind: 'alias',
+      source: '--color-primary-5',
+    });
+
+    expect(derivationOf(TokenSection.Tones, '--color-neutral-muted')).toEqual({
       kind: 'mix',
       source: '--color-neutral',
       share: '65',
       over: '--color-surface',
     });
 
-    expect(rowOf(TokenSection.States, '--color-hover')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.States, '--color-hover')).toEqual({
       kind: 'mix',
       source: '--color-foreground',
       share: '8',
       over: undefined,
     });
 
-    expect(rowOf(TokenSection.Code, '--color-syntax-highlight')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.Code, '--color-syntax-highlight')).toEqual({
       kind: 'mix',
       source: '--color-primary',
       share: '6',
       over: '--color-surface-code',
     });
 
-    expect(rowOf(TokenSection.Tones, '--color-primary-soft-foreground')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.Tones, '--color-primary-soft-foreground')).toEqual({
       kind: 'alias',
-      source: '--color-primary',
+      source: '--color-primary-11',
     });
 
-    expect(rowOf(TokenSection.Tones, '--color-primary')?.derivation).toBeUndefined();
-    expect(rowOf(TokenSection.Shape, '--radius-sm')?.derivation).toBeUndefined();
+    expect(derivationOf(TokenSection.Tones, '--color-primary')).toBeUndefined();
+    expect(derivationOf(TokenSection.Shape, '--radius-sm')).toBeUndefined();
   });
 
   it('puts in words every colour of the theme that is made from another token', () => {
@@ -220,7 +257,7 @@ describe('token sections', () => {
   });
 
   it('reads the hover colour of a tone outside the scale as a share of its label over the fill', () => {
-    expect(rowOf(TokenSection.States, '--color-neutral-hover')?.derivation).toEqual({
+    expect(derivationOf(TokenSection.States, '--color-neutral-hover')).toEqual({
       kind: 'mix',
       source: '--color-neutral-foreground',
       share: '8',
@@ -247,7 +284,13 @@ describe('token sections', () => {
       rowOf(TokenSection.Tones, '--color-primary')?.value,
     );
 
-    expect(rowOf(TokenSection.Tones, '--color-primary-soft')?.value).not.toContain('var(--');
+    expect(rowOf(TokenSection.Tones, '--color-neutral-soft')?.value).not.toContain('var(--');
+
+    expect(rowOf(TokenSection.Tones, '--color-primary-soft')).toMatchObject({
+      value: expect.stringContaining('var(--nui-primary-5) 43%'),
+      scaleBases: { '--color-primary': rowOf(TokenSection.Tones, '--color-primary')?.value },
+    });
+
     expect(rowOf(TokenSection.Shape, '--radius-sm')?.value).toBe('calc(0.5rem / 2)');
   });
 });

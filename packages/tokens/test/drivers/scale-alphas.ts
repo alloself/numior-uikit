@@ -1,4 +1,4 @@
-import { clamp, max, min } from 'lodash-es';
+import { clamp, max } from 'lodash-es';
 import { alphaOf, overPaper } from '../../scale/alpha.ts';
 import { renderScale, scaleSheet } from '../../scale/css.ts';
 import { fromOklch, hexToOklab, oklabToSrgb } from '../../scale/oklab.ts';
@@ -8,7 +8,7 @@ import type { AlphaColour, Oklab, ScaleModel, ScaleSheet, Srgb } from '../../sca
 import { readColour } from '../support/css-colour.ts';
 import { sampleBases } from '../support/gamut.ts';
 import { publishedAlphas } from '../support/radix-alpha.ts';
-import { computedThemeKeys, kitColours, kitGrey, spaced } from '../support/theme-source.ts';
+import { computedThemeKeys, kitColours, kitGrey, missingKeys } from '../support/theme-source.ts';
 
 const LEVELS = 255;
 const SAMPLE_EVERY = 29;
@@ -17,6 +17,12 @@ const ALPHA_KEY = /^--color-[a-z]+-a\d+$/;
 const KEY_PARTS = /^--color-([a-z]+)-a(\d+)$/;
 const ANY_SOLID = `--color-${Tone.Primary}-a${BASE_STEP}`;
 const FITS_SLACK = 0.000001;
+const PUBLISHED_LEVEL = 17 / LEVELS;
+
+const PUBLISHED_PAPER: Readonly<Record<Scheme, Srgb>> = {
+  light: ALPHA_PAPER.light,
+  dark: { red: PUBLISHED_LEVEL, green: PUBLISHED_LEVEL, blue: PUBLISHED_LEVEL },
+};
 
 const solidRead = (scale: string, step: number): string =>
   `var(--color-${scale}-${step}, var(${step === BASE_STEP ? `--color-${scale}` : `--nui-${scale}-${step}`}))`;
@@ -26,6 +32,7 @@ const ANY_SOLID_READ = solidRead(Tone.Primary, BASE_STEP);
 const EDGE_SOLIDS: readonly Oklab[] = [
   fromOklch(1, 0, 0),
   fromOklch(0, 0, 0),
+  hexToOklab('#18181b'),
   hexToOklab('#111111'),
   hexToOklab('#0a0a0a'),
   hexToOklab('#120a0a'),
@@ -43,11 +50,14 @@ const gapInLevels = (one: readonly number[], two: readonly number[]): number =>
   (max(one.map((channel, at) => Math.abs(channel - (two[at] ?? 0)))) ?? 0) * LEVELS;
 
 const fits = (scheme: Scheme, solid: Srgb): boolean => {
-  const paper = ALPHA_PAPER[scheme];
-  const lowest = min(channelsOf(solid)) ?? 0;
-  const highest = max(channelsOf(solid)) ?? 0;
+  const papers = channelsOf(ALPHA_PAPER[scheme]);
+  const lifts = channelsOf(solid).map((channel, at) => channel - (papers[at] ?? 0));
 
-  return scheme === Scheme.Light || lowest >= paper - FITS_SLACK || highest <= paper + FITS_SLACK;
+  return (
+    scheme === Scheme.Light ||
+    lifts.every((lift) => lift >= -FITS_SLACK) ||
+    lifts.every((lift) => lift <= FITS_SLACK)
+  );
 };
 
 export class ScaleAlphas {
@@ -67,11 +77,7 @@ export class ScaleAlphas {
   }
 
   get keysToWrite(): string[] {
-    return this.sheet.alphas.reduce<string[]>(
-      (missing, { name, value }) =>
-        this.themeKeys.get(name) === spaced(value) ? missing : [...missing, `${name}: ${value};`],
-      [],
-    );
+    return missingKeys(this.themeKeys, this.sheet.alphas);
   }
 
   get keysToRemove(): string[] {
@@ -118,8 +124,8 @@ export class ScaleAlphas {
           return Math.max(
             Math.abs(written.alpha - expected.alpha) * LEVELS,
             gapInLevels(
-              channelsOf(overPaper(scheme, written)),
-              channelsOf(overPaper(scheme, expected)),
+              channelsOf(overPaper(written, ALPHA_PAPER[scheme])),
+              channelsOf(overPaper(expected, ALPHA_PAPER[scheme])),
             ),
           );
         }),
@@ -169,12 +175,14 @@ export class ScaleAlphas {
     return (
       max(
         publishedAlphas(scheme).map(({ solid, alpha }) => {
+          const paper = PUBLISHED_PAPER[scheme];
+
           const ours = gapInLevels(
-            channelsOf(overPaper(scheme, alphaOf(scheme, solid))),
+            channelsOf(overPaper(alphaOf(scheme, solid, paper), paper)),
             shownOf(solid),
           );
 
-          return ours - gapInLevels(channelsOf(overPaper(scheme, alpha)), shownOf(solid));
+          return ours - gapInLevels(channelsOf(overPaper(alpha, paper)), shownOf(solid));
         }),
       ) ?? Infinity
     );
@@ -184,7 +192,7 @@ export class ScaleAlphas {
     return (
       max(
         publishedAlphas(scheme).map(({ solid, alpha }) =>
-          Math.abs(alphaOf(scheme, solid).alpha - alpha.alpha),
+          Math.abs(alphaOf(scheme, solid, PUBLISHED_PAPER[scheme]).alpha - alpha.alpha),
         ),
       ) ?? Infinity
     );
@@ -196,7 +204,7 @@ export class ScaleAlphas {
 
   private gapToSolid(scheme: Scheme, solid: Oklab): number {
     return gapInLevels(
-      channelsOf(overPaper(scheme, this.written(scheme, solid))),
+      channelsOf(overPaper(this.written(scheme, solid), ALPHA_PAPER[scheme])),
       shownOf(oklabToSrgb(solid)),
     );
   }

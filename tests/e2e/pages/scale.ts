@@ -22,6 +22,11 @@ export interface LabelledFill {
   readonly label: Oklab;
 }
 
+export interface ButtonLines {
+  readonly ink: Oklab;
+  readonly border: Oklab;
+}
+
 export interface PaintStates {
   readonly rest: string;
   readonly hovered: string;
@@ -72,11 +77,26 @@ export class ScaleSection {
   }
 
   paintsOfVariant(tone: string, variant: string): Promise<PaintStates> {
-    return this.paintsOf(this.page.getByTestId(`scale-variant-${tone}-${variant}`));
+    return this.paintsOf(this.variantOf(tone, variant));
+  }
+
+  async linesOfVariant(tone: string, variant: string): Promise<ButtonLines> {
+    const button = this.variantOf(tone, variant);
+
+    const [ink, border] = await Promise.all([
+      this.inkOf(button),
+      button.evaluate((element) => getComputedStyle(element).borderTopColor),
+    ]);
+
+    return { ink: parseColour(ink), border: parseColour(border) };
   }
 
   paintsOfIdle(button: IdleButton): Promise<PaintStates> {
     return this.paintsOf(this.page.getByTestId(`scale-idle-${button}`));
+  }
+
+  private variantOf(tone: string, variant: string): Locator {
+    return this.page.getByTestId(`scale-variant-${tone}-${variant}`);
   }
 
   private async paintsOf(button: Locator): Promise<PaintStates> {

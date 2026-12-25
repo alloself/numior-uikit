@@ -9,7 +9,7 @@ import {
   oklabToSrgb,
 } from '../../../packages/tokens/scale/oklab.ts';
 import { greyScaleOf, scaleOf, statesOf } from '../../../packages/tokens/scale/predict.ts';
-import { GREY, INK_STEP } from '../../../packages/tokens/scale/scale.types.ts';
+import { ALPHA_PAPER, GREY, INK_STEP } from '../../../packages/tokens/scale/scale.types.ts';
 import type {
   AlphaColour,
   FillState,
@@ -190,14 +190,18 @@ const channelGap = (one: Srgb, two: Srgb): number =>
 
 const pairGap = (scheme: Scheme, shown: AlphaColour, solid: Oklab): number => {
   const expected = alphaOf(scheme, oklabToSrgb(solid));
+  const paper = ALPHA_PAPER[scheme];
 
   return (
     Math.max(
-      channelGap(overPaper(scheme, shown), overPaper(scheme, expected)),
+      channelGap(overPaper(shown, paper), overPaper(expected, paper)),
       Math.abs(shown.alpha - expected.alpha),
     ) * LEVELS
   );
 };
+
+export const alphaPairGap = (shown: string, solid: Oklab, scheme: Scheme): number =>
+  pairGap(scheme, parseAlpha(shown), solid);
 
 const alphaGapOf = (solids: ScaleReading, alphas: AlphaReading, scheme: Scheme): number =>
   max(

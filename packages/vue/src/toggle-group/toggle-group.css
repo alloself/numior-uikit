@@ -91,7 +91,7 @@
     --_toggle-fill: var(--_rest);
 
     @apply box-border relative inline-flex flex-auto items-center justify-center gap-2;
-    @apply min-block-(--_height) px-(--_padding) border border-border rounded-none bg-(--_toggle-fill);
+    @apply min-block-(--_height) px-(--_padding) border border-border-field rounded-none bg-(--_toggle-fill);
     @apply text-muted-foreground whitespace-nowrap cursor-pointer;
     @apply transition-[--\_toggle-fill,border-color,color,box-shadow] duration-fast ease-nui;
     font: inherit;
@@ -118,9 +118,10 @@
   .nui-toggle-group__item--selected {
     --_rest: --theme(--color-primary-soft);
     --_label: --theme(--color-primary-soft-foreground);
+    --_hover: --theme(--color-primary-soft-hover);
+    --_pressed: --theme(--color-primary-soft-pressed);
 
-    @apply z-1 text-(--_label);
-    border-color: color-mix(in oklab, var(--color-primary) 50%, var(--color-border));
+    @apply z-1 border-primary-8 text-(--_label);
   }
   .nui-toggle-group__item:hover:not(:disabled) {
     --_toggle-fill: var(--_hover);
@@ -157,6 +158,8 @@
   .nui-toggle-group--variant-segmented .nui-toggle-group__item--selected {
     --_rest: var(--color-surface-elevated);
     --_label: var(--color-foreground);
+    --_hover: color-mix(in oklab, var(--_rest), var(--_label) var(--state-hover));
+    --_pressed: color-mix(in oklab, var(--_rest), var(--_label) var(--state-pressed));
     --_toggle-fill: var(--_rest);
 
     @apply border-transparent shadow-sm;

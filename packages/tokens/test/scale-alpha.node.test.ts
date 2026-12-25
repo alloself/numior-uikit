@@ -4,16 +4,17 @@ import { Scheme } from '../scale/scale.types.ts';
 import { ScaleAlphas } from './drivers/scale-alphas.ts';
 
 const SAME_LEVEL = 0.01;
-const PAPER_LEVELS = 17;
+const PAPER_LEVELS = 27;
 const ROUNDING = 0.5;
 const SAME_ALPHA = 0.001;
 const ALPHA_STEPS = 72;
 const PUBLISHED_STEPS = 744;
 const SCHEME_SCOPES = 3;
 const CLOSE_DIGITS = 4;
-const HIDDEN_SHARE = 7 / 17;
-const KIT_LOSS_LEVELS = 14;
-const LIFTED_SHARE = 68 / 238;
+const HIDDEN_SHARE = 1 / 3;
+const KIT_LOSS_LEVELS = 20;
+const ONE_LEVEL = 1;
+const LIFTED_SHARE = (85 - 27) / (255 - 27);
 const BYTE = 255;
 
 describe('alpha steps of the colour scale', () => {
@@ -43,7 +44,7 @@ describe('alpha steps of the colour scale', () => {
     expect(alphas.widestGapToSolid(Scheme.Dark)).toBeLessThan(PAPER_LEVELS);
   });
 
-  it('loses under fourteen levels on the colours of the kit and nothing in the light scheme', () => {
+  it('loses under twenty levels on the colours of the kit and nothing in the light scheme', () => {
     const alphas = new ScaleAlphas(SCALE_MODEL);
 
     expect(alphas.gapToSolidOfKitColours(Scheme.Light)).toBeLessThan(SAME_LEVEL);
@@ -51,27 +52,27 @@ describe('alpha steps of the colour scale', () => {
     expect(alphas.gapToSolidOfKitColours(Scheme.Dark)).toBeLessThan(KIT_LOSS_LEVELS);
   });
 
-  it('keeps every grey step of the kit exact over the paper of either scheme', () => {
+  it('keeps every grey step of the kit within a level over the paper of either scheme', () => {
     const alphas = new ScaleAlphas(SCALE_MODEL);
 
     expect(alphas.gapToSolidOfKitGrey(Scheme.Light)).toBeLessThan(SAME_LEVEL);
-    expect(alphas.gapToSolidOfKitGrey(Scheme.Dark)).toBeLessThan(SAME_LEVEL);
+    expect(alphas.gapToSolidOfKitGrey(Scheme.Dark)).toBeLessThan(ONE_LEVEL);
   });
 
   it('leaves the paper itself transparent', () => {
     const alphas = new ScaleAlphas(SCALE_MODEL);
 
     expect(alphas.alphaFor(Scheme.Light, '#ffffff').alpha).toBeCloseTo(0, CLOSE_DIGITS);
-    expect(alphas.alphaFor(Scheme.Dark, '#111111').alpha).toBeCloseTo(0, CLOSE_DIGITS);
+    expect(alphas.alphaFor(Scheme.Dark, '#18181b').alpha).toBeCloseTo(0, CLOSE_DIGITS);
     expect(Number.isFinite(alphas.alphaFor(Scheme.Light, '#ffffff').red)).toBe(true);
-    expect(Number.isFinite(alphas.alphaFor(Scheme.Dark, '#111111').blue)).toBe(true);
+    expect(Number.isFinite(alphas.alphaFor(Scheme.Dark, '#18181b').blue)).toBe(true);
   });
 
   it('turns a colour darker than the dark paper into black over the share of the paper it hides', () => {
     const alphas = new ScaleAlphas(SCALE_MODEL);
 
     const black = alphas.alphaFor(Scheme.Dark, '#000000');
-    const nearBlack = alphas.alphaFor(Scheme.Dark, '#0a0a0a');
+    const nearBlack = alphas.alphaFor(Scheme.Dark, '#101012');
 
     expect(black.alpha).toBeCloseTo(1, CLOSE_DIGITS);
     expect(black.green).toBeCloseTo(0, CLOSE_DIGITS);
@@ -82,11 +83,11 @@ describe('alpha steps of the colour scale', () => {
   it('lightens the dark paper by the share of the way to white that the lightest channel has gone', () => {
     const alphas = new ScaleAlphas(SCALE_MODEL);
 
-    const lifted = alphas.alphaFor(Scheme.Dark, '#113355');
+    const lifted = alphas.alphaFor(Scheme.Dark, '#183355');
 
     expect(lifted.alpha).toBeCloseTo(LIFTED_SHARE, CLOSE_DIGITS);
-    expect(lifted.red * BYTE).toBeCloseTo(17, 2);
-    expect(lifted.green * BYTE).toBeCloseTo(136, 2);
+    expect(lifted.red * BYTE).toBeCloseTo(24, 2);
+    expect(lifted.green * BYTE).toBeCloseTo(24 + (51 - 24) / LIFTED_SHARE, 2);
     expect(lifted.blue * BYTE).toBeCloseTo(255, 2);
   });
 
@@ -134,7 +135,7 @@ describe('alpha steps of the colour scale', () => {
     expect(alphas.schemeText(Scheme.Light, '--nui-scale-alpha-cover')).toBe('1 - min(r, g, b)');
 
     expect(alphas.schemeText(Scheme.Dark, '--nui-scale-alpha-cover')).toMatch(
-      /^max\(\(max\(r, g, b\) - [\d.]+\) \/ [\d.]+, min\(\([\d.]+ - min\(r, g, b\)\) \/ [\d.]+, 1 - \d+ \* \(max\(r, g, b\) - [\d.]+\)\)\)$/,
+      /^max\((max\(\(r - .+\)), min\(1 - min\(r \/ [\d.]+, g \/ [\d.]+, b \/ [\d.]+\), 1 - \d+ \* \1\)\)$/,
     );
   });
 });

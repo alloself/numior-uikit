@@ -1,6 +1,6 @@
 import { LABEL_LUMINANCE, LABEL_RULE } from './contrast.types.ts';
 import { SRGB_CHANNELS, SWITCH_GAIN, Scheme } from './scale.types.ts';
-import type { Declaration, Tone } from './scale.types.ts';
+import type { Declaration, LabelTone } from './scale.types.ts';
 import { WCAG_LUMINANCE, exact, shown } from './srgb-css.ts';
 
 const FILL = '--nui-scale-fill';
@@ -26,14 +26,14 @@ const channelsShared = (scheme: Scheme): Declaration[] => {
   ];
 };
 
-export const labelKey = (tone: Tone): string => `--color-${tone}-foreground`;
+export const labelKey = (tone: LabelTone): string => `--color-${tone}-foreground`;
 
-export const labelProperty = (tone: Tone): string => `--nui-${tone}-label`;
+export const labelProperty = (tone: LabelTone): string => `--nui-${tone}-label`;
 
 export const labelShared = (): Declaration[] => [
   { name: FILL, value: `${SRGB_CHANNELS.map(shown).join(' ')} / calc(${WCAG_LUMINANCE})` },
   ...Object.values(Scheme).flatMap(channelsShared),
 ];
 
-export const labelValue = (scheme: Scheme, tone: Tone): string =>
+export const labelValue = (scheme: Scheme, tone: LabelTone): string =>
   `color(from color(from var(--color-${tone}) srgb-linear var(${FILL})) srgb-linear var(${channelsProperty(scheme)}))`;

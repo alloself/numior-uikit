@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { accentSelectors } from '../../scale/css.ts';
 import { Scheme, Tone } from '../../scale/scale.types.ts';
-import type { Oklab } from '../../scale/scale.types.ts';
+import type { Declaration, Oklab } from '../../scale/scale.types.ts';
 import { fromOklch } from '../../scale/oklab.ts';
 
 const SOURCE = new URL('../../src/', import.meta.url);
@@ -17,6 +17,7 @@ const GREY_COLOUR = new RegExp(String.raw`--color-gray:\s*${OKLCH}`);
 const SPACE = /\s+/g;
 const OPENED = /\(\s+/g;
 const CLOSED = /\s+\)/g;
+const THEME_BASE = /@theme static\s*\{([^}]*)\}/g;
 const THEME_COMPUTED = /@theme reference\s*\{([^}]*)\}/g;
 const DECLARATION = /(--[\w-]+):\s*([^;]+);/g;
 const DARK_OFFSET = 3;
@@ -26,15 +27,28 @@ export const spaced = (text: string): string =>
 
 export const sourceOf = (name: string): string => readFileSync(new URL(name, SOURCE), 'utf8');
 
-export const computedThemeKeys = (): Map<string, string> =>
+const themeKeysIn = (blocks: RegExp): Map<string, string> =>
   new Map(
-    Array.from(sourceOf('theme.css').matchAll(THEME_COMPUTED), ([, block = '']) => block).flatMap(
-      (block) =>
-        Array.from(block.matchAll(DECLARATION), ([, name = '', value = '']): [string, string] => [
-          name,
-          spaced(value),
-        ]),
+    Array.from(sourceOf('theme.css').matchAll(blocks), ([, block = '']) => block).flatMap((block) =>
+      Array.from(block.matchAll(DECLARATION), ([, name = '', value = '']): [string, string] => [
+        name,
+        spaced(value),
+      ]),
     ),
+  );
+
+export const baseThemeKeys = (): Map<string, string> => themeKeysIn(THEME_BASE);
+
+export const computedThemeKeys = (): Map<string, string> => themeKeysIn(THEME_COMPUTED);
+
+export const missingKeys = (
+  keys: ReadonlyMap<string, string>,
+  declarations: readonly Declaration[],
+): string[] =>
+  declarations.reduce<string[]>(
+    (missing, { name, value }) =>
+      keys.get(name) === spaced(value) ? missing : [...missing, `${name}: ${value};`],
+    [],
   );
 
 export const kitColours = (scheme: Scheme): Oklab[] => {

@@ -35,7 +35,7 @@
     border-inline-end: 0;
   }
   .nui-sidebar--variant-plain {
-    --_current: var(--color-primary);
+    --_current: --theme(--color-primary-soft-foreground);
     --_marker-size: 0.375rem;
     --_marker-gutter: calc(--spacing(2) + 1px);
 

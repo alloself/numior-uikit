@@ -4,6 +4,7 @@
     --_tone-foreground: --theme(--color-info-foreground);
     --_tone-soft: --theme(--color-info-soft);
     --_tone-soft-foreground: --theme(--color-info-soft-foreground);
+    --_tone-line: --theme(--color-info-8);
     --_line: round(down, calc(var(--text-sm) * var(--leading-normal)), 0.25rem);
 
     @apply box-border flex items-start gap-3 py-3 px-4 border border-transparent rounded;
@@ -17,47 +18,51 @@
     --_tone-foreground: --theme(--color-primary-foreground);
     --_tone-soft: --theme(--color-primary-soft);
     --_tone-soft-foreground: --theme(--color-primary-soft-foreground);
+    --_tone-line: --theme(--color-primary-8);
   }
   .nui-banner--tone-secondary {
     --_tone: var(--color-secondary);
-    --_tone-foreground: var(--color-secondary-foreground);
+    --_tone-foreground: --theme(--color-secondary-foreground);
     --_tone-soft: --theme(--color-secondary-soft);
     --_tone-soft-foreground: --theme(--color-secondary-soft-foreground);
+    --_tone-line: var(--color-border-strong);
   }
   .nui-banner--tone-success {
     --_tone: var(--color-success);
     --_tone-foreground: --theme(--color-success-foreground);
     --_tone-soft: --theme(--color-success-soft);
     --_tone-soft-foreground: --theme(--color-success-soft-foreground);
+    --_tone-line: --theme(--color-success-8);
   }
   .nui-banner--tone-warning {
     --_tone: var(--color-warning);
     --_tone-foreground: --theme(--color-warning-foreground);
     --_tone-soft: --theme(--color-warning-soft);
     --_tone-soft-foreground: --theme(--color-warning-soft-foreground);
+    --_tone-line: --theme(--color-warning-8);
   }
   .nui-banner--tone-error {
     --_tone: var(--color-error);
     --_tone-foreground: --theme(--color-error-foreground);
     --_tone-soft: --theme(--color-error-soft);
     --_tone-soft-foreground: --theme(--color-error-soft-foreground);
+    --_tone-line: --theme(--color-error-8);
   }
   .nui-banner--tone-neutral {
     --_tone: var(--color-neutral);
-    --_tone-foreground: var(--color-neutral-foreground);
+    --_tone-foreground: --theme(--color-neutral-foreground);
     --_tone-soft: --theme(--color-neutral-soft);
     --_tone-soft-foreground: --theme(--color-neutral-soft-foreground);
+    --_tone-line: var(--color-border-strong);
   }
   .nui-banner--variant-outline {
-    @apply bg-transparent text-foreground;
-    border-color: color-mix(in oklab, var(--_tone) 50%, var(--color-border));
+    @apply border-(--_tone-line) bg-transparent text-foreground;
   }
   .nui-banner--variant-solid {
     @apply bg-(--_tone) text-(--_tone-foreground);
   }
   .nui-banner--placement-edge {
-    @apply py-2 rounded-none border-x-0 border-t-0;
-    border-bottom-color: color-mix(in oklab, var(--_tone) 32%, var(--color-border));
+    @apply py-2 rounded-none border-x-0 border-t-0 border-b-(--_tone-line);
   }
   .nui-banner--placement-edge.nui-banner--variant-solid {
     @apply border-b-transparent;

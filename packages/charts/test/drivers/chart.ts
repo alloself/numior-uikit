@@ -348,6 +348,10 @@ export class ChartDriver {
     return this.slotsOf('.nui-chart__area', AREA_SLOT);
   }
 
+  get gridStrokes(): string[] {
+    return this.wrapper.findAll('.nui-chart__line--grid').map((line) => line.attributes('d') ?? '');
+  }
+
   get sliceSlots(): number[] {
     return this.slotsOf('.nui-chart__slice', SLICE_SLOT);
   }

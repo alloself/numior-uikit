@@ -8,6 +8,12 @@ export interface ChartTextBox {
   readonly right: number;
 }
 
+interface GridBox {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+}
+
 const exactly = (text: string): RegExp =>
   new RegExp(`^\\s*${text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
 
@@ -103,17 +109,21 @@ export class ChartsSection {
   }
 
   async inkAbovePlot(chart: Locator): Promise<number> {
-    const plot = await chart.locator('.nui-chart__line--grid').evaluateAll((lines) => ({
-      left: Math.min(...lines.map((line) => Number(line.getAttribute('x1')))),
-      right: Math.max(...lines.map((line) => Number(line.getAttribute('x2')))),
-      top: Math.min(...lines.map((line) => Number(line.getAttribute('y1')))),
-    }));
+    const plot = await this.gridBox(chart);
 
     return inkedPixels(chart.locator('.nui-chart__svg'), {
       x: plot.left,
       y: 0,
       width: plot.right - plot.left,
       height: plot.top - PLOT_EDGE,
+    });
+  }
+
+  gridBox(chart: Locator): Promise<GridBox> {
+    return chart.locator('.nui-chart__line--grid').evaluate((path: SVGPathElement) => {
+      const { x, y, width } = path.getBBox();
+
+      return { left: x, top: y, right: x + width };
     });
   }
 

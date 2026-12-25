@@ -2,7 +2,7 @@
   .nui-toc {
     --_indent: --spacing(3);
     --_line: var(--color-border);
-    --_current: var(--color-primary);
+    --_current: --theme(--color-primary-soft-foreground);
     --_current-line: var(--color-primary);
     --_marker-size: 0.375rem;
 

@@ -127,6 +127,10 @@ const {
   only through utilities or `--theme()`, never `var()`: colours (soft colours, labels on a fill,
   `--color-ring`, `--color-hover`) as `--theme(--color-x)`, so a value set by hand wins, sizes
   (radii) as `--theme(--x inline)`. A scale step inside an expression is `--spacing(N)`.
+- Colours by role: coloured text `-soft-foreground` (step 11), a coloured outline step 8 of the
+  tone, gray borders `border-border` (cards, lists, tables, layers), `border-border-field` (fields)
+  and `border-border-strong` (checkboxes, switches, neutral outlines); a soft tone fill goes to
+  `-soft-hover` and `-soft-pressed`, a coloured ghost or outline to steps `a3` and `a4`.
 - `@keyframes` and `@property` stay as written. An animation is
   `animate-[name_duration_easing_infinite]` with `animation-play-state` as a declaration. In
   the engine zones of the table, book, editor and collaboration (selectors of `ENGINE_GEOMETRY`

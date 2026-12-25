@@ -75,9 +75,9 @@ status: accepted
    от цветов своего элемента (`colour-scale.adr.md`).
    Производные `--color-primary-soft-foreground` и `--color-syntax-highlight` читают крючок с
    расчётом кита как запасным значением (`var(--color-theme-soft-foreground,
-   var(--color-primary))`), поэтому тема, которой рассчитанный мягкий текст акцента или подсветка
-   строки кода не подходят, задаёт свой цвет крючком на своём классе, а вложенный акцент кита
-   возвращает расчёт от своего акцента. Крючки, как и `--color-layer`, в `@theme` не объявлены:
+   var(--color-primary-11, var(--nui-primary-11)))`), поэтому тема, которой рассчитанный мягкий
+   текст акцента или подсветка строки кода не подходят, задаёт свой цвет крючком на своём классе,
+   а вложенный акцент кита возвращает расчёт от своего акцента. Крючки, как и `--color-layer`, в `@theme` не объявлены:
    значение на `:root` перекрыло бы запасное. `nui-theme--density-compact` ставит свои
    значения базовых ключей плотности; обычная плотность — отсутствие класса, класса сброса
    нет. Мягкие цвета смешиваются с `--color-layer` (без него — с `--color-surface`); `nui-layer`,
@@ -571,10 +571,10 @@ status: accepted
     `scrollbar-color` отключает `::-webkit-scrollbar`; единственное такое правило кита стоит на
     колесе времени с `scrollbar-none` и не задето, а приложению с такими правилами нужен
     `scrollbar-color: auto` на своём элементе. Ручка берёт `--color-border-strong`, а не
-    `--color-border`: контраст к `--color-surface` — 2,56 в светлой схеме и 3,67 в тёмной
-    против 1,48 и 2,29, а в тёмной теме сайта ручка цвета обычной границы (`#2c2929` на
-    `#030304`) на снимках Chrome на Windows почти не видна. Закреплено `tests/tailwind/kit.node.test.ts` и
-    сценарием «a scrollbar takes the strong border colour of its own scheme over a clear track» в
+    `--color-border`: контраст к `--color-surface` — 1,9 в светлой схеме и 2,8 в тёмной
+    (ступень 8 серой шкалы, `colour-scale.adr.md`), а в тёмной теме сайта ручка цвета обычной
+    границы (`#2c2929` на `#030304`) на снимках Chrome на Windows почти не видна. Закреплено
+    `tests/tailwind/kit.node.test.ts` и сценарием «a scrollbar takes the strong border colour of its own scheme over a clear track» в
     `foundation.spec.ts`.
 
 ## Supersedes

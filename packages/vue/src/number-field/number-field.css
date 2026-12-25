@@ -6,7 +6,7 @@
     --_stepper-icon: round(calc(1.15 * var(--text-control-xs)), 2px);
 
     @apply box-border inline-flex items-center gap-2 inline-full min-block-(--_height);
-    @apply px-(--_padding) overflow-clip border border-border border-solid rounded bg-surface;
+    @apply px-(--_padding) overflow-clip border border-border-field border-solid rounded bg-surface;
     @apply text-foreground font-sans text-(length:--_font-size) leading-control;
     @apply transition-[border-color,outline-color] duration-fast ease-nui;
   }
