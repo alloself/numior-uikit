@@ -97,22 +97,20 @@ describe('NuiSpreadsheet on the server', () => {
     expect(html).toContain('Sales.xlsx');
   });
 
-  it('renders the limitations report of a read-only book and a hidden recalculation status', async () => {
+  it('renders the limitations report of a file and a hidden recalculation status', async () => {
     const html = await renderToString(NuiSpreadsheet, {
       props: {
         book,
         label: 'Sales book',
         report: {
-          readOnly: true,
           staleFormulas: 0,
-          items: [{ code: 'macros', severity: 'info', count: 1, sheets: [], names: [] }],
+          items: [{ code: 'macros', count: 1, sheets: [], names: [] }],
         },
       },
     });
 
-    expect(html).toContain('The book is open read-only');
     expect(html).toContain('Macros');
-    expect(html).toContain('nui-button--tone-warning');
+    expect(html).toContain('nui-button--tone-info');
     expect(html).toContain('class="nui-spreadsheet__status"');
     expect(html).not.toContain('nui-spreadsheet__status--shown');
   });

@@ -1074,13 +1074,6 @@ export const writeWorkbook = async (
 ): Promise<XlsxWrite> => {
   const { source } = options;
 
-  if (source?.readOnly === true) {
-    return {
-      ok: true,
-      bytes: source.bytes,
-      report: { staleFormulas: 0, losses: [], copiedParts: source.parts.length },
-    };
-  }
   await nextTask();
 
   const traits = traitsOf(book, calculator, source?.sheets ?? []);

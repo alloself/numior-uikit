@@ -64,13 +64,11 @@ export interface NuiSpreadsheetMessages {
   readonly recalcDone: string;
   readonly stopRecalc: string;
   readonly resumeRecalc: string;
-  readonly reportReadOnly: string;
   readonly reportPartial: string;
   readonly reportStale: (params: { readonly count: number }) => string;
   readonly reportRecalc: string;
   readonly reportLimits: (params: { readonly count: number }) => string;
   readonly reportFileValues: string;
-  readonly reportReadOnlyShort: string;
   readonly reportCount: (params: { readonly count: number }) => string;
   readonly reportSheets: (params: { readonly sheets: readonly string[] }) => string;
   readonly fileRefusedTitle: string;
@@ -211,7 +209,7 @@ const EN_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
   protection: 'Sheet protection',
   macros: 'Macros',
   'recalc-on-load': 'The file asked to recalculate formulas on open',
-  'strict-format': 'Strict Open XML',
+  'strict-format': 'Strict Open XML, the file is saved as a regular XLSX',
   tables: 'Tables that could not be placed',
 };
 
@@ -237,7 +235,7 @@ const RU_LIMITATIONS: Readonly<Record<XlsxLimitationCode, string>> = {
   protection: 'Защита листов',
   macros: 'Макросы',
   'recalc-on-load': 'Файл просил пересчитать формулы при открытии',
-  'strict-format': 'Строгий формат Open XML',
+  'strict-format': 'Строгий формат Open XML, файл сохранится как обычный XLSX',
   tables: 'Таблицы, которые не удалось разместить',
 };
 
@@ -310,14 +308,12 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     recalcDone: 'Recalculation finished',
     stopRecalc: 'Stop',
     resumeRecalc: 'Continue',
-    reportReadOnly: 'The book is open read-only',
     reportPartial: 'Some parts of the book are not fully supported',
     reportStale: ({ count }) =>
       `${EN_COUNT.format(count)} ${plural('en', count, { one: 'formula shows its value', other: 'formulas show their values' })} saved in the file`,
     reportRecalc: 'Recalculate',
     reportLimits: ({ count }) => `Limitations: ${String(count)}`,
     reportFileValues: 'Values from the file',
-    reportReadOnlyShort: 'Read-only',
     reportCount: ({ count }) => EN_COUNT.format(count),
     reportSheets: ({ sheets }) =>
       `${sheets.length === 1 ? 'sheet' : 'sheets'} ${sheets.join(', ')}`,
@@ -442,14 +438,12 @@ export const spreadsheetMessages: NuiMessageCatalog<NuiSpreadsheetMessages> = {
     recalcDone: 'Пересчёт завершён',
     stopRecalc: 'Остановить',
     resumeRecalc: 'Продолжить',
-    reportReadOnly: 'Книга открыта только для чтения',
     reportPartial: 'Часть книги поддерживается не полностью',
     reportStale: ({ count }) =>
       `${RU_COUNT.format(count)} ${plural('ru', count, { one: 'формула показывает значение, сохранённое', few: 'формулы показывают значения, сохранённые', many: 'формул показывают значения, сохранённые', other: 'формулы показывают значения, сохранённые' })} в файле`,
     reportRecalc: 'Пересчитать',
     reportLimits: ({ count }) => `Ограничения: ${String(count)}`,
     reportFileValues: 'Значения из файла',
-    reportReadOnlyShort: 'Только чтение',
     reportCount: ({ count }) => RU_COUNT.format(count),
     reportSheets: ({ sheets }) => `${sheets.length === 1 ? 'лист' : 'листы'} ${sheets.join(', ')}`,
     fileRefusedTitle: 'Файл не открыт',

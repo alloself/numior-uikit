@@ -103,7 +103,6 @@ describe('what-if tables of a file', () => {
     const bytes = await file.save();
 
     expect(file.report.items.find((item) => item.code === 'data-tables')).toMatchObject({
-      severity: 'info',
       count: 1,
       sheets: ['Sales'],
     });

@@ -47,9 +47,6 @@ const roundTripOf = async (bytes: Bytes): Promise<RoundTrip> => {
   if (!result.ok) {
     return { ...KEPT, written: false };
   }
-  if (read.kind === 'read-only') {
-    return { ...KEPT, sameModel: result.bytes === bytes };
-  }
 
   const again = await readWorkbook(result.bytes);
   const zip = readZip(result.bytes);
@@ -65,7 +62,7 @@ const roundTripOf = async (bytes: Bytes): Promise<RoundTrip> => {
     written: true,
     sameModel:
       again.kind !== 'rejected' && JSON.stringify(modelOf(again)) === JSON.stringify(modelOf(read)),
-    changedParts: changedParts(bytes, result.bytes, kept),
+    changedParts: changedParts(read.source.bytes, result.bytes, kept),
     calcChain: zip.ok && zip.archive.has('xl/calcChain.xml'),
   };
 };

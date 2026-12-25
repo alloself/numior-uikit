@@ -23,14 +23,12 @@ export type XlsxLimitationCode = (typeof XlsxLimitationCode)[keyof typeof XlsxLi
 
 export interface XlsxLimitation {
   readonly code: XlsxLimitationCode;
-  readonly severity: typeof LimitationSeverity.Info | typeof LimitationSeverity.ReadOnly;
   readonly count: number;
   readonly sheets: readonly string[];
   readonly names: readonly string[];
 }
 
 export interface LimitationsReport {
-  readonly readOnly: boolean;
   readonly staleFormulas: number;
   readonly items: readonly XlsxLimitation[];
 }
@@ -59,7 +57,6 @@ export interface WhatIfTable extends OriginalArea {
 
 export interface OriginalPackage {
   readonly bytes: Bytes;
-  readonly readOnly: boolean;
   readonly revision: number;
   readonly workbook: string;
   readonly externalLinks: readonly string[];
@@ -76,7 +73,7 @@ export type XlsxRejection = (typeof XlsxRejection)[keyof typeof XlsxRejection];
 
 export type XlsxRead =
   | {
-      readonly kind: typeof XlsxReadKind.Editable | typeof XlsxReadKind.ReadOnly;
+      readonly kind: typeof XlsxReadKind.Editable;
       readonly book: Workbook;
       readonly calculator: Calculator;
       readonly report: LimitationsReport;
@@ -138,13 +135,10 @@ export const XlsxRejection = {
   Damaged: 'damaged',
 } as const;
 
-export const LimitationSeverity = { Info: 'info', ReadOnly: 'read-only' } as const;
-
 export const XlsxPartKind = { Parsed: 'parsed', Opaque: 'opaque' } as const;
 
 export const XlsxReadKind = {
   Editable: 'editable',
-  ReadOnly: 'read-only',
   Rejected: 'rejected',
 } as const;
 

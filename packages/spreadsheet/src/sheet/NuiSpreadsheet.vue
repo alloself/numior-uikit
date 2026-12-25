@@ -67,7 +67,7 @@
             class="nui-spreadsheet__formula"
             :class="{ 'nui-spreadsheet__formula--painted': painted }"
             :value="formula.formulaText.value"
-            :readonly="locked"
+            :readonly="readonly"
             :aria-label="messages.formulaBar"
             rows="1"
             dir="auto"
@@ -219,7 +219,7 @@
         :formats="sheetFormats"
         :selection="selectedRanges"
         :looks="ruleLooks"
-        :readonly="locked"
+        :readonly="readonly"
         @close="rules.hide"
         @change="setFormats"
         @hover="lightUp"
@@ -232,7 +232,7 @@
       :theme="book.decorations.theme"
       :locale="bookLocale"
     />
-    <NuiSpreadsheetPivotPopover ref="pivotPanel" :pivots="pivots" :readonly="locked" />
+    <NuiSpreadsheetPivotPopover ref="pivotPanel" :pivots="pivots" :readonly="readonly" />
     <NuiSpreadsheetChartPopover ref="chartPanel" :settings="chartSettings" :texts="messages" />
     <NuiMenu
       ref="drawingMenuList"
@@ -264,7 +264,7 @@
       :shown="sheetTabs"
       :tabs="tabs"
       :current="String(shownSheet?.id)"
-      :readonly="locked"
+      :readonly="readonly"
       :messages="messages"
       @select="selectSheet"
       @add="addSheet"
@@ -497,8 +497,6 @@ let ownLocale = bookLocale.value;
 
 const ownCalculator = computed(() => createCalculator(book, { locale: ownLocale }));
 
-const locked = computed(() => readonly || report?.readOnly === true);
-
 const importedDone = ref(false);
 
 const recalc = useSheetRecalc({
@@ -583,7 +581,7 @@ const editing = useSheetEditing({
   sheet: () => shownSheet.value,
   cells: () => cells.value,
   locale: () => bookLocale.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   messages,
   table: grid,
   recalc,
@@ -605,7 +603,7 @@ const lineSizes = useSheetLineSizes({
   sheet: () => shownSheet.value,
   cells: () => cells.value,
   ranges: () => formula.ranges.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   editing,
   messages,
   refuse,
@@ -687,7 +685,7 @@ const formula = useFormulaBar({
   book: () => book,
   sheet: () => shownSheet.value,
   cells: () => cells.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   messages,
   editing,
   table: grid,
@@ -737,7 +735,7 @@ const fill = useSheetFill({
   selection,
   table: grid,
   root,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   messages,
   refuse: (reason, message) => {
     refuse(reason, message);
@@ -759,7 +757,7 @@ const pivots = useSheetPivots({
     refuse(reason, message);
   },
   sheetIndex,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   locale: () => bookLocale.value,
   focusPanel: () => pivotPanel.value?.focusStart(),
 });
@@ -771,7 +769,7 @@ const merges = useSheetMerges({
   selection,
   editing,
   messages,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   refuse,
   announce,
   notify,
@@ -782,7 +780,7 @@ const lines = useSheetLines({
   selection,
   editing,
   messages,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   extra: () => contextMenu,
   cells: () => [...cellFormat.tools(), ...merges.tools()],
   tools: () => [
@@ -825,7 +823,7 @@ const sheetDir = computed(() =>
 const drawingEdit = useSheetDrawingEdit({
   sheet: () => shownSheet.value,
   drawings: () => drawings.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   rtl: () => sheetDir.value === Direction.Rtl,
   messages: () => messages.value,
   announce,
@@ -877,7 +875,7 @@ const chartSettings = useSheetChartSettings({
 const chartInsert = useSheetChartInsert({
   sheet: () => shownSheet.value,
   cells: () => cells.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   rtl: () => sheetDir.value === Direction.Rtl,
   messages: () => messages.value,
   refuse: (reason, message) => {
@@ -895,7 +893,7 @@ const chartInsert = useSheetChartInsert({
 const pictureInsert = useSheetPictureInsert({
   sheet: () => shownSheet.value,
   cells: () => cells.value,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   rtl: () => sheetDir.value === Direction.Rtl,
   messages: () => messages.value,
   refuse: (reason, message) => {
@@ -1164,7 +1162,7 @@ const formatPopover = useSheetPopover({
 });
 
 const openCellFormat = (): void => {
-  if (locked.value) {
+  if (readonly) {
     return;
   }
 
@@ -1178,7 +1176,7 @@ const cellFormat = useSheetCellFormat({
   locale: () => bookLocale.value,
   selection,
   editing,
-  readonly: () => locked.value,
+  readonly: () => readonly,
   announce,
   open: openCellFormat,
   root,

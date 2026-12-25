@@ -15,7 +15,7 @@ import { corpusSource } from './corpus-files';
 
 export { corpusFixtures, expectedPath } from './corpus-files';
 
-type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
+type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
 interface SheetModel {
   readonly name: string;
@@ -201,7 +201,6 @@ export const dumpOf = (read: XlsxRead): string =>
             staleFormulas: read.report.staleFormulas,
             items: read.report.items.map((item) => ({
               code: item.code,
-              severity: item.severity,
               count: item.count,
               names: item.names,
             })),

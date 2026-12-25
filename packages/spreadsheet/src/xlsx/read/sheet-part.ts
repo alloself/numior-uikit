@@ -1,4 +1,3 @@
-import { dateOffset } from '../../core/format/number-locale';
 import { MAX_COLS, MAX_ROWS, containsCell, parseRange } from '../../core/address';
 import { bookArrays, withImplicitIntersections } from '../../core/calc/array-formula';
 import type { Calculator } from '../../core/calc/calculator';
@@ -36,6 +35,7 @@ import {
 import { decodeXstring } from '../xml/xstring';
 import { createFragmentRecorder } from './fragment-part';
 import { SHEET_SPECS, opaqueInSheet } from './fragment-specs';
+import { isoSerial } from './iso-date';
 import { createLayoutCollector } from './layout-part';
 import type { ZipArchive } from '../zip/zip.types';
 import { MAIN, attributeOf, numberOf, readPart, type PartOptions } from './ooxml';
@@ -113,10 +113,6 @@ interface AwaitingFormula {
 }
 
 const SPREADSHEET = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-
-const DAY_MS = 86_400_000;
-
-const EPOCH_SERIAL = 25_569;
 
 const COUNTED: Readonly<Record<string, SheetCountKey>> = {
   dataValidation: 'validations',
@@ -200,11 +196,12 @@ export const valueOf = (
     case CellTypeCode.Error:
       return isCellError(cell.value) ? errorValue(cell.value) : errorValue('#VALUE!');
     case CellTypeCode.Date: {
-      const time = Date.parse(cell.value.endsWith('Z') ? cell.value : `${cell.value}Z`);
+      const serial = isoSerial(cell.value, dates);
 
-      return Number.isFinite(time)
-        ? numberValue(time / DAY_MS + EPOCH_SERIAL - dateOffset(dates))
-        : EMPTY;
+      if (serial !== undefined) {
+        return numberValue(serial);
+      }
+      return cell.value === '' ? EMPTY : textValue(cell.value);
     }
     default:
       return cell.value === '' ? EMPTY : numberValue(numberOf(cell.value, 0));

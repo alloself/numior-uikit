@@ -1,11 +1,10 @@
 {
-  "kind": "read-only",
+  "kind": "editable",
   "report": {
     "staleFormulas": 0,
     "items": [
       {
         "code": "strict-format",
-        "severity": "read-only",
         "count": 1,
         "names": []
       }

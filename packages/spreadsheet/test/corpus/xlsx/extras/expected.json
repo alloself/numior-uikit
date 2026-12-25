@@ -5,37 +5,31 @@
     "items": [
       {
         "code": "merged-cells",
-        "severity": "info",
         "count": 1,
         "names": []
       },
       {
         "code": "data-validation",
-        "severity": "info",
         "count": 1,
         "names": []
       },
       {
         "code": "hyperlinks",
-        "severity": "info",
         "count": 2,
         "names": []
       },
       {
         "code": "drawings",
-        "severity": "info",
         "count": 1,
         "names": []
       },
       {
         "code": "comments",
-        "severity": "info",
         "count": 1,
         "names": []
       },
       {
         "code": "sheet-layout",
-        "severity": "info",
         "count": 2,
         "names": []
       }

@@ -100,7 +100,7 @@ const counted = (): {
   };
 };
 
-const packed = async (entry: ZipWriteEntry, codec: ZipCodec): Promise<ZipRawEntry> => {
+export const packEntry = async (entry: ZipWriteEntry, codec: ZipCodec): Promise<ZipRawEntry> => {
   if ('copy' in entry) {
     return entry.copy;
   }
@@ -129,7 +129,7 @@ export const writeZip = async (
   for (const entry of entries) {
     options.signal?.throwIfAborted();
 
-    const item: Packed = { name: utf8.encode(entry.name), raw: await packed(entry, codec) };
+    const item: Packed = { name: utf8.encode(entry.name), raw: await packEntry(entry, codec) };
     const local = localHeader(item);
 
     if (offset > LIMIT || item.raw.size > LIMIT || item.raw.data.length > LIMIT) {

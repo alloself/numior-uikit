@@ -13,7 +13,7 @@ import { readWorkbook, writeWorkbook, type Bytes, type XlsxRead } from '../src/x
 import { openBook } from './book-harness';
 import { SALES_SHEET, xlsxPackage } from './xlsx-package';
 
-type Opened = Extract<XlsxRead, { readonly kind: 'editable' | 'read-only' }>;
+type Opened = Extract<XlsxRead, { readonly kind: 'editable' }>;
 
 const LADDER = [
   ['^', '1'],
