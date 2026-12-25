@@ -18,6 +18,7 @@ import type {
   Workbook,
 } from '../../core';
 import type {
+  DrawingPasting,
   FrameGrip,
   Refuse,
   SheetCells,
@@ -126,6 +127,39 @@ export interface DrawingMoving {
   readonly span: DrawingSpan;
 }
 
+export interface DrawingOrigin {
+  readonly sheet: string;
+  readonly id: string;
+}
+
+export interface DrawingCopy {
+  readonly drawing: SheetDrawing;
+  readonly origins: readonly DrawingOrigin[];
+  readonly size: DrawingSize;
+  readonly text: string;
+  readonly cut: boolean;
+}
+
+export interface DrawingClipOptions {
+  readonly book: () => Workbook;
+  readonly sheet: () => Sheet | undefined;
+  readonly selected: () => ShownDrawing | undefined;
+  readonly active: () => CellAddress | undefined;
+  readonly messages: () => NuiSpreadsheetMessages;
+  readonly announce: (text: string) => void;
+  readonly notify: (text: string) => void;
+  readonly select: (id: string, name: string) => void;
+  readonly taken: () => void;
+  readonly editing: SheetEditing;
+}
+
+export interface DrawingClip extends DrawingPasting {
+  readonly cutId: ComputedRef<string | undefined>;
+  readonly copy: (shown: ShownDrawing) => void;
+  readonly cut: (shown: ShownDrawing) => void;
+  readonly release: () => void;
+}
+
 export interface SheetDrawingsProps {
   readonly drawings: readonly ShownDrawing[];
   readonly rectOf: NuiTableOverlaySlot['rectOf'];
@@ -133,6 +167,7 @@ export interface SheetDrawingsProps {
   readonly frozenRows: number;
   readonly frozenCols: number;
   readonly selected: string | undefined;
+  readonly cut: string | undefined;
   readonly moving: DrawingMoving | undefined;
   readonly editable: boolean;
   readonly settingsLabel: string;
@@ -156,6 +191,8 @@ export interface DrawingEditOptions {
   readonly focus: () => void;
   readonly openSettings: () => void;
   readonly openMenu: (shown: ShownDrawing, event: MouseEvent | undefined) => void;
+  readonly copy: (shown: ShownDrawing) => void;
+  readonly cut: (shown: ShownDrawing) => void;
   readonly editing: SheetEditing;
   readonly table: Readonly<ShallowRef<NuiTableExposed | null>>;
   readonly root: Readonly<ShallowRef<HTMLElement | null>>;
@@ -166,8 +203,13 @@ export interface DrawingMenuOptions {
   readonly body: Readonly<ShallowRef<HTMLElement | null>>;
   readonly spot: Readonly<ShallowRef<HTMLElement | null>>;
   readonly messages: () => NuiSpreadsheetMessages;
+  readonly drawings: () => readonly ShownDrawing[];
   readonly pressed: () => ShownDrawing | undefined;
   readonly request: (event: MouseEvent, shown: ShownDrawing) => void;
+  readonly copy: (shown: ShownDrawing) => void;
+  readonly cut: (shown: ShownDrawing) => void;
+  readonly toFront: (shown: ShownDrawing) => void;
+  readonly toBack: (shown: ShownDrawing) => void;
   readonly remove: (shown: ShownDrawing) => void;
   readonly openSettings: (shown: ShownDrawing) => void;
   readonly show: (focus: NuiMenuFocus | undefined) => void;
@@ -222,6 +264,9 @@ export interface DrawingEdit {
   selectNew(id: string, name: string): void;
   deselect(): void;
   openSettings(shown: ShownDrawing): void;
+  cut(shown: ShownDrawing): void;
+  toFront(shown: ShownDrawing): void;
+  toBack(shown: ShownDrawing): void;
   remove(shown: ShownDrawing): void;
   pressed(): ShownDrawing | undefined;
   onContextmenu(event: MouseEvent, shown: ShownDrawing): void;

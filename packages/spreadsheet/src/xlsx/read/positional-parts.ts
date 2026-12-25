@@ -12,6 +12,7 @@ import {
 } from './fragment-specs';
 import { readPart, readRelationships, type PartOptions, type Relationship } from './ooxml';
 import { RelationshipKind } from '../ooxml.types';
+import { UnreadPart } from './read.types';
 
 const SHEET_PARTS: ReadonlyMap<string, ElementSpecs> = new Map([
   ['drawing', DRAWING_SPECS],
@@ -38,11 +39,11 @@ const recordPart = async (
       archive,
       path,
       {
-        open: (name, attributes) => {
+        open: (name, attributes, prefixes) => {
           if (depth === 0) {
             recorder = createFragmentRecorder({ specs, inherit: inheritOf(name) });
           } else {
-            recorder?.open(name, attributes);
+            recorder?.open(name, attributes, prefixes);
           }
           depth += 1;
         },
@@ -65,13 +66,13 @@ const recordPart = async (
       options,
     );
   } catch {
-    return { path, root: UNREADABLE, opaque: ['unreadable'] };
+    return { path, root: UNREADABLE, opaque: [UnreadPart.Damaged] };
   }
 
   const result = recorder?.result();
 
   return result === undefined
-    ? { path, root: UNREADABLE, opaque: ['unreadable'] }
+    ? { path, root: UNREADABLE, opaque: [UnreadPart.Damaged] }
     : { path, root: result.head, opaque: result.opaque };
 };
 
@@ -85,7 +86,7 @@ const chartsOf = async (
 
   for (const relationship of relationships) {
     if (relationship.kind === RelationshipKind.ChartEx) {
-      charts.push({ path: relationship.target, root: UNREADABLE, opaque: ['chartEx'] });
+      charts.push({ path: relationship.target, root: UNREADABLE, opaque: [UnreadPart.ChartEx] });
     } else if (
       relationship.kind === RelationshipKind.Chart &&
       !relationship.external &&

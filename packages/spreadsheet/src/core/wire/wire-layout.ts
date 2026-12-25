@@ -50,6 +50,8 @@ import type {
 
 const isAmount: Guard<number> = (value): value is number => Number.isFinite(value);
 
+const isLayer: Guard<number> = (value): value is number => Number.isSafeInteger(value);
+
 const isBubbleScale: Guard<number> = (value): value is number =>
   isAmount(value) && value >= 0 && value <= LARGEST_BUBBLE_SCALE;
 
@@ -220,6 +222,7 @@ const isDrawing: Guard<WireDrawing> = shapeOf({
   anchor: isAnchor,
   content: isDrawingContent,
   source: optional(shapeOf({ part: isString, anchor: isCount })),
+  layer: optional(isLayer),
 });
 
 export const isWireLayout: Guard<WireLayout> = shapeOf({

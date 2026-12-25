@@ -240,8 +240,16 @@ A picture is selected with a click, or with `Alt+F10` from a cell. `Tab` moves t
 picture. The arrows move a selected picture and `Delete` removes it.
 
 A picture has its own menu: a right click, a long press on a phone, or `Shift+F10` on a selected
-picture. The menu offers «Delete», and a chart also offers «Chart settings». A read-only book shows
-no picture menu.
+picture. The menu copies, cuts and deletes the picture, brings it to the front and sends it to the
+back. A chart also has its settings there, and a read-only book shows no picture menu.
+
+`Ctrl+C` and `Ctrl+X` copy and cut a picture too. A paste puts it at the active cell of any sheet of
+the book, or next to the picture that is still selected. A cut picture stays in place until it is
+pasted, and `Escape` takes the cut back.
+
+A text document or an email gets the picture itself, and other apps get its name. Of a chart, other
+apps get only the name. A copy of a chart from a file takes the data, the type and the labels, but
+not the formatting the sheet does not show.
 
 «Insert chart» in the cell menu builds a chart from the selected data. A column of dates becomes the
 labels, and columns without numbers stay out of the chart.

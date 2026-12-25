@@ -28,6 +28,8 @@ export const RELATIONSHIP_ATTRIBUTES = new Set([
   'http://purl.oclc.org/ooxml/officeDocument/relationships',
 ]);
 
+export const MARKUP = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+
 const PACKAGE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships';
 
 export class XlsxPartError extends Error {

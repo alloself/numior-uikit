@@ -3,6 +3,7 @@ import type {
   ConditionalFormat,
   DifferentialStyle,
 } from '../../core/conditional/conditional.types';
+import type { DrawingSource } from '../../core/drawings/drawing.types';
 import type { PartXml, SheetXml } from '../../core/layout/fragments.types';
 import type { FunctionRegistry } from '../../core/calc/calc.types';
 import type { BookLocale } from '../../core/locale';
@@ -45,6 +46,7 @@ export interface OriginalSheet {
   readonly refusedPivots: readonly (readonly OriginalArea[])[];
   readonly xml: SheetXml | undefined;
   readonly parts: readonly PartXml[];
+  readonly drawn: readonly DrawingSource[];
 }
 
 export interface UnreadFormula extends CellAddress {
@@ -134,6 +136,8 @@ export const XlsxRejection = {
   Binary: 'binary',
   Damaged: 'damaged',
 } as const;
+
+export const UnreadPart = { Damaged: 'unreadable', ChartEx: 'chartEx' } as const;
 
 export const XlsxPartKind = { Parsed: 'parsed', Opaque: 'opaque' } as const;
 

@@ -5,6 +5,7 @@ import {
   MAX_ROWS,
   type DrawingAnchor,
   type DrawingMark,
+  type DrawingSize,
 } from '../../core';
 import { FrameGrip, type SheetCells } from '../sheet.types';
 import type {
@@ -25,6 +26,8 @@ interface Reach {
 const MIN_SIZE = 8;
 
 const GRID_LINE = 1;
+
+const ASIDE = 20;
 
 const START_GRIPS = new Set<FrameGrip>([
   FrameGrip.Start,
@@ -204,6 +207,28 @@ export const boxOfAnchor = (anchor: DrawingAnchor, sizes: LineSizes): DrawingBox
     width: span.width,
     height: span.height,
   };
+};
+
+export const asideOf = (mark: DrawingMark, sizes: LineSizes): DrawingMark =>
+  movedMark(mark, ASIDE, ASIDE, sizes);
+
+export const anchorAt = (
+  anchor: DrawingAnchor,
+  from: DrawingMark,
+  { width, height }: DrawingSize,
+  sizes: LineSizes,
+): DrawingAnchor => {
+  switch (anchor.kind) {
+    case DrawingAnchorKind.Cells:
+      return { ...anchor, from, to: movedMark(from, width, height, sizes) };
+    case DrawingAnchorKind.Cell:
+      return { ...anchor, from, width, height };
+    case DrawingAnchorKind.Point: {
+      const box = boxOfAnchor({ kind: DrawingAnchorKind.Cell, from, width, height }, sizes);
+
+      return { ...anchor, ...box };
+    }
+  }
 };
 
 export const allEdges = (across: number, down: number): DrawingEdges => ({

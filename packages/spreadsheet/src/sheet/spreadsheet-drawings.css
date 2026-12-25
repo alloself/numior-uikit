@@ -1,7 +1,7 @@
 @layer components {
   .nui-spreadsheet__drawing {
     @apply absolute box-border flex flex-col overflow-hidden pointer-events-auto;
-    @apply transition-[inset,inline-size,block-size] duration-fast ease-nui;
+    @apply transition-[inset,inline-size,block-size,opacity] duration-fast ease-nui;
   }
 
   .nui-spreadsheet__drawing--kind-chart {
@@ -37,6 +37,10 @@
 
   .nui-spreadsheet__drawing--selected {
     @apply touch-none;
+  }
+
+  .nui-spreadsheet__drawing--cut {
+    @apply opacity-disabled;
   }
 
   .nui-spreadsheet--dragging .nui-spreadsheet__drawing,

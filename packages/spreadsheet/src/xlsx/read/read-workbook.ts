@@ -50,6 +50,7 @@ import { pivotAreas, readPivotCache, readPivotTable, type CacheEntry } from './p
 import { pivotOf } from './pivot-model';
 import { readPositionalParts } from './positional-parts';
 import { readDrawings } from './drawing-part';
+import type { DrawingSource, SheetDrawing } from '../../core/drawings/drawing.types';
 import { readSheetPart, type SheetCountKey } from './sheet-part';
 import { readValueErrors } from './value-errors';
 import { readStyles, type CellStyles } from './styles';
@@ -471,6 +472,15 @@ const loadPivot = async (
   };
 };
 
+const sourcesOf = (drawings: readonly SheetDrawing[]): readonly DrawingSource[] =>
+  drawings.reduce<DrawingSource[]>((sources, { source }) => {
+    if (source !== undefined) {
+      sources.push(source);
+    }
+
+    return sources;
+  }, []);
+
 const refusedAreas = (
   refused: readonly RefusedPivot[],
   sheet: Sheet,
@@ -692,6 +702,7 @@ const readBook = async (source: BookPackage, options: ReadOptions): Promise<Xlsx
         refusedPivots: refusedAreas(refusedPivots, sheet),
         xml: sheet.layout.xml,
         parts: sheet.layout.parts,
+        drawn: sourcesOf(sheet.layout.drawings),
       })),
       differentials: styles.differentials,
       pivots: pivotsOf(book),

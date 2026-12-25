@@ -12,6 +12,7 @@ import type { XmlAttribute, XmlName } from '../xml/xml.types';
 import type { ZipArchive } from '../zip/zip.types';
 import { readChartPart } from './chart-part';
 import {
+  MARKUP,
   RELATIONSHIP_ATTRIBUTES,
   XlsxPartError,
   attributeOf,
@@ -58,8 +59,6 @@ const SPREADSHEET_DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/sp
 const CHART = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
 
 const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/main';
-
-const MARKUP = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 
 const GRAPHICS: ReadonlyMap<string, string> = new Map([
   ['http://schemas.microsoft.com/office/drawing/2014/chartex', 'chartEx'],
@@ -362,10 +361,16 @@ const drawingsOfPart = async (
   );
 
   const drawings: SheetDrawing[] = [];
+  const taken = new Set<string>();
 
   for (const [index, draft] of drafter.anchors.entries()) {
+    const own = draft.id === '' ? String(index) : draft.id;
+    const id = taken.has(own) ? `${own}-${String(index)}` : own;
+
+    taken.add(id);
+
     drawings.push({
-      id: `${path}#${draft.id === '' ? String(index) : draft.id}`,
+      id: `${path}#${id}`,
       name: draft.name,
       alt: draft.alt,
       anchor: anchorOf(draft),

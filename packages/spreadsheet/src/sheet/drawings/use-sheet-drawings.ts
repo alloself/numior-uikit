@@ -1,6 +1,6 @@
 import { useMounted } from '@vueuse/core';
 import { computed, onScopeDispose, watch, type ComputedRef } from 'vue';
-import { DrawingKind, type SheetDrawing } from '../../core';
+import { DrawingKind, drawingsInOrder, type SheetDrawing } from '../../core';
 import { lineSizesOf } from '../sheet-cells';
 import { spanOf } from './drawing-box';
 import { chartSpecOf, isAdjustable } from './drawing-chart';
@@ -93,7 +93,9 @@ export const useSheetDrawings = (
     return options.revision.read(() => {
       const sizes = lineSizesOf(sheet);
 
-      return sheet.layout.drawings.map((drawing) => shownOf(drawing, sizes, source));
+      return drawingsInOrder(sheet.layout.drawings).map((drawing) =>
+        shownOf(drawing, sizes, source),
+      );
     });
   });
 

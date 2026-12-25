@@ -70,6 +70,9 @@ export const installClipboard = ({
     return Promise.resolve();
   };
 
+  const readText = (): Promise<string> =>
+    api === 'refused' ? Promise.reject(new Error('denied')) : Promise.resolve(copies.at(-1) ?? '');
+
   const execCommand = (command: string): boolean => {
     counters.commands += 1;
     if (legacy === false) {
@@ -95,7 +98,7 @@ export const installClipboard = ({
   if (api !== 'missing') {
     Object.defineProperty(window.navigator, 'clipboard', {
       configurable: true,
-      value: { write, writeText },
+      value: { write, writeText, readText },
     });
 
     Object.defineProperty(window.navigator, 'permissions', {

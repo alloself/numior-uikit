@@ -1,6 +1,6 @@
 import { formatRange, rangesMeet } from '../address';
 import type { CellRange } from '../cell.types';
-import { DrawingKind, type SheetDrawing } from '../drawings/drawing.types';
+import { DrawingKind, type DrawingContent, type SheetDrawing } from '../drawings/drawing.types';
 import { EMPTY_LAYOUT, lineLayoutsOf } from './line-layouts';
 import type { LineLayout, LineLayouts, SheetLayout, SheetView } from './layout.types';
 
@@ -132,17 +132,45 @@ const mergeView = (
   zoom: choose(base.zoom, mine.zoom, theirs.zoom, Object.is),
 });
 
-const drawingFace = (drawing: SheetDrawing | undefined): unknown => {
-  if (drawing === undefined) {
-    return undefined;
-  }
-  return drawing.content.kind === DrawingKind.Picture
-    ? { ...drawing, content: { ...drawing.content, bytes: drawing.content.media } }
-    : drawing;
-};
+const contentFace = (content: DrawingContent): unknown =>
+  content.kind === DrawingKind.Picture ? { ...content, bytes: content.media } : content;
+
+const drawingFace = (drawing: SheetDrawing | undefined): unknown =>
+  drawing === undefined ? undefined : { ...drawing, content: contentFace(drawing.content) };
+
+const sameContent = (left: DrawingContent, right: DrawingContent): boolean =>
+  left === right || sameJSON(contentFace(left), contentFace(right));
 
 const sameDrawing = (left: SheetDrawing | undefined, right: SheetDrawing | undefined): boolean =>
   left === right || sameJSON(drawingFace(left), drawingFace(right));
+
+const onlyLayerMoved = (base: SheetDrawing, drawing: SheetDrawing | undefined): boolean =>
+  drawing !== undefined && sameDrawing(base, { ...drawing, layer: base.layer });
+
+const mergeDrawing = (
+  choose: Choice,
+  base: SheetDrawing | undefined,
+  mine: SheetDrawing | undefined,
+  theirs: SheetDrawing | undefined,
+): SheetDrawing | undefined => {
+  if (base === undefined) {
+    return choose(base, mine, theirs, sameDrawing);
+  }
+  if (mine === undefined || theirs === undefined) {
+    return onlyLayerMoved(base, mine ?? theirs)
+      ? undefined
+      : choose(base, mine, theirs, sameDrawing);
+  }
+  return {
+    id: theirs.id,
+    name: choose(base.name, mine.name, theirs.name, Object.is),
+    alt: choose(base.alt, mine.alt, theirs.alt, Object.is),
+    anchor: choose(base.anchor, mine.anchor, theirs.anchor, sameJSON),
+    content: choose(base.content, mine.content, theirs.content, sameContent),
+    source: theirs.source,
+    layer: choose(base.layer, mine.layer, theirs.layer, Object.is),
+  };
+};
 
 const drawingsById = (drawings: readonly SheetDrawing[]): Map<string, SheetDrawing> =>
   new Map(drawings.map((drawing) => [drawing.id, drawing]));
@@ -158,7 +186,7 @@ const mergeDrawings = (
   const other = drawingsById(theirs);
 
   return [...new Set([...other.keys(), ...own.keys()])].reduce<SheetDrawing[]>((merged, id) => {
-    const drawing = choose(old.get(id), own.get(id), other.get(id), sameDrawing);
+    const drawing = mergeDrawing(choose, old.get(id), own.get(id), other.get(id));
 
     if (drawing !== undefined) {
       merged.push(drawing);

@@ -257,7 +257,7 @@ export const createXmlParser = (handlers: XmlHandlers): XmlParser => {
     }, []);
 
     rooted = true;
-    handlers.open?.(name, attributes);
+    handlers.open?.(name, attributes, inner.prefixes);
     if (buffer.charCodeAt(end - 2) === SLASH) {
       handlers.close?.(name);
     } else {

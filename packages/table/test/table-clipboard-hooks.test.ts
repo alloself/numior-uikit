@@ -146,6 +146,23 @@ describe('NuiTable clipboard hooks', () => {
     ]);
   });
 
+  it('leaves the cells and the selection alone when the paste hook answers with no ranges', async () => {
+    const hooks: NuiTableClipboard<Staff> = {
+      paste: () => [],
+    };
+
+    const grid = mountStaff({ props: { clipboard: hooks } });
+
+    await grid.dragRange({ row: 1, col: 1 }, { row: 2, col: 2 });
+
+    const before = [grid.ranges, grid.announcement];
+
+    await grid.paste('Тула');
+
+    expect([grid.ranges, grid.announcement]).toEqual(before);
+    expect(grid.edits).toEqual([]);
+  });
+
   it('lets paste, cut and clear hooks take over and selects the pasted area', async () => {
     clipboard = installClipboard({ api: 'granted' });
 

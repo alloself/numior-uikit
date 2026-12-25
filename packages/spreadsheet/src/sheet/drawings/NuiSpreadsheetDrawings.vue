@@ -7,6 +7,7 @@
         {
           'nui-spreadsheet__drawing--editable': editable,
           'nui-spreadsheet__drawing--selected': placed.shown.drawing.id === selected,
+          'nui-spreadsheet__drawing--cut': placed.shown.drawing.id === cut,
         },
       ]"
       :style="tableRectStyle(placed.rect)"
@@ -107,6 +108,7 @@ const {
   frozenRows,
   frozenCols,
   selected,
+  cut,
   moving,
   editable,
   settingsLabel,

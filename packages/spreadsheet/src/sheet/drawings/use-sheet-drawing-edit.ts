@@ -1,18 +1,22 @@
 import { Key } from '@numior/primitives';
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import {
   DrawingKind,
+  bringToFront,
   canEditDrawing,
   placeDrawing,
   removeDrawing,
+  sendToBack,
   type DrawingAnchor,
   type SheetLayout,
 } from '../../core';
 import { lineSizesOf } from '../sheet-cells';
-import { inField, inGrid } from '../sheet-keys';
+import { inField, inGrid, isKey } from '../sheet-keys';
 import { applyLayout } from '../sheet-layout-step';
 import type { FrameGrip } from '../sheet.types';
 import { allEdges, boxOfAnchor, edgesOf, movedAnchor, spanOf } from './drawing-box';
+import { nameOf } from './drawing-name';
+import { canCopyDrawing } from './use-sheet-drawing-clip';
 import {
   ShownDrawingKind,
   type DrawingBox,
@@ -46,7 +50,7 @@ const TOUCH = 'touch';
 
 const SETTINGS_PANEL = '.nui-spreadsheet-chart-settings';
 
-const DRAWING_PARTS = `.nui-spreadsheet__drawing, .nui-spreadsheet__handle, .nui-spreadsheet__drawing-tools, ${SETTINGS_PANEL}`;
+const DRAWING_PARTS = `.nui-spreadsheet__drawing, .nui-spreadsheet__handle, .nui-spreadsheet__drawing-tools, ${SETTINGS_PANEL}, [role="menu"]`;
 
 const NUDGES: ReadonlyMap<string, readonly [number, number]> = new Map([
   [Key.ArrowLeft, [-1, 0]],
@@ -60,9 +64,6 @@ const isDrawingTarget = (target: EventTarget | null): boolean =>
 
 const inSettings = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(SETTINGS_PANEL) !== null;
-
-const nameOf = (shown: ShownDrawing): string =>
-  shown.drawing.name === '' ? shown.label : shown.drawing.name;
 
 const isMenuKey = (event: KeyboardEvent): boolean =>
   event.key === Key.ContextMenu || (event.key === Key.F10 && event.shiftKey);
@@ -98,7 +99,11 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
   const write = (change: (layout: SheetLayout) => SheetLayout): boolean => {
     const sheet = options.sheet();
 
-    return sheet !== undefined && applyLayout(options.editing, sheet, change(sheet.layout));
+    return (
+      sheet !== undefined &&
+      !options.readonly() &&
+      applyLayout(options.editing, sheet, change(sheet.layout))
+    );
   };
 
   const select = (shown: ShownDrawing): void => {
@@ -300,6 +305,32 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
     options.announce(options.messages().drawingRemoved({ label: nameOf(shown) }));
   };
 
+  const toFront = (shown: ShownDrawing): void => {
+    if (!write((layout) => bringToFront(layout, shown.drawing.id))) {
+      return;
+    }
+
+    options.announce(options.messages().drawingInFront({ label: nameOf(shown) }));
+  };
+
+  const toBack = (shown: ShownDrawing): void => {
+    if (!write((layout) => sendToBack(layout, shown.drawing.id))) {
+      return;
+    }
+
+    options.announce(options.messages().drawingAtBack({ label: nameOf(shown) }));
+  };
+
+  const cut = (shown: ShownDrawing): void => {
+    options.cut(shown);
+
+    if (!canCopyDrawing(shown.drawing)) {
+      return;
+    }
+
+    deselect();
+  };
+
   const onContextmenu = (event: MouseEvent, shown: ShownDrawing): void => {
     if (!canEdit(shown)) {
       return;
@@ -308,6 +339,20 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
     event.preventDefault();
     select(shown);
     options.openMenu(shown, event);
+  };
+
+  const onClipKey = (event: KeyboardEvent, shown: ShownDrawing): void => {
+    if (event.shiftKey || event.altKey) {
+      return;
+    }
+
+    if (isKey(event, 'KeyC', 'c')) {
+      consume(event);
+      options.copy(shown);
+    } else if (isKey(event, 'KeyX', 'x')) {
+      consume(event);
+      cut(shown);
+    }
   };
 
   const onSelectedKey = (event: KeyboardEvent, shown: ShownDrawing): boolean => {
@@ -365,6 +410,7 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
       return;
     }
     if (event.ctrlKey || event.metaKey) {
+      onClipKey(event, shown);
       return;
     }
     if (onSelectedKey(event, shown)) {
@@ -373,6 +419,15 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
       deselect();
     }
   };
+
+  watch(options.readonly, (locked) => {
+    if (!locked) {
+      return;
+    }
+
+    finish();
+    deselect();
+  });
 
   return {
     selectedId,
@@ -384,6 +439,9 @@ export const useSheetDrawingEdit = (options: DrawingEditOptions): DrawingEdit =>
     selectNew,
     deselect,
     openSettings,
+    cut,
+    toFront,
+    toBack,
     remove,
     pressed: () => pressed,
     onContextmenu,

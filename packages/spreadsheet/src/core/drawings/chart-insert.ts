@@ -4,6 +4,7 @@ import type { CellStore } from '../cell-store';
 import { CellValueKind, type CellAddress, type CellRange } from '../cell.types';
 import type { SheetLayout } from '../layout/layout.types';
 import { randomTag } from '../random-tag';
+import { onTop } from './drawing-layers';
 import {
   DrawingAnchorKind,
   DrawingPlacement,
@@ -81,5 +82,5 @@ export const freshDrawingId = (layout: SheetLayout): string => {
 
 export const insertDrawing = (layout: SheetLayout, drawing: SheetDrawing): SheetLayout => ({
   ...layout,
-  drawings: [...layout.drawings, drawing],
+  drawings: [...layout.drawings, onTop(layout.drawings, drawing)],
 });

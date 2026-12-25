@@ -10,7 +10,13 @@ export interface XmlAttribute {
 }
 
 export interface XmlHandlers {
-  readonly open?: ((name: XmlName, attributes: readonly XmlAttribute[]) => void) | undefined;
+  readonly open?:
+    | ((
+        name: XmlName,
+        attributes: readonly XmlAttribute[],
+        prefixes: ReadonlyMap<string, string>,
+      ) => void)
+    | undefined;
   readonly close?: ((name: XmlName) => void) | undefined;
   readonly text?: ((text: string) => void) | undefined;
 }

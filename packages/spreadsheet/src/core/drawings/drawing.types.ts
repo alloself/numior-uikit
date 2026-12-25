@@ -107,6 +107,7 @@ export interface SheetDrawing {
   readonly anchor: DrawingAnchor;
   readonly content: DrawingContent;
   readonly source?: DrawingSource | undefined;
+  readonly layer?: number | undefined;
 }
 
 export const DrawingPlacement = {

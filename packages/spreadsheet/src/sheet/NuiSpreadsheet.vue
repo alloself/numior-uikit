@@ -142,6 +142,7 @@
             :frozen-rows="table.cells.frozenRows"
             :frozen-cols="table.cells.frozenCols"
             :selected="drawingEdit.selectedId.value"
+            :cut="drawingClip.cutId.value"
             :moving="drawingEdit.moving.value"
             :editable="drawingEdit.editable.value"
             :settings-label="messages.chartSettings"
@@ -350,6 +351,7 @@ import NuiSpreadsheetChartPopover from './drawings/NuiSpreadsheetChartPopover.vu
 import NuiSpreadsheetDrawings from './drawings/NuiSpreadsheetDrawings.vue';
 import { useSheetChartInsert } from './drawings/use-sheet-chart-insert';
 import { useSheetChartSettings } from './drawings/use-sheet-chart-settings';
+import { useSheetDrawingClip } from './drawings/use-sheet-drawing-clip';
 import { useSheetDrawingEdit } from './drawings/use-sheet-drawing-edit';
 import { useSheetDrawingMenu } from './drawings/use-sheet-drawing-menu';
 import { useSheetDrawings } from './drawings/use-sheet-drawings';
@@ -676,6 +678,12 @@ const clipboard = useSheetClipboard({
   sheet: () => shownSheet.value,
   cells: () => cells.value,
   editing,
+  drawings: {
+    paste: (text) => drawingClip.paste(text),
+    forget: () => {
+      drawingClip.forget();
+    },
+  },
 });
 
 const formula = useFormulaBar({
@@ -835,9 +843,28 @@ const drawingEdit = useSheetDrawingEdit({
   openMenu: (shown, event) => {
     drawingMenu.show(shown, event);
   },
+  copy: (shown) => {
+    drawingClip.copy(shown);
+  },
+  cut: (shown) => {
+    drawingClip.cut(shown);
+  },
   editing,
   table: grid,
   root,
+});
+
+const drawingClip = useSheetDrawingClip({
+  book: () => book,
+  sheet: () => shownSheet.value,
+  selected: () => drawingEdit.selected.value,
+  active: () => selection.current.value?.active,
+  messages: () => messages.value,
+  announce,
+  notify,
+  select: drawingEdit.selectNew,
+  taken: clipboard.forget,
+  editing,
 });
 
 const drawingMenuList = useTemplateRef<NuiMenuExposed>('drawingMenuList');
@@ -849,8 +876,13 @@ const drawingMenu = useSheetDrawingMenu({
   body,
   spot: drawingSpot,
   messages: () => messages.value,
+  drawings: () => drawings.value,
   pressed: drawingEdit.pressed,
   request: drawingEdit.onContextmenu,
+  copy: drawingClip.copy,
+  cut: drawingEdit.cut,
+  toFront: drawingEdit.toFront,
+  toBack: drawingEdit.toBack,
   remove: drawingEdit.remove,
   openSettings: drawingEdit.openSettings,
   show: (focus) => {
@@ -935,6 +967,7 @@ const onKeydown = (event: KeyboardEvent): void => {
   }
   if (event.key === Key.Escape && editing.draft.value === undefined) {
     clipboard.forget();
+    drawingClip.release();
   }
 
   fill.onKeydown(event);
