@@ -1,8 +1,8 @@
 import { Moon, Sun } from '@lucide/vue';
-import { lazyIcon } from '@numior/primitives';
-import { describe, expect, it } from 'vite-plus/test';
+import { lazyIcon, type IconSource } from '@numior/primitives';
+import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 import { markRaw, type Component } from 'vue';
-import { iconAliases, NuiIcon } from '../src';
+import { iconAliases, NuiIcon, type NuiButtonProps } from '../src';
 import { IconDriver, kitAliases } from './drivers/icon';
 import { hydrated } from './support/ssr';
 
@@ -31,6 +31,13 @@ describe('NuiIcon', () => {
     const trash = IconDriver.mount({ icon: 'trash' });
     await trash.ready();
     expect(trash.glyphClasses).toContain('lucide-trash');
+  });
+
+  it('takes only a known alias or a component by its type', () => {
+    expectTypeOf<'check'>().toExtend<IconSource>();
+    expectTypeOf<typeof Sun>().toExtend<IconSource>();
+    expectTypeOf<'history'>().not.toExtend<IconSource>();
+    expectTypeOf<NuiButtonProps['icon']>().toEqualTypeOf<IconSource | undefined>();
   });
 
   it('prefers the provided registry and takes a component as is', async () => {
