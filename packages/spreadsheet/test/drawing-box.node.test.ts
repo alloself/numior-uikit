@@ -54,6 +54,37 @@ describe('drawing edges and grid lines', () => {
     expect(placeOf(spanAt(2, 1), { rows: 2, cols: 1 })?.frame).toEqual({ ...COVERED });
   });
 
+  it('keeps the selection frame clear of the headers in front of frozen rows and columns', () => {
+    expect(placeOf(spanAt(0, 0), { rows: 2, cols: 1 })?.frame).toEqual({ ...COVERED });
+  });
+
+  it('tells how far a handle may stand out at the headers and beside the frozen lines', () => {
+    const frozen = { rows: 2, cols: 1 };
+
+    expect(placeOf(spanAt(0, 0, 3, 2))?.room).toMatchObject({ start: 3, top: 2 });
+    expect(placeOf(spanAt(2, 1), frozen)?.room).toMatchObject({ start: 0, top: 0 });
+
+    expect(placeOf(spanAt(4, 2), frozen)?.room).toEqual({
+      start: undefined,
+      end: undefined,
+      top: undefined,
+      bottom: undefined,
+    });
+  });
+
+  it('tells how far a handle may stand out at the last frozen row and column', () => {
+    const frozen = { rows: 6, cols: 4 };
+    const inside = { ...spanAt(0, 0), width: 390, height: 295 };
+
+    expect(placeOf(spanAt(0, 0), frozen)?.room).toMatchObject({ end: 0, bottom: 0 });
+    expect(placeOf(inside, frozen)?.room).toMatchObject({ end: 10, bottom: 5 });
+
+    expect(placeOf(spanAt(1, 1), frozen)?.room).toMatchObject({
+      end: undefined,
+      bottom: undefined,
+    });
+  });
+
   it('follows the columns the table really drew for a drawing sized by its cells', () => {
     const span = { ...spanAt(4, 2, 3, 2), cells: { width: 398, height: 300 } };
 

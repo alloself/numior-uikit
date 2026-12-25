@@ -32,7 +32,7 @@ const LEAST_ROWS = 6;
 
 const LEAST_COLS = 3;
 
-const DOUGHNUT_HOLE = 50;
+const DOUGHNUT_HOLE = 0.5;
 
 const TAG_LENGTH = 8;
 

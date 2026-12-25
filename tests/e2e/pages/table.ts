@@ -183,6 +183,14 @@ const BODY_PAINT = `
   }
 `;
 
+const TABLE_SCOPE = sectionScope('table');
+
+const OTHER_SECTIONS_AWAY = `
+  section:not(${TABLE_SCOPE}, ${TABLE_SCOPE} *) {
+    display: none !important;
+  }
+`;
+
 const BODY_HIDE = `
   [data-testid='table'] .nui-table__body {
     visibility: hidden !important;
@@ -220,7 +228,7 @@ const lineCover = (column: PaintedColumn): number => {
 };
 
 export class TableSection extends GridKeys {
-  readonly scope = sectionScope('table');
+  readonly scope = TABLE_SCOPE;
 
   readonly root: Locator;
   readonly viewport: Locator;
@@ -1231,6 +1239,10 @@ export class TableSection extends GridKeys {
     });
 
     return shot;
+  }
+
+  async standAlone(): Promise<void> {
+    await this.page.addStyleTag({ content: OTHER_SECTIONS_AWAY });
   }
 
   async seamLeaks(target: TableScroll): Promise<SeamLeaks> {

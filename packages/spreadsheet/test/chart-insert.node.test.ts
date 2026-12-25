@@ -159,7 +159,7 @@ describe('chart from a range', () => {
   it('keeps one series on a round chart and shows its legend', () => {
     const chart = chartIn(TABLE, area(0, 0, 3, 2), SheetChartKind.Doughnut);
 
-    expect([chart?.series.length, chart?.legend, chart?.hole]).toEqual([1, true, 50]);
+    expect([chart?.series.length, chart?.legend, chart?.hole]).toEqual([1, true, 0.5]);
   });
 
   it('refuses a range without numbers', () => {
@@ -218,8 +218,9 @@ describe('writing a new chart', () => {
         drawing.name,
         drawing.anchor,
         drawing.content.chart.kind,
+        drawing.content.chart.hole,
         seriesOf(drawing.content.chart),
-      ]).toEqual(['Chart 1', chartAnchorAt(6, 1), kind, seriesOf(chart)]);
+      ]).toEqual(['Chart 1', chartAnchorAt(6, 1), kind, chart.hole, seriesOf(chart)]);
     });
   }
 

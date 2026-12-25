@@ -13,7 +13,7 @@ import {
   type Box,
   type Point,
 } from '../helpers/geometry';
-import type { XlsxFile } from '../helpers/xlsx';
+import { pictureXlsx, type PictureBook, type XlsxFile } from '../helpers/xlsx';
 import { PivotPanel } from './pivot-panel';
 import { ARROWS, type ArrowDirection } from '../helpers/keyboard';
 import { SheetKeys } from './grid-keys';
@@ -991,6 +991,48 @@ export class BookSection extends SheetKeys {
 
   handle(grip: string): Locator {
     return this.selectionFrame.locator(`.nui-spreadsheet__handle--${grip}`);
+  }
+
+  async openPicture(picture: PictureBook): Promise<void> {
+    await this.openFile(await pictureXlsx(picture));
+    await expect(this.cell('1', 0)).toHaveText('S0');
+    await this.pictures.first().click();
+    await expect(this.selectionFrame.first()).toBeVisible();
+  }
+
+  shownHandles(): Promise<{ readonly grip: string; readonly whole: boolean }[]> {
+    return this.selectionFrame.first().evaluate((frame) =>
+      [...frame.querySelectorAll('.nui-spreadsheet__handle')].reduce<
+        { readonly grip: string; readonly whole: boolean }[]
+      >((shown, handle) => {
+        if (handle.getClientRects().length === 0) {
+          return shown;
+        }
+
+        const box = handle.getBoundingClientRect();
+
+        const whole = [box.left + 1, box.right - 1].every((x) =>
+          [box.top + 1, box.bottom - 1].every(
+            (y) => handle.ownerDocument.elementFromPoint(x, y) === handle,
+          ),
+        );
+
+        shown.push({ grip: handle.className.split('__handle--').at(-1) ?? '', whole });
+        return shown;
+      }, []),
+    );
+  }
+
+  async coveredHandles(): Promise<string[]> {
+    const handles = await this.shownHandles();
+
+    return handles.reduce<string[]>((covered, { grip, whole }) => {
+      if (!whole) {
+        covered.push(grip);
+      }
+
+      return covered;
+    }, []);
   }
 
   async dragBy(target: Locator, across: number, down: number): Promise<void> {

@@ -1718,6 +1718,7 @@ for (const ratio of PIXEL_RATIOS) {
       test.skip(isMobile, 'pixel ratios of a desktop display');
       await playground.emulate({ reducedMotion: 'reduce' });
       await playground.open();
+      await table.standAlone();
       await table.root.scrollIntoViewIfNeeded();
       await expect(table.cell(0, 1)).toBeVisible();
 
@@ -1737,6 +1738,7 @@ for (const ratio of PIXEL_RATIOS) {
       await playground.emulate({ reducedMotion: 'reduce' });
       await playground.open();
       await playground.setDirection('rtl');
+      await table.standAlone();
       await table.root.scrollIntoViewIfNeeded();
       await expect(table.cell(0, 1)).toBeVisible();
 

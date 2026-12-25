@@ -243,6 +243,113 @@ test.describe('book drawings', () => {
     await expect(book.charts).toHaveCount(1);
   });
 
+  test('shows every handle of a picture in the first cell of the sheet whole', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+
+    await book.openPicture({ row: 0, col: 0, size: { width: 160, height: 90 } });
+
+    expect(await book.coveredHandles()).toEqual([]);
+  });
+
+  test('shows every handle of a picture in the first cell of a right-to-left sheet whole', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+
+    await book.openPicture({ row: 0, col: 0, size: { width: 160, height: 90 }, rtl: true });
+
+    expect(await book.coveredHandles()).toEqual([]);
+  });
+
+  test('shows every handle of a picture right after the frozen rows and columns whole', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+
+    await book.openPicture({
+      row: 1,
+      col: 1,
+      size: { width: 120, height: 90 },
+      frozen: { rows: 1, cols: 1 },
+    });
+
+    expect(await book.coveredHandles()).toEqual([]);
+  });
+
+  test('shows every handle of a picture that ends with the frozen rows and columns whole', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+
+    await book.openPicture({
+      row: 1,
+      col: 1,
+      size: { width: 128, height: 60 },
+      frozen: { rows: 4, cols: 3 },
+    });
+
+    expect(await book.coveredHandles()).toEqual([]);
+  });
+
+  test('leaves only the corner handles of a picture lower and narrower than three handles', async ({
+    playground,
+    book,
+  }) => {
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+
+    await book.openPicture({ row: 0, col: 0, size: { width: 20, height: 20 } });
+
+    const handles = await book.shownHandles();
+
+    expect(handles.map(({ grip }) => grip).toSorted()).toEqual([
+      'bottom-end',
+      'bottom-start',
+      'top-end',
+      'top-start',
+    ]);
+  });
+
+  test('moves a picture smaller than its handles with the mouse', async ({
+    playground,
+    book,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a finger takes the corner of such a picture');
+    await playground.emulate({ reducedMotion: 'reduce' });
+    await playground.open();
+    await book.sheet.scrollIntoViewIfNeeded();
+    await book.openPicture({ row: 0, col: 0, size: { width: 20, height: 20 } });
+
+    const picture = await boxOf(book.pictures.first());
+
+    await book.dragBy(book.pictures.first(), 40, 30);
+
+    const moved = await boxOf(book.pictures.first());
+
+    expect([near(moved.x - picture.x, 40), near(moved.y - picture.y, 30)]).toEqual([true, true]);
+
+    expect([near(moved.width, picture.width), near(moved.height, picture.height)]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
   test('leaves the keys of the chart menu to the menu and the focus in the sheet', async ({
     playground,
     book,

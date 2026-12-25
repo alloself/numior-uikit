@@ -1,9 +1,13 @@
 import {
+  DrawingKind,
   EN_LOCALE,
   createCalculator,
   createWorkbook,
+  insertDrawing,
   numberValue,
+  pictureAnchorAt,
   textValue,
+  type DrawingSize,
 } from '../../../packages/spreadsheet/src/core';
 import { readZip, writeWorkbook, writeZip } from '../../../packages/spreadsheet/src/xlsx';
 
@@ -12,6 +16,17 @@ export interface XlsxFile {
   readonly mimeType: string;
   readonly buffer: Buffer;
 }
+
+export interface PictureBook {
+  readonly row: number;
+  readonly col: number;
+  readonly size: DrawingSize;
+  readonly frozen?: { readonly rows: number; readonly cols: number } | undefined;
+  readonly rtl?: boolean | undefined;
+}
+
+const DOT_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 const FIRST_SHEET = 'xl/worksheets/sheet1.xml';
 
@@ -90,6 +105,40 @@ export const rightToLeftXlsx = async (): Promise<XlsxFile> => {
   return withRightToLeftSheet(
     await fileOf('months.xlsx', book, createCalculator(book, { locale: EN_LOCALE })),
   );
+};
+
+export const pictureXlsx = async (picture: PictureBook): Promise<XlsxFile> => {
+  const { row, col, size, frozen = { rows: 0, cols: 0 }, rtl = false } = picture;
+  const book = createWorkbook();
+  const stock = book.addSheet('Stock');
+
+  for (let line = 0; line < 8; line += 1) {
+    stock.cells.set(line, 0, textValue(`S${String(line)}`));
+    stock.cells.set(line, 1, numberValue(line * 5));
+  }
+
+  stock.layout = insertDrawing(
+    {
+      ...stock.layout,
+      view: { ...stock.layout.view, frozenRows: frozen.rows, frozenCols: frozen.cols },
+    },
+    {
+      id: 'picture',
+      name: 'Picture',
+      alt: 'Label',
+      anchor: pictureAnchorAt(row, col, size),
+      content: {
+        kind: DrawingKind.Picture,
+        media: 'picture',
+        type: 'image/png',
+        bytes: new Uint8Array(Buffer.from(DOT_PNG, 'base64')),
+      },
+    },
+  );
+
+  const file = await fileOf('stock.xlsx', book, createCalculator(book, { locale: EN_LOCALE }));
+
+  return rtl ? withRightToLeftSheet(file) : file;
 };
 
 export const pricesXlsx = async (): Promise<XlsxFile> => {

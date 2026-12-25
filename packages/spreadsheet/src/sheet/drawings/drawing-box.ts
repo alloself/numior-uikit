@@ -273,6 +273,10 @@ const grown = (rect: NuiTableRect, inline: number, block: number): NuiTableRect 
   height: rect.height + block,
 });
 
+const opensPane = (line: number, frozen: number): boolean => line === 0 || line === frozen;
+
+const closesPane = (line: number, frozen: number): boolean => line === frozen - 1;
+
 export const boxOf = (
   span: DrawingSpan,
   near: LineNear,
@@ -296,12 +300,21 @@ export const boxOf = (
     height: fitted(span.height, covered.height, span.cells?.height),
   };
 
+  const atStart = opensPane(range.from.col, frozen.cols);
+  const atTop = opensPane(range.from.row, frozen.rows);
+
   return {
     rect: grown(rect, inline, block),
-    frame: grown(
-      rect,
-      range.from.col === frozen.cols ? 0 : inline,
-      range.from.row === frozen.rows ? 0 : block,
-    ),
+    frame: grown(rect, atStart ? 0 : inline, atTop ? 0 : block),
+    room: {
+      start: atStart ? span.from.dx : undefined,
+      end: closesPane(range.to.col, frozen.cols)
+        ? covered.start + covered.width - rect.start - rect.width
+        : undefined,
+      top: atTop ? span.from.dy : undefined,
+      bottom: closesPane(range.to.row, frozen.rows)
+        ? covered.top + covered.height - rect.top - rect.height
+        : undefined,
+    },
   };
 };

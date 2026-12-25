@@ -21,8 +21,10 @@
       class="nui-spreadsheet__drawing-frame"
       :class="{
         'nui-spreadsheet__drawing-frame--selected': placed.shown.drawing.id === selected,
+        'nui-spreadsheet__drawing-frame--narrow': placed.frame.width < GRIP_ROOM,
+        'nui-spreadsheet__drawing-frame--low': placed.frame.height < GRIP_ROOM,
       }"
-      :style="tableRectStyle(placed.frame)"
+      :style="frameStyle(placed)"
     >
       <span
         v-for="grip in GRIPS"
@@ -61,13 +63,14 @@
 import { Settings2 } from '@lucide/vue';
 import { tableRectStyle } from '@numior/table';
 import { NuiButton, NuiIcon } from '@numior/vue';
-import { computed, markRaw } from 'vue';
+import { computed, markRaw, type StyleValue } from 'vue';
 import { useSheetPress } from '../sheet-presses';
 import { FrameGrip } from '../sheet.types';
 import { boxOf } from './drawing-box';
 import NuiSpreadsheetDrawingBody from './NuiSpreadsheetDrawingBody.vue';
 import {
   ShownDrawingKind,
+  type DrawingPlace,
   type PlacedDrawing,
   type SheetDrawingsProps,
   type ShownDrawing,
@@ -77,7 +80,20 @@ const GRIPS = Object.values(FrameGrip);
 
 const SETTINGS_ICON = markRaw(Settings2);
 
+const GRIP_ROOM = 27;
+
 const kindClass = (kind: ShownDrawingKind): string => `nui-spreadsheet__drawing--kind-${kind}`;
+
+const lengthOf = (px: number | undefined): string | undefined =>
+  px === undefined ? undefined : `${px}px`;
+
+const frameStyle = ({ frame, room }: DrawingPlace): StyleValue => ({
+  ...tableRectStyle(frame),
+  '--_room-start': lengthOf(room.start),
+  '--_room-end': lengthOf(room.end),
+  '--_room-top': lengthOf(room.top),
+  '--_room-bottom': lengthOf(room.bottom),
+});
 
 const stop = (event: PointerEvent): void => {
   event.stopPropagation();
