@@ -457,7 +457,7 @@ test.describe('book drawings', () => {
   });
 
   for (const theme of ['light', 'dark'] satisfies readonly Theme[]) {
-    test(`passes axe with the chart and the picture on the sheet in the ${theme} theme`, async ({
+    test(`passes axe with the chart on the sheet in the ${theme} theme`, async ({
       playground,
       book,
     }) => {
@@ -468,7 +468,15 @@ test.describe('book drawings', () => {
 
       await expect(book.charts).toBeVisible();
       expect(await playground.wcagViolations('section[aria-labelledby="book-title"]')).toEqual([]);
+    });
 
+    test(`passes axe with the picture and its menu in the ${theme} theme`, async ({
+      playground,
+      book,
+    }) => {
+      await playground.open();
+      await playground.setTheme(theme);
+      await book.sheet.scrollIntoViewIfNeeded();
       await book.chooseSheet('Заметки');
 
       await expect(book.picture('Логотип Numior')).toBeVisible();
