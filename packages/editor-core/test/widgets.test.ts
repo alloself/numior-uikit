@@ -124,6 +124,22 @@ describe('editor view widgets', () => {
     expect(view.markup).toContain('<aside contenteditable="false">a changed</aside>');
   });
 
+  it('places a widget held back by a cancelled composition without drawing the lines again', async () => {
+    const view = mounted(twoParagraphs(), []);
+
+    view.place(4);
+    await view.startComposing('й');
+    await view.editDom(0, 'One');
+    view.changeOutside((tr) => tr.setMeta(place, [widgetDecoration(5, 'a')]));
+
+    const [, untouched] = view.blocks;
+
+    await view.finishComposing();
+
+    expect(view.markup).toBe('<p>One</p><aside contenteditable="false">a</aside><p>Two</p>');
+    expect(view.blocks[2]).toBe(untouched);
+  });
+
   it('hands pasted files to the plugins and keeps text pastes as they were', () => {
     const view = mounted(twoParagraphs(), []);
     const file = new File(['x'], 'photo.png', { type: 'image/png' });

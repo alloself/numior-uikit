@@ -315,6 +315,17 @@ export class CollabClient {
     await this.page.keyboard.type(text);
   }
 
+  async splitAt(index: number, offset: number): Promise<void> {
+    await this.paragraph(index).click();
+    await this.page.keyboard.press('Home');
+
+    for (let step = 0; step < offset; step += 1) {
+      await this.page.keyboard.press('ArrowRight');
+    }
+
+    await this.page.keyboard.press('Enter');
+  }
+
   async startComposing(text: string): Promise<void> {
     this.compositions ??= await this.page.evaluateHandle(() => {
       const started: string[] = [];
@@ -349,8 +360,8 @@ export class CollabClient {
     }
   }
 
-  async pressKeys(latin: string): Promise<void> {
-    for (const key of latin) {
+  async pressKeys(keys: Iterable<string>): Promise<void> {
+    for (const key of keys) {
       await this.page.keyboard.press(key);
     }
   }

@@ -254,18 +254,15 @@ export const createSelectionSync = (host: ViewHost): SelectionSync => {
       host.dispatch(state.tr.setSelection(next), 'pointer');
     },
     write: () => {
+      if (host.composing()) {
+        return;
+      }
       const span = domSpan(host);
       const state = host.state();
       const points = pointsOf(host, state.selection);
       const selection = host.root.ownerDocument.getSelection();
 
-      if (
-        host.composing() ||
-        host.holding() ||
-        !focused(host) ||
-        selection === null ||
-        points === undefined
-      ) {
+      if (host.holding() || !focused(host) || selection === null || points === undefined) {
         return;
       }
       if (!holds(selection, points) && (span === undefined || !matches(span))) {

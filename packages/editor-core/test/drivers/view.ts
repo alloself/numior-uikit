@@ -572,6 +572,15 @@ export class EditorViewDriver {
     await settle();
   }
 
+  async recompose(block: number, text: string, caret: number): Promise<void> {
+    const node = this.domTextNode(block);
+
+    this.startComposition();
+    node.data = text;
+    document.getSelection()?.collapse(node, caret);
+    await settle();
+  }
+
   async finishComposing(): Promise<void> {
     this.endComposition();
     await settle();
@@ -580,6 +589,21 @@ export class EditorViewDriver {
   async commitUnannounced(text: string): Promise<void> {
     this.type(text);
     await settle();
+  }
+
+  runOutside(command: Command): boolean {
+    return command(this.state, (tr) => {
+      this.view.update(this.state.apply(tr));
+    });
+  }
+
+  domTextNode(block: number): Text {
+    const [found] = textNodesOf(this.blocks[block] ?? this.host);
+
+    if (found === undefined) {
+      throw new Error(`Block ${String(block)} has no text`);
+    }
+    return found;
   }
 
   async editDom(block: number, text: string): Promise<void> {

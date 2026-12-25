@@ -1,3 +1,4 @@
+import { inlineText } from '../commands/input';
 import { childOffsets, sameAttrs, sameMarks } from '../model/node';
 import {
   ContentNodeKind,
@@ -9,6 +10,8 @@ import {
 import { SlotRule, type NodeType, type Schema } from '../schema/schema.types';
 import { appendChunk, fillChunks, placeInChunks, tidyChunks, type ChunkSet } from './chunks';
 import { segmentsOf, type BlockDecorations, type LocalDecoration } from './decorate';
+import { followLine, holdLine, type HeldLine } from './held-line';
+import type { LinePlace } from './line-place';
 import { renderLeaf, renderParent, type RenderedDom } from './render-dom';
 import { changeBetween, shiftAround } from './text-diff';
 import { DescKind, DomName, type NodeView, type NodeViewFactory } from './view.types';
@@ -23,6 +26,7 @@ export interface ElementDesc {
   readonly parent: ElementDesc | null;
   index: number;
   hack: HTMLBRElement | null;
+  held: HeldLine | undefined;
 }
 
 export interface TextPart {
@@ -56,6 +60,9 @@ export interface ViewContext {
   readonly stale: Map<ElementDesc, ElementNode>;
   visible: (desc: ElementDesc) => boolean;
   decorations: BlockDecorations;
+  composed: ElementDesc | undefined;
+  place: LinePlace | undefined;
+  nextPlace: LinePlace | undefined;
 }
 
 interface TextBody {
@@ -288,6 +295,7 @@ const createElement = (
     parent,
     index,
     hack: null,
+    held: undefined,
   };
 
   context.descs.set(dom, desc);
@@ -436,6 +444,7 @@ export const createRootDesc = (
     parent: null,
     index: 0,
     hack: null,
+    held: undefined,
   };
 
   context.descs.set(dom, desc);
@@ -517,6 +526,75 @@ const sameRender = (desc: ElementDesc, after: ElementNode): boolean =>
     ? desc.node.type === after.type && sameAttrs(desc.node.attrs, after.attrs)
     : desc.node.type === after.type && desc.view.update(after);
 
+const sameShape = (before: readonly ContentNode[], after: readonly ContentNode[]): boolean =>
+  before.length === after.length &&
+  before.every((node, index) => {
+    const next = after[index];
+
+    return node.kind === ContentNodeKind.Text
+      ? next?.kind === ContentNodeKind.Text && sameMarks(node.marks, next.marks)
+      : next?.kind === ContentNodeKind.Element;
+  });
+
+const carriesText = (desc: Desc, next: ContentNode | undefined): boolean => {
+  if (desc.kind !== DescKind.Text || next?.kind !== ContentNodeKind.Text) {
+    return true;
+  }
+  const known = desc.node.text;
+  const shown = desc.parts[0]?.dom.data ?? '';
+
+  return (
+    known === next.text || shiftAround(known, shown, changeBetween(known, next.text)) !== undefined
+  );
+};
+
+const carriesComposed = (context: ViewContext, desc: ElementDesc, node: ElementNode): boolean => {
+  const painted =
+    context.decorations.has(node.id) ||
+    context.redraw.has(node.id) ||
+    desc.children.some((child) => child.kind === DescKind.Text && child.decorated);
+
+  if (desc.children.length === 0) {
+    return true;
+  }
+  return (
+    !painted &&
+    sameShape(desc.node.content, node.content) &&
+    desc.children.every((child) => desc.contentDOM?.contains(outerOf(child)) === true) &&
+    desc.children.every((child, index) => carriesText(child, node.content[index]))
+  );
+};
+
+export const heldFrom = (desc: ElementDesc, place: LinePlace | undefined): HeldLine => {
+  const text = inlineText(desc.node);
+
+  return desc.held ?? holdLine(text, place?.text === text ? place.offset : undefined);
+};
+
+const heldLine = (context: ViewContext, desc: ElementDesc): HeldLine | undefined => {
+  if (desc !== context.composed) {
+    return undefined;
+  }
+
+  desc.held = heldFrom(desc, context.place);
+  return desc.held;
+};
+
+const keepsLine = (context: ViewContext, desc: ElementDesc, node: ElementNode): boolean => {
+  const caretLeaves = context.place !== undefined && context.nextPlace === undefined;
+
+  if (desc.held === undefined && !caretLeaves && carriesComposed(context, desc, node)) {
+    return false;
+  }
+  const held = heldLine(context, desc);
+
+  if (held === undefined) {
+    return false;
+  }
+  desc.held = followLine(held, inlineText(node), context.nextPlace?.offset);
+  return true;
+};
+
 const findText = (matching: Matching, node: TextNode): TextMatch | undefined => {
   for (let at = matching.textFrom; at < matching.previous.length; at += 1) {
     const desc = matching.previous[at];
@@ -572,6 +650,10 @@ const matchText = (
   return match.desc;
 };
 
+const canWait = (context: ViewContext, desc: ElementDesc): boolean =>
+  !context.visible(desc) &&
+  (context.composed === undefined || !desc.dom.contains(context.composed.dom));
+
 const matchElement = (
   context: ViewContext,
   parent: ElementDesc,
@@ -581,12 +663,16 @@ const matchElement = (
 ): Desc => {
   const found = matching.reusable.get(node.id);
 
-  if (found === undefined || matching.used.has(found) || !sameRender(found, node)) {
+  if (
+    found === undefined ||
+    matching.used.has(found) ||
+    (!sameRender(found, node) && heldLine(context, found) === undefined)
+  ) {
     return createElement(context, node, parent, index);
   }
   matching.used.add(found);
   found.index = index;
-  if (parent.parent === null && found.node !== node && !context.visible(found)) {
+  if (parent.parent === null && found.node !== node && canWait(context, found)) {
     context.stale.set(found, node);
   } else {
     context.stale.delete(found);
@@ -715,8 +801,9 @@ const syncContent = (
 
 export const syncElement = (context: ViewContext, desc: ElementDesc, node: ElementNode): void => {
   const content = desc.contentDOM;
+  const settled = desc.node === node && desc.held === undefined;
 
-  if (desc.node === node) {
+  if (settled || (desc === context.composed && keepsLine(context, desc, node))) {
     return;
   }
   desc.node = node;
@@ -743,4 +830,39 @@ export const syncRootPrefix = (
 
   desc.node = node;
   syncContent(context, desc, desc.dom, node.content.slice(0, end));
+};
+
+const replaceElement = (
+  context: ViewContext,
+  desc: ElementDesc,
+  parent: ElementDesc,
+  node: ElementNode,
+): ElementDesc => {
+  const made = createElement(context, node, parent, desc.index);
+
+  parent.children[desc.index] = made;
+  desc.dom.replaceWith(made.dom);
+  forget(context, desc);
+  return made;
+};
+
+export const releaseLine = (
+  context: ViewContext,
+  desc: ElementDesc,
+  root: ElementNode,
+): ElementDesc | undefined => {
+  const standing = context.byId.get(desc.node.id);
+  const { parent } = desc;
+  const node = parent === null ? root : parent.node.content[desc.index];
+
+  desc.held = undefined;
+  if (standing !== desc || node?.kind !== ContentNodeKind.Element) {
+    return standing;
+  }
+  if (parent !== null && !sameRender(desc, node)) {
+    return replaceElement(context, desc, parent, node);
+  }
+  desc.node = node;
+  redrawContent(context, desc);
+  return desc;
 };

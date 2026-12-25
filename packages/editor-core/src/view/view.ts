@@ -14,9 +14,10 @@ import {
   type RootFill,
   type ViewContext,
 } from './desc';
-import { createDomWatch } from './dom-change';
+import { createDomWatch, wasMoved } from './dom-change';
 import type { ViewHost } from './host.types';
 import { attachInput, runIntent } from './input';
+import { placeIn, type LinePlace } from './line-place';
 import { domAtPos, posAtDOM } from './positions';
 import { ALL_CLASS, createSelectionSync } from './selection-sync';
 import type { ChunkSet } from './chunks';
@@ -331,11 +332,15 @@ export const createEditorView = (root: HTMLElement, options: EditorViewOptions):
     stale: new Map(),
     visible: (desc) => sight.visible(desc.dom.parentNode),
     decorations: blockDecorations(state, sets),
+    composed: undefined,
+    place: undefined,
+    nextPlace: undefined,
   };
 
   const settle = (): void => {
     watch.ignoreOwn();
     placeWidgets(context, state, sets);
+    watch.ignoreOwn();
   };
 
   const freshenChunk = (chunk: Element): void => {
@@ -440,6 +445,9 @@ export const createEditorView = (root: HTMLElement, options: EditorViewOptions):
       placeWidgets(context, state, sets);
     },
     () => {
+      redecorate(state);
+      redrawMarked();
+      settle();
       sync.write();
     },
   );
@@ -463,13 +471,36 @@ export const createEditorView = (root: HTMLElement, options: EditorViewOptions):
     for (const id of context.redraw) {
       const desc = context.byId.get(id);
 
-      if (desc === undefined || context.stale.has(desc)) {
+      if (desc === undefined || desc === context.composed || context.stale.has(desc)) {
         continue;
       }
 
       redrawContent(context, desc);
       context.redraw.delete(id);
     }
+  };
+
+  const endComposition = (): void => {
+    if (!composing) {
+      return;
+    }
+
+    composing = false;
+    watch.endComposition();
+  };
+
+  const rescueComposed = (): void => {
+    if (context.composed === undefined || !wasMoved(context, context.composed)) {
+      return;
+    }
+
+    queueMicrotask(endComposition);
+  };
+
+  const composedPlace = (next: EditorState): LinePlace | undefined => {
+    const place = context.composed === undefined ? undefined : placeIn(next);
+
+    return place?.id === context.composed?.node.id ? place : undefined;
   };
 
   const update = (next: EditorState): void => {
@@ -480,12 +511,15 @@ export const createEditorView = (root: HTMLElement, options: EditorViewOptions):
       throw new RangeError('The view renders one schema; create a new view for another');
     }
     redecorate(next);
+    context.nextPlace = composedPlace(next);
     if (end === undefined) {
       syncElement(context, rootDesc, next.doc.root);
     } else {
       syncRootPrefix(context, rootDesc, next.doc.root, end);
     }
     redrawMarked();
+
+    context.place = context.nextPlace ?? context.place;
 
     const previous = state;
 
@@ -502,6 +536,7 @@ export const createEditorView = (root: HTMLElement, options: EditorViewOptions):
     for (const plugin of next.plugins) {
       plugin.props.stateChanged?.(next, previous);
     }
+    rescueComposed();
   };
 
   const detach = attachInput(host, {
