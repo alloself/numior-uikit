@@ -1,3 +1,4 @@
+import type { VersionRead } from '@numior/primitives';
 import type { Ref } from 'vue';
 
 export interface EntryState {
@@ -27,7 +28,7 @@ export interface EngineArray {
 export interface FormEngine<V extends object> {
   readonly raw: V;
   readonly values: V;
-  readonly version: Readonly<Ref<number>>;
+  readonly version: VersionRead;
   snapshot(): V;
   readonly submitCount: Readonly<Ref<number>>;
   setValue(path: string, value: unknown): void;

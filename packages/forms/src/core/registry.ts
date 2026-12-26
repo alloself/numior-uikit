@@ -1,4 +1,5 @@
-import { computed, effect, shallowRef } from 'vue';
+import { createVersion } from '@numior/primitives';
+import { computed, effect } from 'vue';
 import type { EntryState } from '../engine/engine.types';
 import { patternOf, prefixesOf } from '../paths/paths';
 import type { AsyncRuleContext, FieldFlush, FieldRuleContext, ValidateOn } from './form.types';
@@ -121,14 +122,11 @@ const collect = <V extends object>(placed: readonly Placed<V>[]): RegistryIndex<
 export const createRegistry = <V extends object>(): Registry<V> => {
   const entries = new Set<Entry<V>>();
   const known = new Set<string>();
-  const version = shallowRef(0);
+  const version = createVersion();
   let claims: Claims<V> | undefined;
   let counter = 0;
 
-  const index = computed(() => {
-    void version.value;
-    return collect(placedOf(entries));
-  });
+  const index = computed(() => version.read(() => collect(placedOf(entries))));
 
   const readClaims = effect(() => claimsOf(placedOf(entries)), {
     scheduler: () => {
@@ -158,13 +156,13 @@ export const createRegistry = <V extends object>(): Registry<V> => {
     add: (entry) => {
       known.add(patternOf(entry.path()));
       entries.add(entry);
-      version.value += 1;
+      version.bump();
       claims = undefined;
     },
     remove: (entry) => {
       entries.delete(entry);
       disclaim(entry);
-      version.value += 1;
+      version.bump();
     },
     index: () => index.value,
     active: () => index.value.active,

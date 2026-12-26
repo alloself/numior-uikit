@@ -23,6 +23,8 @@ const isCounter = (node) => COUNTER.test(nameOf(node) ?? '');
 
 const isZero = (node) => node.type === 'Literal' && node.value === 0;
 
+const unchained = (node) => (node.type === 'ChainExpression' ? node.expression : node);
+
 const touches = (node) => !PASSED.has(node.type) || isCounter(node);
 
 export const versionReads = {
@@ -43,7 +45,7 @@ export const versionReads = {
       if (expression.type !== 'UnaryExpression' || expression.operator !== 'void') {
         return;
       }
-      if (!touches(expression.argument)) {
+      if (!touches(unchained(expression.argument))) {
         return;
       }
 

@@ -1,3 +1,4 @@
+import { createVersion, type VersionRead } from '@numior/primitives';
 import { useResizeObserver } from '@vueuse/core';
 import { computed, onMounted, shallowRef, type ComputedRef, type ShallowRef } from 'vue';
 import { FontSetStatus, type ChartMeasure } from './chart.types';
@@ -6,13 +7,13 @@ export interface ChartFrame {
   readonly width: Readonly<ShallowRef<number>>;
   readonly height: Readonly<ShallowRef<number>>;
   readonly fontSize: Readonly<ShallowRef<number | undefined>>;
-  readonly restyled: Readonly<ShallowRef<number>>;
+  readonly restyled: VersionRead;
   readonly measure: ComputedRef<ChartMeasure | undefined>;
 }
 
 const measures = new Map<string, ChartMeasure>();
 
-const revision = shallowRef(0);
+const measured = createVersion();
 
 const awaited = new Set<string>();
 
@@ -29,7 +30,7 @@ const relayoutAfter = async (batch: Promise<unknown>): Promise<void> => {
   }
   arriving = undefined;
   measures.clear();
-  revision.value += 1;
+  measured.bump();
 };
 
 const awaitFaces = (fonts: FontFaceSet, font: string, text: string): void => {
@@ -98,7 +99,7 @@ export const useChartFrame = (
   const height = shallowRef(0);
   const family = shallowRef<string | undefined>(undefined);
   const fontSize = shallowRef<number | undefined>(undefined);
-  const restyled = shallowRef(0);
+  const restyled = createVersion();
 
   const read = (): void => {
     width.value = frame.value?.clientWidth ?? 0;
@@ -111,7 +112,7 @@ export const useChartFrame = (
 
     family.value = style?.fontFamily;
     fontSize.value = size > 0 ? size : undefined;
-    restyled.value += 1;
+    restyled.bump();
   };
 
   useResizeObserver(frame, read);
@@ -128,7 +129,7 @@ export const useChartFrame = (
     fontSize,
     restyled,
     measure: computed(() =>
-      family.value === undefined ? undefined : canvasMeasure(family.value, revision.value),
+      family.value === undefined ? undefined : canvasMeasure(family.value, measured.stamp),
     ),
   };
 };

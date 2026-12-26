@@ -125,10 +125,9 @@ export const createViews = <V extends object, O>(
     return prefixes;
   });
 
-  const dirty = computed(() => {
-    void core.engine.version.value;
-    return !isEqualValue(core.engine.raw, core.initial.value);
-  });
+  const dirty = computed(() =>
+    core.engine.version.read(() => !isEqualValue(core.engine.raw, core.initial.value)),
+  );
 
   const valid = createValidity(
     core,

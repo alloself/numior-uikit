@@ -385,8 +385,8 @@ status: accepted
 - Императивное ядро (движок таблицы, книга, калькулятор) экран читает под версией:
   `createVersion()` из `@numior/primitives` — `bump()` после перемены ядра, `read(() => …)` в
   `computed` и `watch`, `stamp` для меток и ключей кеша, `versionOf(stamp)` для чужих номеров
-  (пропсы). Касание счётчика рукой (`void revision.value`, `x.value >= 0 ? … : []`) в таблице и
-  листе отклоняет `numior/version-reads` в ESLint; опись версий — в ADR таблицы и листа.
+  (пропсы). Касание счётчика рукой (`void revision.value`, `x.value >= 0 ? … : []`) во всех
+  пакетах отклоняет `numior/version-reads` в ESLint; опись версий — в ADR таблицы, листа и форм.
 - Одно действие — один рендер. Watcher с `flush: 'post'` только трогает DOM: вызывает
   `focus()`, `showPopover()`, измеряет и пишет `element.style` или custom properties; он не
   пишет в реактивное состояние и не запускает второй рендер. Кто активен, где tab stop и
