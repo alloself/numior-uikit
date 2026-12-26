@@ -21,7 +21,7 @@ import {
   type Workbook,
 } from '../workbook';
 import { insideMerged, mergedBack } from './clip-merges';
-import { WHOLE_SHEET, cellContentsIn } from './contents';
+import { WHOLE_SHEET, cellContentsIn, forEachContentIn } from './contents';
 import { createRewriter, formulaEdits, nameEdits } from './rewrites';
 import {
   StepKind,
@@ -279,7 +279,13 @@ export const createStepper = (book: Workbook, calculator: Calculator): BookStepp
       decoration: book.decorations.get(sheet.decorations.get(cell.row, cell.col)),
     }));
 
-  const pivots = createPivotSteps(book, { contentsIn, write, snapshot: snapshotOf });
+  const pivots = createPivotSteps(book, {
+    forEachIn: (sheet, range, visit) => {
+      forEachContentIn(book, calculator, sheet, range, visit);
+    },
+    write,
+    snapshot: snapshotOf,
+  });
 
   const moveConditional = (sheet: Sheet, change: LineChange): void => {
     book.sheets.forEach((each) => {

@@ -66,7 +66,7 @@ const groupOf = (values: readonly CellValue[]): PivotGroup => {
     records[record] = item;
   });
 
-  return { items, records };
+  return { items, records, place: (value) => index.get(pivotKey(value)) };
 };
 
 const fieldNamesOf = (header: readonly CellValue[]): string[] | undefined => {

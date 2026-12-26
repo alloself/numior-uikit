@@ -226,17 +226,21 @@ describe('line and area layout', () => {
   });
 });
 
-describe('line layout cost', () => {
-  it(
-    'lays out an area over two hundred thousand moments within the budget',
-    { tags: ['budget'] },
-    () => {
-      const spec: ChartSpec = {
-        kind: 'area',
-        categories: { kind: 'time', values: moments },
-        series: [{ id: 'load', name: 'Load', values: wave(LONG) }],
-      };
+const longArea = (...names: readonly string[]): ChartSpec => ({
+  kind: 'area',
+  stacking: names.length > 1 ? 'stacked' : 'none',
+  categories: { kind: 'time', values: moments },
+  series: names.map((name) => ({ id: name, name, values: wave(LONG) })),
+});
 
+describe('line layout cost', () => {
+  it.each([
+    ['an area', longArea('Load')],
+    ['two stacked areas', longArea('Load', 'Reserve')],
+  ])(
+    'lays out %s over two hundred thousand moments within the budget',
+    { tags: ['budget'] },
+    (_name, spec) => {
       const fastest = Math.min(
         ...Array.from({ length: 4 }, () => {
           const started = performance.now();

@@ -35,15 +35,15 @@ interface Column {
 
 type Run = readonly ScenePoint[];
 
-export type StackTops = readonly (readonly number[])[];
+export type StackTops = readonly Float64Array[];
 
 const COLUMNS_PER_PIXEL = 2;
 
 const finiteOf = (value: ChartValue | undefined): number | undefined =>
   value === null || value === undefined || !Number.isFinite(value) ? undefined : value;
 
-const totalsOf = (series: readonly ChartSeries[], count: number): number[] => {
-  const totals = Array.from({ length: count }, () => 0);
+const totalsOf = (series: readonly ChartSeries[], count: number): Float64Array => {
+  const totals = new Float64Array(count);
 
   for (const item of series) {
     for (let index = 0; index < count; index += 1) {
@@ -61,17 +61,18 @@ export const stackedTops = (
   percent: boolean,
 ): StackTops => {
   const totals = percent ? totalsOf(series, count) : undefined;
-  const running = Array.from({ length: count }, () => 0);
+  const running = new Float64Array(count);
 
-  return series.map((item) =>
-    running.map((sum, index) => {
+  return series.map((item) => {
+    for (let index = 0; index < count; index += 1) {
       const value = finiteOf(item.values[index]) ?? 0;
-      const top = sum + (totals === undefined ? value : shareOf(value, totals[index] ?? 0));
 
-      running[index] = top;
-      return top;
-    }),
-  );
+      running[index] =
+        (running[index] ?? 0) + (totals === undefined ? value : shareOf(value, totals[index] ?? 0));
+    }
+
+    return running.slice();
+  });
 };
 
 export const topsExtent = (stack: StackTops): readonly [number, number] => {
@@ -98,7 +99,7 @@ const runsOf = (
   frame: LineFrame,
   item: ChartSeries,
   series: number,
-  tops: readonly number[] | undefined,
+  tops: Float64Array | undefined,
   count: number,
 ): ScenePoint[][] => {
   const slot = frame.slots[series] ?? 0;
@@ -185,6 +186,12 @@ const thinned = (run: Run): Run => {
   return kept.length === run.length ? run : kept;
 };
 
+const outlineOf = (runs: readonly Run[], traced: readonly Run[]): Run => {
+  const [only] = traced;
+
+  return only !== undefined && traced.length === 1 ? only : thinned(joined(runs));
+};
+
 const floorOf = (frame: LineFrame, run: Run, below: Run | undefined): string =>
   (below ?? run)
     .toReversed()
@@ -210,22 +217,15 @@ const bridgesOf = (runs: readonly Run[]): ScenePoint[][] =>
 const pathsOf = (
   frame: LineFrame,
   runs: readonly Run[],
+  traced: readonly Run[],
   series: number,
   below: Run | undefined,
 ): { areas: ScenePath[]; lines: ScenePath[] } => {
   const slot = frame.slots[series] ?? 0;
   const connect = frame.gaps === ChartGaps.Connect;
 
-  const drawn = runs.reduce<Run[]>((found, run) => {
-    if (run.length < 2) {
-      return found;
-    }
-
-    found.push(thinned(run));
-    return found;
-  }, []);
-
-  const filled = connect ? [thinned(joined(runs))].filter((run) => run.length > 1) : drawn;
+  const drawn = traced.filter((run) => run.length > 1);
+  const filled = connect ? [outlineOf(runs, traced)].filter((run) => run.length > 1) : drawn;
 
   const bridges = connect
     ? bridgesOf(runs).map((pair) => ({ role: ScenePathRole.Gap, series, slot, d: trace(pair) }))
@@ -262,10 +262,11 @@ export const layoutLines = (
   series.forEach((item, order) => {
     const position = frame.positions[order] ?? order;
     const runs = runsOf(frame, item, position, tops?.[order], count);
-    const drawn = pathsOf(frame, runs, position, floor);
+    const traced = runs.map((run) => (run.length < 2 ? run : thinned(run)));
+    const drawn = pathsOf(frame, runs, traced, position, floor);
 
     if (tops !== undefined) {
-      floor = thinned(joined(runs));
+      floor = outlineOf(runs, traced);
     }
     for (const entry of drawn.areas) {
       areas.push(entry);

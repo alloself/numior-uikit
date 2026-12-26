@@ -860,6 +860,14 @@ const scaleLines = (
       );
 };
 
+const pointsOf = (marks: readonly LineMarks[]): readonly ScenePoint[] => {
+  const [only] = marks;
+
+  return only !== undefined && marks.length === 1
+    ? only.points
+    : marks.flatMap((mark) => mark.points);
+};
+
 const sceneOf = (
   frame: Frame,
   plot: Box,
@@ -886,7 +894,7 @@ const sceneOf = (
     ),
     candles: scales.flatMap((scale) => candlesOf(frame, band, slots, scale)),
     paths: marks.flatMap((mark) => mark.paths),
-    points: marks.flatMap((mark) => mark.points),
+    points: pointsOf(marks),
     slices: [],
     axis: { horizontal, positions },
     radial: undefined,

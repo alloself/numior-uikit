@@ -105,6 +105,7 @@ export interface Calculator {
   ): void;
   setContent(sheet: Sheet, row: number, col: number, content: CellContent): void;
   contentAt(sheet: Sheet, row: number, col: number): CellContent;
+  contentOf(sheet: Sheet, row: number, col: number, value: CellValue): CellContent;
   keptAt(sheet: Sheet, row: number, col: number): ValueRows | undefined;
   settleKept(): void;
   forEachFormula(visit: (sheet: Sheet, row: number, col: number, ast: FormulaNode) => void): void;
@@ -1548,6 +1549,17 @@ export const createCalculator = (
     touch({ sheet, row, col });
   };
 
+  const contentOf = (sheet: Sheet, row: number, col: number, value: CellValue): CellContent => {
+    const record = recordAt(sheet, row, col);
+
+    if (record !== undefined) {
+      return formulaContent(record.cell.ast, keptRows(record));
+    }
+    return value.kind === CellValueKind.Empty || spills.owns(formulaKey(sheet.id, row, col))
+      ? { kind: 'empty' }
+      : { kind: 'value', value };
+  };
+
   const adoptLocale = (next: BookLocale): void => {
     interrupt();
     locale = inBook(workbook, next);
@@ -1642,19 +1654,8 @@ export const createCalculator = (
           break;
       }
     },
-    contentAt: (sheet, row, col) => {
-      const record = recordAt(sheet, row, col);
-
-      if (record !== undefined) {
-        return formulaContent(record.cell.ast, keptRows(record));
-      }
-
-      const value = sheet.cells.get(row, col);
-
-      return value.kind === CellValueKind.Empty || spills.owns(formulaKey(sheet.id, row, col))
-        ? { kind: 'empty' }
-        : { kind: 'value', value };
-    },
+    contentAt: (sheet, row, col) => contentOf(sheet, row, col, sheet.cells.get(row, col)),
+    contentOf,
     keptAt: (sheet, row, col) => {
       const record = recordAt(sheet, row, col);
 

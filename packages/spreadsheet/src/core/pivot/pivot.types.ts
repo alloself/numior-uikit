@@ -94,6 +94,7 @@ export interface PivotTable {
 export interface PivotGroup {
   readonly items: readonly CellValue[];
   readonly records: Int32Array;
+  readonly place: (value: CellValue) => number | undefined;
 }
 
 export interface PivotCacheField {
