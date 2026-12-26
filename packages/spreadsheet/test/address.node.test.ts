@@ -10,6 +10,13 @@ import {
   parseCell,
   parseRange,
 } from '../src/core';
+import { rangeBeyond } from '../src/core/address';
+
+const beyond = (range: string, held: string): string[] => {
+  const [area, taken] = [parseRange(range), parseRange(held)];
+
+  return area === undefined || taken === undefined ? [] : rangeBeyond(area, taken).map(formatRange);
+};
 
 describe('A1 addresses', () => {
   it('names columns from A to XFD and reads the names back', () => {
@@ -50,5 +57,12 @@ describe('A1 addresses', () => {
     expect(parseRange('A1:B2:C3')).toBeUndefined();
     expect(formatRange({ top: 0, left: 0, bottom: 2, right: 1 })).toBe('A1:B3');
     expect(formatRange({ top: 4, left: 3, bottom: 4, right: 3 })).toBe('D5');
+  });
+
+  it('cuts the part of a range that another range already covers', () => {
+    expect(beyond('B2:E9', 'G1:H4')).toEqual(['B2:E9']);
+    expect(beyond('B2:E9', 'A1:F10')).toEqual([]);
+    expect(beyond('B2:E9', 'B2:D6')).toEqual(['B7:E9', 'E2:E6']);
+    expect(beyond('B2:E9', 'C4:D6')).toEqual(['B2:E3', 'B7:E9', 'B4:B6', 'E4:E6']);
   });
 });

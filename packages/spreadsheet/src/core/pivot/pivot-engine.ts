@@ -9,7 +9,6 @@ import {
   mergePivot,
 } from './pivot-aggregate';
 import type { PivotAccumulator } from './pivot-aggregate';
-import { pivotKey } from './pivot-cache';
 import {
   PivotBaseStep,
   PivotLayout,
@@ -18,6 +17,7 @@ import {
   type PivotCache,
   type PivotDefinition,
   type PivotField,
+  type PivotGroup,
   type PivotLine,
   type PivotResult,
   type PivotShowAs,
@@ -68,49 +68,68 @@ const MANUAL: PivotField = { order: [], hidden: [], sort: 'manual', subtotal: tr
 export const pivotFieldOf = (definition: PivotDefinition, field: number): PivotField =>
   definition.fields[field] ?? MANUAL;
 
-export const itemOrder = (field: PivotField, items: readonly CellValue[]): number[] => {
-  const indices = items.map((_, index) => index);
+const placedByHand = (
+  { place }: PivotGroup,
+  order: readonly CellValue[],
+  shown: readonly number[],
+): number[] => {
+  const waiting = new Set(shown);
 
-  if (field.sort !== PivotSort.Manual) {
-    const compare = ordered(field.sort === PivotSort.Ascending ? 1 : -1);
+  const manual = order.reduce<number[]>((found, value) => {
+    const index = place(value);
 
-    return indices.toSorted((left, right) => compare(items[left] ?? EMPTY, items[right] ?? EMPTY));
-  }
-
-  const positions = new Map(items.map((item, index) => [pivotKey(item), index]));
-  const placed = new Set<number>();
-
-  const manual = field.order.reduce<number[]>((found, value) => {
-    const index = positions.get(pivotKey(value));
-
-    if (index !== undefined && !placed.has(index)) {
-      placed.add(index);
+    if (index !== undefined && waiting.delete(index)) {
       found.push(index);
     }
     return found;
   }, []);
 
-  return indices.reduce((order, index) => {
-    if (!placed.has(index)) {
-      order.push(index);
-    }
-    return order;
-  }, manual);
+  return [...manual, ...waiting];
 };
 
-const ranksOf = (field: PivotField, items: readonly CellValue[]): Int32Array => {
-  const hidden = new Set(field.hidden.map(pivotKey));
-  const ranks = new Int32Array(items.length).fill(-1);
-  let rank = 0;
+export const itemOrder = (
+  field: PivotField,
+  group: PivotGroup,
+  shown: readonly number[] = [...group.items.keys()],
+): readonly number[] => {
+  const { items } = group;
 
-  for (const index of itemOrder(field, items)) {
-    if (hidden.has(pivotKey(items[index] ?? EMPTY))) {
-      continue;
+  if (field.sort !== PivotSort.Manual) {
+    const compare = ordered(field.sort === PivotSort.Ascending ? 1 : -1);
+
+    return shown.toSorted((left, right) => compare(items[left] ?? EMPTY, items[right] ?? EMPTY));
+  }
+  return field.order.length === 0 ? shown : placedByHand(group, field.order, shown);
+};
+
+const shownItems = (group: PivotGroup, hidden: readonly CellValue[]): number[] => {
+  const dropped = new Uint8Array(group.items.length);
+
+  hidden.forEach((value) => {
+    const index = group.place(value);
+
+    if (index === undefined) {
+      return;
     }
 
+    dropped[index] = 1;
+  });
+
+  return group.items.reduce<number[]>((shown, _item, index) => {
+    if (dropped[index] === 0) {
+      shown.push(index);
+    }
+    return shown;
+  }, []);
+};
+
+const ranksOf = (field: PivotField, group: PivotGroup): Int32Array => {
+  const ranks = new Int32Array(group.items.length).fill(-1);
+
+  itemOrder(field, group, shownItems(group, field.hidden)).forEach((index, rank) => {
     ranks[index] = rank;
-    rank += 1;
-  }
+  });
+
   return ranks;
 };
 
@@ -136,12 +155,10 @@ const visibleRecords = (
       return;
     }
 
-    const wanted = pivotKey(filter.selected);
+    const wanted = field.place(filter.selected);
 
     for (let record = 0; record < cache.count; record += 1) {
-      const item = field.items[field.records[record] ?? 0] ?? EMPTY;
-
-      visible[record] = (visible[record] ?? 0) & Number(pivotKey(item) === wanted);
+      visible[record] = (visible[record] ?? 0) & Number(field.records[record] === wanted);
     }
   });
 
@@ -374,12 +391,6 @@ const rankedItems = (rank: Int32Array | undefined): number[] =>
         .filter((item) => (rank[item] ?? -1) >= 0)
         .toSorted((left, right) => (rank[left] ?? 0) - (rank[right] ?? 0));
 
-const itemPlaces = (items: readonly CellValue[]): Map<string, number> =>
-  items.reduceRight(
-    (places, value, index) => places.set(pivotKey(value), index),
-    new Map<string, number>(),
-  );
-
 const ratio = (value: CellValue, base: CellValue): CellValue => {
   if (value.kind !== CellValueKind.Number || base.kind !== CellValueKind.Number) {
     return value.kind === CellValueKind.Error
@@ -464,7 +475,6 @@ const createEvaluator = (
 ) => {
   const { rows, columns, totals, ranks } = context;
   const orderOf = memoize((field: number) => rankedItems(ranks.get(field)));
-  const placesOf = memoize((field: number) => itemPlaces(cache.group(field)?.items ?? []));
 
   const raw = (data: number, row: number, col: number): CellValue => {
     const value = definition.values[data];
@@ -501,7 +511,7 @@ const createEvaluator = (
   };
 
   const namedItem = (field: number, item: CellValue, rank: Int32Array): number | undefined => {
-    const place = placesOf(field).get(pivotKey(item));
+    const place = cache.group(field)?.place(item);
 
     return place !== undefined && (rank[place] ?? -1) >= 0 ? place : undefined;
   };
@@ -665,14 +675,14 @@ export const computePivot = (input: PivotDefinition, cache: PivotCache): PivotRe
 
   const ranks = new Map(
     axisFields.reduce<[number, Int32Array][]>((found, field) => {
-      const items = field === VALUES_FIELD ? undefined : cache.group(field)?.items;
+      const group = field === VALUES_FIELD ? undefined : cache.group(field);
 
       if (
         field !== VALUES_FIELD &&
-        items !== undefined &&
+        group !== undefined &&
         !found.some(([known]) => known === field)
       ) {
-        found.push([field, ranksOf(pivotFieldOf(definition, field), items)]);
+        found.push([field, ranksOf(pivotFieldOf(definition, field), group)]);
       }
       return found;
     }, []),

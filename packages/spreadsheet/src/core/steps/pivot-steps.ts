@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS, containsCell, rangesMeet } from '../address';
+import { MAX_COLS, MAX_ROWS, containsCell, rangeBeyond, rangesMeet } from '../address';
 import { CellInputKind, LineAxis, type CellRange } from '../cell.types';
 import type { LineChange } from '../formula/rewrite';
 import { sameName } from '../formula/sheet-names';
@@ -16,12 +16,13 @@ import {
 } from '../pivot/pivot.types';
 import type { SheetLayout } from '../layout/layout.types';
 import { layoutBack, patchLayout } from '../layout/merge-layout';
+import { createAreaMarks } from './area-marks';
 import { fittedLayout } from './pivot-widths';
 import type { Sheet, SheetPivot, Workbook } from '../workbook';
 import { StepRefusal, type CellEdit, type StepResult, type WorkbookStep } from './step.types';
 
 export interface CellAccess {
-  contentsIn(sheet: Sheet, range: CellRange): Map<number, CellEdit>;
+  forEachIn(sheet: Sheet, range: CellRange, visit: (cell: CellEdit) => void): void;
   write(sheet: Sheet, cell: CellEdit): void;
   snapshot(sheet: Sheet, cells: readonly CellEdit[]): CellEdit[];
 }
@@ -46,6 +47,11 @@ export interface PivotSteps {
   kept(sheet: Sheet): WorkbookStep[];
 }
 
+interface Replaced {
+  readonly restore: readonly CellEdit[];
+  readonly gone: readonly CellEdit[];
+}
+
 type Rendered =
   | { readonly ok: true; readonly cells: readonly CellEdit[]; readonly footprint: CellRange }
   | {
@@ -65,6 +71,13 @@ const NO_AREA: CellRange = { top: 0, left: 0, bottom: 0, right: 0 };
 const keyOf = (row: number, col: number): number => row * MAX_COLS + col;
 
 const REMOVED: Rendered = { ok: true, cells: [], footprint: NO_AREA };
+
+const newGround = (area: CellRange | undefined, held: CellRange | undefined): CellRange[] => {
+  if (area === undefined) {
+    return [];
+  }
+  return held === undefined ? [area] : rangeBeyond(area, held);
+};
 
 const reformatOf = (
   previous: SheetPivot | undefined,
@@ -187,14 +200,15 @@ export const createPivotSteps = (book: Workbook, cells: CellAccess): PivotSteps 
   };
 
   const holdsData = (sheet: Sheet, name: string, area: CellRange): boolean => {
-    const own = book.pivots.get(sheet, name)?.footprint;
+    let holds = false;
 
-    return [...cells.contentsIn(sheet, area).values()].some(
-      (cell) =>
-        cell.content !== undefined &&
-        cell.content.kind !== CellInputKind.Empty &&
-        !(own !== undefined && containsCell(own, cell.row, cell.col)),
-    );
+    newGround(area, book.pivots.get(sheet, name)?.footprint).forEach((part) => {
+      cells.forEachIn(sheet, part, ({ content }) => {
+        holds ||= content !== undefined && content.kind !== CellInputKind.Empty;
+      });
+    });
+
+    return holds;
   };
 
   const rendered = (
@@ -242,44 +256,46 @@ export const createPivotSteps = (book: Workbook, cells: CellAccess): PivotSteps 
     };
   };
 
-  const previousCells = (
+  const replaced = (
     sheet: Sheet,
-    areas: readonly (CellRange | undefined)[],
+    held: CellRange | undefined,
+    area: CellRange | undefined,
     written: readonly CellEdit[],
-  ): CellEdit[] => {
-    const found = new Map<number, CellEdit>();
+  ): Replaced => {
+    const restore: CellEdit[] = [];
+    const before = createAreaMarks(held);
+    const after = createAreaMarks(held);
+    const beneath = new Set<number>();
 
-    areas.forEach((area) => {
-      if (area === undefined) {
-        return;
-      }
+    if (held !== undefined) {
+      cells.forEachIn(sheet, held, (cell) => {
+        before.add(cell.row, cell.col);
+        restore.push(cell);
+      });
+    }
 
-      cells.contentsIn(sheet, area).forEach((cell, key) => {
-        found.set(key, cell);
+    const shown = restore.length;
+
+    newGround(area, held).forEach((part) => {
+      cells.forEachIn(sheet, part, (cell) => {
+        beneath.add(keyOf(cell.row, cell.col));
+        restore.push(cell);
       });
     });
 
-    written.forEach((cell) => {
-      const key = keyOf(cell.row, cell.col);
-
-      if (found.has(key)) {
+    written.forEach(({ row, col }) => {
+      after.add(row, col);
+      if (before.has(row, col) || beneath.has(keyOf(row, col))) {
         return;
       }
 
-      found.set(key, { row: cell.row, col: cell.col, content: EMPTY_CONTENT, format: GENERAL });
+      restore.push({ row, col, content: EMPTY_CONTENT, format: GENERAL });
     });
 
-    return [...found.values()];
-  };
-
-  const cleared = (sheet: Sheet, area: CellRange | undefined, format: string | undefined): void => {
-    if (area === undefined) {
-      return;
-    }
-
-    cells.contentsIn(sheet, area).forEach((cell) => {
-      cells.write(sheet, { row: cell.row, col: cell.col, content: EMPTY_CONTENT, format });
-    });
+    return {
+      restore,
+      gone: restore.slice(0, shown).filter(({ row, col }) => !after.has(row, col)),
+    };
   };
 
   const refit = (
@@ -321,9 +337,11 @@ export const createPivotSteps = (book: Workbook, cells: CellAccess): PivotSteps 
     }
 
     const area = spec === undefined ? undefined : output.footprint;
-    const restore = previousCells(sheet, [previous?.footprint, area], output.cells);
+    const { restore, gone } = replaced(sheet, previous?.footprint, area, output.cells);
 
-    cleared(sheet, previous?.footprint, reformat);
+    gone.forEach(({ row, col }) => {
+      cells.write(sheet, { row, col, content: EMPTY_CONTENT, format: reformat });
+    });
 
     output.cells.forEach((cell) => {
       cells.write(sheet, cell);

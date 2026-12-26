@@ -1,6 +1,6 @@
-import { minBy } from 'lodash-es';
+import { min, minBy } from 'lodash-es';
 import { describe, expect, it } from 'vite-plus/test';
-import { formatRange, parseRange, pivotCaptions, type CellValue } from '../src/core';
+import { formatCell, formatRange, parseRange, pivotCaptions, type CellValue } from '../src/core';
 import { buildPivotCache, pivotTableOf } from '../src/core/pivot/pivot-cache';
 import { VALUES_FIELD, computePivot } from '../src/core/pivot/pivot-engine';
 import { pivotFieldItems } from '../src/core/pivot/pivot-fields';
@@ -49,6 +49,10 @@ const SOURCE_COLS = 12;
 const SOURCE_KEYS = 500;
 
 const CHANGE_BUDGET_MS = 100;
+
+const FILTER_ITEMS = 50_000;
+
+const FILTER_RUNS = 3;
 
 const valueOf = (input: Input): CellValue => {
   if (typeof input === 'number') {
@@ -213,7 +217,10 @@ const salesBook = () => {
     return pivot?.footprint === undefined ? undefined : formatRange(pivot.footprint);
   };
 
-  return { ...sheet, place, footprint };
+  const formatAt = (row: number, col: number): string | undefined =>
+    sheet.book.formats.code(sheet.rates.formats.get(row, col));
+
+  return { ...sheet, place, footprint, formatAt };
 };
 
 const wideBook = () => {
@@ -249,6 +256,54 @@ const wideBook = () => {
     });
 
   return { ...sheet, definition, place };
+};
+
+const itemsBook = () => {
+  const sheet = openBook();
+  const { cells } = sheet.first;
+  const items = Array.from({ length: FILTER_ITEMS }, (_, at) => textValue(`Item ${String(at)}`));
+
+  ['Item', 'Side', 'Sales'].forEach((name, col) => {
+    cells.set(0, col, textValue(name));
+  });
+
+  items.forEach((item, at) => {
+    cells.set(at + 1, 0, item);
+    cells.set(at + 1, 1, textValue(at % 2 === 0 ? 'left' : 'right'));
+    cells.set(at + 1, 2, numberValue(at));
+  });
+
+  const source: PivotSource = {
+    kind: 'range',
+    sheet: 'Sheet1',
+    range: { top: 0, left: 0, bottom: FILTER_ITEMS, right: 2 },
+  };
+
+  const hide = (hidden: readonly CellValue[]): number => {
+    const started = performance.now();
+
+    const { ok } = sheet.commit({
+      kind: 'setPivot',
+      sheet: 'Rates',
+      name: 'Items',
+      pivot: {
+        anchor: { row: 0, col: 0 },
+        definition: definitionOf(source, {
+          rows: [0],
+          columns: [1],
+          values: [sum(2, 'Sum')],
+          fields: [field({ hidden, sort: 'ascending' })],
+        }),
+      },
+    });
+
+    const spent = performance.now() - started;
+
+    expect(ok).toBe(true);
+    return spent;
+  };
+
+  return { ...sheet, items, hide };
 };
 
 describe('pivot engine', () => {
@@ -673,6 +728,111 @@ describe('pivot steps', () => {
       expect(spent).toBeLessThan(CHANGE_BUDGET_MS);
     },
   );
+
+  it(
+    'leaves one of fifty thousand items of a field within the budget',
+    { tags: ['budget'] },
+    () => {
+      const book = itemsBook();
+
+      const laps = Array.from({ length: FILTER_RUNS }, () => {
+        book.hide([]);
+        return book.hide(book.items.slice(1));
+      });
+
+      expect([book.seen('A3', 'Rates'), book.seen('A4', 'Rates'), book.rates.cells.size]).toEqual([
+        'Item 0',
+        'Grand Total',
+        11,
+      ]);
+
+      expect(min(laps)).toBeLessThan(CHANGE_BUDGET_MS);
+    },
+  );
+
+  it('moves over its own place and gives every cell back on undo', () => {
+    const book = salesBook();
+
+    const written = (): Map<string, string> => {
+      const found = new Map<string, string>();
+
+      book.rates.cells.forEachInRange({ top: 0, left: 0, bottom: 40, right: 40 }, (row, col) => {
+        const cell = formatCell({ row, col });
+
+        found.set(cell, book.seen(cell, 'Rates'));
+      });
+
+      return found;
+    };
+
+    book.place();
+    book.commit({ kind: 'setCells', sheet: 'Rates', cells: [{ row: 6, col: 4, format: '0.0' }] });
+
+    const before = written();
+
+    [
+      { row: 2, col: 1 },
+      { row: 4, col: 0 },
+      { row: 3, col: 2 },
+      { row: 20, col: 20 },
+    ].forEach((anchor) => {
+      expect(book.place(anchor).ok).toBe(true);
+
+      const { size } = written();
+
+      book.history.undo();
+
+      expect([size, written(), book.formatAt(6, 4)]).toEqual([before.size, before, '0.0']);
+    });
+  });
+
+  it('leaves no format behind on the cells it moves away from', () => {
+    const book = salesBook();
+    const values = [{ ...sum(3, 'Share'), format: '0.00%' }];
+
+    book.place({ row: 2, col: 0 }, { values });
+
+    const held = book.formatAt(4, 1);
+
+    book.place({ row: 20, col: 5 }, { values });
+
+    expect([held, book.formatAt(4, 1), book.formatAt(22, 6)]).toEqual([
+      '0.00%',
+      'General',
+      '0.00%',
+    ]);
+  });
+
+  it.each([
+    ['turned around', { top: 10, left: 0, bottom: 5, right: 2 }],
+    ['as large as the sheet', { top: 0, left: 0, bottom: 1_048_575, right: 16_383 }],
+  ])('leaves the sheet when its saved place is %s', (_, place) => {
+    const book = salesBook();
+
+    book.place();
+
+    const pivot = book.book.pivots.get(book.rates, 'Sales');
+
+    if (pivot === undefined) {
+      throw new Error('the pivot is not on the sheet');
+    }
+
+    book.commit({
+      kind: 'putPivot',
+      sheet: 'Rates',
+      name: 'Sales',
+      pivot: { anchor: pivot.anchor, definition: pivot.definition, footprint: place },
+    });
+
+    const removed = book.commit({
+      kind: 'setPivot',
+      sheet: 'Rates',
+      name: 'Sales',
+      pivot: undefined,
+    });
+
+    expect([removed.ok, book.book.pivots.get(book.rates, 'Sales')]).toEqual([true, undefined]);
+  });
 
   it('moves with lines, grows its source and refuses lines that cut through it', () => {
     const book = salesBook();

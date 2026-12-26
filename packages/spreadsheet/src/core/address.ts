@@ -107,6 +107,22 @@ export const containsCell = (range: CellRange, row: number, col: number): boolea
 export const rangeSize = (range: CellRange): number =>
   (range.bottom - range.top + 1) * (range.right - range.left + 1);
 
+export const rangeBeyond = (range: CellRange, held: CellRange): CellRange[] => {
+  if (!rangesMeet(range, held)) {
+    return [range];
+  }
+
+  const top = Math.max(range.top, held.top);
+  const bottom = Math.min(range.bottom, held.bottom);
+
+  return [
+    { ...range, bottom: held.top - 1 },
+    { ...range, top: held.bottom + 1 },
+    { ...range, top, bottom, right: held.left - 1 },
+    { ...range, top, bottom, left: held.right + 1 },
+  ].filter((part) => part.top <= part.bottom && part.left <= part.right);
+};
+
 export const rangesMeet = (left: CellRange, right: CellRange): boolean =>
   left.top <= right.bottom &&
   right.top <= left.bottom &&

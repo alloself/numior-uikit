@@ -1,6 +1,5 @@
 import { CellValueKind, type CellValue } from '../cell.types';
 import { EMPTY, textValue } from '../values';
-import { pivotKey } from './pivot-cache';
 import { VALUES_FIELD, dataIndexOf, normalizedPivot } from './pivot-engine';
 import {
   PivotLayout,
@@ -8,6 +7,7 @@ import {
   type PivotCache,
   type PivotCell,
   type PivotDefinition,
+  type PivotGroup,
   type PivotLine,
   type PivotOutput,
   type PivotResult,
@@ -104,6 +104,9 @@ const formatOf = (
   return value.format ?? (RATIOS.has(value.showAs.kind) ? PERCENT : undefined);
 };
 
+const listedItem = (group: PivotGroup | undefined, value: CellValue): CellValue =>
+  group?.items[group.place(value) ?? -1] ?? value;
+
 const filterArea = (labels: Labels, grid: Grid): void => {
   const { definition } = labels;
 
@@ -113,10 +116,7 @@ const filterArea = (labels: Labels, grid: Grid): void => {
     const selected =
       filter.selected === undefined
         ? textValue(hidden > 0 ? definition.captions.multiple : definition.captions.all)
-        : (labels.cache
-            .group(filter.field)
-            ?.items.find((item) => pivotKey(item) === pivotKey(filter.selected ?? EMPTY)) ??
-          filter.selected);
+        : listedItem(labels.cache.group(filter.field), filter.selected);
 
     grid.cells.push({
       row: index,

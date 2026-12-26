@@ -26,16 +26,16 @@ export const pivotFieldItems = (
   definition: PivotDefinition,
   field: number,
 ): readonly CellValue[] | undefined => {
-  const items = pivotCacheOf(book, definition.source)?.group(field)?.items;
+  const group = pivotCacheOf(book, definition.source)?.group(field);
 
-  if (items === undefined) {
+  if (group === undefined) {
     return undefined;
   }
 
   const settings = { ...pivotFieldOf(definition, field), hidden: [] };
 
-  return itemOrder(settings, items).reduce<CellValue[]>((ordered, index) => {
-    const item = items[index];
+  return itemOrder(settings, group).reduce<CellValue[]>((ordered, index) => {
+    const item = group.items[index];
 
     if (item !== undefined) {
       ordered.push(item);

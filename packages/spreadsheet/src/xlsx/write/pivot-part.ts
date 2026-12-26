@@ -159,8 +159,15 @@ const cacheXml = (pivot: SheetPivot, cache: PivotCache): string => {
   ].join('');
 };
 
-const orderOf = (definition: PivotDefinition, cache: PivotCache, field: number): number[] =>
-  itemOrder(pivotFieldOf(definition, field), cache.group(field)?.items ?? []);
+const orderOf = (
+  definition: PivotDefinition,
+  cache: PivotCache,
+  field: number,
+): readonly number[] => {
+  const group = cache.group(field);
+
+  return group === undefined ? [] : itemOrder(pivotFieldOf(definition, field), group);
+};
 
 const positionOf = (
   definition: PivotDefinition,
@@ -168,12 +175,9 @@ const positionOf = (
   field: number,
   value: CellValue,
 ): number => {
-  const items = cache.group(field)?.items ?? [];
-  const wanted = pivotKey(value);
+  const place = cache.group(field)?.place(value);
 
-  return orderOf(definition, cache, field).findIndex(
-    (index) => pivotKey(items[index] ?? value) === wanted,
-  );
+  return place === undefined ? -1 : orderOf(definition, cache, field).indexOf(place);
 };
 
 const axisOf = (definition: PivotDefinition, field: number): string | undefined => {
