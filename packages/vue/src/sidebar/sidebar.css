@@ -266,6 +266,7 @@
       .nui-row__trailing:not(.nui-sidebar-sub__flyout *):has(> .nui-badge) {
       position-anchor: --nui-rail-item;
       position-visibility: anchors-visible;
+      position-visibility: anchor-visible;
 
       @apply fixed inset-auto inset-s-[calc(anchor(center)_+_var(--_min-size)_/_2)];
       @apply inset-bs-[anchor(start)] z-1 inline-0 justify-center;

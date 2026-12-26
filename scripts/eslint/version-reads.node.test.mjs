@@ -20,6 +20,7 @@ tester.run('version-reads', versionReads, {
     'const stamp = revision.stamp;',
     'void save();',
     'void options.pullTotals();',
+    'void persistence?.close();',
     'const at = index.value >= 0 ? index.value : undefined;',
     'const fits = count() > 0;',
     'const left = revision.stamp - 1;',
@@ -30,6 +31,8 @@ tester.run('version-reads', versionReads, {
     { code: 'void options.revision.value;', errors: [touched] },
     { code: 'void options.arrangement();', errors: [touched] },
     { code: 'void shown.value;', errors: [touched] },
+    { code: 'void options?.arrangement();', errors: [touched] },
+    { code: 'void shown?.value;', errors: [touched] },
     {
       code: 'const list = computed(() => (sheetsRevision.value >= 0 ? [...book.sheets] : []));',
       errors: [compared],

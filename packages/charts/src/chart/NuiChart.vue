@@ -121,10 +121,11 @@ const sceneHeight = computed((): number => {
 const configuredDirection = inject(DIRECTION_KEY, null);
 const mounted = useMounted();
 
-const rtl = computed(() => {
-  void sizing.restyled.value;
-  return mounted.value ? direction.isRtl() : configuredDirection?.value === Direction.Rtl;
-});
+const rtl = computed(() =>
+  mounted.value
+    ? sizing.restyled.read(() => direction.isRtl())
+    : configuredDirection?.value === Direction.Rtl,
+);
 
 const fontSize = computed(() => sizing.fontSize.value ?? CHART_FONT_SIZE);
 

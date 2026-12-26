@@ -78,7 +78,11 @@ export const kitStyles = (manifest: KitManifest, root?: string): Plugin => {
     configureServer: (server) => {
       for (const event of WATCHED_EVENTS) {
         server.watcher.on(event, (file: string) => {
-          void (sheet === undefined ? undefined : reloadStylesheet(server, sheet, file));
+          if (sheet === undefined) {
+            return;
+          }
+
+          void reloadStylesheet(server, sheet, file);
         });
       }
     },

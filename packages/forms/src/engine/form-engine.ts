@@ -1,3 +1,4 @@
+import { createVersion } from '@numior/primitives';
 import { at } from 'lodash-es';
 import { computed, getCurrentScope, onScopeDispose, shallowRef } from 'vue';
 import { deleteAt, getAt, mergeInto, replaceContents, setAt } from '../values/access';
@@ -126,14 +127,10 @@ const createArray = (host: ArrayHost, path: () => string): EngineArray => {
 export const createFormEngine = <V extends object>(initialValues: V): FormEngine<V> => {
   const raw = cloneValue(initialValues);
   const values = reactiveView(raw);
-  const version = shallowRef(0);
+  const version = createVersion();
   const submitCount = shallowRef(0);
   const live = new Set<EntryState>();
   let counter = 0;
-
-  const changed = (): void => {
-    version.value += 1;
-  };
 
   const host: ArrayHost = {
     raw,
@@ -144,7 +141,7 @@ export const createFormEngine = <V extends object>(initialValues: V): FormEngine
     },
     write: (path, list) => {
       setAt(values, path, list);
-      changed();
+      version.bump();
     },
   };
 
@@ -156,19 +153,19 @@ export const createFormEngine = <V extends object>(initialValues: V): FormEngine
     submitCount,
     setValue: (path, value) => {
       setAt(values, path, cloneValue(value));
-      changed();
+      version.bump();
     },
     unsetValue: (path) => {
       deleteAt(values, path);
-      changed();
+      version.bump();
     },
     mergeValues: (next) => {
       mergeInto(values, cloneValue(next));
-      changed();
+      version.bump();
     },
     reset: (next) => {
       replaceContents(values, cloneValue(next));
-      changed();
+      version.bump();
       submitCount.value = 0;
       live.forEach(clearState);
     },

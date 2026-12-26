@@ -27,9 +27,7 @@ export const createValidity = <V extends object, O>(
   shownClean: () => boolean,
 ): ComputedRef<boolean> => {
   const verdict = computed((): Verdict => {
-    void core.engine.version.value;
-
-    const result = validation.run();
+    const result = core.engine.version.read(() => validation.run());
 
     return isPromise(result) ? verdictOf(result.then(isClean)) : shallowRef(isClean(result));
   });

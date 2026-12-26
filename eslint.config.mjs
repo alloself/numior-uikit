@@ -279,7 +279,11 @@ export default [
   },
   {
     files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.vue'],
-    rules: { 'numior/api-names': 'error', 'numior/page-listeners': 'error' },
+    rules: {
+      'numior/api-names': 'error',
+      'numior/page-listeners': 'error',
+      'numior/version-reads': 'error',
+    },
   },
   {
     files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.vue'],
@@ -289,13 +293,6 @@ export default [
   {
     files: ['packages/*/{src,server}/**/*.ts', 'packages/*/{src,server}/**/*.vue'],
     rules: { 'numior/spread-arguments': 'error' },
-  },
-  {
-    files: [
-      'packages/{table,spreadsheet}/src/**/*.ts',
-      'packages/{table,spreadsheet}/src/**/*.vue',
-    ],
-    rules: { 'numior/version-reads': 'error' },
   },
   {
     files: ['tests/**/*.ts', '**/*.test.ts', '**/*.spec.ts'],
